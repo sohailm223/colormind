@@ -1,18 +1,16 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import AHoleReactComponent from "./components/MainBanner";
+import BlackHole from "./components/MainBanner";
 
 export default function Home() {
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen bg-black gap-12 p-8">
+    <>
+    <BlackHole />
+    <main className="flex pt-32 flex-col items-center justify-center min-h-screen bg-black gap-12 p-8">
    
-        <Image
-          src="/logo.png"
-          alt="ColorMind Logo"
-          width={600}
-          height={500}
-          className="w-full max-w-[600px] mx-auto select-none"
-        />
+      
    
       <Link href="/image-optimizer">
         <button className="group relative px-8 py-4 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-full font-bold text-white text-lg overflow-hidden transition-all duration-300 hover:scale-110 hover:shadow-[0_0_40px_rgba(168,85,247,0.6)] active:scale-95">
@@ -74,5 +72,6 @@ export default function Home() {
         </div>
       </div>
     </main>
+    </>
   );
 }
