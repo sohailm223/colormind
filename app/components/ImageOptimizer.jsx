@@ -849,7 +849,7 @@ export default function ImageOptimizer() {
               </label>
 
               <label className="flex items-center justify-between">
-                <span>Don't ask about large images</span>
+                <span>Don&#39;t ask about large images</span>
                 <input type="checkbox" checked={dontAskResize} onChange={(e) => setDontAskResize(e.target.checked)} className="accent-purple-500" />
               </label>
             </div>
@@ -877,7 +877,7 @@ export default function ImageOptimizer() {
               <input type="number" min="200" value={selectedWidth} onChange={(e)=>setSelectedWidth(Number(e.target.value)||2000)} className="w-28 bg-zinc-800 px-2 py-1 rounded text-sm" />
               <label className="ml-auto text-sm flex items-center gap-2">
                 <input type="checkbox" checked={dontAskResize} onChange={(e)=>setDontAskResize(e.target.checked)} className="accent-purple-500" />
-                Don't ask again
+                Don&#39;t ask again
               </label>
             </div>
 
