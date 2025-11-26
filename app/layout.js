@@ -2,6 +2,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Script from "next/script";
 import Header from "./components/header/Header";
+import { SpeedInsights } from "@vercel/speed-insights/next"
+
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -69,6 +71,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
+      <SpeedInsights />
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
