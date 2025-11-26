@@ -653,7 +653,7 @@ export default function ImageOptimizer() {
   };
 
   return (
-    <div className=" px-4 py-8">
+    <div className=" text-white px-4 py-8">
       <Toasts toasts={toasts} dismiss={dismissToast} />
 
     
