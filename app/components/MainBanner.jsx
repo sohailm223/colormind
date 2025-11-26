@@ -1,4 +1,39 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
+
+const easeInExpo = (t) => (t === 0 ? 0 : Math.pow(2, 10 * t - 10));
+
+const tweenValue = (start, end, p, ease = false) => {
+  const delta = end - start;
+  const easeFn = ease === 'inExpo' ? easeInExpo : (x) => x;
+  return start + delta * easeFn(p);
+};
+
+const tweenDisc = (disc, startDisc, endDisc) => {
+  disc.x = tweenValue(startDisc.x, endDisc.x, disc.p);
+  disc.y = tweenValue(startDisc.y, endDisc.y, disc.p, 'inExpo');
+  disc.w = tweenValue(startDisc.w, endDisc.w, disc.p);
+  disc.h = tweenValue(startDisc.h, endDisc.h, disc.p);
+  return disc;
+};
+
+const initParticle = (start = false, particleArea) => {
+  const sx = particleArea.sx + particleArea.sw * Math.random();
+  const ex = particleArea.ex + particleArea.ew * Math.random();
+  const dx = ex - sx;
+  const y = start ? particleArea.h * Math.random() : particleArea.h;
+  const r = 0.5 + Math.random() * 4;
+  const vy = 0.5 + Math.random();
+  return {
+    x: sx,
+    sx,
+    dx,
+    y,
+    vy,
+    p: 0,
+    r,
+    c: `rgba(255, 255, 255, ${Math.random()})`,
+  };
+};
 
 const BlackHole = () => {
   const canvasRef = useRef(null);
@@ -11,47 +46,10 @@ const BlackHole = () => {
     clip: {},
     linesCanvas: null,
     rect: null,
-    render: null
+    render: null,
   });
 
-  const easeInExpo = (t) => {
-    return t === 0 ? 0 : Math.pow(2, 10 * t - 10);
-  };
-
-  const tweenValue = (start, end, p, ease = false) => {
-    const delta = end - start;
-    const easeFn = ease === 'inExpo' ? easeInExpo : (x) => x;
-    return start + delta * easeFn(p);
-  };
-
-  const tweenDisc = (disc, startDisc, endDisc) => {
-    disc.x = tweenValue(startDisc.x, endDisc.x, disc.p);
-    disc.y = tweenValue(startDisc.y, endDisc.y, disc.p, 'inExpo');
-    disc.w = tweenValue(startDisc.w, endDisc.w, disc.p);
-    disc.h = tweenValue(startDisc.h, endDisc.h, disc.p);
-    return disc;
-  };
-
-  const initParticle = (start = false, particleArea) => {
-    const sx = particleArea.sx + particleArea.sw * Math.random();
-    const ex = particleArea.ex + particleArea.ew * Math.random();
-    const dx = ex - sx;
-    const y = start ? particleArea.h * Math.random() : particleArea.h;
-    const r = 0.5 + Math.random() * 4;
-    const vy = 0.5 + Math.random();
-    return {
-      x: sx,
-      sx,
-      dx,
-      y,
-      vy,
-      p: 0,
-      r,
-      c: `rgba(255, 255, 255, ${Math.random()})`
-    };
-  };
-
-  const setSize = () => {
+  const setSize = useCallback(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -63,14 +61,14 @@ const BlackHole = () => {
     stateRef.current.render = {
       width: rect.width,
       height: rect.height,
-      dpi
+      dpi,
     };
 
     canvas.width = rect.width * dpi;
     canvas.height = rect.height * dpi;
-  };
+  }, []);
 
-  const setDiscs = () => {
+  const setDiscs = useCallback(() => {
     const { rect } = stateRef.current;
     if (!rect) return;
 
@@ -81,14 +79,14 @@ const BlackHole = () => {
       x: width * 0.5,
       y: height * 0.45,
       w: width * 0.75,
-      h: height * 0.7
+      h: height * 0.7,
     };
 
     const endDisc = {
       x: width * 0.5,
       y: height * 0.95,
       w: 0,
-      h: 0
+      h: 0,
     };
 
     const totalDiscs = 100;
@@ -103,7 +101,7 @@ const BlackHole = () => {
       if (bottom <= prevBottom) {
         clip = {
           disc: { ...disc },
-          i
+          i,
         };
       }
 
@@ -134,9 +132,9 @@ const BlackHole = () => {
     stateRef.current.clip = clip;
     stateRef.current.startDisc = startDisc;
     stateRef.current.endDisc = endDisc;
-  };
+  }, []);
 
-  const setLines = () => {
+  const setLines = useCallback(() => {
     const { rect, discs, clip } = stateRef.current;
     if (!rect || !discs.length) return;
 
@@ -154,7 +152,7 @@ const BlackHole = () => {
         const angle = i * linesAngle;
         const p = {
           x: disc.x + Math.cos(angle) * disc.w,
-          y: disc.y + Math.sin(angle) * disc.h
+          y: disc.y + Math.sin(angle) * disc.h,
         };
         lines[i].push(p);
       }
@@ -196,9 +194,9 @@ const BlackHole = () => {
 
     stateRef.current.lines = lines;
     stateRef.current.linesCanvas = linesCanvas;
-  };
+  }, []);
 
-  const setParticles = () => {
+  const setParticles = useCallback(() => {
     const { rect, clip } = stateRef.current;
     if (!rect || !clip.disc) return;
 
@@ -208,7 +206,7 @@ const BlackHole = () => {
     const particleArea = {
       sw: clip.disc.w * 0.5,
       ew: clip.disc.w * 2,
-      h: height * 0.85
+      h: height * 0.85,
     };
 
     particleArea.sx = (width - particleArea.sw) / 2;
@@ -223,9 +221,33 @@ const BlackHole = () => {
 
     stateRef.current.particles = particles;
     stateRef.current.particleArea = particleArea;
-  };
+  }, []);
 
-  const drawDiscs = (ctx) => {
+  const moveDiscs = useCallback(() => {
+    const { discs, startDisc, endDisc } = stateRef.current;
+
+    discs.forEach((disc) => {
+      disc.p = (disc.p + 0.001) % 1;
+      tweenDisc(disc, startDisc, endDisc);
+    });
+  }, []);
+
+  const moveParticles = useCallback(() => {
+    const { particles, particleArea } = stateRef.current;
+
+    particles.forEach((particle) => {
+      particle.p = 1 - particle.y / particleArea.h;
+      particle.x = particle.sx + particle.dx * particle.p;
+      particle.y -= particle.vy;
+
+      if (particle.y < 0) {
+        const newParticle = initParticle(false, particleArea);
+        Object.assign(particle, newParticle);
+      }
+    });
+  }, []);
+
+  const drawDiscs = useCallback((ctx) => {
     const { discs, startDisc, clip } = stateRef.current;
 
     ctx.strokeStyle = '#444';
@@ -263,16 +285,16 @@ const BlackHole = () => {
         ctx.restore();
       }
     });
-  };
+  }, []);
 
-  const drawLines = (ctx) => {
+  const drawLines = useCallback((ctx) => {
     const { linesCanvas } = stateRef.current;
     if (linesCanvas) {
       ctx.drawImage(linesCanvas, 0, 0);
     }
-  };
+  }, []);
 
-  const drawParticles = (ctx) => {
+  const drawParticles = useCallback((ctx) => {
     const { particles, clip } = stateRef.current;
 
     ctx.save();
@@ -287,38 +309,15 @@ const BlackHole = () => {
     });
 
     ctx.restore();
-  };
+  }, []);
 
-  const moveDiscs = () => {
-    const { discs, startDisc, endDisc } = stateRef.current;
-
-    discs.forEach((disc) => {
-      disc.p = (disc.p + 0.001) % 1;
-      tweenDisc(disc, startDisc, endDisc);
-    });
-  };
-
-  const moveParticles = () => {
-    const { particles, particleArea } = stateRef.current;
-
-    particles.forEach((particle) => {
-      particle.p = 1 - particle.y / particleArea.h;
-      particle.x = particle.sx + particle.dx * particle.p;
-      particle.y -= particle.vy;
-
-      if (particle.y < 0) {
-        const newParticle = initParticle(false, particleArea);
-        Object.assign(particle, newParticle);
-      }
-    });
-  };
-
-  const tick = () => {
+  const tick = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     const { render } = stateRef.current;
+    if (!render) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -333,7 +332,7 @@ const BlackHole = () => {
     ctx.restore();
 
     animationRef.current = requestAnimationFrame(tick);
-  };
+  }, [moveDiscs, moveParticles, drawDiscs, drawLines, drawParticles]);
 
   useEffect(() => {
     setSize();
@@ -358,57 +357,58 @@ const BlackHole = () => {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, []);
+  }, [setSize, setDiscs, setLines, setParticles, tick]);
 
   return (
     <div className="relative w-full min-h-[620px] h-screen bg-[#141414] overflow-hidden">
-      
-      
       <div ref={containerRef} className="absolute top-0 left-0 w-full h-full">
-        {/* Canvas */}
         <canvas ref={canvasRef} className="block w-full h-full" />
-        
+
         {/* Aura gradient */}
-        <div 
+        <div
           className="absolute left-1/2 w-[30%] h-[140%] -top-[71.5%] rounded-b-full opacity-75 z-[3]"
           style={{
-            background: 'linear-gradient(20deg, #00f8f1, #ffbd1e20 16.5%, #fe848f 33%, #fe848f20 49.5%, #00f8f1 66%, #00f8f160 85.5%, #ffbd1e 100%) 0 100% / 100% 200%',
+            background:
+              'linear-gradient(20deg, #00f8f1, #ffbd1e20 16.5%, #fe848f 33%, #fe848f20 49.5%, #00f8f1 66%, #00f8f160 85.5%, #ffbd1e 100%) 0 100% / 100% 200%',
             filter: 'blur(50px)',
             mixBlendMode: 'plus-lighter',
             transform: 'translate3d(-50%, 0, 0)',
-            animation: 'auraGlow 5s infinite linear'
+            animation: 'auraGlow 5s infinite linear',
           }}
         />
-        
+
         {/* Overlay scanlines */}
-        <div 
+        <div
           className="absolute top-0 left-0 w-full h-full z-10 opacity-50"
           style={{
-            background: 'repeating-linear-gradient(transparent, transparent 1px, white 1px, white 2px)',
-            mixBlendMode: 'overlay'
+            background:
+              'repeating-linear-gradient(transparent, transparent 1px, white 1px, white 2px)',
+            mixBlendMode: 'overlay',
           }}
         />
-        
-        {/* Before pseudo (outer vignette) */}
-        <div 
+
+        {/* Outer vignette */}
+        <div
           className="absolute top-1/2 left-1/2 w-[150%] h-[140%] z-[2]"
           style={{
-            background: 'radial-gradient(ellipse at 50% 55%, transparent 10%, black 50%)',
-            transform: 'translate3d(-50%, -50%, 0)'
+            background:
+              'radial-gradient(ellipse at 50% 55%, transparent 10%, black 50%)',
+            transform: 'translate3d(-50%, -50%, 0)',
           }}
         />
-        
-        {/* After pseudo (purple glow) */}
-        <div 
+
+        {/* Purple glow */}
+        <div
           className="absolute top-1/2 left-1/2 w-full h-full z-[5]"
           style={{
-            background: 'radial-gradient(ellipse at 50% 75%, #a900ff 20%, transparent 75%)',
+            background:
+              'radial-gradient(ellipse at 50% 75%, #a900ff 20%, transparent 75%)',
             mixBlendMode: 'overlay',
-            transform: 'translate3d(-50%, -50%, 0)'
+            transform: 'translate3d(-50%, -50%, 0)',
           }}
         />
       </div>
-      
+
       <style jsx>{`
         @keyframes auraGlow {
           0% {

@@ -14,6 +14,7 @@ import {
   ReactCompareSlider,
   ReactCompareSliderImage,
 } from "react-compare-slider";
+import Image from "next/image";
 
 /* logo path (use uploaded file) */
 const LOGO_PATH = "/mnt/data/bfed42e2-3064-4fe7-9585-e571b98fec7b.png";
@@ -752,7 +753,12 @@ export default function ImageOptimizer() {
           <div className="mt-4 flex gap-2 overflow-x-auto">
             {files.map((f, i) => (
               <button key={f.id} onClick={() => setCurrentIndex(i)} className={`w-20 h-20 rounded overflow-hidden border ${i === currentIndex ? "border-yellow-400 ring-2 ring-yellow-300" : "border-purple-600/30"}`}>
-                <img src={f.previewUrl} alt={f.name} className="w-full h-full object-cover" />
+               
+                <Image 
+                    src={f.previewUrl} 
+                    alt={f.name} 
+                    className="w-full h-full object-cover"
+                />
               </button>
             ))}
           </div>
@@ -761,7 +767,11 @@ export default function ImageOptimizer() {
           <div className="mt-6 space-y-3">
             {files.map((item) => (
               <div key={item.id} className="flex items-center gap-3 p-3 rounded bg-white/3 border border-purple-600/20">
-                <img src={item.previewUrl} className="w-12 h-12 rounded object-cover" alt={item.name} />
+                <Image 
+                    src={item.previewUrl} 
+                    className="w-12 h-12 rounded object-cover" 
+                    alt={item.name}
+                />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <div className="truncate font-semibold">{item.name}</div>
@@ -874,13 +884,14 @@ export default function ImageOptimizer() {
             <div className="flex gap-4 items-start">
               <div className="flex-1 text-center">
                 <div className="text-xs text-purple-300 mb-1">Before</div>
-                <img src={previewForResize || EXAMPLE_PREVIEW} className="max-h-40 mx-auto object-contain" alt="before" />
+                
+                <Image src={previewForResize || EXAMPLE_PREVIEW} className="max-h-40 mx-auto object-contain" alt="before" />
                 <div className="text-xs text-purple-400 mt-1">{imageMeta.width} x {imageMeta.height} — {readable(imageMeta.size)}</div>
               </div>
 
               <div className="flex-1 text-center">
                 <div className="text-xs text-purple-300 mb-1">After (estimate)</div>
-                <img src={previewForResize || EXAMPLE_PREVIEW} style={{ maxWidth: '100%', width: Math.min(selectedWidth, 400) }} className="mx-auto object-contain opacity-95" alt="after" />
+                <Image src={previewForResize || EXAMPLE_PREVIEW} style={{ maxWidth: '100%', width: Math.min(selectedWidth, 400) }} className="mx-auto object-contain opacity-95" alt="after" />
                 <div className="text-xs text-purple-400 mt-1">Target width: {selectedWidth}px</div>
               </div>
             </div>
