@@ -8,7 +8,7 @@ export default function ImageOptimizer() {
  
   return (
     <><GradientBackground />
-    <div className="min-h-screen relative z-4  white px-4 py-24 pt-40">
+    <div className="min-h-screen relative z-4  white px-4 py-24 pt-32">
       
       <div class="text-center mt-10">
   <h1 class="text-4xl md:text-6xl font-extrabold 
