@@ -1,8 +1,8 @@
 "use client";
 
 
-import GradientBackground from "../components/BgGlow";
-import ImageOptimize from "../components/ImageOptimizer";
+import GradientBackground from "@/app/components/BgGlow";
+import ImageOptimize from "@/app/components/ImageOptimizer";
 
 export default function ImageOptimizer() {
  

@@ -71,7 +71,7 @@ export default function Header() {
             : "absolute top-0 bg-transparent"
         } z-[60]`}
       >
-        <div className="max-w-[1200px] mx-auto px-4 md:px-6">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-16">
             {/* Logo left */}
             <div className="flex items-center gap-3">

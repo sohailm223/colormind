@@ -7,9 +7,57 @@ import BlackHole from "./components/MainBanner";
 export default function Home() {
   return (
     <>
-    <BlackHole />
-    <main className="flex pt-32 flex-col items-center justify-center min-h-screen bg-black gap-12 p-8">
-   
+    
+    <main className="flex flex-col items-center justify-center min-h-screen bg-black ">
+       <div className="relative w-full min-h-[620px] h-screen bg-[#141414] overflow-hidden">
+      <div  className="absolute top-0 left-0 w-full h-full">
+       <BlackHole />
+
+        {/* Content Banner */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-center w-full max-w-5xl px-6">
+          <div className="space-y-6">
+            {/* Main Heading */}
+            <h1 
+              className="text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight"
+              style={{
+                background: 'linear-gradient(135deg, #00f8f1 0%, #ffbd1e 35%, #fe848f 65%, #a900ff 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                textShadow: '0 0 80px rgba(169, 0, 255, 0.5)',
+                animation: 'titlePulse 3s ease-in-out infinite'
+              }}
+            >
+              The Ultimate
+              <br />
+              Creative Toolkit
+            </h1>
+
+            {/* Subheading */}
+            <p className="text-lg md:text-xl lg:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed font-light">
+              AI-powered tools for <span className="text-[#00f8f1] font-medium">image optimization</span>, <span className="text-[#ffbd1e] font-medium">color generation</span>, <span className="text-[#fe848f] font-medium">branding</span>, <span className="text-[#a900ff] font-medium">SEO metadata</span>, conversions, and developer workflows — all in one powerful platform.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
+              <button 
+                className="group relative px-8 py-4 bg-gradient-to-r from-[#00f8f1] to-[#a900ff] rounded-full text-black font-semibold text-lg overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-[0_0_40px_rgba(169,0,255,0.6)]"
+              >
+                <span className="relative z-10">Start for Free →</span>
+                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+              </button>
+              
+              <button 
+                className="group px-8 py-4 border-2 border-gray-500 rounded-full text-white font-semibold text-lg transition-all duration-300 hover:border-[#00f8f1] hover:shadow-[0_0_20px_rgba(0,248,241,0.4)] hover:scale-105"
+              >
+                Explore All Tools →
+              </button>
+            </div>
+          </div>
+        </div>
+        </div>
+        </div>
+
       
    
       <Link href="/image-optimizer">

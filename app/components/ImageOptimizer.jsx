@@ -9,31 +9,28 @@ import {
   saveUserPresets,
 } from "../../lib/presets";
 import { emitEvent } from "../../lib/analytics";
-
 import {
   ReactCompareSlider,
   ReactCompareSliderImage,
 } from "react-compare-slider";
-import Image from "next/image";
 
-/* logo path (use uploaded file) */
-const LOGO_PATH = "/mnt/data/bfed42e2-3064-4fe7-9585-e571b98fec7b.png";
-
-/* Example dev preview file (from your uploads) */
+// Example preview
 const EXAMPLE_PREVIEW = "/mnt/data/41b59aad-8cd7-4b49-8f3a-425fad81535e.png";
 
-/* combine presets */
+// presets
 const DEFAULT = getDefaultPresets();
 const USER_PRESETS = typeof window !== "undefined" ? loadUserPresets() : {};
 const PRESETS = { ...DEFAULT, ...USER_PRESETS };
 
 const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
-
 const ADV_KEY = "colormind_advanced_v1";
 
+// -----------------------
+// Toasts Component
+// -----------------------
 function Toasts({ toasts, dismiss }) {
   return (
-    <div className="fixed right-4 top-4 z-50 flex flex-col gap-2">
+    <div className="fixed right-4 bottom-4 z-50 flex flex-col gap-2">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -55,22 +52,23 @@ function Toasts({ toasts, dismiss }) {
   );
 }
 
+// -----------------------
+// Main Component
+// -----------------------
 export default function ImageOptimizer() {
-  // -----------------------
-  // States
-  // -----------------------
+  // core state
   const [files, setFiles] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [presetKey, setPresetKey] = useState("web");
   const [isOptimizing, setIsOptimizing] = useState(false);
 
-  // advanced (auto-detected + override)
+  // advanced
   const [poolSize, setPoolSize] = useState(2);
   const [forceServer, setForceServer] = useState(false);
-  const [serverThresholdMB, setServerThresholdMB] = useState(2); // MB
+  const [serverThresholdMB, setServerThresholdMB] = useState(2);
   const [autoOptimizeOnUpload, setAutoOptimizeOnUpload] = useState(false);
 
-  // advanced modal visibility
+  // advanced modal
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // resize modal
@@ -88,11 +86,17 @@ export default function ImageOptimizer() {
   const addToast = (msg, type = "success", ttl = 3500) => {
     const id = ++toastId.current;
     setToasts((t) => [...t, { id, message: msg, type }]);
-    if (ttl) setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ttl);
+    if (ttl) {
+      setTimeout(
+        () => setToasts((t) => t.filter((x) => x.id !== id)),
+        ttl
+      );
+    }
   };
-  const dismissToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
+  const dismissToast = (id) =>
+    setToasts((t) => t.filter((x) => x.id !== id));
 
-  // worker pool instance
+  // worker pool
   const poolRef = useRef(null);
   useEffect(() => {
     poolRef.current = createWorkerPool({ size: poolSize });
@@ -104,9 +108,11 @@ export default function ImageOptimizer() {
     };
   }, [poolSize]);
 
-  // helper to update file
+  // helper to update file by id
   const updateFile = (id, patch) =>
-    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+    setFiles((prev) =>
+      prev.map((f) => (f.id === id ? { ...f, ...patch } : f))
+    );
 
   const readable = (b) => {
     if (!b && b !== 0) return "-";
@@ -116,9 +122,7 @@ export default function ImageOptimizer() {
     return `${(b / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  // ---------------------------
-  // Helpers for stable blob URLs
-  // ---------------------------
+  // stable URLs cleanup (not used directly now but handy if you need)
   const revokeUrlsForItem = (item) => {
     try {
       if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
@@ -132,7 +136,7 @@ export default function ImageOptimizer() {
     setFiles((prev) =>
       prev.map((f) => {
         if (f.id !== id) return f;
-        // revoke prev optimizedUrl if any
+
         if (f.optimizedUrl) {
           try {
             URL.revokeObjectURL(f.optimizedUrl);
@@ -140,7 +144,7 @@ export default function ImageOptimizer() {
         }
 
         if (!blob) {
-          // skipped or failed - keep original size shown, mark skipped
+          // skipped or failed
           return {
             ...f,
             optimizedBlob: null,
@@ -150,6 +154,7 @@ export default function ImageOptimizer() {
             progress: 0,
           };
         }
+
         const optimizedUrl = URL.createObjectURL(blob);
         return {
           ...f,
@@ -182,45 +187,50 @@ export default function ImageOptimizer() {
   };
 
   useEffect(() => {
-    // compute smart defaults and load persisted advanced settings
-    const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2;
-    const suggested = Math.max(1, Math.min(4, Math.floor(cores / 2) || 1));
+    const cores =
+      typeof navigator !== "undefined"
+        ? navigator.hardwareConcurrency || 2
+        : 2;
+    const suggested = Math.max(
+      1,
+      Math.min(4, Math.floor(cores / 2) || 1)
+    );
 
-    // load persisted
     const adv = loadAdvanced();
     if (adv) {
       setPoolSize(adv.poolSize ?? suggested);
       setForceServer(Boolean(adv.forceServer));
       setServerThresholdMB(adv.serverThresholdMB ?? 2);
       setAutoOptimizeOnUpload(Boolean(adv.autoOptimizeOnUpload));
+      if (typeof adv.dontAskResize === "boolean") {
+        setDontAskResize(Boolean(adv.dontAskResize));
+      }
     } else {
-      // defaults
       setPoolSize(suggested);
       setForceServer(false);
       setServerThresholdMB(2);
       setAutoOptimizeOnUpload(false);
     }
-
-    // load dontAskResize if present (backwards compat)
-    if (adv && typeof adv.dontAskResize === "boolean") {
-      setDontAskResize(Boolean(adv.dontAskResize));
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // -----------------------
-  // Read image meta (width/height)
+  // Read image meta
   // -----------------------
   async function readImageMeta(file) {
     try {
       const bitmap = await createImageBitmap(file);
       return { width: bitmap.width, height: bitmap.height, size: file.size };
-    } catch (err) {
+    } catch {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          resolve({ width: img.width, height: img.height, size: file.size });
+          resolve({
+            width: img.width,
+            height: img.height,
+            size: file.size,
+          });
           URL.revokeObjectURL(url);
         };
         img.onerror = () => {
@@ -233,11 +243,12 @@ export default function ImageOptimizer() {
   }
 
   // -----------------------
-  // File input and upload
+  // File input / upload
   // -----------------------
-  // handleFiles is async because we inspect dimensions
   const handleFiles = async (list) => {
     const arr = [];
+    const toAutoOptimizeIds = [];
+
     for (let f of list) {
       if (!f || !f.type) continue;
       const mime = f.type === "image/jpg" ? "image/jpeg" : f.type;
@@ -246,7 +257,6 @@ export default function ImageOptimizer() {
       const pUrl = URL.createObjectURL(f);
       const id = crypto.randomUUID();
 
-      // default file object
       const fileObj = {
         id,
         file: f,
@@ -263,36 +273,33 @@ export default function ImageOptimizer() {
         usingServer: false,
       };
 
-      // read dimensions
       const meta = await readImageMeta(f);
 
-      // If width > 2000 and user hasn't chosen "don't ask", open modal flow
       if (meta.width > 2000 && !dontAskResize) {
-        // add file to list but mark as awaiting resize decision
         fileObj.status = "awaiting_resize";
         fileObj.meta = meta;
-        arr.push(fileObj);
 
-        // set modal state for this file (we handle only first large file at a time)
+        arr.push(fileObj);
         setFiles((prev) => [...prev, fileObj]);
+
         setCurrentFileForResize({ id, fileObj });
-        setImageMeta({ width: meta.width, height: meta.height, size: meta.size });
+        setImageMeta({
+          width: meta.width,
+          height: meta.height,
+          size: meta.size,
+        });
         setPreviewForResize(pUrl || EXAMPLE_PREVIEW);
         setSelectedWidth(2000);
         setResizeModalOpen(true);
-
-        // if user uploaded many, we continue loop adding others; modal will show for the first large one found
         continue;
       }
 
-      // normal push (no modal)
       arr.push(fileObj);
+      toAutoOptimizeIds.push(id);
     }
 
     if (arr.length > 0) {
-      // merge into files (those that weren't already pushed by modal branch)
       setFiles((prev) => {
-        // avoid duplicating entries already pushed (modal branch did push)
         const existing = new Set(prev.map((p) => p.id));
         const toAdd = arr.filter((a) => !existing.has(a.id));
         return [...prev, ...toAdd];
@@ -300,14 +307,12 @@ export default function ImageOptimizer() {
       setCurrentIndex((i) => Math.max(0, i ?? 0));
     }
 
-    // auto-optimize newly added files if enabled (skip awaiting_resize)
-    if (autoOptimizeOnUpload) {
-      // small delay to allow state to settle
+    if (autoOptimizeOnUpload && toAutoOptimizeIds.length > 0) {
       setTimeout(() => {
-        files.forEach((f) => {
-          if (f.status === "pending") reoptimize(f.id).catch(() => {});
+        toAutoOptimizeIds.forEach((id) => {
+          reoptimize(id).catch(() => {});
         });
-      }, 100);
+      }, 150);
     }
   };
 
@@ -324,70 +329,137 @@ export default function ImageOptimizer() {
     form.append("file", file);
     form.append("output", outFormat);
     form.append("preset", JSON.stringify(preset));
+
     const res = await fetch("/api/optimize-sharp", {
       method: "POST",
       body: form,
     });
+
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
-      throw new Error(`Server optimization failed${txt ? `: ${txt}` : ""}`);
+      throw new Error(
+        `Server optimization failed${txt ? `: ${txt}` : ""}`
+      );
     }
     const blob = await res.blob();
     return blob;
   };
 
-  const compressMainThread = async (fileLike, outMime, quality, maxDim = null) => {
-    // If maxDim is null -> keep original size
+  const compressMainThread = async (
+    fileLike,
+    outMime,
+    quality,
+    maxDim = null
+  ) => {
     const bitmap = await createImageBitmap(fileLike);
     const w = bitmap.width;
     const h = bitmap.height;
+
     let targetW = w;
     let targetH = h;
+
     if (maxDim && Math.max(w, h) > maxDim) {
       const scale = maxDim / Math.max(w, h);
-      targetW = Math.round(w * scale);
-      targetH = Math.round(h * scale);
+      targetW = Math.max(1, Math.round(w * scale));
+      targetH = Math.max(1, Math.round(h * scale));
     }
+
+    if (!targetW || !targetH) {
+      targetW = Math.max(1, w || 1);
+      targetH = Math.max(1, h || 1);
+    }
+
     const cnv = document.createElement("canvas");
     cnv.width = targetW;
     cnv.height = targetH;
     const ctx = cnv.getContext("2d");
     ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
     return await new Promise((res) =>
-      cnv.toBlob((b) => res(b), outMime || fileLike.type, quality)
+      cnv.toBlob(
+        (b) => res(b),
+        outMime || fileLike.type,
+        quality
+      )
     );
   };
 
-  // core: submit one job to pool or server; returns optimized Blob
   const submitOptimize = async (item, { quality, maxDim = null }) => {
-    const outMime = item.output === "same" ? item.file.type : `image/${item.output}`;
+    const outMime =
+      item.output === "same" ? item.file.type : `image/${item.output}`;
 
-    // per-file decision: use server if forced OR if Offscreen unsupported OR file > threshold
     const supportsOffscreen = typeof OffscreenCanvas !== "undefined";
-    const bigFile = item.size && item.size > serverThresholdMB * 1024 * 1024;
+    const bigFile =
+      item.size && item.size > serverThresholdMB * 1024 * 1024;
     const wantServer = forceServer || !supportsOffscreen || bigFile;
 
+    // server path
     if (wantServer) {
-      updateFile(item.id, { progress: 20, status: "optimizing", usingServer: true });
+      updateFile(item.id, {
+        progress: 20,
+        status: "optimizing",
+        usingServer: true,
+      });
       const blob = await optimizeServer(
         item.file,
-        item.output === "same" ? item.file.name.split(".").pop() : item.output,
-        { quality, maxDim, format: item.output === "same" ? undefined : item.output }
+        item.output === "same"
+          ? item.file.name.split(".").pop()
+          : item.output,
+        {
+          quality,
+          maxDim,
+          format: item.output === "same" ? undefined : item.output,
+        }
       );
-      updateFile(item.id, { progress: 100, status: "done", usingServer: true });
+      updateFile(item.id, {
+        progress: 100,
+        status: "done",
+        usingServer: true,
+      });
       return blob;
     }
 
-    // else pool path
+    // no worker → main thread
     if (!poolRef.current) {
-      updateFile(item.id, { progress: 5, status: "optimizing", usingServer: false });
-      const blob = await compressMainThread(item.file, outMime, quality, maxDim);
-      updateFile(item.id, { progress: 100, status: "done", usingServer: false });
+      updateFile(item.id, {
+        progress: 5,
+        status: "optimizing",
+        usingServer: false,
+      });
+      const blob = await compressMainThread(
+        item.file,
+        outMime,
+        quality,
+        maxDim
+      );
+      updateFile(item.id, {
+        progress: 100,
+        status: "done",
+        usingServer: false,
+      });
       return blob;
     }
 
+    // worker path with safe fallback
     const ab = await item.file.arrayBuffer();
+
     return new Promise((resolve, reject) => {
+      const fallbackToMain = () => {
+        console.warn(
+          "[ImageOptimizer] Worker failed, falling back to main thread"
+        );
+        compressMainThread(item.file, outMime, quality, maxDim)
+          .then((blob) => {
+            updateFile(item.id, {
+              progress: 100,
+              status: "done",
+              usingServer: false,
+            });
+            resolve(blob);
+          })
+          .catch(reject);
+      };
+
       poolRef.current.submit({
         id: item.id,
         ab,
@@ -397,84 +469,135 @@ export default function ImageOptimizer() {
         maxDim,
         onMessage: (msg) => {
           if (msg.ok === true && msg.arrayBuffer) {
-            const blob = new Blob([msg.arrayBuffer], { type: outMime || item.file.type });
+            const blob = new Blob([msg.arrayBuffer], {
+              type: outMime || item.file.type,
+            });
             resolve(blob);
             return;
           }
-          if (msg.ok === false && msg.reason === "NO_OFFSCREEN" && msg.arrayBuffer) {
-            const origBlob = new Blob([msg.arrayBuffer], { type: item.file.type });
+
+          if (
+            msg.ok === false &&
+            msg.reason === "NO_OFFSCREEN" &&
+            msg.arrayBuffer
+          ) {
+            console.warn(
+              "[ImageOptimizer] Worker NO_OFFSCREEN, main-thread canvas"
+            );
+            const origBlob = new Blob([msg.arrayBuffer], {
+              type: item.file.type,
+            });
             compressMainThread(origBlob, outMime, quality, maxDim)
               .then((b2) => resolve(b2))
               .catch(reject);
             return;
           }
+
           if (msg.ok === false && msg.error) {
-            reject(new Error(msg.error));
+            console.warn(
+              "[ImageOptimizer] Worker error, falling back:",
+              msg.error
+            );
+            fallbackToMain();
             return;
           }
-          reject(new Error("Unknown worker response"));
+
+          console.warn(
+            "[ImageOptimizer] Unknown worker response, falling back:",
+            msg
+          );
+          fallbackToMain();
         },
       });
     });
   };
 
-  // reoptimize single item with progress + skip-if-larger logic
-  const reoptimize = async (id, override = null) => {
-    const item = files.find((f) => f.id === id);
-    if (!item) return;
-    const preset = PRESETS[presetKey] || { quality: 0.8, maxDim: null };
-    try {
-      updateFile(id, { status: "optimizing", progress: 3 });
-      let progressTicker = 10;
-      const ticker = setInterval(() => {
-        progressTicker = Math.min(85, progressTicker + Math.random() * 12);
-        updateFile(id, { progress: Math.round(progressTicker) });
-      }, 350);
+  // -----------------------
+  // Re-optimize logic
+  // -----------------------
+ const reoptimize = async (id, override = null) => {
+  const item = files.find((f) => f.id === id);
+  if (!item) return;
 
-      const params = {
-        quality: override?.quality ?? preset.quality,
-        maxDim: override?.maxDim ?? null, // we default to no resize unless override provides maxDim
-      };
+  const preset = PRESETS[presetKey] || { quality: 0.8, maxDim: null };
 
-      const blob = await submitOptimize(item, params);
-      clearInterval(ticker);
+  try {
+    updateFile(id, { status: "optimizing", progress: 3 });
 
-      // Skip if not saving
-      if (blob.size >= item.size) {
-        setOptimizedResult(id, null);
-        addToast(`${item.name} skipped — no size improvement`, "info");
-        emitEvent("image.optimize_skipped", { id: item.id, originalSize: item.size, optimizedSize: blob.size });
-        return null;
-      }
+    let progressTicker = 10;
+    const ticker = setInterval(() => {
+      progressTicker = Math.min(85, progressTicker + Math.random() * 12);
+      updateFile(id, { progress: Math.round(progressTicker) });
+    }, 350);
 
-      setOptimizedResult(id, blob);
-      addToast(`${item.name} optimized ✓`);
-      emitEvent("image.optimized", { id: item.id, originalSize: item.size, optimizedSize: blob.size });
-      return blob;
-    } catch (err) {
-      updateFile(id, { status: "pending", progress: 0 });
-      addToast(`Failed to optimize ${item.name}`, "error");
-      emitEvent("image.optimize_failed", { id: item.id, error: err?.message || String(err) });
-      throw err;
+    const params = {
+      quality: override?.quality ?? preset.quality,
+      maxDim: override?.maxDim ?? null,
+    };
+
+    const blob = await submitOptimize(item, params);
+    clearInterval(ticker);
+
+    // ✅ Skip ONLY if optimized is strictly bigger
+    if (blob.size > item.size) {
+      updateFile(id, {
+        status: "skipped",
+        progress: 0,
+        optimizedBlob: null,
+        optimizedUrl: null,
+        optimizedSize: null
+      });
+
+      addToast(
+        `${item.name} skipped — optimized file was bigger`,
+        "info"
+      );
+
+      return null;
     }
-  };
 
-  // reoptimize variant used for resize modal choice
+    // ✅ Otherwise save it as optimized
+    setOptimizedResult(id, blob);
+
+    addToast(`${item.name} optimized ✓`);
+    emitEvent("image.optimized", {
+      id: item.id,
+      originalSize: item.size,
+      optimizedSize: blob.size,
+    });
+
+    return blob;
+  } catch (err) {
+    updateFile(id, { status: "pending", progress: 0 });
+
+    addToast(`Failed to optimize ${item.name}`, "error");
+
+    emitEvent("image.optimize_failed", {
+      id: item.id,
+      error: err?.message || String(err),
+    });
+
+    throw err;
+  }
+};
+
+
   const reoptimizeWithOverride = async (id, override) => {
-    // override: { maxDim: number, quality: number (optional) }
     return reoptimize(id, override);
   };
 
-  // Optimize all with concurrency
   const optimizeAll = async () => {
     if (isOptimizing) return;
     setIsOptimizing(true);
-    let successCount = 0, failCount = 0;
+    let successCount = 0;
+    let failCount = 0;
+
     try {
       for (const f of [...files]) {
         const current = files.find((x) => x.id === f.id);
         if (!current) continue;
-        if (current.status === "done" || current.status === "skipped") continue;
+        if (current.status === "done" || current.status === "skipped")
+          continue;
         try {
           await reoptimize(current.id);
           successCount++;
@@ -482,50 +605,84 @@ export default function ImageOptimizer() {
           failCount++;
         }
       }
-      addToast(`Optimize finished: ${successCount} success, ${failCount} failed`);
-      emitEvent("batch.optimized", { count: successCount, failed: failCount });
+      addToast(
+        `Optimize finished: ${successCount} success, ${failCount} failed`
+      );
+      emitEvent("batch.optimized", {
+        count: successCount,
+        failed: failCount,
+      });
     } finally {
       setIsOptimizing(false);
     }
   };
 
-  // download single - use optimizedUrl if available
+  // -----------------------
+  // Download logic
+  // -----------------------
   const downloadSingle = (id) => {
     const item = files.find((f) => f.id === id);
-    if (!item || (!item.optimizedBlob && !item.optimizedUrl)) {
-      addToast("No optimized file", "error");
+    if (!item) {
+      addToast("File not found", "error");
       return;
     }
-    const base = item.name.replace(/\.[^/.]+$/, "");
-    const ext = item.output === "same" ? item.file.name.split(".").pop() : item.output;
-    const url = item.optimizedUrl || URL.createObjectURL(item.optimizedBlob);
+
+    // Prefer optimized blob, otherwise original
+    const sourceBlob = item.optimizedBlob || item.file;
+    if (!sourceBlob) {
+      addToast("No file to download", "error");
+      return;
+    }
+
+    const ext =
+      item.output === "same"
+        ? item.file.name.split(".").pop()
+        : item.output;
+
+    const url =
+      item.optimizedUrl || URL.createObjectURL(sourceBlob);
+
     const a = document.createElement("a");
     a.href = url;
-    // preserve original filename (no _optimized suffix)
-    a.download = item.name;
+    a.download = item.name; // keep original filename
     a.click();
+
     if (!item.optimizedUrl) {
-      try { URL.revokeObjectURL(url); } catch {}
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
     }
+
     addToast(`Downloaded ${item.name}`);
-    emitEvent("image.downloaded", { id: item.id, bytes: item.optimizedSize });
+    emitEvent("image.downloaded", {
+      id: item.id,
+      bytes: item.optimizedSize || item.size,
+    });
   };
 
-  // download all zip
   const downloadAllZip = async () => {
     const zip = new JSZip();
     let any = false;
+
     for (const item of files) {
-      if (!item.optimizedBlob) continue;
+      const blob = item.optimizedBlob || item.file;
+      if (!blob) continue;
       any = true;
+
       const base = item.name.replace(/\.[^/.]+$/, "");
-      const ext = item.output === "same" ? item.file.name.split(".").pop() : item.output;
-      zip.file(`${base}.${ext}`, item.optimizedBlob);
+      const ext =
+        item.output === "same"
+          ? item.file.name.split(".").pop()
+          : item.output;
+
+      zip.file(`${base}.${ext}`, blob);
     }
+
     if (!any) {
-      addToast("No optimized files", "error");
+      addToast("No files to download", "error");
       return;
     }
+
     const blob = await zip.generateAsync({ type: "blob" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -533,21 +690,31 @@ export default function ImageOptimizer() {
     a.download = "colormind-optimized.zip";
     a.click();
     URL.revokeObjectURL(url);
+
     addToast("ZIP downloaded ✓");
-    emitEvent("batch.downloaded", { count: files.filter((f) => f.optimizedBlob).length, bytes: blob.size });
+    emitEvent("batch.downloaded", {
+      count: files.length,
+      bytes: blob.size,
+    });
   };
 
   const removeFile = (id) => {
     setFiles((prev) => {
       const next = prev.filter((f) => {
         if (f.id === id) {
-          try { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); } catch {}
-          try { if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl); } catch {}
+          try {
+            if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+          } catch {}
+          try {
+            if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl);
+          } catch {}
           return false;
         }
         return true;
       });
-      if (currentIndex >= next.length) setCurrentIndex(Math.max(0, next.length - 1));
+      if (currentIndex >= next.length) {
+        setCurrentIndex(Math.max(0, next.length - 1));
+      }
       return next;
     });
   };
@@ -560,60 +727,61 @@ export default function ImageOptimizer() {
     addToast("Preset saved");
   };
 
-  // compute totals
+  // totals
   const totalOriginal = files.reduce((s, f) => s + (f.size || 0), 0);
-  const totalOptimized = files.reduce((s, f) => s + (f.optimizedSize || f.size || 0), 0);
+  const totalOptimized = files.reduce(
+    (s, f) => s + (f.optimizedSize || f.size || 0),
+    0
+  );
 
+  // snap compare to center on slide change
   useEffect(() => {
-    // snap compare to middle on slide change
     const f = files[currentIndex];
     if (f) updateFile(f.id, { compare: 50 });
   }, [currentIndex]);
 
-  // cleanup previews on unmount
+  // cleanup URLs on unmount
   useEffect(() => {
     return () => {
       files.forEach((f) => {
-        try { if (f.previewUrl) URL.revokeObjectURL(f.previewUrl); } catch {}
-        try { if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl); } catch {}
+        try {
+          if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+        } catch {}
+        try {
+          if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl);
+        } catch {}
       });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // -----------------------
-  // Advanced modal handlers
-  // -----------------------
-  const openAdvanced = () => {
-    setAdvancedOpen(true);
-  };
-  const closeAdvanced = () => {
-    setAdvancedOpen(false);
-  };
+  // advanced modal handlers
+  const openAdvanced = () => setAdvancedOpen(true);
+  const closeAdvanced = () => setAdvancedOpen(false);
   const saveAdvancedSettings = () => {
-    const cfg = { poolSize, forceServer, serverThresholdMB, autoOptimizeOnUpload, dontAskResize };
+    const cfg = {
+      poolSize,
+      forceServer,
+      serverThresholdMB,
+      autoOptimizeOnUpload,
+      dontAskResize,
+    };
     saveAdvanced(cfg);
-    saveAdvanced(cfg); // persist
     addToast("Advanced settings saved", "success");
     setAdvancedOpen(false);
   };
 
-  // -----------------------
-  // Resize modal handlers
-  // -----------------------
+  // resize modal handlers
   const handleResizeChoice = async (action) => {
-    // action: 'keep' | 'resize' | 'skip'
     setResizeModalOpen(false);
     if (!currentFileForResize) return;
 
-    // persist dontAskResize into advanced config
     const adv = loadAdvanced() || {};
     if (dontAskResize) {
       adv.dontAskResize = true;
       saveAdvanced(adv);
     }
 
-    // find the file object in state
     const target = files.find((f) => f.id === currentFileForResize.id);
     if (!target) {
       addToast("File not found", "error");
@@ -621,66 +789,100 @@ export default function ImageOptimizer() {
     }
 
     if (action === "skip") {
-      // user cancelled, leave file pending
       updateFile(target.id, { status: "pending" });
       setCurrentFileForResize(null);
       return;
     }
 
     if (action === "keep") {
-      // optimize without resizing
       reoptimize(target.id).catch(() => {});
       setCurrentFileForResize(null);
       return;
     }
 
     if (action === "resize") {
-      // call reoptimize with override maxDim = selectedWidth
-      reoptimizeWithOverride(target.id, { maxDim: selectedWidth, quality: PRESETS[presetKey]?.quality }).then(() => {
-        // optionally auto-download after resize if you want:
-        // downloadSingle(target.id);
+      const safeWidth = Math.max(200, selectedWidth || 2000);
+
+      reoptimizeWithOverride(target.id, {
+        maxDim: safeWidth,
+        quality: PRESETS[presetKey]?.quality,
       }).catch(() => {});
+
       setCurrentFileForResize(null);
+
       if (applyToAllLarge) {
-        // find other large files and process them with same choice
-        const others = files.filter((f) => f.meta && f.meta.width > selectedWidth);
+        const others = files.filter(
+          (f) => f.meta && f.meta.width > safeWidth
+        );
         others.forEach((o) => {
-          reoptimizeWithOverride(o.id, { maxDim: selectedWidth, quality: PRESETS[presetKey]?.quality }).catch(() => {});
+          reoptimizeWithOverride(o.id, {
+            maxDim: safeWidth,
+            quality: PRESETS[presetKey]?.quality,
+          }).catch(() => {});
         });
       }
       return;
     }
   };
 
+  // -----------------------
+  // JSX
+  // -----------------------
   return (
-    <div className=" text-white px-4 py-8">
+    <div className="text-white px-4 py-8">
       <Toasts toasts={toasts} dismiss={dismissToast} />
 
-    
-
       {/* Upload */}
-      <div onDrop={onDrop} onDragOver={(e) => e.preventDefault()} className="max-w-4xl mx-auto border-2 border-dashed border-purple-500 rounded-xl p-8 text-center cursor-pointer bg-white/3">
-        <input id="file-input" type="file" accept="image/png, image/jpeg, image/jpg, image/webp" multiple className="hidden" onChange={(e) => handleFiles(e.target.files)} />
+      <div
+        onDrop={onDrop}
+        onDragOver={(e) => e.preventDefault()}
+        className="max-w-4xl mx-auto border-2 border-dashed border-purple-500 rounded-xl p-8 text-center cursor-pointer bg-white/3"
+      >
+        <input
+          id="file-input"
+          type="file"
+          accept="image/png, image/jpeg, image/jpg, image/webp"
+          multiple
+          className="hidden"
+          onChange={(e) => handleFiles(e.target.files)}
+        />
         <label htmlFor="file-input" className="block">
           <div className="text-5xl mb-2">🖼️</div>
-          <p className="text-xl font-semibold text-yellow-200">Drop images here</p>
-          <p className="text-sm text-purple-300">PNG • JPG • WEBP supported — max 20 images</p>
+          <p className="text-xl font-semibold text-yellow-200">
+            Drop images here
+          </p>
+          <p className="text-sm text-purple-300">
+            PNG • JPG • WEBP supported — max 20 images
+          </p>
         </label>
       </div>
 
-      {/* presets + simple advanced button */}
+      {/* presets + advanced */}
       <div className="max-w-4xl mx-auto mt-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="text-sm text-purple-300">Preset:</div>
           {Object.keys(PRESETS).map((k) => (
-            <button key={k} onClick={() => setPresetKey(k)} className={`px-3 py-1 rounded-md ${presetKey === k ? "bg-yellow-400 text-black shadow-lg" : "bg-zinc-800 text-white"}`}>
+            <button
+              key={k}
+              onClick={() => setPresetKey(k)}
+              className={`px-3 py-1 rounded-md ${
+                presetKey === k
+                  ? "bg-yellow-400 text-black shadow-lg"
+                  : "bg-zinc-800 text-white"
+              }`}
+            >
               {PRESETS[k].label ?? k}
             </button>
           ))}
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={openAdvanced} className="text-sm text-purple-200 underline">Advanced</button>
+          <button
+            onClick={openAdvanced}
+            className="text-sm text-purple-200 underline"
+          >
+            Advanced
+          </button>
         </div>
       </div>
 
@@ -688,62 +890,181 @@ export default function ImageOptimizer() {
       {files.length > 0 && (
         <div className="max-w-4xl mx-auto mt-4 flex flex-col md:flex-row items-center gap-3">
           <div className="flex gap-2">
-            <button onClick={() => document.getElementById("file-input").click()} className="px-4 py-2 bg-zinc-800 rounded shadow-sm">Upload more</button>
-            <button onClick={() => optimizeAll()} disabled={isOptimizing} className="px-4 py-2 bg-yellow-500 text-black rounded font-bold shadow-md">{isOptimizing ? "Working…" : `Optimize All`}</button>
-            <button onClick={() => downloadAllZip()} className="px-4 py-2 bg-green-600 rounded shadow-sm">Download ZIP</button>
+            <button
+              onClick={() =>
+                document.getElementById("file-input").click()
+              }
+              className="px-4 py-2 bg-zinc-800 rounded shadow-sm"
+            >
+              Upload more
+            </button>
+            <button
+              onClick={() => optimizeAll()}
+              disabled={isOptimizing}
+              className="px-4 py-2 bg-yellow-500 text-black rounded font-bold shadow-md"
+            >
+              {isOptimizing ? "Working…" : "Optimize All"}
+            </button>
+            <button
+              onClick={() => downloadAllZip()}
+              className="px-4 py-2 bg-green-600 rounded shadow-sm"
+            >
+              Download ZIP
+            </button>
           </div>
-          <div className="ml-auto text-sm text-purple-300">{files.filter((f) => f.status === "done").length} optimized • {readable(totalOriginal)} → {readable(totalOptimized)}</div>
+          <div className="ml-auto text-sm text-purple-300">
+            {files.filter((f) => f.status === "done").length} optimized •{" "}
+            {readable(totalOriginal)} → {readable(totalOptimized)}
+          </div>
         </div>
       )}
 
-      {/* carousel and compare */}
+      {/* main viewer */}
       {files.length > 0 && (
         <div className="max-w-4xl mx-auto mt-6">
           <div className="flex items-center justify-between">
-            <button onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))} className="px-3 py-1 bg-zinc-900 rounded">◀</button>
-            <div className="text-sm text-purple-200">Image {currentIndex + 1} of {files.length}</div>
-            <button onClick={() => setCurrentIndex((i) => Math.min(files.length - 1, i + 1))} className="px-3 py-1 bg-zinc-900 rounded">▶</button>
+            <button
+              onClick={() =>
+                setCurrentIndex((i) => Math.max(0, i - 1))
+              }
+              className="px-3 py-1 bg-zinc-900 rounded"
+            >
+              ◀
+            </button>
+            <div className="text-sm text-purple-200">
+              Image {currentIndex + 1} of {files.length}
+            </div>
+            <button
+              onClick={() =>
+                setCurrentIndex((i) =>
+                  Math.min(files.length - 1, i + 1)
+                )
+              }
+              className="px-3 py-1 bg-zinc-900 rounded"
+            >
+              ▶
+            </button>
           </div>
 
           <div className="mt-3">
             {files[currentIndex] && (
               <div className="bg-zinc-900 border border-purple-700/20 rounded p-4 shadow-sm">
                 <div className="text-center mb-2">
-                  <div className="font-semibold truncate">{files[currentIndex].name}</div>
+                  <div className="font-semibold truncate">
+                    {files[currentIndex].name}
+                  </div>
                   <div className="text-xs text-purple-300">
-                    Original: {readable(files[currentIndex].size)} {files[currentIndex].optimizedSize && files[currentIndex].status === "done" && `→ ${readable(files[currentIndex].optimizedSize)}`}
+                    Original: {readable(files[currentIndex].size)}{" "}
+                    {files[currentIndex].optimizedSize &&
+                      files[currentIndex].status === "done" &&
+                      `→ ${readable(
+                        files[currentIndex].optimizedSize
+                      )}`}
                   </div>
                 </div>
 
                 <div className="relative w-full rounded-xl overflow-hidden shadow-lg">
                   <ReactCompareSlider
-                    itemOne={<ReactCompareSliderImage src={files[currentIndex].previewUrl} alt="Before" className="transition-opacity duration-700" />}
-                    itemTwo={<ReactCompareSliderImage src={files[currentIndex].optimizedUrl || files[currentIndex].previewUrl} alt="After" className="transition-opacity duration-700" />}
+                    itemOne={
+                      <ReactCompareSliderImage
+                        src={files[currentIndex].previewUrl}
+                        alt="Before"
+                        className="transition-opacity duration-700"
+                      />
+                    }
+                    itemTwo={
+                      <ReactCompareSliderImage
+                        src={
+                          files[currentIndex].optimizedUrl ||
+                          files[currentIndex].previewUrl
+                        }
+                        alt="After"
+                        className="transition-opacity duration-700"
+                      />
+                    }
                     position={files[currentIndex].compare || 50}
-                    onPositionChange={(pos) => updateFile(files[currentIndex].id, { compare: pos })}
-                    style={{ height: "420px", width: "100%", borderRadius: "12px" }}
+                    onPositionChange={(pos) =>
+                      updateFile(files[currentIndex].id, {
+                        compare: pos,
+                      })
+                    }
+                    style={{
+                      height: "420px",
+                      width: "100%",
+                      borderRadius: "12px",
+                    }}
                   />
 
-                  <div className="absolute top-3 left-3 bg-black/50 backdrop-blur px-3 py-1 text-xs font-bold rounded text-white">BEFORE</div>
-                  <div className="absolute top-3 right-3 bg-black/50 backdrop-blur px-3 py-1 text-xs font-bold rounded text-white">AFTER</div>
+                  <div className="absolute top-3 left-3 bg-black/50 backdrop-blur px-3 py-1 text-xs font-bold rounded text-white">
+                    BEFORE
+                  </div>
+                  <div className="absolute top-3 right-3 bg-black/50 backdrop-blur px-3 py-1 text-xs font-bold rounded text-white">
+                    AFTER
+                  </div>
                 </div>
 
                 <div className="mt-3">
                   <div className="h-2 bg-white/10 rounded overflow-hidden">
-                    <div className="h-full bg-yellow-400 transition-all" style={{ width: `${files[currentIndex].progress || 0}%` }} />
+                    <div
+                      className="h-full bg-yellow-400 transition-all"
+                      style={{
+                        width: `${
+                          files[currentIndex].progress || 0
+                        }%`,
+                      }}
+                    />
                   </div>
                 </div>
 
                 <div className="mt-3 flex items-center justify-center gap-3">
-                  <button onClick={() => reoptimize(files[currentIndex].id)} className="px-3 py-2 bg-purple-700 rounded shadow" disabled={files[currentIndex].status === "optimizing"}>{files[currentIndex].status === "optimizing" ? "Optimizing…" : "Re-optimize"}</button>
-                  <select value={files[currentIndex].output} onChange={(e) => updateFile(files[currentIndex].id, { output: e.target.value })} className="bg-transparent border border-purple-600 px-2 py-1 rounded">
+                  <button
+                    onClick={() =>
+                      reoptimize(files[currentIndex].id).catch(
+                        () => {}
+                      )
+                    }
+                    className="px-3 py-2 bg-purple-700 rounded shadow"
+                    disabled={
+                      files[currentIndex].status === "optimizing"
+                    }
+                  >
+                    {files[currentIndex].status === "optimizing"
+                      ? "Optimizing…"
+                      : "Re-optimize"}
+                  </button>
+                  <select
+                    value={files[currentIndex].output}
+                    onChange={(e) =>
+                      updateFile(files[currentIndex].id, {
+                        output: e.target.value,
+                      })
+                    }
+                    className="bg-transparent border border-purple-600 px-2 py-1 rounded"
+                  >
                     <option value="same">Same</option>
                     <option value="png">PNG</option>
                     <option value="jpg">JPG</option>
                     <option value="webp">WebP</option>
                   </select>
-                  <button onClick={() => downloadSingle(files[currentIndex].id)} className="px-3 py-2 bg-green-600 rounded shadow" disabled={!files[currentIndex].optimizedBlob}>⬇ Download</button>
-                  <button onClick={() => removeFile(files[currentIndex].id)} className="px-3 py-2 bg-red-600 rounded shadow">Delete</button>
+                  <button
+                    onClick={() =>
+                      downloadSingle(files[currentIndex].id)
+                    }
+                    className="px-3 py-2 bg-green-600 rounded shadow"
+                    disabled={
+                      files[currentIndex].status === "optimizing"
+                    }
+                  >
+                    ⬇ Download
+                  </button>
+                  <button
+                    onClick={() =>
+                      removeFile(files[currentIndex].id)
+                    }
+                    className="px-3 py-2 bg-red-600 rounded shadow"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             )}
@@ -752,61 +1073,126 @@ export default function ImageOptimizer() {
           {/* thumbnails */}
           <div className="mt-4 flex gap-2 overflow-x-auto">
             {files.map((f, i) => (
-              <button key={f.id} onClick={() => setCurrentIndex(i)} className={`w-20 h-20 rounded overflow-hidden border ${i === currentIndex ? "border-yellow-400 ring-2 ring-yellow-300" : "border-purple-600/30"}`}>
-               
-                <Image 
-                    src={f.previewUrl} 
-                    alt={f.name} 
-                    className="w-full h-full object-cover"
+              <button
+                key={f.id}
+                onClick={() => setCurrentIndex(i)}
+                className={`w-20 h-20 rounded overflow-hidden border ${
+                  i === currentIndex
+                    ? "border-yellow-400 ring-2 ring-yellow-300"
+                    : "border-purple-600/30"
+                }`}
+              >
+                <img
+                  src={f.previewUrl}
+                  alt={f.name}
+                  className="w-full h-full object-cover"
                 />
               </button>
             ))}
           </div>
 
-          {/* file list (compact) */}
+          {/* file list */}
           <div className="mt-6 space-y-3">
             {files.map((item) => (
-              <div key={item.id} className="flex items-center gap-3 p-3 rounded bg-white/3 border border-purple-600/20">
-                <Image 
-                    src={item.previewUrl} 
-                    className="w-12 h-12 rounded object-cover" 
-                    alt={item.name}
+              <div
+                key={item.id}
+                className="flex items-center gap-3 p-3 rounded bg-white/3 border border-purple-600/20"
+              >
+                <img
+                  src={item.previewUrl}
+                  className="w-12 h-12 rounded object-cover"
+                  alt={item.name}
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <div className="truncate font-semibold">{item.name}</div>
+                    <div className="truncate font-semibold">
+                      {item.name}
+                    </div>
                     <div className="text-right">
                       {item.status === "done" ? (
                         <>
-                          <div className="text-green-400 font-black">{Math.round((1 - (item.optimizedSize || item.size) / item.size) * 100)}%</div>
-                          <div className="text-xs text-purple-300">{readable(item.optimizedSize || item.size)}</div>
+                          <div className="text-green-400 font-black">
+                            {Math.max(
+  0,
+  Math.round(
+    (1 - (item.optimizedSize || item.size) / item.size) * 100
+  )
+)}%
+                          </div>
+                          <div className="text-xs text-purple-300">
+                            {readable(
+                              item.optimizedSize || item.size
+                            )}
+                          </div>
                         </>
                       ) : item.status === "optimizing" ? (
-                        <div className="text-yellow-300">Optimizing…</div>
+                        <div className="text-yellow-300">
+                          Optimizing…
+                        </div>
                       ) : item.status === "skipped" ? (
                         <>
-                          <div className="text-gray-400 font-black">0%</div>
-                          <div className="text-xs text-purple-300">{readable(item.size)}</div>
+                          <div className="text-gray-400 font-black">
+                            0%
+                          </div>
+                          <div className="text-xs text-purple-300">
+                            {readable(item.size)}
+                          </div>
                         </>
                       ) : item.status === "awaiting_resize" ? (
-                        <div className="text-sm text-amber-300">Awaiting resize decision</div>
+                        <div className="text-sm text-amber-300">
+                          Awaiting resize decision
+                        </div>
                       ) : (
-                        <div className="text-sm text-purple-300">{readable(item.size)}</div>
+                        <div className="text-sm text-purple-300">
+                          {readable(item.size)}
+                        </div>
                       )}
                     </div>
                   </div>
 
                   <div className="mt-2 flex items-center gap-2">
-                    <select value={item.output} onChange={(e) => updateFile(item.id, { output: e.target.value })} className="bg-transparent border border-purple-600/40 px-2 py-1 rounded text-sm" disabled={item.status === "optimizing"}>
+                    <select
+                      value={item.output}
+                      onChange={(e) =>
+                        updateFile(item.id, {
+                          output: e.target.value,
+                        })
+                      }
+                      className="bg-transparent border border-purple-600/40 px-2 py-1 rounded text-sm"
+                      disabled={item.status === "optimizing"}
+                    >
                       <option value="same">Same</option>
                       <option value="png">PNG</option>
                       <option value="jpg">JPG</option>
                       <option value="webp">WebP</option>
                     </select>
-                    <button onClick={() => reoptimize(item.id)} className="px-3 py-1 bg-zinc-800 rounded" disabled={item.status === "optimizing"}>Re-opt</button>
-                    <button onClick={() => downloadSingle(item.id)} className="px-3 py-1 bg-green-600 rounded" disabled={!item.optimizedBlob}>Download</button>
-                    <button onClick={() => removeFile(item.id)} className="px-3 py-1 bg-red-600 rounded">Remove</button>
-                    {item.usingServer && <span className="ml-2 px-2 py-0.5 text-xs bg-zinc-800 rounded text-purple-200">Server</span>}
+                    <button
+                      onClick={() =>
+                        reoptimize(item.id).catch(() => {})
+                      }
+                      className="px-3 py-1 bg-zinc-800 rounded"
+                      disabled={item.status === "optimizing"}
+                    >
+                      Re-opt
+                    </button>
+                    <button
+                      onClick={() => downloadSingle(item.id)}
+                      className="px-3 py-1 bg-green-600 rounded"
+                      disabled={item.status === "optimizing"}
+                    >
+                      Download
+                    </button>
+                    <button
+                      onClick={() => removeFile(item.id)}
+                      className="px-3 py-1 bg-red-600 rounded"
+                    >
+                      Remove
+                    </button>
+                    {item.usingServer && (
+                      <span className="ml-2 px-2 py-0.5 text-xs bg-zinc-800 rounded text-purple-200">
+                        Server
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -818,14 +1204,25 @@ export default function ImageOptimizer() {
       {/* Advanced modal */}
       {advancedOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70" onClick={closeAdvanced} />
+          <div
+            className="absolute inset-0 bg-black/70"
+            onClick={closeAdvanced}
+          />
           <div className="relative z-60 max-w-lg w-full bg-zinc-900 border border-purple-700 rounded-lg p-6 shadow-2xl">
-            <h3 className="text-lg font-bold mb-3">Advanced settings</h3>
+            <h3 className="text-lg font-bold mb-3">
+              Advanced settings
+            </h3>
 
             <div className="space-y-3 text-sm">
               <label className="flex items-center justify-between">
                 <span>Worker pool size</span>
-                <select value={poolSize} onChange={(e) => setPoolSize(Number(e.target.value))} className="bg-zinc-800 px-2 py-1 rounded">
+                <select
+                  value={poolSize}
+                  onChange={(e) =>
+                    setPoolSize(Number(e.target.value))
+                  }
+                  className="bg-zinc-800 px-2 py-1 rounded"
+                >
                   <option value={1}>1</option>
                   <option value={2}>2</option>
                   <option value={3}>3</option>
@@ -835,28 +1232,71 @@ export default function ImageOptimizer() {
 
               <label className="flex items-center justify-between">
                 <span>Force server fallback</span>
-                <input type="checkbox" checked={forceServer} onChange={(e) => setForceServer(e.target.checked)} className="accent-purple-500" />
+                <input
+                  type="checkbox"
+                  checked={forceServer}
+                  onChange={(e) =>
+                    setForceServer(e.target.checked)
+                  }
+                  className="accent-purple-500"
+                />
               </label>
 
               <label className="flex items-center justify-between">
                 <span>Server threshold (MB)</span>
-                <input type="number" value={serverThresholdMB} min={0} onChange={(e) => setServerThresholdMB(Number(e.target.value))} className="w-24 bg-zinc-800 px-2 py-1 rounded text-sm" />
+                <input
+                  type="number"
+                  value={serverThresholdMB}
+                  min={0}
+                  onChange={(e) =>
+                    setServerThresholdMB(
+                      Number(e.target.value)
+                    )
+                  }
+                  className="w-24 bg-zinc-800 px-2 py-1 rounded text-sm"
+                />
               </label>
 
               <label className="flex items-center justify-between">
                 <span>Auto-optimize on upload</span>
-                <input type="checkbox" checked={autoOptimizeOnUpload} onChange={(e) => setAutoOptimizeOnUpload(e.target.checked)} className="accent-purple-500" />
+                <input
+                  type="checkbox"
+                  checked={autoOptimizeOnUpload}
+                  onChange={(e) =>
+                    setAutoOptimizeOnUpload(
+                      e.target.checked
+                    )
+                  }
+                  className="accent-purple-500"
+                />
               </label>
 
               <label className="flex items-center justify-between">
-                <span>Don&#39;t ask about large images</span>
-                <input type="checkbox" checked={dontAskResize} onChange={(e) => setDontAskResize(e.target.checked)} className="accent-purple-500" />
+                <span>Don't ask about large images</span>
+                <input
+                  type="checkbox"
+                  checked={dontAskResize}
+                  onChange={(e) =>
+                    setDontAskResize(e.target.checked)
+                  }
+                  className="accent-purple-500"
+                />
               </label>
             </div>
 
             <div className="mt-4 flex justify-end gap-2">
-              <button onClick={closeAdvanced} className="px-3 py-1 bg-zinc-800 rounded">Cancel</button>
-              <button onClick={() => { saveAdvanced({ poolSize, forceServer, serverThresholdMB, autoOptimizeOnUpload, dontAskResize }); saveAdvancedSettings(); }} className="px-3 py-1 bg-green-600 rounded">Save</button>
+              <button
+                onClick={closeAdvanced}
+                className="px-3 py-1 bg-zinc-800 rounded"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={saveAdvancedSettings}
+                className="px-3 py-1 bg-green-600 rounded"
+              >
+                Save
+              </button>
             </div>
           </div>
         </div>
@@ -865,43 +1305,140 @@ export default function ImageOptimizer() {
       {/* Resize modal */}
       {resizeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70" onClick={() => setResizeModalOpen(false)} />
+          <div
+            className="absolute inset-0 bg-black/70"
+            onClick={() => setResizeModalOpen(false)}
+          />
           <div className="relative z-60 max-w-2xl w-full bg-zinc-900 border border-purple-700 rounded-lg p-6 shadow-2xl">
-            <h3 className="text-lg font-bold mb-2">Image is large — choose a width</h3>
-            <p className="text-sm text-purple-300 mb-4">This image is {imageMeta.width}px wide. We recommend resizing to reduce file size without visual loss.</p>
+            <h3 className="text-lg font-bold mb-2">
+              Image is large — choose a width
+            </h3>
+            <p className="text-sm text-purple-300 mb-4">
+              This image is {imageMeta.width}px wide. We recommend
+              resizing to reduce file size without visual loss.
+            </p>
 
             <div className="flex gap-4 items-center mb-4">
-              <button className={`px-3 py-1 rounded ${selectedWidth===2000 ? 'bg-yellow-400 text-black' : 'bg-zinc-800'}`} onClick={() => setSelectedWidth(2000)}>2000</button>
-              <button className={`px-3 py-1 rounded ${selectedWidth===1600 ? 'bg-yellow-400 text-black' : 'bg-zinc-800'}`} onClick={() => setSelectedWidth(1600)}>1600</button>
-              <button className={`px-3 py-1 rounded ${selectedWidth===1200 ? 'bg-yellow-400 text-black' : 'bg-zinc-800'}`} onClick={() => setSelectedWidth(1200)}>1200</button>
-              <input type="number" min="200" value={selectedWidth} onChange={(e)=>setSelectedWidth(Number(e.target.value)||2000)} className="w-28 bg-zinc-800 px-2 py-1 rounded text-sm" />
+              <button
+                className={`px-3 py-1 rounded ${
+                  selectedWidth === 2000
+                    ? "bg-yellow-400 text-black"
+                    : "bg-zinc-800"
+                }`}
+                onClick={() => setSelectedWidth(2000)}
+              >
+                2000
+              </button>
+              <button
+                className={`px-3 py-1 rounded ${
+                  selectedWidth === 1600
+                    ? "bg-yellow-400 text-black"
+                    : "bg-zinc-800"
+                }`}
+                onClick={() => setSelectedWidth(1600)}
+              >
+                1600
+              </button>
+              <button
+                className={`px-3 py-1 rounded ${
+                  selectedWidth === 1200
+                    ? "bg-yellow-400 text-black"
+                    : "bg-zinc-800"
+                }`}
+                onClick={() => setSelectedWidth(1200)}
+              >
+                1200
+              </button>
+              <input
+                type="number"
+                min="200"
+                value={selectedWidth}
+                onChange={(e) =>
+                  setSelectedWidth(
+                    Number(e.target.value) || 2000
+                  )
+                }
+                className="w-28 bg-zinc-800 px-2 py-1 rounded text-sm"
+              />
               <label className="ml-auto text-sm flex items-center gap-2">
-                <input type="checkbox" checked={dontAskResize} onChange={(e)=>setDontAskResize(e.target.checked)} className="accent-purple-500" />
-                Don&#39;t ask again
+                <input
+                  type="checkbox"
+                  checked={dontAskResize}
+                  onChange={(e) =>
+                    setDontAskResize(e.target.checked)
+                  }
+                  className="accent-purple-500"
+                />
+                Don't ask again
               </label>
             </div>
 
             <div className="flex gap-4 items-start">
               <div className="flex-1 text-center">
-                <div className="text-xs text-purple-300 mb-1">Before</div>
-                
-                <Image src={previewForResize || EXAMPLE_PREVIEW} className="max-h-40 mx-auto object-contain" alt="before" />
-                <div className="text-xs text-purple-400 mt-1">{imageMeta.width} x {imageMeta.height} — {readable(imageMeta.size)}</div>
+                <div className="text-xs text-purple-300 mb-1">
+                  Before
+                </div>
+                <img
+                  src={previewForResize || EXAMPLE_PREVIEW}
+                  className="max-h-40 mx-auto object-contain"
+                  alt="before"
+                />
+                <div className="text-xs text-purple-400 mt-1">
+                  {imageMeta.width} x {imageMeta.height} —{" "}
+                  {readable(imageMeta.size)}
+                </div>
               </div>
 
               <div className="flex-1 text-center">
-                <div className="text-xs text-purple-300 mb-1">After (estimate)</div>
-                <Image src={previewForResize || EXAMPLE_PREVIEW} style={{ maxWidth: '100%', width: Math.min(selectedWidth, 400) }} className="mx-auto object-contain opacity-95" alt="after" />
-                <div className="text-xs text-purple-400 mt-1">Target width: {selectedWidth}px</div>
+                <div className="text-xs text-purple-300 mb-1">
+                  After (estimate)
+                </div>
+                <img
+                  src={previewForResize || EXAMPLE_PREVIEW}
+                  style={{
+                    maxWidth: "100%",
+                    width: Math.min(selectedWidth, 400),
+                  }}
+                  className="mx-auto object-contain opacity-95"
+                  alt="after"
+                />
+                <div className="text-xs text-purple-400 mt-1">
+                  Target width: {selectedWidth}px
+                </div>
               </div>
             </div>
 
             <div className="mt-4 flex items-center justify-between">
-              <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={applyToAllLarge} onChange={(e)=>setApplyToAllLarge(e.target.checked)} className="accent-purple-500" /> Apply to all large images</label>
+              <label className="text-sm flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={applyToAllLarge}
+                  onChange={(e) =>
+                    setApplyToAllLarge(e.target.checked)
+                  }
+                  className="accent-purple-500"
+                />{" "}
+                Apply to all large images
+              </label>
               <div className="flex gap-3">
-                <button onClick={()=>handleResizeChoice('skip')} className="px-3 py-1 bg-zinc-800 rounded">Cancel</button>
-                <button onClick={()=>handleResizeChoice('keep')} className="px-3 py-1 bg-gray-700 rounded">Optimize without resize</button>
-                <button onClick={()=>handleResizeChoice('resize')} className="px-3 py-1 bg-green-600 rounded">Resize & Optimize</button>
+                <button
+                  onClick={() => handleResizeChoice("skip")}
+                  className="px-3 py-1 bg-zinc-800 rounded"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => handleResizeChoice("keep")}
+                  className="px-3 py-1 bg-gray-700 rounded"
+                >
+                  Optimize without resize
+                </button>
+                <button
+                  onClick={() => handleResizeChoice("resize")}
+                  className="px-3 py-1 bg-green-600 rounded"
+                >
+                  Resize & Optimize
+                </button>
               </div>
             </div>
           </div>

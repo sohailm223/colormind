@@ -1,43 +1,74 @@
-// workers/imageWorker.js (string content to be used by Blob in client)
-/* Worker expects message:
-  {
-    id,
-    arrayBuffer,
-    fileType,
-    outMime,
-    quality,
-    maxDim
-  }
-  Worker will attempt OffscreenCanvas path, otherwise returns NO_OFFSCREEN with arrayBuffer.
-*/
-self.onmessage = async function (e) {
-  const { id, arrayBuffer, fileType, outMime, quality, maxDim } = e.data;
-  try {
-    const blob = new Blob([arrayBuffer], { type: fileType });
-    const bitmap = await createImageBitmap(blob);
-    let width = bitmap.width;
-    let height = bitmap.height;
-    if (Math.max(width, height) > maxDim) {
-      const scale = maxDim / Math.max(width, height);
-      width = Math.round(width * scale);
-      height = Math.round(height * scale);
-    }
+self.onmessage = async (e) => {
+  const { id, ab, fileType, outMime, quality, maxDim } = e.data;
 
-    if (typeof OffscreenCanvas !== "undefined") {
-      const off = new OffscreenCanvas(width, height);
-      const ctx = off.getContext("2d");
-      ctx.drawImage(bitmap, 0, 0, width, height);
-      const outType = outMime || fileType;
-      const blobOptimized = await off.convertToBlob({ type: outType, quality });
-      const ab = await blobOptimized.arrayBuffer();
-      self.postMessage({ id, ok: true, arrayBuffer: ab, size: ab.byteLength }, [ab]);
+  try {
+    // If OffscreenCanvas not supported, ask main thread to handle
+    if (typeof OffscreenCanvas === "undefined") {
+      self.postMessage(
+        { ok: false, id, reason: "NO_OFFSCREEN", arrayBuffer: ab },
+        [ab]
+      );
       return;
     }
 
-    // fallback — notify main thread to process buffer on main thread
-    const ab = await blob.arrayBuffer();
-    self.postMessage({ id, ok: false, reason: "NO_OFFSCREEN", arrayBuffer: ab }, [ab]);
+    const inputBlob = new Blob([ab], { type: fileType });
+    const bitmap = await createImageBitmap(inputBlob);
+
+    let w = bitmap.width;
+    let h = bitmap.height;
+
+    // If we somehow got invalid dimensions, bail out to main thread
+    if (!w || !h) {
+      self.postMessage(
+        { ok: false, id, reason: "NO_OFFSCREEN", arrayBuffer: ab },
+        [ab]
+      );
+      return;
+    }
+
+    let targetW = w;
+    let targetH = h;
+
+    if (maxDim && Math.max(w, h) > maxDim) {
+      const scale = maxDim / Math.max(w, h);
+      targetW = Math.max(1, Math.round(w * scale));
+      targetH = Math.max(1, Math.round(h * scale));
+    }
+
+    // Extra guard: never 0
+    if (!targetW || !targetH) {
+      self.postMessage(
+        { ok: false, id, reason: "NO_OFFSCREEN", arrayBuffer: ab },
+        [ab]
+      );
+      return;
+    }
+
+    const canvas = new OffscreenCanvas(targetW, targetH);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+    const outBlob = await canvas.convertToBlob({
+      type: outMime || fileType,
+      quality,
+    });
+
+    const outAb = await outBlob.arrayBuffer();
+
+    self.postMessage({ ok: true, id, arrayBuffer: outAb }, [outAb]);
   } catch (err) {
-    self.postMessage({ id, ok: false, error: err?.message || String(err) });
+    // Any failure in the worker -> ask main thread to do it instead
+    try {
+      self.postMessage(
+        { ok: false, id, reason: "NO_OFFSCREEN", arrayBuffer: ab },
+        [ab]
+      );
+    } catch {
+      self.postMessage({
+        ok: false,
+        id,
+        error: err?.message || String(err),
+      });
+    }
   }
 };

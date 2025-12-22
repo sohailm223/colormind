@@ -33,7 +33,7 @@ export const MENU = [
   },
   {
     label: "Image Optimizer",
-    href: "/image-optimizer",
+    href: "/tools/image-optimizer",
     badge:"Hot"
   },
   {

@@ -1,0 +1,21 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "colormind.space"
+        }
+      ],
+      "destination": "https://www.colormind.space/$1",
+      "permanent": true
+    },
+
+    {
+      "source": "/image-optimizer",
+      "destination": "/tools/image-optimizer",
+      "permanent": true
+    }
+  ]
+}

@@ -5,37 +5,48 @@ export async function POST(req) {
     const form = await req.formData();
 
     const file = form.get("file");
-    const preset = JSON.parse(form.get("preset"));
-    const { quality = 0.8, maxDim = 2000 } = preset;
+    const preset = JSON.parse(form.get("preset") || "{}");
+    let { quality = 0.8, maxDim = 2000 } = preset;
 
-    // Convert File to Buffer
+    if (!file) {
+      return new Response(JSON.stringify({ error: "No file provided" }), {
+        status: 400,
+      });
+    }
+
+    // sanity: quality and maxDim
+    quality = Number.isFinite(quality) ? quality : 0.8;
+    maxDim = Number.isFinite(maxDim) && maxDim > 0 ? maxDim : 2000;
+
+    // File -> Buffer
     const arr = await file.arrayBuffer();
     let buf = Buffer.from(arr);
 
-    // Use Sharp
     let image = sharp(buf);
     const meta = await image.metadata();
 
-    // Resize if needed
-    let width = meta.width;
-    let height = meta.height;
+    let width = meta.width || 0;
+    let height = meta.height || 0;
 
-    if (Math.max(width, height) > maxDim) {
+    // Only resize if we have valid dims AND larger than maxDim
+    if (width > 0 && height > 0 && Math.max(width, height) > maxDim) {
       const scale = maxDim / Math.max(width, height);
-      width = Math.round(width * scale);
-      height = Math.round(height * scale);
-      image = image.resize(width, height);
+
+      const newWidth = Math.max(1, Math.round(width * scale));
+      const newHeight = Math.max(1, Math.round(height * scale));
+
+      image = image.resize(newWidth, newHeight);
     }
 
-    // Output format
     const outputExt = preset.format || meta.format || "jpeg";
+    const q = Math.round(quality * 100);
 
     if (outputExt === "png") {
-      image = image.png({ quality: Math.round(quality * 100) });
+      image = image.png({ quality: q });
     } else if (outputExt === "webp") {
-      image = image.webp({ quality: Math.round(quality * 100) });
+      image = image.webp({ quality: q });
     } else {
-      image = image.jpeg({ quality: Math.round(quality * 100) });
+      image = image.jpeg({ quality: q });
     }
 
     const output = await image.toBuffer();
@@ -48,6 +59,8 @@ export async function POST(req) {
     });
   } catch (err) {
     console.error("SERVER ERROR:", err);
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+    });
   }
 }

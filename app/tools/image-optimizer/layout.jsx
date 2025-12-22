@@ -2,6 +2,9 @@ export const metadata = {
   title: "AI Image Optimizer – Compress PNG, JPG, JPEG & WebP Without Quality Loss | ColorMind.space",
   description:
     "Optimize and compress images with AI. Reduce PNG, JPG, JPEG, and WebP file sizes without losing quality. Choose output formats, convert images, and download individually or in bulk.",
+  alternates: {
+    canonical: "https://www.colormind.space/tools/image-optimizer",
+  },
   keywords: [
     "ai image optimizer",
     "Free image optimizer",
@@ -20,7 +23,7 @@ export const metadata = {
   openGraph: {
     title: "AI Image Optimizer – Compress Images Without Quality Loss",
     description: "Compress PNG, JPG, JPEG, and WebP images with AI. No quality loss. Free.",
-    url: "https://colormind.space/image-optimizer",
+    url: "https://www.colormind.space/tools/image-optimizer",
     siteName: "ColorMind.space",
     images: [
       {
