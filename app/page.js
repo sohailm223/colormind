@@ -37,7 +37,7 @@ export default function Home() {
           <div className="max-w-2xl w-full rounded-3xl bg-[#0f0f14]/50 backdrop-blur-xl  shadow-[0_0_80px_rgba(139,92,246,0.2)] p-12 text-center animate-fade-in">
 
             {/* Title */}
-            <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
+            <h1 className="text-5xl md:text-6xl font-bold font-heading text-white mb-6">
               Coming Soon
             </h1>
 
