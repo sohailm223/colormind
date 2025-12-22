@@ -37,6 +37,11 @@ export const MENU = [
     badge:"Hot"
   },
   {
+    label: "Image Resizer",
+    href: "/tools/image-resizer",
+    badge:"Hot"
+  },
+  {
     label: "Pro Insights",
     href: "#",
   },
@@ -44,8 +49,8 @@ export const MENU = [
     label: "Blog",
     href: "#",
   },
-  {
-    label: "Resources",
-    href: "#",
-  },
+  // {
+  //   label: "Resources",
+  //   href: "#",
+  // },
 ];

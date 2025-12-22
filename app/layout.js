@@ -7,7 +7,7 @@ import Script from "next/script";
 import Header from "./components/header/Header";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
-import PageTransition from "./components/PageTransition";
+// import PageTransition from "./components/PageTransition";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.colormind.space";
 
@@ -110,10 +110,6 @@ export default function RootLayout({ children }) {
 />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 
-<meta
-  name="google-site-verification"
-  content="YOUR_VERIFICATION_CODE"
-/>
       </head>
       
       <body
@@ -124,9 +120,7 @@ export default function RootLayout({ children }) {
         <div class="fixed top-0 left-0 w-screen h-screen bg-[url('/body-bg.png')] bg-repeat bg-[position:0_0] opacity-100 pointer-events-none z-[9]"></div>
         <Header />
         <Analytics />
-         <PageTransition>
         {children}
-        </PageTransition>
       </body>
     </html>
   );
