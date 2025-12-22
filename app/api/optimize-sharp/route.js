@@ -1,7 +1,13 @@
-import sharp from "sharp";
+import { NextResponse } from "next/server";
+
+export const runtime = "nodejs";        // 🔴 REQUIRED for sharp
+export const dynamic = "force-dynamic"; // 🔴 REQUIRED to avoid build-time execution
 
 export async function POST(req) {
   try {
+    // ✅ LAZY IMPORT (THIS FIXES THE BUILD)
+    const sharp = (await import("sharp")).default;
+
     const form = await req.formData();
 
     const file = form.get("file");
@@ -9,9 +15,7 @@ export async function POST(req) {
     let { quality = 0.8, maxDim = 2000 } = preset;
 
     if (!file) {
-      return new Response(JSON.stringify({ error: "No file provided" }), {
-        status: 400,
-      });
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
     // sanity: quality and maxDim
@@ -28,13 +32,11 @@ export async function POST(req) {
     let width = meta.width || 0;
     let height = meta.height || 0;
 
-    // Only resize if we have valid dims AND larger than maxDim
+    // Resize only if needed
     if (width > 0 && height > 0 && Math.max(width, height) > maxDim) {
       const scale = maxDim / Math.max(width, height);
-
       const newWidth = Math.max(1, Math.round(width * scale));
       const newHeight = Math.max(1, Math.round(height * scale));
-
       image = image.resize(newWidth, newHeight);
     }
 
@@ -55,12 +57,14 @@ export async function POST(req) {
       status: 200,
       headers: {
         "Content-Type": `image/${outputExt}`,
+        "Content-Disposition": `attachment; filename=optimized.${outputExt}`,
       },
     });
   } catch (err) {
     console.error("SERVER ERROR:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-    });
+    return NextResponse.json(
+      { error: err.message || "Image processing failed" },
+      { status: 500 }
+    );
   }
 }
