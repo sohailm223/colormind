@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useRef, useCallback } from 'react';
 
 const easeInExpo = (t) => (t === 0 ? 0 : Math.pow(2, 10 * t - 10));
