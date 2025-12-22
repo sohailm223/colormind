@@ -43,7 +43,7 @@ export default function Home() {
 
             {/* Subtitle */}
             <p className="text-lg text-gray-400 mb-12 leading-relaxed">
-              We're building something amazing.  
+             We&apos;re building something amazing.  
               The ultimate creative toolkit with AI-powered tools for designers and developers.
             </p>
 

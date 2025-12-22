@@ -101,7 +101,7 @@ export default function ImageResizerInfo() {
           
           <div className="space-y-4 text-gray-300 leading-relaxed">
             <p>
-              <strong className="text-white">ColorMind Image Resizer</strong> is a powerful, browser-based tool designed for creators, marketers, and businesses who need pixel-perfect image resizing without quality loss. Whether you're preparing visuals for Instagram stories, YouTube thumbnails, Facebook covers, or custom web graphics, our tool provides professional-grade results instantly.
+              <strong className="text-white">ColorMind Image Resizer</strong> is a powerful, browser-based tool designed for creators, marketers, and businesses who need pixel-perfect image resizing without quality loss. whether you&apos;re preparing visuals for Instagram stories, YouTube thumbnails, Facebook covers, or custom web graphics, our tool provides professional-grade results instantly.
             </p>
             
             <p>
