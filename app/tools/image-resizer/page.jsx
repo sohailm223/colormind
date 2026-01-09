@@ -419,8 +419,8 @@ export default function ImageResizer() {
           </div>
 
           {/* Main Content Grid - 70/30 Split */}
-          <div className="grid lg:grid-cols-[70%_30%] gap-4 mb-6">
-            
+          <div className="grid lg:grid-cols-[15%_70%_15%] gap-4 mb-6">
+            <div></div>
             {/* LEFT: Upload Zone (70%) */}
             <div
               className={`relative rounded-xl p-6 sm:p-12 transition-all duration-300 ${
@@ -475,9 +475,9 @@ export default function ImageResizer() {
                 )}
               </label>
             </div>
-
+<div></div>
             {/* RIGHT: Preset Carousel (30%) */}
-            <div className="rounded-xl p-4 overflow-y-auto max-h-[400px]">
+            {/* <div className="rounded-xl p-4 overflow-y-auto max-h-[400px] d-none">
               <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
                 <Package className="w-4 h-4 text-purple-400" />
                 Quick Presets
@@ -486,9 +486,9 @@ export default function ImageResizer() {
                 Choose platform-ready sizes
               </p>
 
-              {/* ✅ CAROUSEL ONLY - OLD GRID REMOVED */}
+             
               <PresetTabsCarousel size={size} setSize={setSize} />
-            </div>
+            </div> */}
           </div>
 
           {/* Controls Panel */}

@@ -74,12 +74,14 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-16">
             {/* Logo left */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-end  gap-3">
               <Link href="/" aria-label="Home">
                 <span className="inline-flex items-center group">
                   <Image src="/icon.png" alt="Logo" width={60} height={34} className="object-contain transition-opacity group-hover:opacity-80" />
                 </span>
               </Link>
+
+              <span>|</span> <span className="font-heading font-light leading-relaxed">Image Optimize</span>
             </div>
 
             {/* Desktop nav */}

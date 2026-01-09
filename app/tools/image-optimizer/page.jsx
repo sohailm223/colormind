@@ -1,31 +1,31 @@
 "use client";
 
-
 import GradientBackground from "@/app/components/BgGlow";
 import ImageOptimize from "@/app/components/ImageOptimizer";
 
 export default function ImageOptimizer() {
- 
   return (
-    <><GradientBackground />
-    <div className="min-h-screen relative z-4  white px-4 py-24 pt-32">
-      
-      <div class="text-center mt-10">
-  <h1 class="text-4xl md:text-6xl font-extrabold 
-             bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-400 
-             text-transparent bg-clip-text drop-shadow-[0_0_25px_rgba(255,180,255,0.2)]">
-    ColorMind Pixel Studio
-  </h1>
+    <>
+      <GradientBackground />
+      <div className="min-h-screen bg-default text-white relative p-4 pt-32">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mt-10">
+            <h1 className="text-5xl md:text-6xl mb-2 font-heading font-light leading-relaxed">
+              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+                ColorMind Pixel
+              </span>{" "}
+              <span className="text-white font-medium">Studio</span>
+            </h1>
 
-  <p class="mt-3 text-lg md:text-xl text-purple-200 
-            font-light tracking-wide drop-shadow-[0_0_8px_rgba(255,255,255,0.15)]">
-    Intelligent image compression • Zero quality loss • Faster web performance
-  </p>
-</div>
+            <p className=" text-md text-gray-100 max-w-3xl mx-auto leading-relaxed">
+              Intelligent image compression • Zero quality loss • Faster web
+              performance
+            </p>
+          </div>
 
-      <ImageOptimize />
-
-    </div>
+          <ImageOptimize />
+        </div>
+      </div>
     </>
   );
 }

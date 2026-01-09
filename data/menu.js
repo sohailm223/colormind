@@ -42,8 +42,8 @@ export const MENU = [
     badge:"Hot"
   },
   {
-    label: "Pro Insights",
-    href: "#",
+    label: "Password Generator",
+    href: "/tools/password-generator",
   },
   {
     label: "Blog",
