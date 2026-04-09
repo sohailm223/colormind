@@ -1,4 +1,4 @@
-import { Wrench, Palette, Code, Database, Settings, Badge } from "lucide-react";
+import { Crop, ImageIcon, KeyRound, Palette, Wand2 } from "lucide-react";
 
 export const MENU = [
   {
@@ -6,51 +6,57 @@ export const MENU = [
     type: "dropdown",
     items: [
       {
-        title: "AI Color Generator",
-        href: "#",
-        desc: "Create palettes from images or prompts",
-        icon: Palette   
+        title: "Image Optimizer",
+        href: "/tools/image-optimizer",
+        desc: "Compress images without visible quality loss",
+        icon: ImageIcon,
       },
       {
-        title: "Image Compressor",
-        href: "#",
-        desc: "Lossless compression for web images",
-         icon: Wrench     
+        title: "Image Resizer",
+        href: "/tools/image-resizer",
+        desc: "Resize and crop images with precise dimensions",
+        icon: Crop,
       },
       {
-        title: "PNG → JPG",
-        href: "#",
-        desc: "Quick convert & download",
-        icon: Code
+        title: "Password Generator",
+        href: "/tools/password-generator",
+        desc: "Create strong random passwords in one click",
+        icon: KeyRound,
       },
       {
-        title: "WebP → JPG",
-        href: "#",
-        desc: "No quality loss conversions",
-        icon: Database
+        title: "Browse All Tools",
+        href: "/tools",
+        desc: "See live tools and upcoming releases",
+        icon: Wand2,
+      },
+      {
+        title: "Color Tools (Soon)",
+        href: "/tools",
+        desc: "Palette and gradient tools are on the roadmap",
+        icon: Palette,
       },
     ],
   },
   {
+    label: "All Tools",
+    href: "/tools",
+  },
+  {
     label: "Image Optimizer",
     href: "/tools/image-optimizer",
-    badge:"Hot"
+    badge: "Hot",
   },
   {
     label: "Image Resizer",
     href: "/tools/image-resizer",
-    badge:"Hot"
+    badge: "Hot",
+  },
+  {
+    label: "Blog",
+    href: "/blog",
   },
   {
     label: "Password Generator",
     href: "/tools/password-generator",
   },
-  {
-    label: "Blog",
-    href: "#",
-  },
-  // {
-  //   label: "Resources",
-  //   href: "#",
-  // },
 ];

@@ -1,43 +1,37 @@
 export const metadata = {
-  title: "Free Password Generator – Create Strong & Secure Passwords Online | ColorMind.space",
+  title: "Free Password Generator",
   description:
-    "Generate strong, secure passwords online for free. Create random passwords with custom length, symbols, numbers, uppercase and lowercase letters. No sign-up required.",
-
+    "Generate strong and secure passwords online for free. Customize length, symbols, numbers, and uppercase letters in one click.",
   alternates: {
-    canonical: "https://www.colormind.space/tools/password-generator",
+    canonical: "/tools/password-generator",
   },
-
   keywords: [
     "free password generator",
-    "strong password generator",
     "secure password generator",
-    "random password generator",
-    "password creator online",
-    "password generator with symbols",
-    "password generator for email",
-    "password generator for banking",
+    "strong password creator",
+    "random password online",
     "password strength tool",
-    "generate safe passwords online",
-    "ai password generator",
-    "best password generator free",
   ],
-
   openGraph: {
-    title: "Free Password Generator – Create Strong & Secure Passwords Online",
+    title: "Free Password Generator | ColorMind.space",
     description:
-      "Create powerful passwords instantly with our free password generator. Customize length, characters, symbols and generate secure passwords for all your accounts.",
-    url: "https://www.colormind.space/tools/password-generator",
-    siteName: "ColorMind.space",
+      "Generate secure passwords instantly with custom length and character options. Private and browser-based.",
+    url: "/tools/password-generator",
     images: [
       {
-        url: "/password-generator-og.png",
+        url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Password Generator Tool",
+        alt: "ColorMind Password Generator",
       },
     ],
-    locale: "en_US",
-    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free Password Generator | ColorMind.space",
+    description:
+      "Create secure passwords instantly with custom options and local generation.",
+    images: ["/og-main.png"],
   },
 };
 

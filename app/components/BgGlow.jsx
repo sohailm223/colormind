@@ -36,33 +36,30 @@ const GradientBackground = () => {
       ctx.fillStyle = '#0a0a0a';
       ctx.fillRect(0, 0, width, height);
 
-      // Create multiple gradient blobs that move
-      const blob1X = width * 0.3 + Math.sin(time) * 150;
-      const blob1Y = height * 0.4 + Math.cos(time * 0.8) * 100;
+      // Center-weighted blobs to avoid left/right edge shading
+      const blob1X = width * 0.5 + Math.sin(time) * 120;
+      const blob1Y = height * 0.2 + Math.cos(time * 0.8) * 90;
       
-      const blob2X = width * 0.7 + Math.sin(time * 1.2) * 120;
-      const blob2Y = height * 0.6 + Math.cos(time * 0.6) * 130;
+      const blob2X = width * 0.5 + Math.sin(time * 1.2) * 100;
+      const blob2Y = height * 0.55 + Math.cos(time * 0.6) * 110;
       
-      const blob3X = width * 0.5 + Math.sin(time * 0.7) * 100;
-      const blob3Y = height * 0.3 + Math.cos(time * 1.1) * 110;
-
-      const blob4X = width * 0.6 + Math.sin(time * 0.9) * 140;
-      const blob4Y = height * 0.7 + Math.cos(time * 0.5) * 90;
+      const blob3X = width * 0.5 + Math.sin(time * 0.7) * 90;
+      const blob3Y = height * 0.85 + Math.cos(time * 1.1) * 80;
 
       // Draw blobs with blur effect
       ctx.filter = 'blur(80px)';
       
-      // Purple blob
-      ctx.globalAlpha = 0.4;
+      // Deep blue blob
+      ctx.globalAlpha = 0.38;
       ctx.fillStyle = createGradient(
         blob1X, blob1Y, 400,
-        'rgba(147, 51, 234, 0.8)',
-        'rgba(147, 51, 234, 0)'
+        'rgba(37, 99, 235, 0.75)',
+        'rgba(37, 99, 235, 0)'
       );
       ctx.fillRect(0, 0, width, height);
 
-      // Blue blob
-      ctx.globalAlpha = 0.35;
+      // Primary blue blob
+      ctx.globalAlpha = 0.32;
       ctx.fillStyle = createGradient(
         blob2X, blob2Y, 380,
         'rgba(59, 130, 246, 0.7)',
@@ -70,21 +67,12 @@ const GradientBackground = () => {
       );
       ctx.fillRect(0, 0, width, height);
 
-      // Pink blob
-      ctx.globalAlpha = 0.3;
+      // Soft accent blue blob
+      ctx.globalAlpha = 0.28;
       ctx.fillStyle = createGradient(
         blob3X, blob3Y, 350,
-        'rgba(236, 72, 153, 0.6)',
-        'rgba(236, 72, 153, 0)'
-      );
-      ctx.fillRect(0, 0, width, height);
-
-      // Cyan blob
-      ctx.globalAlpha = 0.25;
-      ctx.fillStyle = createGradient(
-        blob4X, blob4Y, 370,
-        'rgba(34, 211, 238, 0.6)',
-        'rgba(34, 211, 238, 0)'
+        'rgba(96, 165, 250, 0.55)',
+        'rgba(96, 165, 250, 0)'
       );
       ctx.fillRect(0, 0, width, height);
 
@@ -118,9 +106,9 @@ const GradientBackground = () => {
         className="absolute inset-0 opacity-60"
         style={{
           background: `
-            radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
-            radial-gradient(circle at 80% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-            radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.1) 0%, transparent 60%)
+            radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.22) 0%, transparent 48%),
+            radial-gradient(circle at 50% 65%, rgba(37, 99, 235, 0.16) 0%, transparent 52%),
+            radial-gradient(circle at 50% 100%, rgba(96, 165, 250, 0.11) 0%, transparent 56%)
           `,
           mixBlendMode: 'screen'
         }}
@@ -135,13 +123,7 @@ const GradientBackground = () => {
         }}
       />
 
-      {/* Vignette */}
-      <div 
-        className="absolute inset-0"
-        style={{
-          background: 'radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.6) 100%)',
-        }}
-      />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/25" />
     </div>
   );
 };

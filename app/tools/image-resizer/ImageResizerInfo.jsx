@@ -27,8 +27,8 @@ export default function ImageResizerInfo() {
     <section className="relative mt-32">
       {/* Ambient Background Effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 -left-48 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 -right-48 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+        <div className="absolute left-1/2 top-10 h-96 w-96 -translate-x-1/2 rounded-full bg-blue-500/10 blur-3xl"></div>
+        <div className="absolute bottom-8 left-1/2 h-80 w-[30rem] -translate-x-1/2 rounded-full bg-blue-400/10 blur-3xl"></div>
       </div>
 
       <div className="relative max-w-7xl mx-auto px-6 py-20">
@@ -43,9 +43,9 @@ export default function ImageResizerInfo() {
           ].map((stat, i) => (
             <div 
               key={i}
-              className="bg-gray-900/40 border border-gray-700/30 rounded-xl p-4 text-center hover:border-purple-500/50 transition-all"
+              className="bg-gray-900/40 border border-gray-700/30 rounded-xl p-4 text-center hover:border-blue-500/50 transition-all"
             >
-              <stat.icon className="w-6 h-6 text-purple-400 mx-auto mb-2" />
+              <stat.icon className="w-6 h-6 text-blue-400 mx-auto mb-2" />
               <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
               <div className="text-xs text-gray-400">{stat.label}</div>
             </div>
@@ -75,10 +75,10 @@ export default function ImageResizerInfo() {
             ].map((item, i) => (
               <div
                 key={i}
-                className="flex items-start gap-3 bg-gray-900/30 border border-gray-700/30 rounded-lg p-4 hover:border-purple-500/40 transition-all"
+                className="flex items-start gap-3 bg-gray-900/30 border border-gray-700/30 rounded-lg p-4 hover:border-blue-500/40 transition-all"
               >
-                <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <item.icon className="w-5 h-5 text-purple-400" />
+                <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
+                  <item.icon className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
                   <h4 className="text-white font-semibold text-sm mb-1">
@@ -167,7 +167,7 @@ export default function ImageResizerInfo() {
             ].map((faq, i) => (
               <div
                 key={i}
-                className="bg-gray-900/30 border border-gray-700/30 rounded-lg overflow-hidden hover:border-purple-500/30 transition-all"
+                className="bg-gray-900/30 border border-gray-700/30 rounded-lg overflow-hidden hover:border-blue-500/30 transition-all"
               >
                 <button
                   onClick={() => toggleFaq(i)}
@@ -177,7 +177,7 @@ export default function ImageResizerInfo() {
                     {faq.q}
                   </h4>
                   <ChevronDown 
-                    className={`w-5 h-5 text-purple-400 flex-shrink-0 transition-transform duration-300 ${
+                    className={`w-5 h-5 text-blue-400 flex-shrink-0 transition-transform duration-300 ${
                       openFaq === i ? 'rotate-180' : ''
                     }`}
                   />
@@ -200,7 +200,7 @@ export default function ImageResizerInfo() {
         <div className="text-center">
           <button 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="px-8 py-4 bg-gradient-to-r from-purple-500 to-cyan-500 hover:from-purple-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-purple-500/50"
+            className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
           >
             Start Resizing Now →
           </button>
@@ -213,3 +213,5 @@ export default function ImageResizerInfo() {
     </section>
   );
 }
+
+

@@ -234,7 +234,7 @@ const BulkImageUploader = () => {
             onClick={handleDownloadZip}
             disabled={downloading}
             className={`px-5 py-2 rounded text-white ${
-              downloading ? "bg-gray-400" : "bg-purple-600 hover:bg-purple-700"
+              downloading ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
             {downloading ? "Preparing ZIP..." : "💾 Download All"}

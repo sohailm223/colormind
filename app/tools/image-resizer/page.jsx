@@ -15,6 +15,7 @@ import {
 import ImageResizerInfo from "./ImageResizerInfo";
 import GradientBackground from "@/app/components/BgGlow";
 import PresetTabsCarousel from "./PresetTabsCarousel";
+import InternalToolsLinks from "@/app/components/InternalToolsLinks";
 
 /* ===========================
    ✅ SINGLE IMAGE CANVAS
@@ -232,11 +233,11 @@ function ImageCanvas({
   const displaySize = getDisplaySize();
 
   return (
-    <div className="group relative bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-sm p-5 rounded-2xl border border-gray-700/50 hover:border-purple-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/10">
+    <div className="group relative bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-sm p-5 rounded-2xl border border-gray-700/50 hover:border-blue-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <FileImage className="w-4 h-4 text-purple-400 flex-shrink-0" />
+          <FileImage className="w-4 h-4 text-blue-400 flex-shrink-0" />
           <span className="text-sm text-gray-300 truncate font-medium">
             {file.name}
           </span>
@@ -252,7 +253,7 @@ function ImageCanvas({
           ref={canvasRef}
           width={width}
           height={height}
-          className="border border-gray-700/50 rounded-lg bg-gray-900 shadow-lg cursor-move mx-auto hover:border-purple-500/50 transition-colors"
+          className="border border-gray-700/50 rounded-lg bg-gray-900 shadow-lg cursor-move mx-auto hover:border-blue-500/50 transition-colors"
           style={{
             width: `${displaySize.width}px`,
             height: `${displaySize.height}px`,
@@ -275,7 +276,7 @@ function ImageCanvas({
               scaleRef.current = parseFloat(e.target.value);
               draw();
             }}
-            className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500"
+            className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-blue-500"
           />
         </div>
 
@@ -292,7 +293,7 @@ function ImageCanvas({
 
           <button
             onClick={autoFill}
-            className="flex items-center justify-center gap-1 px-3 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white text-xs rounded-lg transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
+            className="flex items-center justify-center gap-1 px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs rounded-lg transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
             title="Fill canvas"
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -405,7 +406,7 @@ export default function ImageResizer() {
           {/* Hero Statement */}
           <div className="text-center mb-6">
             <h1 className="text-5xl md:text-6xl mb-6 font-heading font-light leading-relaxed">
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-blue-400 via-blue-300 to-blue-400 bg-clip-text text-transparent">
                 Resize Images Like 
               </span>
               {" "}
@@ -426,7 +427,7 @@ export default function ImageResizer() {
               className={`relative rounded-xl p-6 sm:p-12 transition-all duration-300 ${
                 dragActive
                   ? "border-[#314b6e]"
-                  : "border-gray-700 bg-[#0D141C] hover:border-purple-500/50"
+                  : "border-gray-700 bg-[#0D141C] hover:border-blue-500/50"
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -446,7 +447,7 @@ export default function ImageResizer() {
                 className="cursor-pointer flex flex-col items-center justify-center h-full"
               >
                 <div className="relative mb-4">
-                  <div className="absolute inset-0 bg-purple-500/20 blur-2xl rounded-full animate-pulse"></div>
+                  <div className="absolute inset-0 bg-blue-500/20 blur-2xl rounded-full animate-pulse"></div>
                   <Upload className="relative w-16 h-16 text-[#84BFE3]" />
                 </div>
                 <p className="text-xl font-bold mb-2 text-gray-100">
@@ -456,19 +457,19 @@ export default function ImageResizer() {
                   or click to browse your files
                 </p>
                 <div className="flex gap-2 text-xs text-gray-400 mb-3">
-                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-purple-500/50 transition-colors">
+                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-blue-500/50 transition-colors">
                     📷 JPG
                   </span>
-                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-purple-500/50 transition-colors">
+                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-blue-500/50 transition-colors">
                     🖼️ PNG
                   </span>
-                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-purple-500/50 transition-colors">
+                  <span className="px-3 py-1.5 bg-gray-800/80 rounded-lg border border-gray-700/50 hover:border-blue-500/50 transition-colors">
                     ✨ WEBP
                   </span>
                 </div>
                 {files.length > 0 && (
-                  <div className="mt-3 px-4 py-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-lg">
-                    <p className="text-xs text-purple-300 font-medium">
+                  <div className="mt-3 px-4 py-2 bg-gradient-to-r from-blue-500/20 to-blue-400/20 border border-blue-500/30 rounded-lg">
+                    <p className="text-xs text-blue-300 font-medium">
                       ✓ {files.length} image{files.length > 1 ? "s" : ""} loaded
                     </p>
                   </div>
@@ -479,7 +480,7 @@ export default function ImageResizer() {
             {/* RIGHT: Preset Carousel (30%) */}
             {/* <div className="rounded-xl p-4 overflow-y-auto max-h-[400px] d-none">
               <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                <Package className="w-4 h-4 text-purple-400" />
+                <Package className="w-4 h-4 text-blue-400" />
                 Quick Presets
               </h3>
               <p className="text-xs text-gray-500 mb-4">
@@ -497,10 +498,10 @@ export default function ImageResizer() {
               
               {/* Custom Size */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-purple-400 mr-1">
+                <span className="text-xs font-semibold text-blue-400 mr-1">
                   Custom Size:
                 </span>
-                <div className="flex items-center gap-2 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border-2 border-purple-500/50 rounded-lg p-2 shadow-lg shadow-purple-500/20">
+                <div className="flex items-center gap-2 bg-gradient-to-r from-blue-500/20 to-blue-400/20 border-2 border-blue-500/50 rounded-lg p-2 shadow-lg shadow-blue-500/20">
                   <input
                     type="number"
                     value={size.width}
@@ -508,9 +509,9 @@ export default function ImageResizer() {
                       setSize({ ...size, width: +e.target.value })
                     }
                     placeholder="Width"
-                    className="bg-gray-900/80 border border-purple-500/30 rounded px-2 py-1 outline-none w-20 text-white text-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30"
+                    className="bg-gray-900/80 border border-blue-500/30 rounded px-2 py-1 outline-none w-20 text-white text-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30"
                   />
-                  <span className="text-purple-400 font-bold">×</span>
+                  <span className="text-blue-400 font-bold">×</span>
                   <input
                     type="number"
                     value={size.height}
@@ -518,7 +519,7 @@ export default function ImageResizer() {
                       setSize({ ...size, height: +e.target.value })
                     }
                     placeholder="Height"
-                    className="bg-gray-900/80 border border-purple-500/30 rounded px-2 py-1 outline-none w-20 text-white text-sm focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30"
+                    className="bg-gray-900/80 border border-blue-500/30 rounded px-2 py-1 outline-none w-20 text-white text-sm focus:border-blue-400 focus:ring-2 focus:ring-blue-500/30"
                   />
                 </div>
               </div>
@@ -538,7 +539,7 @@ export default function ImageResizer() {
               {/* Auto Fill All - FIXED */}
               <button
                 onClick={() => setAutoFillTrigger((prev) => prev + 1)}
-                className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white text-sm rounded-lg font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
+                className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-sm rounded-lg font-medium transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
                 Auto Fill All
@@ -575,7 +576,7 @@ export default function ImageResizer() {
           ) : (
             <div className="text-center py-20">
               <div className="relative inline-block mb-6">
-                <div className="absolute inset-0 bg-purple-500/20 blur-3xl rounded-full"></div>
+                <div className="absolute inset-0 bg-blue-500/20 blur-3xl rounded-full"></div>
                 <FileImage className="relative w-20 h-20 text-gray-600" />
               </div>
               <p className="text-xl text-gray-400 mb-2">No images yet</p>
@@ -587,7 +588,12 @@ export default function ImageResizer() {
         </div>
 
         <ImageResizerInfo />
+        <div className="max-w-7xl mx-auto px-2">
+          <InternalToolsLinks currentToolSlug="image-resizer" />
+        </div>
       </div>
     </>
   );
 }
+
+

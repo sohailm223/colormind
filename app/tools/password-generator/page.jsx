@@ -15,13 +15,14 @@ import {
   Info,
   Star
 } from 'lucide-react';
+import InternalToolsLinks from "@/app/components/InternalToolsLinks";
 
 const PRESETS = {
-  banking: { label: 'Banking', length: 20, symbols: true, numbers: true, uppercase: true, icon: Shield, color: 'from-blue-500 to-cyan-500' },
-  email: { label: 'Email', length: 16, symbols: true, numbers: true, uppercase: true, icon: Mail, color: 'from-purple-500 to-pink-500' },
+  banking: { label: 'Banking', length: 20, symbols: true, numbers: true, uppercase: true, icon: Shield, color: 'from-blue-600 to-blue-500' },
+  email: { label: 'Email', length: 16, symbols: true, numbers: true, uppercase: true, icon: Mail, color: 'from-blue-600 to-blue-500' },
   wifi: { label: 'Wi-Fi', length: 24, symbols: false, numbers: true, uppercase: false, icon: Wifi, color: 'from-green-500 to-emerald-500' },
   developer: { label: 'Developer', length: 32, symbols: true, numbers: true, uppercase: true, icon: Code, color: 'from-orange-500 to-red-500' },
-  social: { label: 'Social', length: 14, symbols: false, numbers: true, uppercase: false, icon: Lock, color: 'from-indigo-500 to-purple-500' },
+  social: { label: 'Social', length: 14, symbols: false, numbers: true, uppercase: false, icon: Lock, color: 'from-blue-600 to-blue-500' },
 };
 
 const secureRandom = (max) => {
@@ -100,8 +101,8 @@ export default function PasswordGenerator() {
       {/* Dynamic Background */}
       <div className="absolute inset-0">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
-        <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
       </div>
 
       {/* Subtle Grid */}
@@ -116,7 +117,7 @@ export default function PasswordGenerator() {
           {/* Header */}
           <div className="text-center mb-8">
            
-            <h1 className="text-5xl md:text-6xl  mb-4 bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent font-heading">
+            <h1 className="text-5xl md:text-6xl  mb-4 bg-gradient-to-r from-white via-blue-100 to-blue-100 bg-clip-text text-transparent font-heading">
               Password Generator
             </h1>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto">
@@ -142,7 +143,7 @@ export default function PasswordGenerator() {
               </div>
               
               <div className="relative group">
-                <div className={`absolute inset-0 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl blur-xl transition-opacity ${password ? 'opacity-100' : 'opacity-0'}`} />
+                <div className={`absolute inset-0 bg-gradient-to-r from-blue-500/20 to-blue-400/20 rounded-2xl blur-xl transition-opacity ${password ? 'opacity-100' : 'opacity-0'}`} />
                 <div className="relative bg-black/40 backdrop-blur-sm border-2 border-white/10 rounded-2xl overflow-hidden transition-all duration-300 group-hover:border-white/20">
                   <div className="p-6">
                     <div className={`font-mono text-2xl md:text-3xl text-white tracking-wider break-all leading-relaxed min-h-[80px] flex items-center ${isGenerating ? 'animate-pulse' : ''}`}>
@@ -193,7 +194,7 @@ export default function PasswordGenerator() {
               {/* Quick Presets */}
               <div className="mb-8">
                 <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-400" />
+                  <Sparkles className="w-4 h-4 text-blue-400" />
                   Quick Presets
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -284,7 +285,7 @@ export default function PasswordGenerator() {
               <button
                 onClick={generate}
                 disabled={isGenerating}
-                className="w-full group relative px-8 py-5 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-500 hover:via-purple-500 hover:to-pink-500 text-white rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                className="w-full group relative px-8 py-5 bg-gradient-to-r from-blue-700 via-blue-600 to-blue-500 hover:from-blue-600 hover:via-blue-500 hover:to-blue-400 text-white rounded-2xl font-bold text-lg transition-all duration-300 shadow-lg hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
                 <span className="relative flex items-center justify-center gap-3">
@@ -308,6 +309,10 @@ export default function PasswordGenerator() {
 
          
         </div>
+      </div>
+
+      <div className="relative z-10 mx-auto mt-4 max-w-7xl px-4 pb-8">
+        <InternalToolsLinks currentToolSlug="password-generator" />
       </div>
 
       {/* Toast Notification */}
@@ -341,3 +346,5 @@ export default function PasswordGenerator() {
     </div>
   );
 }
+
+

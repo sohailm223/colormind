@@ -5,38 +5,77 @@ import Script from "next/script";
 import Header from "./components/header/Header";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
+import { LIVE_TOOLS } from "@/data/tools";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.colormind.space";
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE_URL}/tools?query={search_term_string}`,
+    "query-input": "required name=search_term_string",
+  },
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+};
+
+const softwareJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: SITE_NAME,
+  applicationCategory: "WebApplication",
+  operatingSystem: "Web",
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  featureList: LIVE_TOOLS.map((tool) => tool.name),
+};
 
 export const metadata = {
-  metadataBase: new URL(siteUrl),
-
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "ColorMind.space – AI Creative Tools for Designers & Developers",
-    template: "%s | ColorMind.space",
+    default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    template: `%s | ${SITE_NAME}`,
   },
-
-  description:
-    "ColorMind.space is an AI-powered creative tools platform for designers and developers. Optimize images, generate colors, compress files, convert formats, create assets, and boost your workflow — all in one place.",
-
+  description: SITE_DESCRIPTION,
   keywords: [
     "ai tools for designers",
     "ai tools for developers",
+    "image optimizer",
+    "image resizer",
+    "password generator",
     "creative tools online",
-    "image optimization tools",
-    "image compressor online",
-    "web design tools",
-    "developer productivity tools",
-    "free online tools",
-    "image converter",
-    "color palette generator",
     "web performance tools",
+    "free online utilities",
     "design workflow tools",
   ],
-
-  alternates: { canonical: "/" },
-
+  alternates: {
+    canonical: "/",
+  },
+  category: "technology",
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  manifest: "/site.webmanifest",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -45,23 +84,27 @@ export const metadata = {
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
-
   openGraph: {
-    title: "ColorMind.space – AI Creative Tools for Designers & Developers",
-    description:
-      "AI-powered creative tools platform for designers and developers. Optimize images, generate colors, compress files, convert formats, and supercharge your creative workflow.",
-    url: siteUrl,
-    siteName: "ColorMind.space",
+    title: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: "en_US",
+    type: "website",
     images: [
       {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space - AI Creative Tools Platform",
+        alt: `${SITE_NAME} platform preview`,
       },
     ],
-    locale: "en_US",
-    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    description: SITE_DESCRIPTION,
+    images: ["/og-main.png"],
   },
 };
 
@@ -69,48 +112,39 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-
-        {/* Google Tag Manager */}
         <Script
           id="gtm-script"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','GTM-T7PQ7KCS');
-            `,
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-T7PQ7KCS');`,
           }}
         />
 
-        {/* SEO Schema */}
         <Script
-          id="site-schema"
+          id="website-schema"
           type="application/ld+json"
           strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "ColorMind.space",
-              url: siteUrl,
-              potentialAction: {
-                "@type": "SearchAction",
-                target: `${siteUrl}/tools/image-optimizer?query={search_term_string}`,
-                "query-input": "required name=search_term_string",
-              },
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-
-        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <Script
+          id="organization-schema"
+          type="application/ld+json"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <Script
+          id="software-schema"
+          type="application/ld+json"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+        />
       </head>
 
-      <body className="font-default antialiased bg-default text-white">
-
-        {/* Google Tag Manager (noscript) */}
+      <body className="font-default antialiased text-white black-lux-bg">
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-T7PQ7KCS"
@@ -121,7 +155,10 @@ export default function RootLayout({ children }) {
         </noscript>
 
         <SpeedInsights />
-        <div className="fixed top-0 left-0 w-screen h-screen bg-[url('/body-bg.png')] bg-repeat bg-[position:0_0] opacity-100 pointer-events-none z-[9]"></div>
+        <div className="pointer-events-none fixed inset-0 z-[8]">
+          <div className="black-grid-overlay absolute inset-0 opacity-[0.055]" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,46,95,0.18)_0%,rgba(2,8,20,0.04)_42%,rgba(1,4,10,0.42)_100%)]" />
+        </div>
         <Header />
         <Analytics />
         {children}

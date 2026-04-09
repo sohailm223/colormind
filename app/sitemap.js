@@ -1,64 +1,46 @@
-export default function sitemap() {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.colormind.space";
+import { LIVE_TOOLS } from "@/data/tools";
+import { SITE_URL } from "@/lib/site";
+import { getBlogPosts } from "@/lib/blog/service";
 
+export default async function sitemap() {
   const now = new Date();
+  const blogPosts = await getBlogPosts();
 
-  const routes = [
+  const staticRoutes = [
     {
-      url: `${siteUrl}/`,
-      priority: 1.0,
+      url: `${SITE_URL}/`,
+      priority: 1,
+      changeFrequency: "daily",
     },
-
-    // Main Live Tools
     {
-      url: `${siteUrl}/tools/image-optimizer`,
+      url: `${SITE_URL}/tools`,
       priority: 0.9,
+      changeFrequency: "daily",
     },
     {
-      url: `${siteUrl}/tools/image-resizer`,
-      priority: 0.9,
+      url: `${SITE_URL}/blog`,
+      priority: 0.85,
+      changeFrequency: "daily",
     },
-
-
-
-    // Coming Soon Tools
-    {
-      url: `${siteUrl}/tools/text-format-changer`,
-      priority: 0.6,
-    },
-    {
-      url: `${siteUrl}/tools/jpg-to-webp`,
-      priority: 0.6,
-    },
-    {
-      url: `${siteUrl}/tools/png-to-webp`,
-      priority: 0.6,
-    },
-    {
-      url: `${siteUrl}/tools/color-palette`,
-      priority: 0.6,
-    },
-    {
-      url: `${siteUrl}/tools/gradient-generator`,
-      priority: 0.6,
-    },
-
-    // Content pages
-    // {
-    //   url: `${siteUrl}/blog`,
-    //   priority: 0.7,
-    // },
-    // {
-    //   url: `${siteUrl}/insites`,
-    //   priority: 0.7,
-    // },
   ];
 
-  return routes.map((route) => ({
+  const liveToolRoutes = LIVE_TOOLS.map((tool) => ({
+    url: `${SITE_URL}${tool.href}`,
+    priority: 0.9,
+    changeFrequency: "weekly",
+  }));
+
+  const blogRoutes = blogPosts.map((post) => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    priority: 0.8,
+    changeFrequency: "weekly",
+    lastModified: post.publishedAt ? new Date(post.publishedAt) : now,
+  }));
+
+  return [...staticRoutes, ...liveToolRoutes, ...blogRoutes].map((route) => ({
     url: route.url,
-    lastModified: now,
-    changefreq: "weekly",
+    lastModified: route.lastModified || now,
+    changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
 }

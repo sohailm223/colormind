@@ -1,121 +1,133 @@
-"use client";
-
 import Link from "next/link";
-import { Image as ImageIcon, Maximize2 } from "lucide-react";
-import BlackHole from "./components/MainBanner";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
+import { SITE_DESCRIPTION } from "@/lib/site";
+
+export const metadata = {
+  title: "Home",
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "ColorMind.space | AI Creative Tools for Designers and Developers",
+    description: SITE_DESCRIPTION,
+    url: "/",
+    images: [
+      {
+        url: "/og-main.png",
+        width: 1200,
+        height: 630,
+        alt: "ColorMind.space homepage",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ColorMind.space | AI Creative Tools",
+    description: SITE_DESCRIPTION,
+    images: ["/og-main.png"],
+  },
+};
 
 export default function Home() {
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "ColorMind.space Live Tools",
+    itemListElement: LIVE_TOOLS.map((tool, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: tool.name,
+      url: `https://colormind.space${tool.href}`,
+    })),
+  };
+
   return (
-    <main className="min-h-screen bg-black overflow-hidden">
-      {/* HERO */}
-      <div className="relative w-full h-screen bg-[#0a0a0f] overflow-hidden">
+    <main className="relative overflow-hidden text-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+      />
 
-        {/* Subtle Grid + Glow Background */}
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at center, rgba(139,92,246,.25), transparent 60%),
-              repeating-linear-gradient(
-                45deg,
-                rgba(255,255,255,.03),
-                rgba(255,255,255,.03) 1px,
-                transparent 1px,
-                transparent 24px
-              )
-            `,
-          }}
-        />
+      <section className="relative mx-auto flex min-h-[88vh] max-w-7xl items-center justify-center px-4 pb-20 pt-32 md:px-6">
+        <div className="black-grid-overlay pointer-events-none absolute inset-x-0 top-20 h-[420px] opacity-[0.13]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.18),transparent_48%)]" />
 
-        {/* Animated Background */}
-        <div className="absolute inset-0">
-          <BlackHole />
-        </div>
+        <div className="relative mx-auto max-w-4xl text-center">
+          <p className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-2 text-xs font-semibold text-zinc-200">
+            <Sparkles className="h-3.5 w-3.5 text-blue-300" />
+            Bring your workflow to the best scale
+          </p>
 
-        {/* CONTENT */}
-        <div className="relative z-10 flex items-center justify-center h-full px-4 pt-24">
-          <div className="max-w-2xl w-full rounded-3xl bg-[#0f0f14]/50 backdrop-blur-xl  shadow-[0_0_80px_rgba(139,92,246,0.2)] p-12 text-center animate-fade-in">
+          <h1 className="font-heading text-5xl leading-[1.03] text-white md:text-7xl">
+            Discover Creative Tools
+            <span className="block bg-gradient-to-b from-zinc-300 to-zinc-500 bg-clip-text text-transparent">
+              With the Best Performance
+            </span>
+          </h1>
 
-            {/* Title */}
-            <h1 className="text-5xl md:text-6xl font-bold font-heading text-white mb-6">
-              Coming Soon
-            </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 md:text-2xl md:leading-relaxed">
+            Select from practical tools for image optimization, resizing, and secure generation workflows.
+            Scale your output with a seamless black-theme experience.
+          </p>
 
-            {/* Subtitle */}
-            <p className="text-lg text-gray-400 mb-12 leading-relaxed">
-             We&apos;re building something amazing.  
-              The ultimate creative toolkit with AI-powered tools for designers and developers.
-            </p>
-
-            {/* Tools */}
-            <div className="mb-12">
-              <h2 className="text-xl font-semibold text-gray-300 mb-6">
-                Available Tools Now
-              </h2>
-
-              <div className="grid md:grid-cols-2 gap-5">
-                {/* Image Optimizer */}
-                <Link
-                  href="/tools/image-optimizer"
-                  className="group rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-indigo-500/10 to-transparent p-6 hover:border-indigo-400 hover:shadow-[0_0_35px_rgba(99,102,241,0.35)] transition-all"
-                >
-                  <div className="flex justify-center mb-4">
-                    <div className="bg-indigo-600/90 p-3 rounded-full">
-                      <ImageIcon className="w-6 h-6 text-white" />
-                    </div>
-                  </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    Image Optimizer
-                  </h3>
-                  <p className="text-sm text-gray-400">
-                    Compress images without losing quality
-                  </p>
-                </Link>
-
-                {/* Image Resizer */}
-                <Link
-                  href="/tools/image-resizer"
-                  className="group rounded-2xl border border-purple-500/30 bg-gradient-to-br from-purple-500/10 to-transparent p-6 hover:border-purple-400 hover:shadow-[0_0_35px_rgba(168,85,247,0.35)] transition-all"
-                >
-                  <div className="flex justify-center mb-4">
-                    <div className="bg-purple-600/90 p-3 rounded-full">
-                      <Maximize2 className="w-6 h-6 text-white" />
-                    </div>
-                  </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    Image Resizer
-                  </h3>
-                  <p className="text-sm text-gray-400">
-                    Resize images to any dimension easily
-                  </p>
-                </Link>
-              </div>
-            </div>
-
-            {/* CTA */}
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-8 py-3 rounded-full font-medium shadow-[0_0_40px_rgba(139,92,246,0.6)]">
-              More tools launching soon 🚀
-            </div>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/tools/image-optimizer"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-semibold text-white transition hover:from-blue-500 hover:to-blue-400"
+            >
+              Get Started
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/tools"
+              className="inline-flex items-center rounded-xl border border-blue-300/35 bg-blue-500/10 px-6 py-3 text-sm font-semibold text-blue-100 transition hover:bg-blue-500/20"
+            >
+              View All Tools
+            </Link>
           </div>
         </div>
+      </section>
 
-        {/* Fade Animation */}
-        <style jsx>{`
-          @keyframes fade-in {
-            from {
-              opacity: 0;
-              transform: translateY(20px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-          .animate-fade-in {
-            animation: fade-in 0.6s ease-out;
-          }
-        `}</style>
-      </div>
+      <section className="relative mx-auto max-w-7xl px-4 pb-14 md:px-6">
+        <div className="mb-6 flex items-end justify-between gap-3">
+          <h2 className="font-heading text-4xl text-white">Live Tools</h2>
+          <span className="text-sm text-zinc-400">{LIVE_TOOLS.length} currently available</span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {LIVE_TOOLS.map((tool) => (
+            <Link
+              key={tool.slug}
+              href={tool.href}
+              className="rounded-2xl border border-white/15 bg-[#070b13]/85 p-5 backdrop-blur-xl transition hover:-translate-y-1 hover:border-blue-300/45 hover:shadow-[0_18px_60px_rgba(0,0,0,0.45)]"
+            >
+              <p className="text-xs uppercase tracking-wider text-blue-200">{tool.category}</p>
+              <h3 className="mt-2 text-xl font-semibold text-white">{tool.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-300">{tool.summary}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="relative mx-auto max-w-7xl px-4 pb-20 md:px-6">
+        <div className="rounded-2xl border border-white/15 bg-[#060913]/85 p-6 backdrop-blur-xl md:p-8">
+          <h2 className="font-heading text-3xl text-white md:text-4xl">Coming Soon</h2>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            {COMING_SOON_TOOLS.map((tool) => (
+              <article key={tool.slug} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-base font-semibold text-white">{tool.name}</h3>
+                  <span className="rounded-full border border-white/20 px-2.5 py-1 text-[11px] text-zinc-300">
+                    Upcoming
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-zinc-400">{tool.summary}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

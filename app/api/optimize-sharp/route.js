@@ -1,69 +1,177 @@
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";        // 🔴 REQUIRED for sharp
-export const dynamic = "force-dynamic"; // 🔴 REQUIRED to avoid build-time execution
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const SUPPORTED_FORMATS = new Set(["jpeg", "jpg", "png", "webp"]);
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+const normalizeFormat = (value, fallback = "jpeg") => {
+  const raw = String(value || "").toLowerCase().trim();
+  if (!raw) return fallback;
+  if (raw === "jpg") return "jpeg";
+  return SUPPORTED_FORMATS.has(raw) ? raw : fallback;
+};
+
+const parsePreset = (rawPreset) => {
+  try {
+    const parsed = JSON.parse(rawPreset || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
+const qualitySteps = (base, format) => {
+  if (format === "png") {
+    const fallback = [80, 72, 64, 56, 48];
+    const withBase = [base, ...fallback];
+    return [...new Set(withBase.map((q) => clamp(q, 40, 92)))];
+  }
+  const q1 = clamp(base, 40, 92);
+  const q2 = clamp(base - 8, 40, 92);
+  const q3 = clamp(base - 16, 40, 92);
+  const q4 = clamp(base - 24, 40, 92);
+  return [...new Set([q1, q2, q3, q4])];
+};
+
+const mimeForFormat = (format) => {
+  if (format === "jpeg") return "image/jpeg";
+  if (format === "png") return "image/png";
+  if (format === "webp") return "image/webp";
+  return "application/octet-stream";
+};
+
+const encodeCandidate = async (baseImage, format, quality, hasAlpha) => {
+  let pipeline = baseImage.clone();
+
+  if (format === "jpeg") {
+    if (hasAlpha) {
+      pipeline = pipeline.flatten({ background: "#ffffff" });
+    }
+    return pipeline
+      .jpeg({
+        quality,
+        mozjpeg: true,
+        progressive: true,
+        optimizeScans: true,
+        chromaSubsampling: "4:2:0",
+      })
+      .toBuffer();
+  }
+
+  if (format === "png") {
+    return pipeline
+      .png({
+        compressionLevel: 9,
+        adaptiveFiltering: true,
+        effort: 10,
+        palette: true,
+        quality,
+      })
+      .toBuffer();
+  }
+
+  return pipeline
+    .webp({
+      quality,
+      alphaQuality: quality,
+      effort: 6,
+      smartSubsample: true,
+      preset: "picture",
+    })
+    .toBuffer();
+};
 
 export async function POST(req) {
   try {
-    // ✅ LAZY IMPORT (THIS FIXES THE BUILD)
     const sharp = (await import("sharp")).default;
-
     const form = await req.formData();
 
     const file = form.get("file");
-    const preset = JSON.parse(form.get("preset") || "{}");
-    let { quality = 0.8, maxDim = 2000 } = preset;
-
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    // sanity: quality and maxDim
-    quality = Number.isFinite(quality) ? quality : 0.8;
-    maxDim = Number.isFinite(maxDim) && maxDim > 0 ? maxDim : 2000;
+    const preset = parsePreset(form.get("preset"));
+    const requestedOutput = String(form.get("output") || "same")
+      .toLowerCase()
+      .trim();
 
-    // File -> Buffer
-    const arr = await file.arrayBuffer();
-    let buf = Buffer.from(arr);
+    const inputArrayBuffer = await file.arrayBuffer();
+    const inputBuffer = Buffer.from(inputArrayBuffer);
 
-    let image = sharp(buf);
-    const meta = await image.metadata();
+    const qualityFraction = Number.isFinite(preset.quality)
+      ? Number(preset.quality)
+      : 0.76;
+    const baseQuality = Math.round(clamp(qualityFraction, 0.4, 0.92) * 100);
 
-    let width = meta.width || 0;
-    let height = meta.height || 0;
+    const maxDim = Number(preset.maxDim);
+    const hasMaxDim = Number.isFinite(maxDim) && maxDim > 0;
 
-    // Resize only if needed
-    if (width > 0 && height > 0 && Math.max(width, height) > maxDim) {
-      const scale = maxDim / Math.max(width, height);
-      const newWidth = Math.max(1, Math.round(width * scale));
-      const newHeight = Math.max(1, Math.round(height * scale));
-      image = image.resize(newWidth, newHeight);
+    let baseImage = sharp(inputBuffer).rotate();
+    const metadata = await baseImage.metadata();
+
+    const targetFormat = normalizeFormat(
+      requestedOutput === "same" ? metadata.format : requestedOutput,
+      "jpeg"
+    );
+
+    if (
+      hasMaxDim &&
+      metadata.width &&
+      metadata.height &&
+      Math.max(metadata.width, metadata.height) > maxDim
+    ) {
+      baseImage = baseImage.resize({
+        width: maxDim,
+        height: maxDim,
+        fit: "inside",
+        withoutEnlargement: true,
+        fastShrinkOnLoad: true,
+      });
     }
 
-    const outputExt = preset.format || meta.format || "jpeg";
-    const q = Math.round(quality * 100);
+    const steps = qualitySteps(baseQuality, targetFormat);
+    let bestBuffer = null;
 
-    if (outputExt === "png") {
-      image = image.png({ quality: q });
-    } else if (outputExt === "webp") {
-      image = image.webp({ quality: q });
-    } else {
-      image = image.jpeg({ quality: q });
+    for (const q of steps) {
+      const candidate = await encodeCandidate(
+        baseImage,
+        targetFormat,
+        q,
+        Boolean(metadata.hasAlpha)
+      );
+
+      if (!bestBuffer || candidate.length < bestBuffer.length) {
+        bestBuffer = candidate;
+      }
+
+      if (bestBuffer && bestBuffer.length <= inputBuffer.length * 0.68) {
+        break;
+      }
     }
 
-    const output = await image.toBuffer();
+    if (!bestBuffer) {
+      throw new Error("Image processing failed");
+    }
 
-    return new Response(output, {
+    return new Response(bestBuffer, {
       status: 200,
       headers: {
-        "Content-Type": `image/${outputExt}`,
-        "Content-Disposition": `attachment; filename=optimized.${outputExt}`,
+        "Content-Type": mimeForFormat(targetFormat),
+        "Content-Disposition": `attachment; filename=optimized.${targetFormat}`,
+        "Cache-Control": "no-store, max-age=0",
+        "x-original-size": String(inputBuffer.length),
+        "x-optimized-size": String(bestBuffer.length),
+        "x-output-format": targetFormat,
       },
     });
-  } catch (err) {
-    console.error("SERVER ERROR:", err);
+  } catch (error) {
+    console.error("SERVER ERROR:", error);
     return NextResponse.json(
-      { error: err.message || "Image processing failed" },
+      { error: error.message || "Image processing failed" },
       { status: 500 }
     );
   }

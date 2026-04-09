@@ -208,7 +208,7 @@ export default function CsvProductImporter() {
                 <div className="text-right">
                   <div className="text-sm">{progress[idx]}</div>
                   <div className="flex gap-2 mt-1">
-                    <button onClick={() => uploadRow(idx)} className="px-2 py-1 bg-indigo-600 text-white rounded text-xs">Upload</button>
+                    <button onClick={() => uploadRow(idx)} className="px-2 py-1 bg-blue-600 text-white rounded text-xs">Upload</button>
                     <button onClick={() => removeRow(idx)} className="px-2 py-1 bg-red-500 text-white rounded text-xs">Remove</button>
                   </div>
                 </div>
