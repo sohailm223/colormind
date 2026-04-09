@@ -70,12 +70,18 @@ export default function Header() {
             className={`flex h-16 items-center justify-between rounded-full border border-blue-300/20 px-4 md:px-5 ${
               isSticky
                 ? "bg-[#030a17]/88 shadow-[0_12px_30px_rgba(2,10,26,0.55)] backdrop-blur-xl"
-                : "bg-[#040b18]/65 backdrop-blur-md"
+                : " backdrop-blur-md"
             }`}
           >
-            <Link href="/" className="inline-flex items-center gap-2" aria-label="ColorMind home">
-              <Image src="/icon.png" alt="ColorMind logo" width={34} height={34} />
-              <span className="text-xl font-semibold tracking-tight text-white">ColorMind</span>
+            <Link href="/" className="inline-flex items-center" aria-label="ColorMind home">
+              <Image
+                src="/logo.png"
+                alt="ColorMind"
+                width={176}
+                height={48}
+                className="h-13 w-auto md:h-13"
+                priority
+              />
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex">
