@@ -36,6 +36,20 @@ const outputToMime = (output, fallbackType = "image/jpeg") => {
   return normalizeMime(fallbackType);
 };
 
+const mimeToOutput = (mime) => {
+  const safe = normalizeMime(String(mime || "").toLowerCase());
+  if (safe === "image/png") return "png";
+  if (safe === "image/webp") return "webp";
+  return "jpg";
+};
+
+const outputToExtension = (output, fallbackExt = "jpg") => {
+  if (output === "png") return "png";
+  if (output === "webp") return "webp";
+  if (output === "jpg") return "jpg";
+  return fallbackExt;
+};
+
 // -----------------------
 // Toasts Component
 // -----------------------
@@ -103,7 +117,7 @@ export default function ImageOptimizer() {
   const [poolSize, setPoolSize] = useState(2);
   const [forceServer, setForceServer] = useState(false);
   const [serverThresholdMB, setServerThresholdMB] = useState(2);
-  const [autoOptimizeOnUpload, setAutoOptimizeOnUpload] = useState(false);
+  const [autoOptimizeOnUpload, setAutoOptimizeOnUpload] = useState(true);
 
   // advanced modal
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -211,7 +225,11 @@ export default function ImageOptimizer() {
       setPoolSize(adv.poolSize ?? suggested);
       setForceServer(Boolean(adv.forceServer));
       setServerThresholdMB(adv.serverThresholdMB ?? 2);
-      setAutoOptimizeOnUpload(Boolean(adv.autoOptimizeOnUpload));
+      setAutoOptimizeOnUpload(
+        typeof adv.autoOptimizeOnUpload === "boolean"
+          ? adv.autoOptimizeOnUpload
+          : true
+      );
       if (typeof adv.dontAskResize === "boolean") {
         setDontAskResize(Boolean(adv.dontAskResize));
       }
@@ -219,7 +237,7 @@ export default function ImageOptimizer() {
       setPoolSize(suggested);
       setForceServer(false);
       setServerThresholdMB(2);
-      setAutoOptimizeOnUpload(false);
+      setAutoOptimizeOnUpload(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -308,6 +326,7 @@ export default function ImageOptimizer() {
         name: safeFile.name,
         size: safeFile.size,
         output: globalOutput, // use current global format
+        optimizedFormat: null,
         optimizedBlob: null,
         optimizedUrl: null,
         optimizedSize: null,
@@ -489,8 +508,48 @@ export default function ImageOptimizer() {
   };
 
   const submitOptimize = async (item, { quality, maxDim = null }) => {
-    const outMime = outputToMime(item.output, item.inputMime || item.file.type);
     const preferServer = true;
+    const toSteps = (values) =>
+      [...new Set(values.map((q) => Number(q.toFixed(2))).filter((q) => Number.isFinite(q)))];
+
+    const optimizeWithOutput = async (outputChoice, steps) => {
+      const outMime = outputToMime(outputChoice, item.inputMime || item.file.type);
+      let bestBlob = null;
+      let usedServer = false;
+      let serverAvailable = preferServer;
+
+      for (const q of steps) {
+        let candidate = null;
+
+        if (serverAvailable) {
+          try {
+            candidate = await optimizeServer(item.file, outputChoice, {
+              quality: q,
+              maxDim,
+            });
+            usedServer = true;
+          } catch (serverErr) {
+            console.warn("Server optimize failed, fallback to client:", serverErr);
+            serverAvailable = false;
+          }
+        }
+
+        if (!candidate) {
+          candidate = await compressMainThread(item.file, outMime, q, maxDim);
+          if (candidate) usedServer = false;
+        }
+
+        if (candidate && (!bestBlob || candidate.size < bestBlob.size)) {
+          bestBlob = candidate;
+        }
+
+        if (bestBlob && bestBlob.size <= item.size * 0.72) {
+          break;
+        }
+      }
+
+      return { blob: bestBlob, usedServer };
+    };
 
     try {
       updateFile(item.id, {
@@ -501,49 +560,43 @@ export default function ImageOptimizer() {
         messageType: "",
       });
 
-      let blob = null;
-      let usedServer = preferServer;
-      let serverAvailable = preferServer;
-
-      const qualityCandidates =
+      const primarySteps =
         item.output === "same"
-          ? [
+          ? toSteps([
               quality,
               Math.max(0.7, quality - 0.08),
               Math.max(0.62, quality - 0.16),
               0.55,
-            ]
-          : [quality];
+            ])
+          : toSteps([quality]);
 
-      const steps = [...new Set(qualityCandidates.map((q) => Number(q.toFixed(2))))];
+      let resolvedOutput = item.output;
+      let { blob, usedServer } = await optimizeWithOutput(item.output, primarySteps);
 
-      for (const q of steps) {
-        let candidate = null;
+      if (item.output === "same" && blob && blob.size >= item.size) {
+        const sourceOutput = mimeToOutput(item.inputMime || item.file.type);
+        const fallbackFormats = ["webp", "jpg"].filter((fmt) => fmt !== sourceOutput);
+        const fallbackSteps = toSteps([
+          quality,
+          Math.max(0.72, quality - 0.1),
+          Math.max(0.62, quality - 0.18),
+          0.55,
+        ]);
 
-        if (serverAvailable) {
-          try {
-            candidate = await optimizeServer(item.file, item.output, {
-              quality: q,
-              maxDim,
-            });
-            usedServer = true;
-          } catch (serverErr) {
-            console.warn("Server optimize failed, fallback to client:", serverErr);
-            serverAvailable = false;
-            usedServer = false;
+        for (const fallbackFormat of fallbackFormats) {
+          const fallbackResult = await optimizeWithOutput(fallbackFormat, fallbackSteps);
+          if (!fallbackResult.blob) continue;
+          if (
+            fallbackResult.blob.size < item.size &&
+            (!blob || fallbackResult.blob.size < blob.size)
+          ) {
+            blob = fallbackResult.blob;
+            usedServer = fallbackResult.usedServer;
+            resolvedOutput = fallbackFormat;
           }
-        }
-
-        if (!candidate) {
-          candidate = await compressMainThread(item.file, outMime, q, maxDim);
-        }
-
-        if (candidate && (!blob || candidate.size < blob.size)) {
-          blob = candidate;
-        }
-
-        if (blob && blob.size <= item.size * 0.72) {
-          break;
+          if (blob && blob.size <= item.size * 0.72) {
+            break;
+          }
         }
       }
 
@@ -561,10 +614,11 @@ export default function ImageOptimizer() {
         updateFile(item.id, {
           status: "skipped",
           progress: 100,
+          optimizedFormat: null,
           optimizedBlob: null,
           optimizedUrl: null,
           optimizedSize: item.size,
-          message: "No smaller result with current settings. Try JPG/WEBP or lower quality.",
+          message: "No smaller result found. Try WEBP/JPG or lower quality.",
           messageType: "info",
         });
         return null;
@@ -580,13 +634,16 @@ export default function ImageOptimizer() {
       updateFile(item.id, {
         status: "done",
         progress: 100,
+        optimizedFormat: resolvedOutput === "same" ? null : resolvedOutput,
         optimizedBlob: blob,
         optimizedUrl,
         optimizedSize: blob.size,
         message:
           blob.size > item.size && allowLargerBecauseConverted
             ? "Converted successfully (size increased)"
-            : "Optimized successfully",
+            : resolvedOutput !== item.output && resolvedOutput !== "same"
+              ? `Optimized successfully (auto-converted to ${resolvedOutput.toUpperCase()})`
+              : "Optimized successfully",
         messageType: "info",
       });
 
@@ -679,6 +736,16 @@ export default function ImageOptimizer() {
   // -----------------------
   // Download logic
   // -----------------------
+  const detectFileExtension = (item, sourceBlob) => {
+    const originalExt = (item.name.split(".").pop() || "jpg").toLowerCase();
+    if (!item.optimizedBlob) return originalExt;
+    if (item.optimizedFormat) {
+      return outputToExtension(item.optimizedFormat, originalExt);
+    }
+    const mimeBased = mimeToOutput(sourceBlob?.type || item.inputMime);
+    return outputToExtension(mimeBased, originalExt);
+  };
+
   const downloadSingle = (id) => {
     const item = files.find((f) => f.id === id);
     if (!item) {
@@ -696,7 +763,9 @@ export default function ImageOptimizer() {
       item.optimizedUrl || URL.createObjectURL(sourceBlob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = item.name;
+    const base = item.name.replace(/\.[^/.]+$/, "");
+    const ext = detectFileExtension(item, sourceBlob);
+    a.download = `${base}.${ext}`;
     a.click();
 
     if (!item.optimizedUrl) {
@@ -721,10 +790,7 @@ export default function ImageOptimizer() {
       if (!blob) continue;
       any = true;
       const base = item.name.replace(/\.[^/.]+$/, "");
-      const ext =
-        item.output === "same"
-          ? item.file.name.split(".").pop()
-          : item.output;
+      const ext = detectFileExtension(item, blob);
       zip.file(`${base}.${ext}`, blob);
     }
 
@@ -800,6 +866,7 @@ export default function ImageOptimizer() {
         return {
           ...f,
           output: value,
+          optimizedFormat: null,
           optimizedBlob: null,
           optimizedUrl: null,
           optimizedSize: null,
@@ -969,6 +1036,7 @@ export default function ImageOptimizer() {
         return {
           ...f,
           output: value,
+          optimizedFormat: null,
           optimizedBlob: null,
           optimizedUrl: null,
           optimizedSize: null,

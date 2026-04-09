@@ -3,6 +3,7 @@ import "./style/satoshi.css";
 import "./globals.css";
 import Script from "next/script";
 import Header from "./components/header/Header";
+import Footer from "./components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
@@ -114,7 +115,7 @@ export default function RootLayout({ children }) {
       <head>
         <Script
           id="gtm-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -160,8 +161,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,46,95,0.18)_0%,rgba(2,8,20,0.04)_42%,rgba(1,4,10,0.42)_100%)]" />
         </div>
         <Header />
-        <Analytics />
         {children}
+        <Footer />
+        <Analytics />
       </body>
     </html>
   );

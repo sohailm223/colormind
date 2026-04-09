@@ -306,7 +306,7 @@ export default async function BlogPostPage({ params }) {
             <p className="inline-flex rounded-full border border-blue-300/35 bg-blue-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-100">
               {post.category?.title || "Blog"}
             </p>
-            <h1 className="text-4xl font-semibold leading-tight md:text-6xl">
+            <h1 className="text-4xl  leading-relaxed md:text-5xl font-heading">
               {post.title}
             </h1>
             <p className="max-w-xl text-base text-slate-200/90">

@@ -70,7 +70,7 @@
   background:
     radial-gradient(circle at 50% -12%, rgba(59, 130, 246, 0.24), transparent 48%),
     radial-gradient(circle at 50% 118%, rgba(37, 99, 235, 0.14), transparent 46%),
-    linear-gradient(180deg, #02050d 0%, #040a16 46%, #02050d 100%);
+    linear-gradient(180deg, #000 0%, #000 46%, #000 100%);
 }
 
 .light-lux-bg {
