@@ -91,7 +91,7 @@ export default function ToolSeoContent({
       {
         "@type": "ListItem",
         position: 1,
-        name: "Home",
+        name: SITE_NAME,
         item: SITE_URL,
       },
       {

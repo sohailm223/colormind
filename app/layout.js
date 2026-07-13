@@ -157,7 +157,7 @@ const homeBreadcrumbJsonLd = {
     {
       "@type": "ListItem",
       position: 1,
-      name: "Home",
+      name: SITE_NAME,
       item: SITE_URL,
     },
   ],
@@ -276,13 +276,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
       <body className="font-default min-h-screen flex flex-col bg-[#f8fbff] text-slate-950 antialiased">
         <div
-          className="sr-only"
+          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
           data-entity-profile="true"
           data-company={SITE_NAME}
           data-email={SITE_EMAIL}
           data-services={String(LIVE_TOOLS.length)}
         >
-          Company: ColorMind.space. Email: info@colormind.space. Services: 6. Products: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
+          Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: 6. Services Offered: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
         </div>
         <noscript>
           <iframe

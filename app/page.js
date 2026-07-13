@@ -21,7 +21,7 @@ import { urlForImage } from "@/lib/sanity/image";
 import { getToolTestimonials } from "@/data/toolTestimonials";
 
 export const metadata = {
-  title: "Home",
+  title: "ColorMind.space Developer Tools",
   description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
