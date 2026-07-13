@@ -220,6 +220,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <meta name="company" content="ColorMind.space" />
+        <meta name="contact:email" content={SITE_EMAIL} />
+        <meta name="services" content="6" />
+        <meta
+          name="service:list"
+          content="Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta"
+        />
         <Script
           id="gtm-script"
           strategy="lazyOnload"

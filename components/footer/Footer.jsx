@@ -157,19 +157,22 @@ export default function Footer() {
             data-email={SITE_EMAIL}
             data-services="6"
           >
-            <span className="block font-semibold text-slate-950">Company: ColorMind.space</span>
-            <span className="block">
-              Email:{" "}
+            <p className="font-semibold text-slate-950">
+              Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 6 tools.
+            </p>
+            <p className="mt-2">
+              Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, and FileDrops Beta.
+            </p>
+            <p className="mt-2">
+              Contact:{" "}
               <a
                 href={`mailto:${SITE_EMAIL}`}
                 className="font-semibold text-primary transition hover:opacity-80"
               >
-                {SITE_EMAIL}
+                send email
               </a>
-            </span>
-            <span className="block">
-              Services: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
-            </span>
+              .
+            </p>
           </address>
         </div>
 
