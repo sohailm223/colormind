@@ -48,6 +48,15 @@ const organizationJsonLd = {
     contactType: "customer support",
     availableLanguage: ["English"],
   },
+  makesOffer: LIVE_TOOLS.map((tool) => ({
+    "@type": "Offer",
+    itemOffered: {
+      "@type": "Service",
+      name: tool.name,
+      url: `${SITE_URL}${tool.href}`,
+      description: tool.summary,
+    },
+  })),
   sameAs: [
     "https://www.linkedin.com",
     "https://www.instagram.com",

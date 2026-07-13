@@ -114,19 +114,6 @@ export default function Footer() {
               <p className="mt-5 text-sm leading-6 text-slate-600">
                 One platform for the modern web workflow - practical tools and pro tips for creators and developers.
               </p>
-              <address className="mt-4 not-italic text-sm leading-6 text-slate-600">
-                <span className="block font-semibold text-slate-950">Company: ColorMind.space</span>
-                <span className="block">
-                  Contact email:{" "}
-                  <a
-                    href={`mailto:${SITE_EMAIL}`}
-                    className="font-semibold text-primary transition hover:opacity-80"
-                  >
-                    {SITE_EMAIL}
-                  </a>
-                  .
-                </span>
-              </address>
               <div className="mt-6 flex items-center gap-3 text-slate-500">
                 {socialLinks.map((item) => (
                   <Link
@@ -163,6 +150,27 @@ export default function Footer() {
               ))}
             </div>
           </div>
+
+          <address
+            className="mt-12 rounded-2xl bg-white/70 px-5 py-4 not-italic text-sm leading-7 text-slate-600"
+            data-company="ColorMind.space"
+            data-email={SITE_EMAIL}
+            data-services="6"
+          >
+            <span className="block font-semibold text-slate-950">Company: ColorMind.space</span>
+            <span className="block">
+              Email:{" "}
+              <a
+                href={`mailto:${SITE_EMAIL}`}
+                className="font-semibold text-primary transition hover:opacity-80"
+              >
+                {SITE_EMAIL}
+              </a>
+            </span>
+            <span className="block">
+              Services: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
+            </span>
+          </address>
         </div>
 
         <div className="mt-16 flex flex-col gap-4 border-t border-slate-300/80 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
