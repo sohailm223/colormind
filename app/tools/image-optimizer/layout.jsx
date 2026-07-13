@@ -1,37 +1,56 @@
 export const metadata = {
-  title: "AI Image Optimizer",
+  title:
+    "Free AI Image Optimizer Online – Compress JPG, PNG, JPEG & WebP Images | ColorMind.space",
+
   description:
-    "Optimize and compress PNG, JPG, JPEG, and WebP images without visible quality loss. Convert format, reduce size, and download in bulk.",
+    "Optimize and compress images online for free. Reduce JPG, PNG, JPEG, and WebP file size without visible quality loss. Convert formats, improve web performance, and download in bulk instantly.",
+
   alternates: {
     canonical: "/tools/image-optimizer",
   },
+
   keywords: [
     "ai image optimizer",
+    "free image optimizer",
     "image compressor online",
+    "compress image online",
     "compress jpg online",
     "compress png online",
     "webp optimizer",
     "bulk image compression",
+    "online image compressor",
+    "reduce image file size",
+    "image optimization tool",
   ],
+
   openGraph: {
-    title: "AI Image Optimizer | ColorMind.space",
+    title:
+      "Free AI Image Optimizer Online – Compress JPG, PNG & WebP Images | ColorMind.space",
+
     description:
-      "Compress PNG, JPG, JPEG, and WebP images in seconds. Fast, browser-based optimization for web performance.",
+      "Compress and optimize JPG, PNG, JPEG, and WebP images instantly with no visible quality loss. Fast browser-based image optimization for websites and social media.",
+
     url: "/tools/image-optimizer",
+
     images: [
       {
         url: "/optimizer-og.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Image Optimizer",
+        alt: "Free AI Image Optimizer Tool by ColorMind.space",
       },
     ],
   },
+
   twitter: {
     card: "summary_large_image",
-    title: "AI Image Optimizer | ColorMind.space",
+
+    title:
+      "Free AI Image Optimizer Online – JPG, PNG & WebP Compressor | ColorMind.space",
+
     description:
-      "Compress PNG, JPG, JPEG, and WebP images in seconds with no visible quality loss.",
+      "Reduce image size instantly with our free AI image optimizer. Compress JPG, PNG, JPEG, and WebP files without losing visible quality.",
+
     images: ["/optimizer-og.png"],
   },
 };

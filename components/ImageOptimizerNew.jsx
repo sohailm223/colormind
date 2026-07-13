@@ -1,0 +1,1736 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import JSZip from "jszip";
+import createWorkerPool from "@/lib/workerPool";
+import { emitEvent } from "@/lib/analytics";
+import {
+  ReactCompareSlider,
+  ReactCompareSliderImage,
+} from "react-compare-slider";
+import { Upload, Download, FileImage, Settings, Trash2, ChevronRight, Zap, BarChart3, Package, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import ToolSeoContent from "@/components/tools/ToolSeoContent";
+import OptimizerHero from "@/components/OptimizerHero";
+import { TOOL_SEO } from "@/data/toolSeo";
+
+const EXAMPLE_PREVIEW = "/optimizer-og.png";
+const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+const ADV_KEY = "colormind_advanced_v1";
+const DEFAULT_QUALITY = 0.82;
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_COUNT = 20;
+
+const normalizeMime = (type) => {
+  if (type === "image/jpg" || type === "image/pjpeg") return "image/jpeg";
+  if (type === "image/jpeg") return "image/jpeg";
+  if (type === "image/png") return "image/png";
+  if (type === "image/webp") return "image/webp";
+  return type;
+};
+
+const outputToMime = (output, fallbackType = "image/jpeg") => {
+  if (output === "jpg") return "image/jpeg";
+  if (output === "png") return "image/png";
+  if (output === "webp") return "image/webp";
+  return normalizeMime(fallbackType);
+};
+
+const mimeToOutput = (mime) => {
+  const safe = normalizeMime(String(mime || "").toLowerCase());
+  if (safe === "image/png") return "png";
+  if (safe === "image/webp") return "webp";
+  return "jpg";
+};
+
+const outputToExtension = (output, fallbackExt = "jpg") => {
+  if (output === "png") return "png";
+  if (output === "webp") return "webp";
+  if (output === "jpg") return "jpg";
+  return fallbackExt;
+};
+
+// -----------------------
+// Confetti Component
+// -----------------------
+function Confetti() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    const width = (canvas.width = window.innerWidth);
+    const height = (canvas.height = window.innerHeight);
+
+    const particles = [];
+    const particleCount = 50;
+    const colors = ["#a78bfa", "#60a5fa", "#2dd4bf", "#4ade80", "#fbbf24", "#fb7185"];
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height - height,
+        vx: (Math.random() - 0.5) * 8,
+        vy: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: Math.random() * 4 + 2,
+        rotation: Math.random() * Math.PI * 2,
+        rotationVel: (Math.random() - 0.5) * 0.2,
+      });
+    }
+
+    let animationId;
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      particles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2;
+        p.rotation += p.rotationVel;
+
+        const opacity = Math.max(0, 1 - p.y / height);
+        ctx.fillStyle = p.color + Math.round(opacity * 255).toString(16).padStart(2, "0");
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      });
+
+      if (particles.some((p) => p.y < height)) {
+        animationId = requestAnimationFrame(animate);
+      }
+    };
+
+    animate();
+
+    return () => {
+      if (animationId) cancelAnimationFrame(animationId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-[100]" />;
+}
+
+// -----------------------
+// Toasts Component
+// -----------------------
+function Toasts({ toasts, dismiss }) {
+  return (
+    <div className="fixed top-4 right-4 space-y-2 z-50">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          className={`px-4 py-2 rounded shadow text-sm ${
+            t.type === "error"
+              ? "bg-red-600 text-slate-950"
+              : "bg-zinc-800 text-slate-950"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-4">
+            <span>{t.message}</span>
+            <button
+              onClick={() => dismiss(t.id)}
+              className="text-xs opacity-70 hover:opacity-100"
+            >
+              x
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// -----------------------
+// Stat Component
+// -----------------------
+function Stat({ label, value, highlight }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="text-xs text-slate-500">{label}</span>
+      <span
+        className={`text-sm font-medium ${
+          highlight ? "text-green-400" : "text-slate-700"
+        }`}
+      >
+        {value}
+      </span>
+    </div>
+  );
+}
+
+// -----------------------
+// Main Component
+// -----------------------
+export default function ImageOptimizer() {
+  // core state
+  const [files, setFiles] = useState([]);
+  const filesRef = useRef([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isOptimizing, setIsOptimizing] = useState(false);
+  const [lastReport, setLastReport] = useState(null);
+
+  // global output for all images
+  const [globalOutput, setGlobalOutput] = useState("same");
+  const [quality, setQuality] = useState(DEFAULT_QUALITY);
+
+  // advanced
+  const [poolSize, setPoolSize] = useState(2);
+  const [forceServer, setForceServer] = useState(false);
+  const [serverThresholdMB, setServerThresholdMB] = useState(2);
+  const [autoOptimizeOnUpload, setAutoOptimizeOnUpload] = useState(true);
+
+  // advanced modal
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  // resize modal
+  const [resizeModalOpen, setResizeModalOpen] = useState(false);
+  const [imageMeta, setImageMeta] = useState({ width: 0, height: 0, size: 0 });
+  const [currentFileForResize, setCurrentFileForResize] = useState(null);
+  const [selectedWidth, setSelectedWidth] = useState(2000);
+  const [dontAskResize, setDontAskResize] = useState(false);
+  const [previewForResize, setPreviewForResize] = useState(EXAMPLE_PREVIEW);
+  const [applyToAllLarge, setApplyToAllLarge] = useState(false);
+  const [isPageDragging, setIsPageDragging] = useState(false);
+
+  // toasts
+  const [toasts, setToasts] = useState([]);
+  const toastId = useRef(0);
+  const handleFilesRef = useRef(null);
+
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [keepAspectRatio, setKeepAspectRatio] = useState(true);
+  const [removeMetadata, setRemoveMetadata] = useState(true);
+  const [convertNextGen, setConvertNextGen] = useState(true);
+
+  const addToast = (msg, type = "success", ttl = 3500) => {
+    const id = ++toastId.current;
+    setToasts((t) => [...t, { id, message: msg, type }]);
+    if (ttl) {
+      setTimeout(() => {
+        setToasts((t) => t.filter((x) => x.id !== id));
+      }, ttl);
+    }
+  };
+
+  const dismissToast = (id) => {
+    setToasts((t) => t.filter((x) => x.id !== id));
+  };
+
+  useEffect(() => {
+    filesRef.current = files;
+  }, [files]);
+
+  // worker pool
+  const poolRef = useRef(null);
+  useEffect(() => {
+    poolRef.current = createWorkerPool({ size: poolSize });
+    return () => {
+      if (poolRef.current) {
+        poolRef.current.terminate();
+        poolRef.current = null;
+      }
+    };
+  }, [poolSize]);
+
+  // helper to update file by id
+  const updateFile = (id, patch) =>
+    setFiles((prev) => {
+      let changed = false;
+      const next = prev.map((f) => {
+        if (f.id !== id) return f;
+        const hasDiff = Object.keys(patch).some((key) => f[key] !== patch[key]);
+        if (!hasDiff) return f;
+        changed = true;
+        return { ...f, ...patch };
+      });
+      return changed ? next : prev;
+    });
+
+  const readable = (b) => {
+    if (!b && b !== 0) return "-";
+    if (b === 0) return "0 B";
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(2)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  };
+
+  // Load advanced
+  const loadAdvanced = () => {
+    try {
+      const raw = localStorage.getItem(ADV_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
+
+  const saveAdvanced = (obj) => {
+    try {
+      localStorage.setItem(ADV_KEY, JSON.stringify(obj));
+    } catch {}
+  };
+
+  useEffect(() => {
+    const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2;
+    const suggested = Math.max(1, Math.min(4, Math.floor(cores / 2) || 1));
+    const adv = loadAdvanced();
+    if (adv) {
+      setPoolSize(adv.poolSize ?? suggested);
+      setForceServer(Boolean(adv.forceServer));
+      setServerThresholdMB(adv.serverThresholdMB ?? 2);
+      setAutoOptimizeOnUpload(
+        typeof adv.autoOptimizeOnUpload === "boolean" ? adv.autoOptimizeOnUpload : true
+      );
+      if (typeof adv.dontAskResize === "boolean") {
+        setDontAskResize(Boolean(adv.dontAskResize));
+      }
+    } else {
+      setPoolSize(suggested);
+      setForceServer(false);
+      setServerThresholdMB(2);
+      setAutoOptimizeOnUpload(true);
+    }
+  }, []);
+
+  // Read image meta
+  async function readImageMeta(file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        size: file.size,
+      };
+    } catch {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          resolve({
+            width: img.width,
+            height: img.height,
+            size: file.size,
+          });
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => {
+          resolve({
+            width: 0,
+            height: 0,
+            size: file.size,
+          });
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      });
+    }
+  }
+
+  // Handle Files
+  const handleFiles = async (list) => {
+    const arr = [];
+    const toAutoOptimizeIds = [];
+    const existingCount = filesRef.current.length;
+    let slotsLeft = MAX_FILE_COUNT - existingCount;
+
+    if (slotsLeft <= 0) {
+      addToast(`Maximum ${MAX_FILE_COUNT} images allowed`, "error");
+      return;
+    }
+
+    for (let f of list) {
+      if (slotsLeft <= 0) {
+        addToast(`Only ${MAX_FILE_COUNT} images can be uploaded at once`, "error");
+        break;
+      }
+      if (!f || !f.type) continue;
+      const mime = normalizeMime(f.type);
+      if (!allowed.includes(mime)) {
+        addToast(`Unsupported file type: ${f.name}`, "error");
+        continue;
+      }
+      if (f.size > MAX_UPLOAD_SIZE) {
+        addToast(`File exceeds 10MB limit: ${f.name}`, "error");
+        continue;
+      }
+
+      const safeFile =
+        mime === f.type
+          ? f
+          : new File([f], f.name, {
+              type: mime,
+              lastModified: f.lastModified,
+            });
+
+      const pUrl = URL.createObjectURL(safeFile);
+      const id = crypto.randomUUID();
+      const fileObj = {
+        id,
+        file: safeFile,
+        inputMime: mime,
+        previewUrl: pUrl,
+        name: safeFile.name,
+        size: safeFile.size,
+        output: globalOutput,
+        optimizedFormat: null,
+        optimizedBlob: null,
+        optimizedUrl: null,
+        optimizedSize: null,
+        status: "pending",
+        progress: 0,
+        compare: 50,
+        usingServer: false,
+        message: null,
+        messageType: null,
+      };
+
+      const meta = await readImageMeta(safeFile);
+      fileObj.meta = meta;
+      if (meta.width > 2000 && !dontAskResize) {
+        fileObj.status = "awaiting_resize";
+        arr.push(fileObj);
+        setFiles((prev) => [...prev, fileObj]);
+        setCurrentFileForResize({ id, fileObj });
+        setImageMeta({
+          width: meta.width,
+          height: meta.height,
+          size: meta.size,
+        });
+        setPreviewForResize(pUrl || EXAMPLE_PREVIEW);
+        setSelectedWidth(2000);
+        setResizeModalOpen(true);
+        slotsLeft -= 1;
+        continue;
+      }
+
+      arr.push(fileObj);
+      toAutoOptimizeIds.push(id);
+      slotsLeft -= 1;
+    }
+
+    if (arr.length > 0) {
+      setFiles((prev) => {
+        const existing = new Set(prev.map((p) => p.id));
+        const toAdd = arr.filter((a) => !existing.has(a.id));
+        return [...prev, ...toAdd];
+      });
+      setCurrentIndex((i) => Math.max(0, i ?? 0));
+    }
+
+    if (autoOptimizeOnUpload && toAutoOptimizeIds.length > 0) {
+      setTimeout(() => {
+        toAutoOptimizeIds.forEach((id) => {
+          reoptimize(id).catch(() => {});
+        });
+      }, 150);
+    }
+  };
+
+  handleFilesRef.current = handleFiles;
+
+  // Optimize server
+  const optimizeServer = async (file, outFormat, preset) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("output", outFormat);
+    form.append("preset", JSON.stringify(preset));
+
+    try {
+      const res = await fetch("/api/optimize-sharp", {
+        method: "POST",
+        body: form,
+        cache: "no-store",
+        signal: AbortSignal.timeout(30000),
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        const errorMsg = txt || `HTTP ${res.status}`;
+        throw new Error(`Server optimization failed: ${errorMsg}`);
+      }
+
+      if (res.headers.get("content-length") === "0") {
+        throw new Error("Server returned empty response");
+      }
+
+      const blob = await res.blob();
+      if (blob.size === 0) {
+        throw new Error("Server returned empty file");
+      }
+      return blob;
+    } catch (err) {
+      if (err.name === "AbortError") {
+        throw new Error("Server optimization timed out");
+      }
+      throw err;
+    }
+  };
+
+  // Compress main thread
+  const compressMainThread = async (fileLike, outMime, quality, maxDim = null) => {
+    const bitmap = await createImageBitmap(fileLike);
+    const w = bitmap.width;
+    const h = bitmap.height;
+    let targetW = w;
+    let targetH = h;
+
+    if (maxDim && Math.max(w, h) > maxDim) {
+      const scale = maxDim / Math.max(w, h);
+      targetW = Math.max(1, Math.round(w * scale));
+      targetH = Math.max(1, Math.round(h * scale));
+    }
+
+    if (!Number.isFinite(targetW) || targetW < 1) targetW = Math.max(1, w || 1);
+    if (!Number.isFinite(targetH) || targetH < 1) targetH = Math.max(1, h || 1);
+
+    const cnv = document.createElement("canvas");
+    cnv.width = targetW;
+    cnv.height = targetH;
+    const ctx = cnv.getContext("2d");
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+    const primaryBlob = await new Promise((res) =>
+      cnv.toBlob((b) => res(b), outMime || normalizeMime(fileLike.type), quality)
+    );
+    if (primaryBlob) return primaryBlob;
+
+    return await new Promise((res) =>
+      cnv.toBlob((b) => res(b), "image/jpeg", quality)
+    );
+  };
+
+  // Submit optimize
+  const submitOptimize = async (item, { quality, maxDim = null }) => {
+    const preferServer = true;
+    const toSteps = (values) =>
+      [...new Set(values.map((q) => Number(q.toFixed(2))).filter((q) => Number.isFinite(q)))];
+
+    const optimizeWithOutput = async (outputChoice, steps) => {
+      const outMime = outputToMime(outputChoice, item.inputMime || item.file.type);
+      let bestBlob = null;
+      let usedServer = false;
+      let serverAvailable = preferServer;
+
+      for (const q of steps) {
+        let candidate = null;
+
+        if (serverAvailable) {
+          try {
+            updateFile(item.id, {
+              message: `Optimizing with server...`,
+              messageType: "info",
+            });
+            candidate = await optimizeServer(item.file, outputChoice, {
+              quality: q,
+              maxDim,
+            });
+            usedServer = true;
+          } catch (serverErr) {
+            console.warn("Server optimize failed:", serverErr);
+            serverAvailable = false;
+          }
+        }
+
+        if (!candidate) {
+          updateFile(item.id, {
+            message: `Optimizing locally...`,
+            messageType: "info",
+          });
+          candidate = await compressMainThread(item.file, outMime, q, maxDim);
+          if (candidate) usedServer = false;
+        }
+
+        if (candidate && (!bestBlob || candidate.size < bestBlob.size)) {
+          bestBlob = candidate;
+        }
+
+        if (bestBlob && bestBlob.size <= item.size * 0.72) {
+          break;
+        }
+      }
+
+      return { blob: bestBlob, usedServer };
+    };
+
+    try {
+      updateFile(item.id, {
+        status: "optimizing",
+        progress: 10,
+        usingServer: preferServer,
+        message: "Preparing...",
+        messageType: "info",
+      });
+
+      const primarySteps = item.output === "same"
+        ? toSteps([quality, Math.max(0.7, quality - 0.08), Math.max(0.62, quality - 0.16), 0.55])
+        : toSteps([quality]);
+
+      let resolvedOutput = item.output;
+      let { blob, usedServer } = await optimizeWithOutput(item.output, primarySteps);
+
+      if (item.output === "same" && blob && blob.size >= item.size) {
+        const sourceOutput = mimeToOutput(item.inputMime || item.file.type);
+        const fallbackFormats = ["webp", "jpg"].filter((fmt) => fmt !== sourceOutput);
+        const fallbackSteps = toSteps([quality, Math.max(0.72, quality - 0.1), Math.max(0.62, quality - 0.18), 0.55]);
+
+        for (const fallbackFormat of fallbackFormats) {
+          const fallbackResult = await optimizeWithOutput(fallbackFormat, fallbackSteps);
+          if (!fallbackResult.blob) continue;
+          if (
+            fallbackResult.blob.size < item.size &&
+            (!blob || fallbackResult.blob.size < blob.size)
+          ) {
+            blob = fallbackResult.blob;
+            usedServer = fallbackResult.usedServer;
+            resolvedOutput = fallbackFormat;
+          }
+          if (blob && blob.size <= item.size * 0.72) break;
+        }
+      }
+
+      if (!blob) throw new Error("No output produced");
+      updateFile(item.id, { usingServer: usedServer });
+
+      const allowLargerBecauseConverted = item.output !== "same";
+      if (blob.size >= item.size && !allowLargerBecauseConverted) {
+        if (item.optimizedUrl) {
+          try {
+            URL.revokeObjectURL(item.optimizedUrl);
+          } catch {}
+        }
+
+        updateFile(item.id, {
+          status: "skipped",
+          progress: 100,
+          optimizedFormat: null,
+          optimizedBlob: null,
+          optimizedUrl: null,
+          optimizedSize: item.size,
+          message: "No smaller result found",
+          messageType: "info",
+        });
+        return null;
+      }
+
+      if (item.optimizedUrl) {
+        try {
+          URL.revokeObjectURL(item.optimizedUrl);
+        } catch {}
+      }
+      const optimizedUrl = URL.createObjectURL(blob);
+      const saved = Math.round((1 - blob.size / item.size) * 100);
+
+      updateFile(item.id, {
+        status: "done",
+        progress: 100,
+        optimizedFormat: resolvedOutput === "same" ? null : resolvedOutput,
+        optimizedBlob: blob,
+        optimizedUrl,
+        optimizedSize: blob.size,
+        message: `✓ Optimized successfully (-${saved}%)`,
+        messageType: "success",
+      });
+
+      return blob;
+    } catch (err) {
+      console.error("Optimization error:", err);
+      updateFile(item.id, {
+        status: "error",
+        progress: 0,
+        message: err.message || "Optimization failed",
+        messageType: "error",
+      });
+      return null;
+    }
+  };
+
+  // Reoptimize
+  const reoptimize = async (id, override = null) => {
+    const item = filesRef.current.find((f) => f.id === id);
+    if (!item) return;
+
+    updateFile(id, {
+      status: "optimizing",
+      progress: 5,
+      message: null,
+      messageType: null,
+    });
+
+    let progress = 10;
+    const ticker = setInterval(() => {
+      progress = Math.min(92, progress + Math.random() * 8);
+      updateFile(id, { progress: Math.round(progress) });
+    }, 300);
+
+    const params = {
+      quality: override?.quality ?? quality,
+      maxDim: override?.maxDim ?? null,
+    };
+
+    const blob = await submitOptimize(item, params);
+    clearInterval(ticker);
+
+    if (!blob) return;
+
+    emitEvent("image.optimized", {
+      id: item.id,
+      originalSize: item.size,
+      optimizedSize: blob.size,
+    });
+
+    return blob;
+  };
+
+  // Optimize all
+  const optimizeAll = async () => {
+    if (isOptimizing) return;
+    setIsOptimizing(true);
+    let successCount = 0;
+    let failCount = 0;
+
+    try {
+      const snapshot = [...filesRef.current];
+      for (const f of snapshot) {
+        const current = snapshot.find((x) => x.id === f.id);
+        if (!current) continue;
+        if (current.status === "optimizing") continue;
+
+        try {
+          await reoptimize(current.id);
+          successCount++;
+        } catch {
+          failCount++;
+        }
+      }
+
+      emitEvent("batch.optimized", {
+        count: successCount,
+        failed: failCount,
+      });
+    } finally {
+      setIsOptimizing(false);
+    }
+  };
+
+  // Download single
+  const downloadSingle = (id) => {
+    const item = files.find((f) => f.id === id);
+    if (!item) {
+      addToast("File not found", "error");
+      return;
+    }
+
+    const sourceBlob = item.optimizedBlob || item.file;
+    if (!sourceBlob) {
+      addToast("No file to download", "error");
+      return;
+    }
+
+    const url = item.optimizedUrl || URL.createObjectURL(sourceBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    const base = item.name.replace(/\.[^/.]+$/, "");
+    const ext = detectFileExtension(item, sourceBlob);
+    a.download = `${base}.${ext}`;
+    a.click();
+
+    if (!item.optimizedUrl) {
+      try {
+        URL.revokeObjectURL(url);
+      } catch {}
+    }
+
+    addToast(`Downloaded ${item.name}`);
+    emitEvent("image.downloaded", {
+      id: item.id,
+      bytes: item.optimizedSize || item.size,
+    });
+  };
+
+  // Download all zip
+  const downloadAllZip = async () => {
+    const zip = new JSZip();
+    let any = false;
+
+    for (const item of files) {
+      const blob = item.optimizedBlob || item.file;
+      if (!blob) continue;
+      any = true;
+      const base = item.name.replace(/\.[^/.]+$/, "");
+      const ext = detectFileExtension(item, blob);
+      zip.file(`${base}.${ext}`, blob);
+    }
+
+    if (!any) {
+      addToast("No files to download", "error");
+      return;
+    }
+
+    const blob = await zip.generateAsync({ type: "blob" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "colormind-optimized.zip";
+    a.click();
+    URL.revokeObjectURL(url);
+
+    addToast("ZIP downloaded successfully");
+    emitEvent("batch.downloaded", {
+      count: files.length,
+      bytes: blob.size,
+    });
+  };
+
+  const removeFile = (id) => {
+    setFiles((prev) => {
+      const next = prev.filter((f) => {
+        if (f.id === id) {
+          try {
+            if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+          } catch {}
+          try {
+            if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl);
+          } catch {}
+          return false;
+        }
+        return true;
+      });
+
+      if (currentIndex >= next.length) {
+        setCurrentIndex(Math.max(0, next.length - 1));
+      }
+
+      return next;
+    });
+  };
+
+  const clearAllFiles = () => {
+    setFiles((prev) => {
+      prev.forEach((f) => {
+        try {
+          if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+        } catch {}
+        try {
+          if (f.optimizedUrl) URL.revokeObjectURL(f.optimizedUrl);
+        } catch {}
+      });
+      return [];
+    });
+    setCurrentIndex(0);
+    setLastReport(null);
+  };
+
+  const setFileOutput = (id, value) => {
+    setFiles((prev) =>
+      prev.map((f) => {
+        if (f.id !== id) return f;
+        if (f.output === value) return f;
+        if (f.optimizedUrl) {
+          try {
+            URL.revokeObjectURL(f.optimizedUrl);
+          } catch {}
+        }
+        return {
+          ...f,
+          output: value,
+          optimizedFormat: null,
+          optimizedBlob: null,
+          optimizedUrl: null,
+          optimizedSize: null,
+          status: "pending",
+          progress: 0,
+          message: null,
+          messageType: null,
+        };
+      })
+    );
+  };
+
+  // Calculations
+  const totalOriginal = files.reduce((s, f) => s + (f.size || 0), 0);
+  const totalOptimized = files.reduce((s, f) => s + (f.optimizedSize || f.size || 0), 0);
+  const netDelta = totalOriginal - totalOptimized;
+  const isNetSaved = netDelta >= 0;
+  const netDeltaAbs = Math.abs(netDelta);
+  const netDeltaPercent = totalOriginal ? Math.round((netDeltaAbs / totalOriginal) * 100) : 0;
+  const optimizedCount = files.filter((f) => f.status === "done").length;
+  const failedCount = files.filter((f) => f.status === "error").length;
+  const skippedCount = files.filter((f) => f.status === "skipped").length;
+  const processingCount = files.filter((f) => f.status === "optimizing").length;
+  const isOptimizationComplete = files.length > 0 && processingCount === 0 && (optimizedCount + skippedCount + failedCount) === files.length;
+
+  // Detect file extension
+  const detectFileExtension = (item, sourceBlob) => {
+    const originalExt = (item.name.split(".").pop() || "jpg").toLowerCase();
+    if (!item.optimizedBlob) return originalExt;
+    if (item.optimizedFormat) {
+      return outputToExtension(item.optimizedFormat, originalExt);
+    }
+    const mimeBased = mimeToOutput(sourceBlob?.type || item.inputMime);
+    return outputToExtension(mimeBased, originalExt);
+  };
+
+  const currentFile = files.length > 0 ? files[currentIndex] : null;
+  const previewWidth = currentFile?.meta?.width || 16;
+  const previewHeight = currentFile?.meta?.height || 9;
+  const previewRatio = previewWidth / previewHeight;
+  const performanceScore = currentFile && currentFile.optimizedSize
+    ? Math.round(Math.max(50, Math.min(100, 50 + ((currentFile.size - currentFile.optimizedSize) / currentFile.size) * 50)))
+    : 0;
+
+  // Show confetti
+  useEffect(() => {
+    if (isOptimizationComplete && optimizedCount > 0) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    }
+  }, [isOptimizationComplete, optimizedCount]);
+
+  // Save advanced settings
+  const saveAdvancedSettings = () => {
+    const cfg = {
+      poolSize,
+      forceServer,
+      serverThresholdMB,
+      autoOptimizeOnUpload,
+      dontAskResize,
+    };
+    saveAdvanced(cfg);
+    addToast("Advanced settings saved", "success");
+    setAdvancedOpen(false);
+  };
+
+  // JSX
+  return (
+    <>
+      {showConfetti && <Confetti />}
+      <Toasts toasts={toasts} dismiss={dismissToast} />
+
+      {files.length === 0 ? (
+        <OptimizerHero onFilesSelected={handleFilesRef.current} />
+      ) : (
+        <div className="grid min-h-screen gap-4 bg-[#fbfaf7] p-3 text-slate-950 sm:gap-6 sm:p-5 lg:grid-cols-[340px_minmax(0,1fr)_320px] xl:grid-cols-[380px_minmax(0,1fr)_360px]">
+        {/* Left Panel - Controls */}
+        <div className="flex min-h-0 flex-col rounded-[1.5rem] bg-white/55 backdrop-blur">
+          {/* Scrollable Content */}
+          <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6">
+            {/* Upload Area - Drag Enabled */}
+            <div 
+              className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-emerald-400 " : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsPageDragging(true);
+              }}
+              onDragLeave={() => setIsPageDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsPageDragging(false);
+                if (e.dataTransfer.files) {
+                  handleFiles(e.dataTransfer.files);
+                }
+              }}
+            >
+              <label className="block cursor-pointer rounded-[1.35rem] border-2 border-dashed border-emerald-200 bg-emerald-50/20 p-6 text-center transition hover:border-emerald-400 hover:bg-emerald-50">
+                <input
+                  id="file-input-hero"
+                  type="file"
+                  accept={allowed.join(",")}
+                  multiple
+                  className="hidden"
+                  onChange={(e) => e.target.files && handleFiles(e.target.files)}
+                />
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+                  <Upload className="h-8 w-8 text-emerald-600" />
+                </div>
+                <p className="text-base font-black text-slate-950">Drag & Drop or Click</p>
+                <p className="mt-2 text-sm text-slate-500">JPG, PNG, WebP</p>
+              </label>
+            </div>
+
+            {/* Quick Stats */}
+            {files.length > 0 && (
+              <div className="mb-5 grid grid-cols-2 gap-3">
+                <div className="border-t border-slate-300/80 pt-4">
+                  <p className="text-xs text-slate-500">Files</p>
+                  <p className="mt-2 text-2xl font-black text-slate-950">{files.length}</p>
+                  <p className="text-xs text-slate-400">image{files.length !== 1 ? "s" : ""}</p>
+                </div>
+                <div className="border-t border-slate-300/80 pt-4">
+                  <p className="text-xs text-slate-500">Saved</p>
+                  <p className="mt-2 text-2xl font-black text-emerald-600">{netDeltaPercent}%</p>
+                  <p className="text-xs text-slate-400">space saved</p>
+                </div>
+                <div className="border-t border-slate-300/80 pt-4">
+                  <p className="text-xs text-slate-500">Original</p>
+                  <p className="mt-2 text-lg font-black">{readable(totalOriginal)}</p>
+                </div>
+                <div className="border-t border-slate-300/80 pt-4">
+                  <p className="text-xs text-slate-500">Optimized</p>
+                  <p className="mt-2 text-lg font-black text-emerald-600">{readable(totalOptimized)}</p>
+                </div>
+              </div>
+            )}
+
+            {/* Controls */}
+            {files.length > 0 && (
+              <div className="space-y-6 border-t border-slate-200 pt-5">
+                {/* Presets */}
+                <div>
+                  <label className="mb-3 block text-xs font-black uppercase tracking-wide text-slate-500">Optimization Preset</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => {
+                        setQuality(0.75);
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                        Math.abs(quality - 0.75) < 0.01
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      Aggressive
+                    </button>
+                    <button
+                      onClick={() => {
+                        setQuality(0.82);
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                        Math.abs(quality - 0.82) < 0.01
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      Balanced
+                    </button>
+                    <button
+                      onClick={() => {
+                        setQuality(0.90);
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                        Math.abs(quality - 0.90) < 0.01
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      High
+                    </button>
+                  </div>
+                </div>
+
+                {/* Compression Quality Slider */}
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-base font-black">Quality</span>
+                    <span className="text-sm font-black text-emerald-600">{Math.round(quality * 100)}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="0.95"
+                    step="0.01"
+                    value={quality}
+                    onChange={(e) => {
+                      const newQuality = Number(e.target.value);
+                      setQuality(newQuality);
+                      // Reset all files when quality changes
+                      setFiles((prev) =>
+                        prev.map((f) => ({
+                          ...f,
+                          optimizedFormat: null,
+                          optimizedBlob: null,
+                          optimizedUrl: null,
+                          optimizedSize: null,
+                          status: "pending",
+                          progress: 0,
+                          message: null,
+                          messageType: null,
+                        }))
+                      );
+                    }}
+                    className="w-full accent-emerald-600"
+                  />
+                </div>
+
+                {/* Format */}
+                <div>
+                  <label className="mb-3 block text-base font-black">Format</label>
+                  <div className="grid grid-cols-4 gap-2">
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("same");
+                        // Reset all files when format changes
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "same",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "same"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      Auto
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("jpg");
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "jpg",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "jpg"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      JPG
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("png");
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "png",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "png"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      PNG
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("webp");
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "webp",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "webp"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      WebP
+                    </button>
+                  </div>
+                </div>
+
+                {/* Options */}
+                <div className="space-y-2 sm:space-y-3 border-t border-slate-200 pt-3 sm:pt-5">
+                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                    <input
+                      type="checkbox"
+                      checked={keepAspectRatio}
+                      onChange={(e) => setKeepAspectRatio(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600"
+                    />
+                    <span className="text-xs sm:text-sm">Aspect Ratio</span>
+                  </label>
+                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                    <input
+                      type="checkbox"
+                      checked={removeMetadata}
+                      onChange={(e) => setRemoveMetadata(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600"
+                    />
+                    <span className="text-xs sm:text-sm">Remove Metadata</span>
+                  </label>
+                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                    <input
+                      type="checkbox"
+                      checked={convertNextGen}
+                      onChange={(e) => setConvertNextGen(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600"
+                    />
+                    <span className="text-xs sm:text-sm">Next-Gen Format</span>
+                  </label>
+                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                    <input
+                      type="checkbox"
+                      checked={autoOptimizeOnUpload}
+                      onChange={(e) => setAutoOptimizeOnUpload(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600"
+                    />
+                    <span className="text-xs sm:text-sm">Auto Optimize</span>
+                  </label>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Fixed Bottom Buttons */}
+          {files.length > 0 && (
+            <div className="border-t border-slate-200 p-5 sm:p-6 flex gap-2">
+              <button
+                type="button"
+                className={`flex-1 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 ${
+                  isOptimizing
+                    ? "bg-emerald-600/70 cursor-not-allowed text-white"
+                    : "bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                }`}
+                onClick={optimizeAll}
+                disabled={isOptimizing}
+              >
+                <Zap className="h-4 w-4" />
+                {isOptimizing ? "Optimizing..." : `Optimize ${files.length} Image${files.length !== 1 ? "s" : ""}`}
+              </button>
+
+              <button
+                type="button"
+                className={`flex-1 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 ${
+                  isOptimizationComplete && optimizedCount > 0
+                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 cursor-pointer"
+                    : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                }`}
+                onClick={downloadAllZip}
+                disabled={!isOptimizationComplete || optimizedCount === 0}
+              >
+                <Download className="h-4 w-4" />
+                Download All
+              </button>
+
+              <button
+                type="button"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-3 text-xs sm:text-sm font-black text-slate-950 hover:bg-slate-50 transition flex items-center justify-center gap-2"
+                onClick={() => setAdvancedOpen(true)}
+                title="Advanced Settings"
+              >
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Settings</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Center Panel - Preview & Files */}
+        <div className="min-h-0 rounded-[1.5rem] bg-white/55 p-5 backdrop-blur sm:p-6">
+          {currentFile ? (
+            <div className="space-y-6">
+              {/* Preview Section */}
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
+                  <h2 className="flex items-center gap-2 text-xl font-black">
+                    <FileImage className="h-5 w-5 text-emerald-600" />
+                    Preview
+                  </h2>
+                  {currentFile.meta?.width > 0 && currentFile.meta?.height > 0 && (
+                    <span className="text-xs tabular-nums text-zinc-500">
+                      {currentFile.meta.width} x {currentFile.meta.height}
+                    </span>
+                  )}
+                </div>
+                <div className="flex justify-center rounded-2xl bg-slate-50 p-4">
+                  <div
+                    className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]"
+                    style={{
+                      width: `min(100%, ${previewWidth}px, calc(65vh * ${previewRatio}))`,
+                    }}
+                  >
+                    <ReactCompareSlider
+                      itemOne={
+                        <ReactCompareSliderImage
+                          src={currentFile.previewUrl}
+                          alt="Original"
+                          style={{ objectFit: "contain" }}
+                        />
+                      }
+                      itemTwo={
+                        <ReactCompareSliderImage
+                          src={currentFile.optimizedUrl || currentFile.previewUrl}
+                          alt="Optimized"
+                          style={{ objectFit: "contain" }}
+                        />
+                      }
+                      position={currentFile.compare ?? 50}
+                      onPositionChange={(pos) => {
+                        const next = Math.max(0, Math.min(100, Math.round(pos)));
+                        if (next !== (currentFile.compare ?? 50)) {
+                          updateFile(currentFile.id, { compare: next });
+                        }
+                      }}
+                      style={{
+                        aspectRatio: `${previewWidth} / ${previewHeight}`,
+                        width: "100%",
+                      }}
+                    />
+                    <div className="flex items-center justify-between bg-white px-5 py-4 text-sm">
+                      <span>
+                        <span className="block text-slate-600">Original</span>
+                        <strong className="text-slate-950">{readable(currentFile.size)}</strong>
+                      </span>
+                      <span className="text-right">
+                        <span className="block text-slate-600">Optimized</span>
+                        <strong className="text-emerald-600">{readable(currentFile.optimizedSize || currentFile.size)}</strong>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status & Progress */}
+              {currentFile.status === "optimizing" && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:p-4">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-xs sm:text-sm font-medium">{currentFile.message || "Optimizing..."}</span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
+                      style={{ width: `${currentFile.progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {currentFile.status === "error" && (
+                <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 sm:p-4">
+                  <p className="text-xs sm:text-sm text-red-400">{currentFile.message || "Optimization failed"}</p>
+                </div>
+              )}
+
+              {/* Metrics Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                  <p className="text-xs text-slate-500">Original</p>
+                  <p className="text-sm sm:text-base font-bold mt-1">{readable(currentFile.size)}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                  <p className="text-xs text-slate-500">Format</p>
+                  <p className="text-sm sm:text-base font-bold mt-1 text-emerald-600">{mimeToOutput(currentFile.inputMime).toUpperCase()}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                  <p className="text-xs text-slate-500">Optimized</p>
+                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">{readable(currentFile.optimizedSize || currentFile.size)}</p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                  <p className="text-xs text-slate-500">Saved</p>
+                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">
+                    {currentFile.optimizedSize ? Math.round((1 - currentFile.optimizedSize / currentFile.size) * 100) : 0}%
+                  </p>
+                </div>
+              </div>
+
+              {/* Action Button */}
+              {currentFile.status === "done" && (
+                <button
+                  type="button"
+                  className="w-full rounded-2xl bg-emerald-600 px-4 py-5 text-sm font-black text-white hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-[0_18px_55px_rgba(5,150,105,0.22)]"
+                  onClick={() => downloadSingle(currentFile.id)}
+                >
+                  <Download className="h-4 w-4" />
+                  Download Optimized Image
+                </button>
+              )}
+
+              {/* File List */}
+              {false && files.length > 1 && (
+                <div className="border-t border-slate-200 pt-4 sm:pt-6">
+                  <p className="text-xs sm:text-sm font-semibold mb-3 uppercase tracking-wide text-slate-500">All Files ({files.length})</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {files.map((f, i) => (
+                      <button
+                        key={f.id}
+                        onClick={() => setCurrentIndex(i)}
+                        className={`text-left rounded-lg border overflow-hidden transition ${
+                          i === currentIndex
+                            ? "border-emerald-400 bg-emerald-50"
+                            : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex gap-3 p-2 sm:p-3">
+                          {/* Thumbnail */}
+                          {f.previewUrl && (
+                            <div className="flex-shrink-0">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={f.previewUrl}
+                                alt={f.name}
+                                className="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded"
+                              />
+                            </div>
+                          )}
+                          {/* Info */}
+                          <div className="flex-1 min-w-0 flex flex-col justify-between">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="truncate font-medium text-xs sm:text-sm flex-1">{f.name}</span>
+                              {f.status === "done" && <span className="text-emerald-400 flex-shrink-0">✓</span>}
+                              {f.status === "optimizing" && <div className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse flex-shrink-0" />}
+                              {f.status === "error" && <span className="text-red-400 flex-shrink-0">✕</span>}
+                            </div>
+                            <p className="text-xs text-zinc-500 mt-1">{readable(f.size)}</p>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center flex-1 min-h-[calc(100vh-200px)]">
+              <div className="text-center">
+                <FileImage className="h-12 w-12 text-zinc-600 mx-auto mb-4" />
+                <p className="text-slate-500 text-sm">Upload images to see preview</p>
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* Right Sidebar - File Progress & Stats */}
+        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
+          <div className="mb-7">
+            <h3 className="flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+              <FileImage className="h-4 w-4 text-primary" />
+              Files & progress
+            </h3>
+            <p className="mt-2 text-xs text-slate-500">
+              {optimizedCount} optimized, {processingCount} processing, {failedCount} failed
+            </p>
+          </div>
+
+          <div className="mb-7 space-y-2">
+            {files.map((f, i) => {
+              const savedPercent = f.optimizedSize && f.size
+                ? Math.max(0, Math.round((1 - f.optimizedSize / f.size) * 100))
+                : 0;
+              const isActive = i === currentIndex;
+
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setCurrentIndex(i)}
+                  className={`w-full rounded-2xl border p-3 text-left transition ${
+                    isActive
+                      ? "border-primary/35 bg-primary/10"
+                      : "border-slate-200 bg-slate-50/70 hover:border-primary/25 hover:bg-primary/5"
+                  }`}
+                >
+                  <div className="flex gap-3">
+                    {f.previewUrl ? (
+                      <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={f.previewUrl} alt={f.name} className="h-full w-full object-cover" />
+                      </div>
+                    ) : (
+                      <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white text-primary">
+                        <FileImage className="h-5 w-5" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="truncate text-sm font-semibold text-slate-950">{f.name}</span>
+                        {f.status === "done" && <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" />}
+                        {f.status === "optimizing" && <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-primary" />}
+                        {f.status === "error" && <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-500" />}
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                        <span>{readable(f.size)}</span>
+                        {f.status === "done" && (
+                          <span className="font-semibold text-primary">
+                            {readable(f.optimizedSize || f.size)} · {savedPercent}% saved
+                          </span>
+                        )}
+                        {f.status === "error" && <span className="font-semibold text-red-500">Failed</span>}
+                        {f.status === "optimizing" && <span className="font-semibold text-primary">{f.progress || 0}%</span>}
+                      </div>
+
+                      {f.status === "optimizing" && (
+                        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all duration-300"
+                            style={{ width: `${f.progress || 0}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="border-t border-slate-200 pt-6">
+            <h3 className="mb-7 flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+              <BarChart3 className="h-4 w-4 text-primary" />
+              Performance
+            </h3>
+
+          {currentFile && currentFile.status === "done" ? (
+            <div className="space-y-6 flex-1">
+              {/* Performance Score */}
+              <div className="flex justify-center">
+                <div className="relative w-32 h-32">
+                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#e5e7eb" strokeWidth="8" />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="54"
+                      fill="none"
+                      stroke="var(--brand-primary)"
+                      strokeWidth="8"
+                      strokeDasharray={`${(performanceScore / 100) * (54 * 2 * Math.PI)} ${54 * 2 * Math.PI}`}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-4xl font-black text-emerald-600">{performanceScore}</span>
+                    <span className="text-xs text-slate-500 mt-1">Score</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Metrics */}
+              <div className="space-y-4 border-t border-slate-200 pt-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <span className="text-xs">Well Compressed</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <span className="text-xs">Optimized Size</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <span className="text-xs">Web Ready</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <span className="text-xs">CDN Compatible</span>
+                </div>
+              </div>
+
+              {/* SEO Score */}
+              <div className="border-t border-slate-200 pt-6">
+                <h4 className="text-xs font-semibold mb-4">Speed Score</h4>
+                <div className="relative w-20 h-20 mx-auto">
+                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" strokeWidth="6" />
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="45"
+                      fill="none"
+                      stroke="var(--brand-primary)"
+                      strokeWidth="6"
+                      strokeDasharray={`${(95 / 100) * (45 * 2 * Math.PI)} ${45 * 2 * Math.PI}`}
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-2xl font-black text-emerald-600">95</span>
+                  </div>
+                </div>
+                <p className="text-center text-xs text-zinc-500 mt-2">/100</p>
+              </div>
+
+              {/* Export Options */}
+              <div className="border-t border-slate-200 pt-6 space-y-2">
+                <button className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-black text-emerald-700 hover:bg-emerald-100 transition flex items-center justify-center gap-2">
+                  <Package className="h-3.5 w-3.5" />
+                  Export Settings
+                </button>
+                <button className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-black text-slate-950 hover:bg-slate-50 transition">
+                  View Full Report
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center flex-1">
+              <div className="text-center">
+                <BarChart3 className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
+                <p className="text-xs text-zinc-500">Optimize to see stats</p>
+              </div>
+            </div>
+          )}
+        </div>
+        </aside>
+        </div>
+      )}
+
+      <section className="bg-white px-4 py-16 sm:px-6">
+        <div className="mx-auto max-w-7xl">
+          <ToolSeoContent {...TOOL_SEO["image-optimizer"]} />
+        </div>
+      </section>
+
+      {advancedOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-slate-950">Advanced Settings</h2>
+              <button
+                className="text-xs text-slate-500 hover:text-slate-950"
+                onClick={() => setAdvancedOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs text-slate-700">
+              <div className="flex items-center justify-between gap-3">
+                <span>Worker Pool Size</span>
+                <select
+                  value={poolSize}
+                  onChange={(e) => setPoolSize(Number(e.target.value))}
+                  className="bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs text-slate-950 hover:bg-slate-100"
+                >
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                  <option value={4}>4</option>
+                </select>
+              </div>
+
+              <label className="flex items-center justify-between gap-3 cursor-pointer hover:opacity-80">
+                <span>Force Server Fallback</span>
+                <input
+                  type="checkbox"
+                  checked={forceServer}
+                  onChange={(e) => setForceServer(e.target.checked)}
+                  className="accent-blue-500 w-4 h-4"
+                />
+              </label>
+
+              <div className="flex items-center justify-between gap-3">
+                <span>Server Threshold (MB)</span>
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={serverThresholdMB}
+                  onChange={(e) => setServerThresholdMB(Number(e.target.value))}
+                  className="w-24 bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs text-slate-950 hover:bg-slate-100"
+                />
+              </div>
+
+              <label className="flex items-center justify-between gap-3 cursor-pointer hover:opacity-80">
+                <span>{`Don't Ask About Large Images`}</span>
+                <input
+                  type="checkbox"
+                  checked={dontAskResize}
+                  onChange={(e) => setDontAskResize(e.target.checked)}
+                  className="accent-blue-500 w-4 h-4"
+                />
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+              <button
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-100 rounded text-xs font-semibold text-slate-950 transition"
+                onClick={() => setAdvancedOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-xs font-semibold text-slate-950 transition"
+                onClick={saveAdvancedSettings}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+

@@ -2,13 +2,12 @@ import "./style/headingFont.css";
 import "./style/satoshi.css";
 import "./globals.css";
 import Script from "next/script";
-import Header from "./components/header/Header";
-import Footer from "./components/footer/Footer";
+import SiteChrome from "@/components/SiteChrome";
+import Footer from "@/components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
-
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -80,8 +79,7 @@ export const metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
     ],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
@@ -145,7 +143,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         />
       </head>
 
-      <body className="font-default antialiased text-white black-lux-bg">
+      <body className="font-default min-h-screen flex flex-col bg-[#f8fbff] text-slate-950 antialiased">
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-T7PQ7KCS"
@@ -154,15 +152,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-
         <SpeedInsights />
-        <div className="pointer-events-none fixed inset-0 z-[8]">
-          <div className="black-grid-overlay absolute inset-0 opacity-[0.055]" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,46,95,0.18)_0%,rgba(2,8,20,0.04)_42%,rgba(1,4,10,0.42)_100%)]" />
-        </div>
-        <Header />
-        {children}
-        <Footer />
+        
+        <SiteChrome footer={<Footer />}>{children}</SiteChrome>
         <Analytics />
       </body>
     </html>

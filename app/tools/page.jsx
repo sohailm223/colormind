@@ -1,6 +1,36 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, Wrench } from "lucide-react";
-import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
+import {
+  ArrowUpRight,
+  Download,
+  ImageIcon,
+  KeyRound,
+  Maximize2,
+  Palette,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Type,
+  Wrench,
+} from "lucide-react";
+import { LIVE_TOOLS, TOOL_CATALOG } from "@/data/tools";
+import { SITE_URL } from "@/lib/site";
+
+const ICONS = {
+  "image-optimizer": ImageIcon,
+  "image-resizer": Maximize2,
+  "image-downloader": Download,
+  "image-converter": RefreshCw,
+  "password-generator": KeyRound,
+  filedrops: Share2,
+  "text-format-changer": Type,
+  "color-palette": Palette,
+  "gradient-generator": Sparkles,
+};
+
+const FEATURED_LABELS = {
+  "image-optimizer": "Popular",
+  filedrops: "Beta",
+};
 
 export const metadata = {
   title: "All Tools",
@@ -32,6 +62,11 @@ export const metadata = {
   },
 };
 
+function getStatusLabel(tool) {
+  if (FEATURED_LABELS[tool.slug]) return FEATURED_LABELS[tool.slug];
+  return tool.status === "live" ? "Live" : "Soon";
+}
+
 export default function ToolsPage() {
   const liveToolsSchema = {
     "@context": "https://schema.org",
@@ -41,68 +76,87 @@ export default function ToolsPage() {
       "@type": "ListItem",
       position: index + 1,
       name: tool.name,
-      url: `https://colormind.space${tool.href}`,
+      url: `${SITE_URL}${tool.href}`,
     })),
   };
 
   return (
-    <main className="min-h-screen pb-16 pt-32 text-white">
+    <main className="min-h-screen bg-[#f6f3ee] text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(liveToolsSchema) }}
       />
 
-      <section className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="rounded-3xl border border-white/15 bg-[#070b13]/85 p-8 backdrop-blur-xl md:p-10">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-200">
-            <Wrench className="h-3.5 w-3.5 text-blue-300" />
-            Tool Directory
-          </p>
-          <h1 className="font-heading text-4xl text-white md:text-6xl">All ColorMind Tools</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-200/90 md:text-base">
-            This page lists every live and upcoming utility in the ColorMind.space ecosystem. Bookmark this
-            page to quickly access new launches.
+      <section className="mx-auto max-w-7xl px-4 pb-20 pt-14 md:px-6 md:pb-24 md:pt-20">
+        <div className="flex flex-col gap-5 border-b border-primary/20 pb-8 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-primary">
+              All tools
+            </p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-medium leading-none text-slate-950 md:text-6xl">
+              Choose a tool and start.
+            </h1>
+          </div>
+          <p className="max-w-sm text-sm leading-7 text-slate-600">
+            {LIVE_TOOLS.length} live tools, with more focused utilities coming next.
           </p>
         </div>
-      </section>
 
-      <section className="mx-auto mt-12 max-w-7xl px-4 md:px-6">
-        <h2 className="mb-5 text-2xl font-semibold text-white md:text-3xl">Live Tools</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {LIVE_TOOLS.map((tool) => (
-            <Link
-              key={tool.slug}
-              href={tool.href}
-            className="group rounded-2xl border border-white/15 bg-[#070b12]/80 p-5 backdrop-blur-xl transition hover:-translate-y-1 hover:border-blue-300/40 hover:bg-[#0a101b]"
-            >
-              <p className="text-xs uppercase tracking-wider text-blue-200">{tool.category}</p>
-              <h3 className="mt-2 text-xl font-semibold text-white">{tool.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200/90">{tool.summary}</p>
-              <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-100">
-                Launch Tool
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {TOOL_CATALOG.map((tool, index) => {
+            const Icon = ICONS[tool.slug] || Wrench;
+            const statusLabel = getStatusLabel(tool);
+            const content = (
+              <>
+                <div className="flex items-start justify-between gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-primary/10 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.22em] text-primary">
+                    {statusLabel}
+                  </span>
+                </div>
 
-      <section className="mx-auto mt-12 max-w-7xl px-4 md:px-6">
-        <h2 className="mb-5 text-2xl font-semibold text-white md:text-3xl">Coming Soon</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {COMING_SOON_TOOLS.map((tool) => (
-            <article key={tool.slug} className="rounded-2xl border border-white/15 bg-[#070b12]/80 p-5 backdrop-blur-xl">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-xl font-semibold text-white">{tool.name}</h3>
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-100">
-                  <Clock3 className="h-3.5 w-3.5" />
-                  Upcoming
-                </span>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200/90">{tool.summary}</p>
-              <p className="mt-3 text-xs uppercase tracking-wider text-slate-400">{tool.category}</p>
-            </article>
-          ))}
+                <div className="mt-10">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-slate-400">
+                    {String(index + 1).padStart(2, "0")} / {tool.category}
+                  </p>
+                  <h2 className="mt-3 text-2xl font-medium leading-tight text-slate-950">
+                    {tool.name}
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
+                    {tool.summary}
+                  </p>
+                </div>
+
+                <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-4">
+                  <span className="text-xs font-medium text-slate-500">
+                    {tool.href ? "Open tool" : "Coming soon"}
+                  </span>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white transition group-hover:rotate-12">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </>
+            );
+
+            return tool.href ? (
+                <Link
+                  key={tool.slug}
+                  href={tool.href}
+                  className="group flex min-h-[310px] flex-col justify-between rounded-[1.5rem] bg-white/75 p-5 transition hover:-translate-y-1 hover:bg-white"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <article
+                  key={tool.slug}
+                  className="flex min-h-[310px] flex-col justify-between rounded-[1.5rem] bg-white/45 p-5 opacity-75"
+                >
+                  {content}
+                </article>
+              );
+          })}
         </div>
       </section>
     </main>

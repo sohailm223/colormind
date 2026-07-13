@@ -2,8 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
-import createWorkerPool from "../../lib/workerPool";
-import { emitEvent } from "../../lib/analytics";
+import createWorkerPool from "@/lib/workerPool";
+import { emitEvent } from "@/lib/analytics";
 import {
   ReactCompareSlider,
   ReactCompareSliderImage,
@@ -1658,7 +1658,7 @@ export default function ImageOptimizer() {
               </label>
 
               <label className="flex items-center justify-between gap-3">
-                <span>Don't ask about large images</span>
+                <span>Don&apos;t ask about large images</span>
                 <input
                   type="checkbox"
                   checked={dontAskResize}
@@ -1747,7 +1747,7 @@ export default function ImageOptimizer() {
                 }
                 className="accent-blue-400"
               />
-              <span>Don't ask again</span>
+              <span>Don&apos;t ask again</span>
             </label>
 
             <div className="text-xs text-zinc-300 space-y-1">

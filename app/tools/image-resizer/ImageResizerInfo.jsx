@@ -46,7 +46,7 @@ export default function ImageResizerInfo() {
               className="bg-gray-900/40 border border-gray-700/30 rounded-xl p-4 text-center hover:border-blue-500/50 transition-all"
             >
               <stat.icon className="w-6 h-6 text-blue-400 mx-auto mb-2" />
-              <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+              <div className="text-2xl font-bold text-slate-950 mb-1">{stat.value}</div>
               <div className="text-xs text-gray-400">{stat.label}</div>
             </div>
           ))}
@@ -54,7 +54,7 @@ export default function ImageResizerInfo() {
 
         {/* Main Features - Simple List */}
         <div className="mb-20">
-          <h3 className="text-3xl font-bold text-center text-white mb-3">
+          <h3 className="text-3xl font-bold text-center text-slate-950 mb-3">
             Everything You Need
           </h3>
           <p className="text-center text-gray-400 mb-12 max-w-2xl mx-auto">
@@ -81,7 +81,7 @@ export default function ImageResizerInfo() {
                   <item.icon className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold text-sm mb-1">
+                  <h4 className="text-slate-950 font-semibold text-sm mb-1">
                     {item.title}
                   </h4>
                   <p className="text-xs text-gray-400 leading-relaxed">
@@ -95,33 +95,33 @@ export default function ImageResizerInfo() {
 
         {/* SEO Content - Streamlined */}
         <div className="max-w-4xl mx-auto mb-20">
-          <h3 className="text-2xl font-bold text-white mb-6 text-center">
+          <h3 className="text-2xl font-bold text-slate-950 mb-6 text-center">
             Professional Image Resizing Made Simple
           </h3>
           
           <div className="space-y-4 text-gray-300 leading-relaxed">
             <p>
-              <strong className="text-white">ColorMind Image Resizer</strong> is a powerful, browser-based tool designed for creators, marketers, and businesses who need pixel-perfect image resizing without quality loss. whether you&apos;re preparing visuals for Instagram stories, YouTube thumbnails, Facebook covers, or custom web graphics, our tool provides professional-grade results instantly.
+              <strong className="text-slate-950">ColorMind Image Resizer</strong> is a powerful, browser-based tool designed for creators, marketers, and businesses who need pixel-perfect image resizing without quality loss. whether you&apos;re preparing visuals for Instagram stories, YouTube thumbnails, Facebook covers, or custom web graphics, our tool provides professional-grade results instantly.
             </p>
             
             <p>
-              Unlike traditional image editors that require downloads and complex workflows, ColorMind processes everything locally in your browser. This means <strong className="text-white">faster performance, complete privacy, and zero server uploads</strong>. Your images stay on your device from start to finish.
+              Unlike traditional image editors that require downloads and complex workflows, ColorMind processes everything locally in your browser. This means <strong className="text-slate-950">faster performance, complete privacy, and zero server uploads</strong>. Your images stay on your device from start to finish.
             </p>
 
             <div className="grid md:grid-cols-3 gap-6 mt-8 mb-8">
               <div className="text-center">
                 <div className="text-3xl mb-2">⚡</div>
-                <div className="text-white font-semibold mb-1">No Software Needed</div>
+                <div className="text-slate-950 font-semibold mb-1">No Software Needed</div>
                 <div className="text-sm text-gray-400">Works instantly in your browser</div>
               </div>
               <div className="text-center">
                 <div className="text-3xl mb-2">🔒</div>
-                <div className="text-white font-semibold mb-1">100% Private</div>
+                <div className="text-slate-950 font-semibold mb-1">100% Private</div>
                 <div className="text-sm text-gray-400">Zero server uploads or storage</div>
               </div>
               <div className="text-center">
                 <div className="text-3xl mb-2">🎯</div>
-                <div className="text-white font-semibold mb-1">Social Ready</div>
+                <div className="text-slate-950 font-semibold mb-1">Social Ready</div>
                 <div className="text-sm text-gray-400">Presets for all major platforms</div>
               </div>
             </div>
@@ -134,7 +134,7 @@ export default function ImageResizerInfo() {
 
         {/* FAQ Section - Compact */}
         <div className="max-w-4xl mx-auto mb-20">
-          <h3 className="text-2xl font-bold text-white mb-8 text-center">
+          <h3 className="text-2xl font-bold text-slate-950 mb-8 text-center">
             Frequently Asked Questions
           </h3>
 
@@ -173,7 +173,7 @@ export default function ImageResizerInfo() {
                   onClick={() => toggleFaq(i)}
                   className="w-full flex items-center justify-between p-4 text-left"
                 >
-                  <h4 className="text-white font-semibold text-sm pr-4">
+                  <h4 className="text-slate-950 font-semibold text-sm pr-4">
                     {faq.q}
                   </h4>
                   <ChevronDown 
@@ -200,7 +200,7 @@ export default function ImageResizerInfo() {
         <div className="text-center">
           <button 
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
+            className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-slate-950 font-semibold rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50"
           >
             Start Resizing Now →
           </button>

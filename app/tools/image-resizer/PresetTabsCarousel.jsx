@@ -67,7 +67,7 @@ export default function PresetTabsCarousel({
             onClick={() => setActive(cat)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
               active === cat
-                ? "bg-[#314B6E] text-white shadow-lg"
+                ? "bg-[#314B6E] text-slate-950 shadow-lg"
                 : "text-gray-300 hover:bg-gray-700/40 bg-gray-800/30"
             }`}
           >
@@ -112,7 +112,7 @@ export default function PresetTabsCarousel({
                   onClick={() => setSize({ width: preset.width, height: preset.height })}
                   className={`group w-full text-center p-2 rounded-xl transition-all  ${
                     isActive
-                      ? "bg-[#314B6E] text-white"
+                      ? "bg-[#314B6E] text-slate-950"
                       : "text-gray-300 hover:bg-gray-700/60 "
                   }`}
                 >

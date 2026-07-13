@@ -1,0 +1,195 @@
+import { NextResponse } from "next/server";
+import fs from "node:fs/promises";
+import path from "node:path";
+import crypto from "node:crypto";
+
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const STORAGE_ROOT = path.join(process.cwd(), ".filedrops-storage");
+const OWNER_COOKIE = "filedrops_owner";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024;
+
+function randomToken(bytes = 32) {
+  return crypto.randomBytes(bytes).toString("base64url");
+}
+
+function sanitizeFileName(name) {
+  return String(name || "file")
+    .replace(/[^\w.\- ]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+}
+
+async function ensureDir(p) {
+  await fs.mkdir(p, { recursive: true });
+}
+
+async function parseMultipart(request) {
+  // Next.js Route Handlers pass a Web Request, but formidable expects a Node IncomingMessage.
+  // In this repo environment, convert by using request directly is unreliable.
+  // Fallback: use request.formData() when available (works for smaller payloads and Vercel-style multipart parsing).
+  // For large (5GB) this may not be sufficient, but it unblocks v1.
+  if (typeof request.formData === "function") {
+    const formData = await request.formData();
+    const files = [];
+    for (const entry of formData.entries()) {
+      // entries returns [key, value]
+      const [key, value] = entry;
+      // value can be a File (web)
+      if (!value) continue;
+      const isFile = typeof value === "object" && typeof value.arrayBuffer === "function";
+      if (!isFile) continue;
+      if (key !== "files" && key !== "file") continue;
+      files.push(value);
+    }
+
+    if (!files.length) {
+      // try all File-like entries
+      for (const [, value] of formData.entries()) {
+        const isFile = typeof value === "object" && typeof value.arrayBuffer === "function";
+        if (isFile) files.push(value);
+      }
+    }
+
+    return {
+      files,
+    };
+  }
+
+  // If request.formData() is unavailable, throw so we can catch and return a helpful message.
+  throw new Error("Multipart parsing not supported in this runtime. Try a smaller file in v1.");
+}
+
+
+function toArray(maybe) {
+  if (!maybe) return [];
+  return Array.isArray(maybe) ? maybe : [maybe];
+}
+
+export async function POST(request) {
+  try {
+    // In v1 we accept multipart and store files on server disk.
+    const filesObj = await parseMultipart(request);
+    const uploaded = toArray(filesObj.files || filesObj.file || filesObj.upload);
+
+    if (!uploaded.length) {
+      return NextResponse.json({ error: "No files uploaded." }, { status: 400 });
+    }
+
+    // Ensure owner token cookie exists (dashboard/delete/search)
+    const url = new URL(request.url);
+    const ownerFromCookie = request.cookies.get(OWNER_COOKIE)?.value;
+    const ownerToken = ownerFromCookie || randomToken(32);
+
+    // Create drop token
+    const token = randomToken(32);
+    const expiresAt = Date.now() + 5 * 24 * 60 * 60 * 1000;
+
+    const dropDir = path.join(STORAGE_ROOT, token);
+    const filesDir = path.join(dropDir, "files");
+    await ensureDir(filesDir);
+
+    let totalBytes = 0;
+    const filesMeta = [];
+
+    for (let i = 0; i < uploaded.length; i++) {
+      const f = uploaded[i];
+      const size = f?.size || 0;
+      if (size > MAX_FILE_SIZE) {
+        return NextResponse.json({ error: "A file exceeds 5GB limit." }, { status: 400 });
+      }
+
+      const originalName = f?.name || f?.originalFilename || `file-${i + 1}`;
+      const safeName = sanitizeFileName(originalName);
+
+      const id = randomToken(10);
+      const dest = path.join(filesDir, id);
+
+      // When using request.formData(), we get a web File. Write it to disk.
+      if (typeof f.arrayBuffer === "function") {
+        const buf = Buffer.from(await f.arrayBuffer());
+        await fs.writeFile(dest, buf);
+      } else {
+        // formidable stores temp file at f.filepath
+        const tempPath = f.filepath || f.path;
+        await fs.copyFile(tempPath, dest);
+      }
+
+      totalBytes += size;
+
+      filesMeta.push({
+        id,
+        name: safeName,
+        size,
+        type: f?.type || f?.mimetype || "",
+        uploadedAt: Date.now(),
+        previewKind: null,
+        previewUrl: null,
+      });
+    }
+
+
+    const bundle = {
+      token,
+      createdAt: Date.now(),
+      expiresAt,
+      totalDownloads: 0,
+      ownerToken,
+      files: filesMeta,
+      storageBytes: totalBytes,
+    };
+
+    await fs.writeFile(path.join(dropDir, "bundle.json"), JSON.stringify(bundle, null, 2));
+
+    // Owner index (so dashboard can list)
+    const ownerIndexDir = path.join(STORAGE_ROOT, "_owners", ownerToken);
+    await ensureDir(ownerIndexDir);
+    const indexPath = path.join(ownerIndexDir, "index.json");
+
+    let index = [];
+    try {
+      const raw = await fs.readFile(indexPath, "utf8");
+      index = JSON.parse(raw);
+      if (!Array.isArray(index)) index = [];
+    } catch {
+      index = [];
+    }
+
+    index.unshift({ token, createdAt: bundle.createdAt, expiresAt: bundle.expiresAt });
+    index = index.slice(0, 25);
+    await fs.writeFile(indexPath, JSON.stringify(index, null, 2));
+
+    const publicUrlBase = url.origin; // server origin in dev
+    const publicUrl = `${publicUrlBase}/tools/filedrops/${token}`;
+
+    const res = NextResponse.json({
+      token,
+      publicUrl,
+      expiresAt: bundle.expiresAt,
+      files: bundle.files.map((f) => ({
+        id: f.id,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+      })),
+    });
+
+    res.cookies.set(OWNER_COOKIE, ownerToken, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: url.protocol === "https:",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+
+    return res;
+  } catch (e) {
+    return NextResponse.json(
+      { error: e?.message || "Upload failed." },
+      { status: 400 },
+    );
+  }
+}

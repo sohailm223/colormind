@@ -10,6 +10,18 @@ module.exports = {
   	extend: {
   		colors: {
   			background: '#0D141C',
+			brand: {
+				primary: 'var(--brand-primary)',
+				'primary-hover': 'var(--brand-primary-hover)',
+				'primary-soft': 'var(--brand-primary-soft)',
+				'primary-subtle': 'var(--brand-primary-subtle)',
+				'primary-ink': 'var(--brand-primary-ink)',
+				bg: 'var(--brand-bg)',
+				'bg-soft': 'var(--brand-bg-soft)',
+				ink: 'var(--brand-ink)',
+				muted: 'var(--brand-muted)',
+				border: 'var(--brand-border)',
+			},
   			foreground: 'hsl(var(--foreground))',
   			card: {
   				DEFAULT: 'hsl(var(--card))',
@@ -20,8 +32,8 @@ module.exports = {
   				foreground: 'hsl(var(--popover-foreground))'
   			},
   			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				DEFAULT: '#6c7960',
+  				foreground: '#ffffff'
   			},
   			secondary: {
   				DEFAULT: 'hsl(var(--secondary))',
@@ -56,8 +68,8 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 		fontFamily: {
-			default: ["Satoshi", "sans-serif"],
-			heading: ["PP Editorial New", "serif"],
+			default: ["var(--font-body)"],
+			heading: ["var(--font-heading)"],
 		},
   	}
   },

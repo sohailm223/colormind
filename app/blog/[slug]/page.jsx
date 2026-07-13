@@ -2,9 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import slugify from "slugify";
-import { CalendarDays, Clock3 } from "lucide-react";
-import { getBlogPostBySlug, getBlogPosts, getBlogSlugs, getRelatedPosts } from "@/lib/blog/service";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Sparkles, Wrench } from "lucide-react";
+import { getBlogPostBySlug, getBlogSlugs, getRelatedPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
+import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 
 export const revalidate = 15;
 
@@ -15,7 +16,7 @@ const formatDate = (value) =>
     year: "numeric",
   });
 
-const resolveImage = (image, width = 1400, height = 800) =>
+const resolveImage = (image, width = 1400, height = 900) =>
   urlForImage(image)?.width(width).height(height).url() ||
   image?.asset?.url ||
   image?._upload?.previewImage ||
@@ -72,7 +73,7 @@ function renderSpanWithMarks(span, markDefs = []) {
         <a
           key={`${markKey}-${idx}`}
           href={href}
-          className="text-blue-200 underline underline-offset-4 hover:text-blue-100"
+          className="font-semibold text-primary underline underline-offset-4"
           target={external ? "_blank" : undefined}
           rel={external ? "noreferrer noopener" : undefined}
         >
@@ -92,10 +93,7 @@ function renderBodyBlocks(blocks = []) {
   const flushBullets = () => {
     if (!bulletItems.length) return;
     elements.push(
-      <ul
-        key={`list-${elements.length}`}
-        className="mb-6 list-disc space-y-2 pl-5 text-slate-200/90"
-      >
+      <ul key={`list-${elements.length}`} className="my-8 space-y-3 text-slate-700">
         {bulletItems}
       </ul>
     );
@@ -105,22 +103,13 @@ function renderBodyBlocks(blocks = []) {
   blocks.forEach((block, index) => {
     if (block?._type === "image") {
       flushBullets();
-      const src = resolveImage(block, 1200, 700);
-      const alt = block?.alt || "Blog image";
+      const src = resolveImage(block, 1200, 760);
+      const alt = block?.alt || "Article image";
       elements.push(
-        <figure
-          key={block._key || `img-${index}`}
-          className="my-8 overflow-hidden rounded-2xl border border-white/10"
-        >
-          <Image
-            src={src}
-            alt={alt}
-            width={1200}
-            height={700}
-            className="h-auto w-full object-cover"
-          />
+        <figure key={block._key || `img-${index}`} className="my-12 overflow-hidden rounded-[2rem] bg-[#f6f3ee]">
+          <Image src={src} alt={alt} width={1200} height={760} className="h-auto w-full object-cover" />
           {block?.caption && (
-            <figcaption className="bg-black/35 px-4 py-2 text-sm text-slate-300">
+            <figcaption className="px-5 py-3 text-xs leading-6 text-slate-500">
               {block.caption}
             </figcaption>
           )}
@@ -141,8 +130,9 @@ function renderBodyBlocks(blocks = []) {
 
     if (block.listItem === "bullet") {
       bulletItems.push(
-        <li key={block._key || `li-${index}`} className="leading-7">
-          {content}
+        <li key={block._key || `li-${index}`} className="flex gap-4 leading-8">
+          <span className="mt-3 h-2 w-2 shrink-0 rounded-full bg-primary" />
+          <span>{content}</span>
         </li>
       );
       return;
@@ -153,11 +143,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h2") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h2
-          key={block._key || `h2-${index}`}
-          id={id}
-          className="mb-4 mt-8 text-3xl font-semibold text-white"
-        >
+        <h2 key={block._key || `h2-${index}`} id={id} className="mb-5 mt-14 font-heading text-5xl leading-[0.95] text-slate-950">
           {content}
         </h2>
       );
@@ -167,11 +153,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h3") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h3
-          key={block._key || `h3-${index}`}
-          id={id}
-          className="mb-3 mt-7 text-2xl font-semibold text-white"
-        >
+        <h3 key={block._key || `h3-${index}`} id={id} className="mb-4 mt-10 font-heading text-3xl leading-tight text-slate-950">
           {content}
         </h3>
       );
@@ -180,10 +162,7 @@ function renderBodyBlocks(blocks = []) {
 
     if (block.style === "blockquote") {
       elements.push(
-        <blockquote
-          key={block._key || `quote-${index}`}
-          className="my-6 rounded-xl border border-blue-300/25 bg-blue-300/10 px-4 py-3 text-slate-100"
-        >
+        <blockquote key={block._key || `quote-${index}`} className="my-10 border-l-4 border-primary bg-[#f6f3ee] px-6 py-5 font-heading text-3xl leading-tight text-slate-950">
           {content}
         </blockquote>
       );
@@ -191,10 +170,7 @@ function renderBodyBlocks(blocks = []) {
     }
 
     elements.push(
-      <p
-        key={block._key || `p-${index}`}
-        className="mb-5 text-base leading-8 text-slate-200/90"
-      >
+      <p key={block._key || `p-${index}`} className="mb-6 text-lg leading-9 text-slate-700">
         {content}
       </p>
     );
@@ -202,6 +178,17 @@ function renderBodyBlocks(blocks = []) {
 
   flushBullets();
   return elements;
+}
+
+function getQuickProTip(seedText = "") {
+  const allTips = proTipCategories.flatMap((category) =>
+    getProTipsForCategory(category.slug).map((tip) => ({
+      category,
+      tip,
+    }))
+  );
+  const seed = [...seedText].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return allTips[seed % allTips.length];
 }
 
 export async function generateStaticParams() {
@@ -213,7 +200,7 @@ export async function generateMetadata({ params }) {
   const post = await getBlogPostBySlug(params.slug);
   if (!post) {
     return {
-      title: "Blog Post",
+      title: "Article",
     };
   }
 
@@ -257,6 +244,7 @@ export default async function BlogPostPage({ params }) {
     categorySlug: post.category?.slug,
     limit: 3,
   });
+  const quickProTip = getQuickProTip(post.slug);
 
   const fallbackToolPromo = {
     title: "Optimize Images",
@@ -294,157 +282,205 @@ export default async function BlogPostPage({ params }) {
   };
 
   return (
-    <main className="min-h-screen pb-16 pt-28 text-white">
+    <main className="min-h-screen overflow-hidden bg-[#fbfaf7] text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
 
-      <section className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="grid gap-8 rounded-3xl border border-white/15 bg-[#070b13]/85 p-8 md:grid-cols-[1.1fr_1fr]">
-          <div className="space-y-4">
-            <p className="inline-flex rounded-full border border-blue-300/35 bg-blue-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-100">
-              {post.category?.title || "Blog"}
-            </p>
-            <h1 className="text-4xl  leading-relaxed md:text-5xl font-heading">
-              {post.title}
-            </h1>
-            <p className="max-w-xl text-base text-slate-200/90">
-              {post.excerpt}
-            </p>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
-              <span>{post.author?.name || "ColorMind Team"}</span>
-              <span className="inline-flex items-center gap-1">
-                <CalendarDays className="h-4 w-4" />
-                {formatDate(post.publishedAt)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock3 className="h-4 w-4" />
-                {post.readingTime} min read
-              </span>
-            </div>
-            <Link
-              href={toolPromo.buttonHref || "/tools/image-optimizer"}
-              className="inline-flex rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2.5 font-semibold text-white transition hover:from-blue-500 hover:to-blue-400"
-            >
-              {toolPromo.buttonText || "Try Tool"}
-            </Link>
-          </div>
+      <section className="relative px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-40">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] opacity-70">
+          <div
+            className="h-full w-full"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(108,121,96,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(108,121,96,0.08) 1px, transparent 1px)",
+              backgroundSize: "34px 34px",
+            }}
+          />
+        </div>
+        <div className="pointer-events-none absolute right-0 top-0 h-[560px] w-[560px] rounded-full bg-primary/10 blur-3xl" />
 
-          <div className="relative h-72 overflow-hidden rounded-2xl border border-white/15 md:h-full">
-            <Image
-              src={resolveImage(post.featuredImage, 1400, 900)}
-              alt={post.featuredImage?.alt || post.title}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 45vw"
-              priority
-            />
+        <div className="relative mx-auto max-w-7xl">
+          <Link href="/blog" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-primary transition hover:-translate-y-0.5">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Dispatch
+          </Link>
+
+          <div className="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">
+                {post.category?.title || "Field Note"} / {post.readingTime} min read
+              </p>
+              <h1 className="mt-5 max-w-5xl font-heading text-5xl font-medium leading-[0.9] md:text-7xl">
+                {post.title}
+              </h1>
+              <p className="mt-7 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
+                {post.excerpt}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-5 text-sm text-slate-500">
+                <span>{post.author?.name || "ColorMind Team"}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays className="h-4 w-4 text-primary" />
+                  {formatDate(post.publishedAt)}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock3 className="h-4 w-4 text-primary" />
+                  {post.readingTime} min read
+                </span>
+              </div>
+            </div>
+
+            <div className="relative min-h-[420px]">
+              <div className="absolute left-0 top-10 h-56 w-44 rounded-[2rem] bg-primary/15" />
+              <div className="absolute right-0 top-0 h-[420px] w-[84%] overflow-hidden rounded-[2.25rem] bg-[#f6f3ee]">
+                <Image
+                  src={resolveImage(post.featuredImage, 1400, 900)}
+                  alt={post.featuredImage?.alt || post.title}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 90vw, 46vw"
+                  priority
+                />
+              </div>
+              <div className="absolute bottom-0 left-10 max-w-xs rounded-[1.5rem] bg-white p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">
+                  Use this with
+                </p>
+                <h2 className="mt-3 font-heading text-3xl leading-none text-slate-950">
+                  {toolPromo.title || "ColorMind tools"}
+                </h2>
+                <Link
+                  href={toolPromo.buttonHref || "/tools/image-optimizer"}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5"
+                >
+                  {toolPromo.buttonText || "Open Tool"}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto mt-10 grid max-w-7xl gap-8 px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <article className="rounded-3xl border border-white/12 bg-[#050b17]/90 p-6 md:p-8">
-          {renderBodyBlocks(post.body)}
-        </article>
-
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-white/12 bg-[#0d1729] p-4">
-            <h3 className="mb-3 text-lg font-semibold text-white">Contents</h3>
-            {tableOfContents.length > 0 ? (
-              <ul className="space-y-2 text-sm">
-                {tableOfContents.map((item) => (
-                  <li key={item.id}>
+      <section className="bg-white px-4 py-16 md:px-6 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[260px_minmax(0,760px)_260px]">
+          <aside className="hidden self-start lg:block">
+            <div className="sticky top-[104px] max-h-[calc(100vh-124px)] overflow-y-auto pr-2">
+              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                Article map
+              </p>
+              {tableOfContents.length > 0 ? (
+                <nav className="mt-5 space-y-3">
+                  {tableOfContents.map((item) => (
                     <a
+                      key={item.id}
                       href={`#${item.id}`}
-                      className={`block text-slate-300 transition hover:text-blue-100 ${
+                      className={`block text-sm leading-6 text-slate-500 transition hover:text-primary ${
                         item.level === "h3" ? "pl-4 text-xs" : ""
                       }`}
                     >
                       {item.text}
                     </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-slate-400">No headings yet.</p>
-            )}
-          </div>
-
-          <div className="overflow-hidden rounded-2xl border border-blue-300/30 bg-gradient-to-br from-blue-600/30 to-blue-500/30">
-            <div className="relative h-40 w-full">
-              <Image
-                src={
-                  resolveImage(toolPromo.image, 900, 500) ||
-                  "/optimizer-og.png"
-                }
-                alt={toolPromo.image?.alt || toolPromo.title || "Tool promo image"}
-                fill
-                className="contain object-contain max-w-[220px]"
-                sizes="180px"
-              />
+                  ))}
+                </nav>
+              ) : (
+                <p className="mt-5 text-sm leading-6 text-slate-500">A short read without section jumps.</p>
+              )}
             </div>
-            <div className="space-y-2 p-4">
-              <h4 className="text-lg font-semibold text-white">
-                {toolPromo.title || "Optimize Images"}
-              </h4>
-              <p className="text-sm text-slate-200/90">
-                {toolPromo.description}
-              </p>
+          </aside>
+
+          <article className="min-w-0">
+            {renderBodyBlocks(post.body)}
+          </article>
+
+          <aside className="hidden self-start lg:block">
+            <div className="sticky top-[104px] max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
+              <Link
+                href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
+                className="group block rounded-[1.5rem] bg-[#f6f3ee] p-5 transition hover:-translate-y-0.5 hover:bg-primary hover:text-white"
+              >
+                <Sparkles className="h-6 w-6 text-primary group-hover:text-white/75" />
+                <h2 className="mt-5 font-heading text-3xl leading-none text-slate-950 group-hover:text-white">
+                  Quick Pro Tip
+                </h2>
+                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.18em] text-primary group-hover:text-white/70">
+                  {quickProTip.category.name}
+                </p>
+                <h3 className="mt-3 text-sm font-bold leading-5 text-slate-950 group-hover:text-white">
+                  {quickProTip.tip.title}
+                </h3>
+                <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500 group-hover:text-white/75">
+                  {quickProTip.tip.summary}
+                </p>
+                <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-primary group-hover:text-white">
+                  Read tip
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
               <Link
                 href={toolPromo.buttonHref || "/tools/image-optimizer"}
-                className="inline-flex rounded-lg bg-black px-3 py-2 text-sm font-semibold text-white transition hover:bg-zinc-800"
+                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:-translate-y-0.5"
               >
-                {toolPromo.buttonText || "Open Tool"}
+                <Wrench className="h-6 w-6 text-white/75" />
+                <h3 className="mt-5 font-heading text-3xl leading-none">
+                  {toolPromo.title || "Try the tool"}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-white/75">
+                  {toolPromo.description}
+                </p>
               </Link>
             </div>
-          </div>
-        </aside>
+          </aside>
+        </div>
       </section>
 
       {related.length > 0 && (
-        <section className="mx-auto mt-12 max-w-7xl px-4 md:px-6">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <h2 className="text-2xl font-semibold text-white">Related Blogs</h2>
-            <Link
-              href="/blog"
-              className="text-sm font-semibold text-blue-100 hover:text-blue-200"
-            >
-              View all posts
-            </Link>
-          </div>
+        <section className="bg-[#f6f3ee] px-4 py-20 md:px-6 md:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.34em] text-slate-500">
+                  Keep reading
+                </p>
+                <h2 className="mt-4 font-heading text-5xl leading-[0.9] text-slate-950 md:text-7xl">
+                  Related
+                  <span className="block italic text-slate-500">dispatches.</span>
+                </h2>
+              </div>
+              <Link href="/blog" className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-primary transition hover:-translate-y-0.5">
+                View all
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {related.map((item) => (
-              <article
-                key={item._id}
-                className="overflow-hidden rounded-2xl border border-white/15 bg-[#070b12]/85"
-              >
-                <Link href={`/blog/${item.slug}`} className="relative block h-44">
-                  <Image
-                    src={resolveImage(item.featuredImage, 900, 540)}
-                    alt={item.featuredImage?.alt || item.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 100vw, 33vw"
-                  />
-                </Link>
-                <div className="space-y-2 p-4">
-                  <p className="text-xs uppercase tracking-wider text-blue-200">
-                    {item.category?.title || "Blog"}
-                  </p>
-                  <Link href={`/blog/${item.slug}`}>
-                    <h3 className="text-lg font-semibold text-white transition hover:text-blue-100">
+            <div className="mt-12 divide-y divide-slate-300/70">
+              {related.map((item, index) => (
+                <Link
+                  key={item._id}
+                  href={`/blog/${item.slug}`}
+                  className="group grid gap-6 py-8 md:grid-cols-[100px_1fr_160px] md:items-center"
+                >
+                  <span className="font-heading text-6xl leading-none text-primary/25 transition group-hover:text-primary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">
+                      {item.category?.title || "Field Note"}
+                    </p>
+                    <h3 className="mt-3 font-heading text-3xl leading-tight text-slate-950 transition group-hover:text-primary md:text-5xl">
                       {item.title}
                     </h3>
-                  </Link>
-                  <p className="line-clamp-2 text-sm text-slate-200/85">
-                    {item.excerpt}
-                  </p>
-                </div>
-              </article>
-            ))}
+                    <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
+                      {item.excerpt}
+                    </p>
+                  </div>
+                  <div className="text-sm font-bold text-primary md:text-right">
+                    Read next
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         </section>
       )}
