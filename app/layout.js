@@ -123,6 +123,32 @@ const serviceJsonLd = {
   },
 };
 
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${SITE_URL}/#local-business`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  email: SITE_EMAIL,
+  image: `${SITE_URL}/og-main.png`,
+  logo: `${SITE_URL}/logo.png`,
+  priceRange: "Free",
+  areaServed: "Worldwide",
+  sameAs: organizationJsonLd.sameAs,
+};
+
+const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": `${SITE_URL}${tool.href}#service`,
+  name: tool.name,
+  serviceType: `${tool.category} web tool`,
+  url: `${SITE_URL}${tool.href}`,
+  description: tool.summary,
+  provider: { "@id": organizationId },
+  areaServed: "Worldwide",
+}));
+
 const homeBreadcrumbJsonLd = {
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -145,6 +171,8 @@ const jsonLdGraph = {
     personJsonLd,
     softwareJsonLd,
     serviceJsonLd,
+    localBusinessJsonLd,
+    ...serviceEntitiesJsonLd,
     homeBreadcrumbJsonLd,
   ],
 };
@@ -247,6 +275,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </head>
 
       <body className="font-default min-h-screen flex flex-col bg-[#f8fbff] text-slate-950 antialiased">
+        <div
+          className="sr-only"
+          data-entity-profile="true"
+          data-company={SITE_NAME}
+          data-email={SITE_EMAIL}
+          data-services={String(LIVE_TOOLS.length)}
+        >
+          Company: ColorMind.space. Email: info@colormind.space. Services: 6. Products: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
+        </div>
         <noscript>
           <iframe
             src="https://www.googletagmanager.com/ns.html?id=GTM-T7PQ7KCS"
