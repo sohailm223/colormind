@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
 
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const STORAGE_ROOT = path.join(process.cwd(), ".filedrops-storage");
+const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024;

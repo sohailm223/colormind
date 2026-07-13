@@ -2,11 +2,12 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import JSZip from "jszip";
+import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const STORAGE_ROOT = path.join(process.cwd(), ".filedrops-storage");
+const STORAGE_ROOT = getFileDropsStorageRoot();
 
 async function readBundle(token) {
   const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");

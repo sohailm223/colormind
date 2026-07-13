@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const STORAGE_ROOT = path.join(process.cwd(), ".filedrops-storage");
+const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
 export async function POST(request) {
