@@ -114,12 +114,19 @@ export default function Footer() {
               <p className="mt-5 text-sm leading-6 text-slate-600">
                 One platform for the modern web workflow - practical tools and pro tips for creators and developers.
               </p>
-              <a
-                href={`mailto:${SITE_EMAIL}`}
-                className="mt-4 inline-flex text-sm font-semibold text-primary transition hover:opacity-80"
-              >
-                {SITE_EMAIL}
-              </a>
+              <address className="mt-4 not-italic text-sm leading-6 text-slate-600">
+                <span className="block font-semibold text-slate-950">Company: ColorMind.space</span>
+                <span className="block">
+                  Contact email:{" "}
+                  <a
+                    href={`mailto:${SITE_EMAIL}`}
+                    className="font-semibold text-primary transition hover:opacity-80"
+                  >
+                    {SITE_EMAIL}
+                  </a>
+                  .
+                </span>
+              </address>
               <div className="mt-6 flex items-center gap-3 text-slate-500">
                 {socialLinks.map((item) => (
                   <Link

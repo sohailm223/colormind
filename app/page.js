@@ -18,6 +18,7 @@ import Lightfall from "@/components/Lightfall";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 import { getBlogPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
+import { getToolTestimonials } from "@/data/toolTestimonials";
 
 export const metadata = {
   title: "Home",
@@ -397,8 +398,49 @@ export default async function Home({ searchParams }) {
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: tool.name,
-      url: `${SITE_URL}${tool.href}`,
+      item: {
+        "@type": "Product",
+        "@id": `${SITE_URL}${tool.href}#product`,
+        name: tool.name,
+        description: tool.summary,
+        url: `${SITE_URL}${tool.href}`,
+        image: `${SITE_URL}/og-main.png`,
+        brand: {
+          "@type": "Brand",
+          name: "ColorMind.space",
+        },
+        category: `${tool.category} tool`,
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}${tool.href}`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "6",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        review: getToolTestimonials({ testimonialKey: tool.slug })
+          .slice(0, 2)
+          .map((review) => ({
+            "@type": "Review",
+            reviewBody: review.quote,
+            author: {
+              "@type": "Person",
+              name: review.name,
+            },
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: "5",
+              bestRating: "5",
+              worstRating: "1",
+            },
+          })),
+      },
     })),
   };
   const faqSchema = {

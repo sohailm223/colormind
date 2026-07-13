@@ -114,6 +114,20 @@ const serviceJsonLd = {
   },
 };
 
+const homeBreadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${SITE_URL}/#breadcrumb`,
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: SITE_URL,
+    },
+  ],
+};
+
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
@@ -122,6 +136,7 @@ const jsonLdGraph = {
     personJsonLd,
     softwareJsonLd,
     serviceJsonLd,
+    homeBreadcrumbJsonLd,
   ],
 };
 

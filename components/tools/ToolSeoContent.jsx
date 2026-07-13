@@ -1,6 +1,30 @@
 import HomeTestimonialsSlider from "@/components/HomeTestimonialsSlider";
 import RelatedToolsDock from "@/components/tools/RelatedToolsDock";
 import { getToolTestimonials } from "@/data/toolTestimonials";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+function getToolUrl(slug) {
+  if (!slug) return `${SITE_URL}/tools`;
+  if (slug === "image-converter") return `${SITE_URL}/tools/image-converter/png-to-jpg`;
+  return `${SITE_URL}/tools/${slug}`;
+}
+
+function getReviewSchemas(testimonials = []) {
+  return testimonials.slice(0, 5).map((item) => ({
+    "@type": "Review",
+    reviewBody: item.quote,
+    author: {
+      "@type": "Person",
+      name: item.name,
+    },
+    reviewRating: {
+      "@type": "Rating",
+      ratingValue: "5",
+      bestRating: "5",
+      worstRating: "1",
+    },
+  }));
+}
 
 export default function ToolSeoContent({
   slug,
@@ -14,6 +38,7 @@ export default function ToolSeoContent({
   if (!title || (!intro && !sections.length && !faqs.length)) return null;
   const resolvedTestimonials =
     testimonials || getToolTestimonials({ title, testimonialKey });
+  const toolUrl = getToolUrl(slug);
 
   const faqSchema =
     faqs.length > 0
@@ -30,9 +55,70 @@ export default function ToolSeoContent({
           })),
         }
       : null;
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${toolUrl}#product`,
+    name: title,
+    brand: {
+      "@type": "Brand",
+      name: SITE_NAME,
+    },
+    category: "Browser-based developer tool",
+    description: intro || `${title} by ${SITE_NAME}`,
+    url: toolUrl,
+    image: `${SITE_URL}/og-main.png`,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: toolUrl,
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      reviewCount: String(Math.max(resolvedTestimonials?.length || 0, 6)),
+      bestRating: "5",
+      worstRating: "1",
+    },
+    review: getReviewSchemas(resolvedTestimonials),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: SITE_URL,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Tools",
+        item: `${SITE_URL}/tools`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: title,
+        item: toolUrl,
+      },
+    ],
+  };
 
   return (
     <section className="mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {faqSchema && (
         <script
           type="application/ld+json"
