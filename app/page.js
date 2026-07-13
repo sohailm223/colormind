@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,6 +16,8 @@ import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import HomeTestimonialsSlider from "@/components/HomeTestimonialsSlider";
 import Lightfall from "@/components/Lightfall";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
+import { getBlogPosts } from "@/lib/blog/service";
+import { urlForImage } from "@/lib/sanity/image";
 
 export const metadata = {
   title: "Home",
@@ -49,6 +52,13 @@ const formatDate = (value) =>
     day: "numeric",
     year: "numeric",
   });
+
+const resolveBlogImage = (image) =>
+  urlForImage(image)?.width(900).height(640).url() ||
+  image?.asset?.url ||
+  image?._upload?.previewImage ||
+  image?.url ||
+  "/optimizer-og.png";
 
 const tipCategories = [
   ["Next.js", "10", "bg-white text-slate-950", "border-white"],
@@ -373,6 +383,7 @@ const whyBenefits = [
 ];
 
 export default async function Home({ searchParams }) {
+  const recentPosts = await getBlogPosts(3);
   const requestedTipCategory =
     typeof searchParams?.tip === "string" ? searchParams.tip : "Next.js";
   const activeTipCategory = proTipsByCategory[requestedTipCategory]
@@ -957,6 +968,72 @@ export default async function Home({ searchParams }) {
           </div>
         </div>
       </section>
+
+      {recentPosts.length > 0 && (
+        <section className="premium-flow-section bg-[#fbfaf7] px-4 py-24 md:px-6 md:py-32">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-primary">
+                  Recent dispatches
+                </p>
+                <h2 className="mt-5 max-w-2xl text-4xl font-medium leading-[0.98] text-slate-950 md:text-6xl">
+                  Fresh notes for
+                  <span className="block italic text-slate-500">better builds.</span>
+                </h2>
+              </div>
+              <Link
+                href="/blog"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:opacity-90"
+              >
+                View all posts
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            <div className="mt-12 grid gap-5 lg:grid-cols-3">
+              {recentPosts.map((post, index) => (
+                <Link
+                  key={post._id || post.slug}
+                  href={`/blog/${post.slug}`}
+                  className={`group overflow-hidden rounded-[1.5rem] bg-white transition hover:-translate-y-1 ${
+                    index === 0 ? "lg:translate-y-8" : index === 2 ? "lg:-translate-y-6" : ""
+                  }`}
+                >
+                  <div className="relative h-64 overflow-hidden bg-[#f6f3ee]">
+                    <Image
+                      src={resolveBlogImage(post.featuredImage)}
+                      alt={post.featuredImage?.alt || post.title}
+                      fill
+                      className="object-cover transition duration-700 group-hover:scale-105"
+                      sizes="(max-width: 1024px) 100vw, 33vw"
+                    />
+                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-primary backdrop-blur">
+                      {post.category?.title || "Field Note"}
+                    </span>
+                  </div>
+                  <div className="p-6">
+                    <div className="flex items-center justify-between gap-4 text-xs text-slate-500">
+                      <span>{formatDate(post.publishedAt)}</span>
+                      <span>{post.readingTime} min read</span>
+                    </div>
+                    <h3 className="mt-5 font-heading text-3xl leading-[0.95] text-slate-950 transition group-hover:text-primary">
+                      {post.title}
+                    </h3>
+                    <p className="mt-4 line-clamp-3 text-sm leading-7 text-slate-600">
+                      {post.excerpt}
+                    </p>
+                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-primary">
+                      Read article
+                      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="premium-flow-section bg-white px-4 py-24 md:px-6 md:py-32">
         <div className="mx-auto max-w-7xl">
