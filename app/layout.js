@@ -7,16 +7,25 @@ import Footer from "@/components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+
+const organizationId = `${SITE_URL}/#organization`;
+const websiteId = `${SITE_URL}/#website`;
+const authorId = `${SITE_URL}/#person-sohail`;
+const toolCatalogId = `${SITE_URL}/tools#catalog`;
+
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": websiteId,
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
+  publisher: { "@id": organizationId },
+  inLanguage: "en-US",
   potentialAction: {
     "@type": "SearchAction",
-    target: `${SITE_URL}/tools?query={search_term_string}`,
+    target: `${SITE_URL}/search?q={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 };
@@ -24,20 +33,96 @@ const websiteJsonLd = {
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": organizationId,
   name: SITE_NAME,
+  legalName: "ColorMind.space",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
+  image: `${SITE_URL}/og-main.png`,
+  email: SITE_EMAIL,
+  description: SITE_DESCRIPTION,
+  founder: { "@id": authorId },
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: SITE_EMAIL,
+    contactType: "customer support",
+    availableLanguage: ["English"],
+  },
+  sameAs: [
+    "https://www.linkedin.com",
+    "https://www.instagram.com",
+    "https://www.pinterest.com",
+  ],
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": authorId,
+  name: SITE_AUTHOR.name,
+  url: SITE_AUTHOR.url,
+  email: SITE_AUTHOR.email,
+  jobTitle: "Creator and publisher",
+  worksFor: { "@id": organizationId },
+  knowsAbout: [
+    "web performance",
+    "image optimization",
+    "developer tools",
+    "frontend development",
+    "technical SEO",
+  ],
 };
 
 const softwareJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": `${SITE_URL}/#software`,
   name: SITE_NAME,
   applicationCategory: "WebApplication",
   operatingSystem: "Web",
   url: SITE_URL,
   description: SITE_DESCRIPTION,
+  author: { "@id": authorId },
+  publisher: { "@id": organizationId },
   featureList: LIVE_TOOLS.map((tool) => tool.name),
+};
+
+const serviceJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "@id": `${SITE_URL}/#developer-toolkit-service`,
+  name: "Browser-based developer and image workflow tools",
+  serviceType: "Online developer tools and image workflow utilities",
+  provider: { "@id": organizationId },
+  areaServed: "Worldwide",
+  url: `${SITE_URL}/tools`,
+  description:
+    "Free browser tools for image optimization, image resizing, image conversion, image downloading, secure password generation, and temporary file sharing.",
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    "@id": toolCatalogId,
+    name: "ColorMind.space Tools",
+    itemListElement: LIVE_TOOLS.map((tool) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: tool.name,
+        url: `${SITE_URL}${tool.href}`,
+        description: tool.summary,
+      },
+    })),
+  },
+};
+
+const jsonLdGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    websiteJsonLd,
+    organizationJsonLd,
+    personJsonLd,
+    softwareJsonLd,
+    serviceJsonLd,
+  ],
 };
 
 export const metadata = {
@@ -123,23 +208,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           }}
         />
 
-        <Script
-          id="website-schema"
+        <script
+          id="global-entity-schema"
           type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
-        <Script
-          id="organization-schema"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
-        <Script
-          id="software-schema"
-          type="application/ld+json"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
         />
       </head>
 

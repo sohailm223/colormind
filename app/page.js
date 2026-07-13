@@ -14,7 +14,7 @@ import {
 import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import HomeTestimonialsSlider from "@/components/HomeTestimonialsSlider";
 import Lightfall from "@/components/Lightfall";
-import { SITE_DESCRIPTION } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: "Home",
@@ -387,12 +387,13 @@ export default async function Home({ searchParams }) {
       "@type": "ListItem",
       position: index + 1,
       name: tool.name,
-      url: `https://colormind.space${tool.href}`,
+      url: `${SITE_URL}${tool.href}`,
     })),
   };
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${SITE_URL}/#faq`,
     mainEntity: homeFaqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -400,6 +401,25 @@ export default async function Home({ searchParams }) {
         "@type": "Answer",
         text: faq.answer,
       },
+    })),
+  };
+  const homeArticleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "@id": `${SITE_URL}/#homepage-article`,
+    headline: "ColorMind.space developer tools and pro tips",
+    description: SITE_DESCRIPTION,
+    image: `${SITE_URL}/og-main.png`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/`,
+    },
+    author: { "@id": `${SITE_URL}/#person-sohail` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    about: LIVE_TOOLS.map((tool) => ({
+      "@type": "Thing",
+      name: tool.name,
+      url: `${SITE_URL}${tool.href}`,
     })),
   };
 
@@ -412,6 +432,10 @@ export default async function Home({ searchParams }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeArticleSchema) }}
       />
 
       <section className="premium-flow-section relative min-h-[900px] overflow-hidden border-b border-slate-200 bg-[#fbfaf7] px-4 pb-28 pt-28 text-center md:px-6">

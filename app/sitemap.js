@@ -22,6 +22,26 @@ export default async function sitemap() {
       priority: 0.85,
       changeFrequency: "daily",
     },
+    {
+      url: `${SITE_URL}/about`,
+      priority: 0.75,
+      changeFrequency: "monthly",
+    },
+    {
+      url: `${SITE_URL}/contact`,
+      priority: 0.7,
+      changeFrequency: "monthly",
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      priority: 0.45,
+      changeFrequency: "yearly",
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      priority: 0.45,
+      changeFrequency: "yearly",
+    },
   ];
 
   const liveToolRoutes = LIVE_TOOLS.map((tool) => ({

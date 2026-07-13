@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_EMAIL, SITE_NAME } from "@/lib/site";
 
 const footerGroups = [
   {
@@ -29,7 +29,7 @@ const footerGroups = [
   {
     title: "Company",
     links: [
-      { label: "About", href: "/" },
+      { label: "About", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Changelog", href: "/blog" },
       { label: "Contact", href: "/contact" },
@@ -114,6 +114,12 @@ export default function Footer() {
               <p className="mt-5 text-sm leading-6 text-slate-600">
                 One platform for the modern web workflow - practical tools and pro tips for creators and developers.
               </p>
+              <a
+                href={`mailto:${SITE_EMAIL}`}
+                className="mt-4 inline-flex text-sm font-semibold text-primary transition hover:opacity-80"
+              >
+                {SITE_EMAIL}
+              </a>
               <div className="mt-6 flex items-center gap-3 text-slate-500">
                 {socialLinks.map((item) => (
                   <Link
@@ -155,10 +161,10 @@ export default function Footer() {
         <div className="mt-16 flex flex-col gap-4 border-t border-slate-300/80 pt-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {SITE_NAME}. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/" className="transition hover:text-slate-950">
+            <Link href="/privacy" className="transition hover:text-slate-950">
               Privacy
             </Link>
-            <Link href="/" className="transition hover:text-slate-950">
+            <Link href="/terms" className="transition hover:text-slate-950">
               Terms
             </Link>
           </div>
