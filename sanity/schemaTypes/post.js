@@ -184,6 +184,33 @@ export default defineType({
             }),
           ],
         }),
+        defineArrayMember({
+          name: "htmlContent",
+          title: "Raw HTML",
+          type: "object",
+          fields: [
+            defineField({
+              name: "html",
+              title: "HTML",
+              type: "text",
+              rows: 12,
+              description: "Paste trusted HTML that should render inside the article body.",
+              validation: (Rule) => Rule.required(),
+            }),
+          ],
+          preview: {
+            select: {
+              html: "html",
+            },
+            prepare({ html }) {
+              const text = html?.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+              return {
+                title: "Raw HTML",
+                subtitle: text || "Custom article markup",
+              };
+            },
+          },
+        }),
       ],
       validation: (Rule) => Rule.required().min(1),
     }),

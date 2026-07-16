@@ -118,6 +118,19 @@ function renderBodyBlocks(blocks = []) {
       return;
     }
 
+    if (block?._type === "htmlContent") {
+      flushBullets();
+      if (!block.html) return;
+      elements.push(
+        <div
+          key={block._key || `html-${index}`}
+          className="article-html mb-8 text-lg leading-9 text-slate-700"
+          dangerouslySetInnerHTML={{ __html: block.html }}
+        />
+      );
+      return;
+    }
+
     if (block?._type !== "block") return;
 
     const children = Array.isArray(block.children) ? block.children : [];
