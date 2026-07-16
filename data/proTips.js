@@ -1,15 +1,34 @@
 export const proTipCategories = [
-  { name: "Next.js", slug: "next-js", summary: "Routing, rendering, caching, and app router decisions." },
+  { name: "Next.js", slug: "next-js", summary: "Next.js image optimization, generateStaticParams examples, ISR revalidation, caching, and Server Components." },
   { name: "React", slug: "react", summary: "Component design, state, memoization, and client islands." },
   { name: "JavaScript", slug: "javascript", summary: "Browser APIs, async work, modules, and everyday language patterns." },
-  { name: "CSS", slug: "css", summary: "Responsive layout, motion, spacing, and maintainable styling." },
-  { name: "WordPress", slug: "wordpress", summary: "Theme safety, queries, caching, and production hygiene." },
-  { name: "Performance", slug: "performance", summary: "LCP, bundles, assets, and measurable speed wins." },
+  { name: "CSS", slug: "css", summary: "CSS gradient generator patterns, responsive layout, motion, spacing, and maintainable styling." },
+  { name: "WordPress", slug: "wordpress", summary: "Fix WordPress SEO issues, H1 problems, image uploads, theme safety, queries, and caching." },
+  { name: "Performance", slug: "performance", summary: "Reduce LCP with image optimization, tune bundles, manage assets, and measure speed wins." },
   { name: "HTML", slug: "html", summary: "Semantic structure, forms, buttons, and accessible defaults." },
 ];
 
 export const proTips = {
   "next-js": [
+    {
+      slug: "next-image-optimization",
+      title: "Use next/image for image optimization",
+      level: "Beginner",
+      summary: "Next.js image optimization starts with next/image sizing, lazy loading, modern formats, and predictable dimensions.",
+      code: `import Image from "next/image";
+
+export default function Hero() {
+  return (
+    <Image
+      src="/hero.webp"
+      alt="Product dashboard"
+      width={1400}
+      height={900}
+      priority
+    />
+  );
+}`,
+    },
     {
       slug: "generatestaticparams-dynamic-routes",
       title: "Use generateStaticParams for dynamic routes",
@@ -205,6 +224,16 @@ export const proTips = {
   ],
   css: [
     {
+      slug: "css-gradient-generator-code-export",
+      title: "Build a CSS gradient generator with code export",
+      level: "Intermediate",
+      summary: "A CSS gradient generator should preview color stops, preserve accessible contrast, and export clean CSS code.",
+      code: `.hero {
+  background:
+    linear-gradient(135deg, #0f766e 0%, #2563eb 52%, #f59e0b 100%);
+}`,
+    },
+    {
       slug: "clamp-fluid-spacing",
       title: "Use clamp for fluid spacing",
       level: "Intermediate",
@@ -306,6 +335,13 @@ export const proTips = {
   ],
   wordpress: [
     {
+      slug: "fix-wordpress-h1-seo-issues",
+      title: "Fix WordPress H1 SEO issues",
+      level: "Beginner",
+      summary: "Fix WordPress SEO issues by keeping one clear H1, escaping template output, and compressing images before WordPress upload.",
+      code: `<h1><?php echo esc_html( get_the_title() ); ?></h1>`,
+    },
+    {
       slug: "escape-template-output",
       title: "Escape output at the template edge",
       level: "Beginner",
@@ -400,9 +436,9 @@ export const proTips = {
   performance: [
     {
       slug: "compress-images-before-deploy",
-      title: "Compress images before deploy",
+      title: "Reduce LCP with image optimization",
       level: "Beginner",
-      summary: "Oversized images are still the easiest way to lose LCP before users see anything.",
+      summary: "Reduce LCP with image optimization by resizing, converting, and compressing images before they reach production.",
       code: `hero.jpg
 before: 1.2MB
 after: 156KB`,

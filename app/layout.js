@@ -7,7 +7,7 @@ import Footer from "@/components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_AUTHOR, SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
@@ -57,11 +57,7 @@ const organizationJsonLd = {
       description: tool.summary,
     },
   })),
-  sameAs: [
-    "https://www.linkedin.com",
-    "https://www.instagram.com",
-    "https://www.pinterest.com",
-  ],
+  sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
 
 const personJsonLd = {
@@ -134,7 +130,13 @@ const localBusinessJsonLd = {
   logo: `${SITE_URL}/logo.png`,
   priceRange: "Free",
   areaServed: "Worldwide",
-  sameAs: organizationJsonLd.sameAs,
+  contactPoint: {
+    "@type": "ContactPoint",
+    email: SITE_EMAIL,
+    contactType: "customer support",
+    availableLanguage: ["English"],
+  },
+  sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
 
 const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
@@ -195,6 +197,8 @@ export const metadata = {
     "web performance tools",
     "free online utilities",
     "design workflow tools",
+    "ColorMind.space",
+    "ColorMind.space tools",
   ],
   alternates: {
     canonical: "/",
@@ -249,6 +253,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         <meta name="company" content="ColorMind.space" />
+        <meta name="brand:disambiguation" content={SITE_BRAND_NOTE} />
         <meta name="contact:email" content={SITE_EMAIL} />
         <meta name="services" content="6" />
         <meta
@@ -283,6 +288,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           data-services={String(LIVE_TOOLS.length)}
         >
           Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: 6. Services Offered: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
+          {SITE_BRAND_NOTE}
         </div>
         <noscript>
           <iframe

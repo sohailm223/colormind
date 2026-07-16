@@ -17,16 +17,16 @@ const formatDate = (value) =>
   });
 
 const resolveImage = (image, width = 1400, height = 900) =>
-  urlForImage(image)?.width(width).height(height).url() ||
-  image?.asset?.url ||
-  image?._upload?.previewImage ||
   image?.url ||
+  image?._upload?.previewImage ||
+  image?.asset?.url ||
+  urlForImage(image)?.width(width).height(height).url() ||
   "/optimizer-og.png";
 
 const resolveMetaImage = (image, width = 1200, height = 630) =>
-  urlForImage(image)?.width(width).height(height).url() ||
-  image?.asset?.url ||
   image?.url ||
+  image?.asset?.url ||
+  urlForImage(image)?.width(width).height(height).url() ||
   "/og-main.png";
 
 const plainTextFromBlock = (block) =>
@@ -261,6 +261,7 @@ export default async function BlogPostPage({ params }) {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
+    "@id": `https://colormind.space/blog/${post.slug}#blog-posting`,
     headline: post.title,
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
@@ -270,9 +271,13 @@ export default async function BlogPostPage({ params }) {
     },
     image: [resolveMetaImage(post.featuredImage, 1200, 630)],
     description: post.excerpt,
-    mainEntityOfPage: `https://colormind.space/blog/${post.slug}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://colormind.space/blog/${post.slug}`,
+    },
     publisher: {
       "@type": "Organization",
+      "@id": "https://colormind.space/#organization",
       name: "ColorMind.space",
       logo: {
         "@type": "ImageObject",

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Layers3 } from "lucide-react";
 import CopyCode from "@/components/pro-tips/CopyCode";
 import TechLogo from "@/components/pro-tips/TechLogo";
 import { getProTip, getProTipCategory, getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return proTipCategories.flatMap((category) =>
@@ -25,6 +26,15 @@ export function generateMetadata({ params }) {
   return {
     title: `${tip.title} | ${category.name} Pro Tip`,
     description: tip.summary,
+    keywords: [
+      tip.title,
+      tip.summary,
+      category.name,
+      category.slug === "next-js" ? "next.js image optimization" : null,
+      category.slug === "performance" ? "reduce LCP with image optimization" : null,
+      category.slug === "wordpress" ? "fix WordPress SEO issues" : null,
+      category.slug === "css" ? "CSS gradient generator" : null,
+    ].filter(Boolean),
     alternates: {
       canonical: `/pro-tips/${category.slug}/${tip.slug}`,
     },
@@ -50,8 +60,81 @@ export default function ProTipDetailPage({ params }) {
     notFound();
   }
 
+  const pageUrl = `${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`;
+  const articleId = `${pageUrl}#tech-article`;
+  const howToId = `${pageUrl}#how-to`;
+  const howToSteps = [
+    ...(tip.why || []).slice(0, 3),
+    ...(tip.platformTips || []).slice(0, 3),
+  ].map((step, index) => ({
+    "@type": "HowToStep",
+    position: index + 1,
+    name: index < (tip.why || []).slice(0, 3).length ? `Reason ${index + 1}` : `Application ${index + 1}`,
+    text: step,
+  }));
+  const proTipSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": articleId,
+        headline: tip.title,
+        description: tip.summary,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": pageUrl,
+        },
+        url: pageUrl,
+        articleSection: category.name,
+        proficiencyLevel: tip.level,
+        inLanguage: "en-US",
+        author: {
+          "@type": "Organization",
+          "@id": `${SITE_URL}/#organization`,
+          name: SITE_NAME,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${SITE_URL}/#organization`,
+          name: SITE_NAME,
+          logo: {
+            "@type": "ImageObject",
+            url: `${SITE_URL}/logo.png`,
+          },
+        },
+        about: {
+          "@type": "Thing",
+          name: category.name,
+        },
+        teaches: tip.summary,
+        hasPart: { "@id": howToId },
+      },
+      {
+        "@type": "HowTo",
+        "@id": howToId,
+        name: tip.title,
+        description: tip.summary,
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": pageUrl,
+        },
+        step: howToSteps,
+        tool: [
+          {
+            "@type": "HowToTool",
+            name: category.name,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <main className="relative overflow-hidden bg-[#fbfaf7] text-slate-950">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }}
+      />
       <section className="relative px-4 pb-20 pt-32 md:px-6 md:pt-40">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[620px] opacity-70">
           <div

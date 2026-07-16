@@ -1,8 +1,8 @@
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const title = `FileDrops Beta - Secure File Sharing With Expiring Links | ${SITE_NAME}`;
+const title = `Share Files With Expiring Links - FileDrops Beta | ${SITE_NAME}`;
 const description =
-  "Use FileDrops Beta to upload files, create secure expiring share links, preview supported files, and download shared drops from ColorMind.space.";
+  "Share files with expiring links. Use FileDrops Beta for temporary file sharing with no signup, private uploads, previews, ZIP downloads, and five-day links.";
 
 export const metadata = {
   title,
@@ -11,7 +11,12 @@ export const metadata = {
     canonical: "/tools/filedrops",
   },
   keywords: [
+    "share files with expiring link",
+    "temporary file sharing no signup",
     "secure file sharing",
+    "secure file sharing for developers",
+    "temporary file upload for clients",
+    "expiring file links for teams",
     "temporary file upload",
     "expiring file link",
     "private file transfer",

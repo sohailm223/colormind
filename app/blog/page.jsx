@@ -10,7 +10,16 @@ export const revalidate = 15;
 export const metadata = {
   title: "Dispatch",
   description:
-    "Read actionable articles on image optimization, SEO performance, and creative workflow systems by ColorMind.",
+    "Read actionable articles on image optimization, SEO performance, free developer tools online, CSS gradient generator planning, and creative workflow systems by ColorMind.",
+  keywords: [
+    "free developer tools online",
+    "best free image compression tools 2026",
+    "website speed optimization tools",
+    "CSS gradient generator",
+    "next.js image optimization",
+    "reduce LCP with image optimization",
+    "fix WordPress SEO issues",
+  ],
   alternates: {
     canonical: "/blog",
   },
@@ -38,10 +47,10 @@ const formatDate = (value) =>
   });
 
 const resolveImage = (image) =>
-  urlForImage(image)?.width(1400).height(900).url() ||
-  image?.asset?.url ||
-  image?._upload?.previewImage ||
   image?.url ||
+  image?._upload?.previewImage ||
+  image?.asset?.url ||
+  urlForImage(image)?.width(1400).height(900).url() ||
   "/optimizer-og.png";
 
 export default async function BlogPage() {

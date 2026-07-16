@@ -1,9 +1,9 @@
 export const metadata = {
   title:
-    "Free Image Resizer Online – Resize JPG, PNG, JPEG & WebP Images Instantly | ColorMind.space",
+    "Resize Image Online - Crop and Bulk Resize Images | ColorMind.space",
 
   description:
-    "Resize images online for free. Change dimensions, crop, fit, and export JPG, PNG, JPEG, and WebP images instantly. Bulk image resizing with fast ZIP download support.",
+    "Resize image online for Instagram, websites, ecommerce, and apps. Crop images to size online free, bulk resize JPG, PNG, JPEG, and WebP files, then export fast.",
 
   alternates: {
     canonical: "/tools/image-resizer",
@@ -11,6 +11,13 @@ export const metadata = {
 
   keywords: [
     "free image resizer",
+    "resize image for Instagram",
+    "resize image for website online",
+    "crop image to size online free",
+    "bulk image resize",
+    "image resizer for React apps",
+    "image resizer for WordPress",
+    "image resizer for ecommerce",
     "resize image online",
     "image resizer tool",
     "resize jpg online",
@@ -24,10 +31,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Free Image Resizer Online – Resize JPG, PNG & WebP Images | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
 
     description:
-      "Resize, crop, and optimize JPG, PNG, JPEG, and WebP images online with precise controls and bulk ZIP export support.",
+      "Resize images for Instagram, websites, ecommerce, and apps. Crop, fit, and bulk export JPG, PNG, JPEG, and WebP files.",
 
     url: "/tools/image-resizer",
 
@@ -45,10 +52,10 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Free Image Resizer Online – JPG, PNG & WebP Resizer | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
 
     description:
-      "Fast online image resizer for JPG, PNG, JPEG, and WebP images. Resize, crop, and export instantly.",
+      "Fast online image resizer for Instagram, website images, ecommerce assets, and bulk exports.",
 
     images: ["/og-main.png"],
   },

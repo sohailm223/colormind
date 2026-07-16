@@ -1,14 +1,21 @@
 export const metadata = {
   title: {
-    default: "Free Image Converter Online | ColorMind.space",
+    default: "Convert Image Online Free | ColorMind.space",
     template: "%s | ColorMind.space",
   },
 
   description:
-    "Convert images online for free with support for PNG, JPG, JPEG, WebP, AVIF, and GIF formats. Fast, secure, and browser-based image conversion tool.",
+    "Convert image online for free. Convert PNG to WebP online, convert JPG to PNG free, export AVIF, GIF, JPG, PNG, and WebP files in a browser-based workflow.",
 
   keywords: [
     "free image converter",
+    "convert image online",
+    "convert PNG to WebP online",
+    "convert JPG to PNG free",
+    "convert image to AVIF online",
+    "image converter for Next.js",
+    "image converter for WordPress",
+    "image converter for ecommerce",
     "image converter online",
     "png to jpg converter",
     "jpg to png converter",

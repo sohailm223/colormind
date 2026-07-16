@@ -49,9 +49,9 @@ const parseConversion = (conversion = "png-to-jpg") => {
 export async function generateMetadata({ params }) {
   const { inputLabel, outputLabel } = parseConversion(params.conversion);
 
-  const pageTitle = `Free ${inputLabel} to ${outputLabel} Converter Online – Convert Images Instantly`;
+  const pageTitle = `Convert ${inputLabel} to ${outputLabel} Online Free`;
 
-  const description = `Convert ${inputLabel} to ${outputLabel} online for free. Fast, high-quality image conversion with support for PNG, JPG, JPEG, WebP, AVIF, and GIF formats. No signup required.`;
+  const description = `Convert ${inputLabel} to ${outputLabel} online for free. Convert image online with support for PNG, JPG, JPEG, WebP, AVIF, and GIF formats. No signup required.`;
 
   return {
     title: pageTitle,
@@ -64,6 +64,9 @@ export async function generateMetadata({ params }) {
       `free ${inputLabel.toLowerCase()} converter`,
       `online image converter`,
       `convert image online`,
+      `convert PNG to WebP online`,
+      `convert JPG to PNG free`,
+      `convert image to AVIF online`,
       `image format converter`,
     ],
 

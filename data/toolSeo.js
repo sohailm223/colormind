@@ -43,21 +43,21 @@ export const TOOL_SEO = {
   },
   "image-optimizer": {
     slug: "image-optimizer",
-    title: "Free Image Optimizer for Faster Websites",
+    title: "Compress Image Online Free for Faster Websites",
     intro:
-      "Use the ColorMind Image Optimizer to reduce image file size before publishing images on websites, blogs, stores, landing pages, and social campaigns.",
+      "Use the ColorMind Image Optimizer to compress image online free, reduce image file size without losing quality, and prepare lighter assets for websites, Next.js, and WordPress upload.",
     sections: [
       {
-        heading: "Compress Without Extra Steps",
-        body: "Upload JPG, PNG, or WebP files and optimize them in batches with practical quality controls for everyday web work.",
+        heading: "PNG, JPG, and WebP Compressor Online",
+        body: "Upload JPG, PNG, JPEG, or WebP files and optimize them in batches with practical quality controls for everyday web work.",
       },
       {
         heading: "Built for Web Performance",
         body: "Smaller image files can improve page loading, Core Web Vitals, mobile browsing, and the overall experience for visitors.",
       },
       {
-        heading: "Useful for Teams",
-        body: "Designers, developers, marketers, and store owners can prepare lighter assets before adding them to CMS pages or product listings.",
+        heading: "Useful Before WordPress Uploads",
+        body: "Designers, developers, marketers, and store owners can prepare lighter assets before adding them to WordPress, CMS pages, product listings, or Next.js apps.",
       },
       {
         heading: "Private Workflow",
@@ -78,24 +78,28 @@ export const TOOL_SEO = {
         answer: "Yes. You can upload multiple images and download optimized files in a faster batch workflow.",
       },
       {
-        question: "Why should I optimize website images?",
-        answer: "Optimized images load faster, use less bandwidth, and can help improve user experience and SEO performance.",
+        question: "How do I reduce image file size for a website?",
+        answer: "Upload the image, choose practical compression settings, and download a smaller JPG, PNG, JPEG, or WebP file before publishing it on your website.",
+      },
+      {
+        question: "Can I reduce image file size without losing quality?",
+        answer: "The optimizer uses adjustable compression so you can reduce file size while keeping the image visually clear for web use.",
       },
     ],
   },
   "image-resizer": {
     slug: "image-resizer",
-    title: "Online Image Resizer for Web, Social, and Apps",
+    title: "Resize Image Online for Web, Instagram, and Apps",
     intro:
-      "Resize images to exact dimensions for websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements.",
+      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements.",
     sections: [
       {
-        heading: "Resize in Bulk",
-        body: "Upload multiple JPG, PNG, or WebP images and apply the same target dimensions across the full set.",
+        heading: "Bulk Resize Images",
+        body: "Upload multiple JPG, PNG, JPEG, or WebP images and apply the same target dimensions across the full set.",
       },
       {
-        heading: "Fit or Fill Images",
-        body: "Choose sizing behavior that fits your layout, whether you need full-frame images or cropped output.",
+        heading: "Crop Image to Size Online Free",
+        body: "Choose fit or fill behavior depending on whether you need full-frame images or cropped output for a specific placement.",
       },
       {
         heading: "Export Quickly",
@@ -108,8 +112,8 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
-        question: "Can I resize images for social media?",
-        answer: "Yes. Set custom width and height values for social posts, covers, stories, thumbnails, or ad creative.",
+        question: "Can I resize images for Instagram or a website?",
+        answer: "Yes. Set custom width and height values for Instagram posts, covers, stories, website images, thumbnails, or ad creative.",
       },
       {
         question: "Does resizing change the image format?",
@@ -127,16 +131,16 @@ export const TOOL_SEO = {
   },
   "image-downloader": {
     slug: "image-downloader",
-    title: "Image Downloader for Public Webpages",
+    title: "Download Images From a Webpage URL",
     intro:
-      "Find images from a public webpage URL, preview them, select the files you need, and download original image assets when available.",
+      "Download images from webpage URLs by scanning a public page, previewing discovered assets, selecting the files you need, and saving original image assets when available.",
     sections: [
       {
         heading: "Preview Before Download",
         body: "Scan a webpage and review discovered images before choosing what to save.",
       },
       {
-        heading: "Selective Downloads",
+        heading: "Bulk Image Downloader From URL",
         body: "Download one image, selected images, or a full group depending on your project needs.",
       },
       {
@@ -150,7 +154,7 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
-        question: "Can this download images from any website?",
+        question: "Can this download images from any webpage?",
         answer: "It works with public webpages that allow images to be accessed. Some sites block automated requests or protected assets.",
       },
       {
@@ -169,13 +173,13 @@ export const TOOL_SEO = {
   },
   "password-generator": {
     slug: "password-generator",
-    title: "Secure Password Generator for Strong Logins",
+    title: "Secure Random Password Generator With Custom Rules",
     intro:
-      "Create random passwords with customizable length, numbers, symbols, and uppercase letters for safer accounts and private workflows.",
+      "Create secure random passwords with customizable length, numbers, symbols, uppercase letters, and lowercase letters for safer accounts, developers, and API users.",
     sections: [
       {
-        heading: "Custom Password Rules",
-        body: "Adjust length and character types to match the requirements of different websites, apps, and accounts.",
+        heading: "Password Generator With Custom Rules",
+        body: "Adjust length and character types to match the requirements of different websites, apps, admin panels, and API accounts.",
       },
       {
         heading: "One-Click Copy",
@@ -192,8 +196,8 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
-        question: "What makes a password strong?",
-        answer: "Strong passwords are long, random, and hard to guess. Mixing letters, numbers, and symbols increases complexity.",
+        question: "How do I generate a secure password?",
+        answer: "Choose a long random password, include uppercase letters, lowercase letters, numbers, and symbols when allowed, then store it in a password manager.",
       },
       {
         question: "Should I reuse generated passwords?",
@@ -211,12 +215,12 @@ export const TOOL_SEO = {
   },
   filedrops: {
     slug: "filedrops",
-    title: "FileDrops Beta for Secure File Sharing With Expiring Links",
+    title: "Share Files With Expiring Links",
     intro:
-      "Use FileDrops Beta to upload files, create a private share link, preview supported files, and let recipients download the drop before it expires.",
+      "Use FileDrops Beta to share files with expiring links, create temporary file sharing with no signup, preview supported files, and let recipients download the drop before it expires.",
     sections: [
       {
-        heading: "Instant Share Links",
+        heading: "Temporary File Sharing With No Signup",
         body: "Upload one or more files and generate a unique download page that can be shared by copy, email, or messaging apps.",
       },
       {
@@ -256,11 +260,11 @@ export const TOOL_SEO = {
 export const getImageConverterSeo = (inputLabel, outputLabel) => ({
   slug: "image-converter",
   title: `${inputLabel} to ${outputLabel} Image Converter`,
-  intro: `Convert ${inputLabel} images to ${outputLabel} online for web publishing, content workflows, ecommerce, blogs, and design projects.`,
+  intro: `Convert image online workflows from ${inputLabel} to ${outputLabel} for web publishing, content workflows, ecommerce, blogs, and design projects.`,
   sections: [
     {
-      heading: "Fast Format Conversion",
-      body: `Upload images and convert them from ${inputLabel} to ${outputLabel} with a simple browser-based workflow.`,
+      heading: "Fast Image Conversion Online",
+      body: `Upload images and convert them from ${inputLabel} to ${outputLabel} with a simple browser-based workflow, including PNG to WebP, JPG to PNG, and AVIF exports when supported.`,
     },
     {
       heading: "Web-Friendly Output",
@@ -290,7 +294,11 @@ export const getImageConverterSeo = (inputLabel, outputLabel) => ({
     },
     {
       question: "Which formats are supported?",
-      answer: "The converter supports common formats including PNG, JPG, WebP, AVIF, and GIF workflows.",
+      answer: "The converter supports common formats including PNG, JPG, JPEG, WebP, AVIF, and GIF workflows.",
+    },
+    {
+      question: "Can I convert PNG to WebP online?",
+      answer: "Yes. Use a PNG to WebP conversion workflow to prepare lighter web images for modern browsers.",
     },
   ],
 });

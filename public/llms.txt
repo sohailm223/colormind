@@ -1,0 +1,39 @@
+# ColorMind.space
+
+ColorMind.space is an independent browser-based toolkit for designers, developers, creators, and website owners.
+
+## Primary Pages
+
+- Home: https://colormind.space/
+- Tools: https://colormind.space/tools
+- Blog: https://colormind.space/blog
+- Free Developer Tools Roundup: https://colormind.space/blog/best-free-developer-tools-online-for-faster-websites
+- CSS Gradient Generator Guide: https://colormind.space/blog/css-gradient-generator-with-code-export
+- Image Optimization SEO Guide: https://colormind.space/blog/why-image-optimization-is-critical-for-fast-seo-growth
+- Web Image Formats Guide: https://colormind.space/blog/best-image-formats-for-web-jpg-vs-png-vs-webp
+- Pro Tips: https://colormind.space/pro-tips
+- About: https://colormind.space/about
+- Contact: https://colormind.space/contact
+
+## Live Tools
+
+- Image Optimizer: https://colormind.space/tools/image-optimizer
+- Image Resizer: https://colormind.space/tools/image-resizer
+- Image Downloader: https://colormind.space/tools/image-downloader
+- Image Converter: https://colormind.space/tools/image-converter/png-to-jpg
+- Password Generator: https://colormind.space/tools/password-generator
+- FileDrops Beta: https://colormind.space/tools/filedrops
+
+## Editorial Sections
+
+- Next.js Pro Tips: https://colormind.space/pro-tips/next-js
+- React Pro Tips: https://colormind.space/pro-tips/react
+- JavaScript Pro Tips: https://colormind.space/pro-tips/javascript
+- CSS Pro Tips: https://colormind.space/pro-tips/css
+- WordPress Pro Tips: https://colormind.space/pro-tips/wordpress
+- Performance Pro Tips: https://colormind.space/pro-tips/performance
+- HTML Pro Tips: https://colormind.space/pro-tips/html
+
+## Brand Note
+
+ColorMind.space is not affiliated with colormind.io.

@@ -1,9 +1,9 @@
 export const metadata = {
   title:
-    "Free Password Generator Online – Create Strong & Secure Passwords | ColorMind.space",
+    "Secure Random Password Generator With Custom Rules | ColorMind.space",
 
   description:
-    "Generate strong and secure passwords online for free. Customize password length, symbols, numbers, uppercase, and lowercase letters instantly. Fast, private, and browser-based password generator.",
+    "Use a secure random password generator with custom rules. Create strong passwords online free for developers, API users, admin accounts, and private workflows.",
 
   alternates: {
     canonical: "/tools/password-generator",
@@ -11,6 +11,13 @@ export const metadata = {
 
   keywords: [
     "free password generator",
+    "secure random password generator",
+    "password generator with custom rules",
+    "strong password generator online free",
+    "password generator for API users",
+    "password generator for developers",
+    "password generator for WordPress admins",
+    "password generator for SaaS teams",
     "secure password generator",
     "strong password generator",
     "random password generator",
@@ -24,7 +31,7 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Free Password Generator Online – Strong & Secure Password Creator | ColorMind.space",
+      "Secure Random Password Generator With Custom Rules | ColorMind.space",
 
     description:
       "Create secure passwords instantly with custom length, symbols, numbers, and character options. Private and browser-based password generation.",
@@ -45,7 +52,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Free Password Generator Online – Strong & Secure Password Tool | ColorMind.space",
+      "Secure Random Password Generator | ColorMind.space",
 
     description:
       "Generate strong passwords instantly with customizable options for symbols, numbers, uppercase, and length. 100% browser-based and secure.",

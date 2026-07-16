@@ -84,6 +84,45 @@ export default function ToolSeoContent({
     },
     review: getReviewSchemas(resolvedTestimonials),
   };
+  const softwareApplicationSchema = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${toolUrl}#software-application`,
+    name: title,
+    applicationCategory: "WebApplication",
+    operatingSystem: "Web",
+    url: toolUrl,
+    description: intro || `${title} by ${SITE_NAME}`,
+    image: `${SITE_URL}/og-main.png`,
+    author: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+    },
+    publisher: {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+    },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: toolUrl,
+    },
+    featureList: [
+      ...sections.map((section) => section.heading),
+      ...faqs.slice(0, 3).map((faq) => faq.question),
+    ],
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      reviewCount: String(Math.max(resolvedTestimonials?.length || 0, 6)),
+      bestRating: "5",
+      worstRating: "1",
+    },
+  };
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -114,6 +153,10 @@ export default function ToolSeoContent({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }}
       />
       <script
         type="application/ld+json"

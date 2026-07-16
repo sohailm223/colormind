@@ -1,9 +1,9 @@
 export const metadata = {
   title:
-    "Free Image Downloader Online – Download Images from Any URL | ColorMind.space",
+    "Download Images from Webpage - Bulk Image Downloader | ColorMind.space",
 
   description:
-    "Download images online for free from any public webpage URL. Find, preview, select, and save original-quality JPG, PNG, JPEG, and WebP images individually or as a ZIP file instantly.",
+    "Download images from webpage URLs. Use a bulk image downloader from URL to find, preview, select, and save public JPG, PNG, JPEG, and WebP images.",
 
   alternates: {
     canonical: "/tools/image-downloader",
@@ -11,6 +11,11 @@ export const metadata = {
 
   keywords: [
     "free image downloader",
+    "download images from webpage",
+    "bulk image downloader from URL",
+    "image downloader for content teams",
+    "download images for website audits",
+    "image downloader for SEO research",
     "image downloader online",
     "download images from url",
     "website image downloader",
@@ -24,10 +29,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Free Image Downloader Online – Download Images from Any URL | ColorMind.space",
+      "Download Images from Webpage - Bulk Image Downloader | ColorMind.space",
 
     description:
-      "Paste a public webpage URL and instantly preview, select, and download original-quality images individually or as a ZIP file.",
+      "Paste a public webpage URL and preview, select, and download original-quality images individually or as a ZIP file.",
 
     url: "/tools/image-downloader",
 
@@ -45,7 +50,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Free Image Downloader Online – Download Images from Website URL | ColorMind.space",
+      "Download Images from Webpage URL | ColorMind.space",
 
     description:
       "Extract and download original-quality images from any public webpage URL. Save single images or bulk download as ZIP instantly.",

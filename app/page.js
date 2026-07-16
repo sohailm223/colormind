@@ -22,7 +22,8 @@ import { getToolTestimonials } from "@/data/toolTestimonials";
 
 export const metadata = {
   title: "ColorMind.space Developer Tools",
-  description: SITE_DESCRIPTION,
+  description:
+    "ColorMind.space developer tools help you optimize images, resize assets, convert files, generate secure passwords, and use ColorMind.space apart from colormind.io.",
   alternates: {
     canonical: "/",
   },
@@ -55,10 +56,10 @@ const formatDate = (value) =>
   });
 
 const resolveBlogImage = (image) =>
-  urlForImage(image)?.width(900).height(640).url() ||
-  image?.asset?.url ||
-  image?._upload?.previewImage ||
   image?.url ||
+  image?._upload?.previewImage ||
+  image?.asset?.url ||
+  urlForImage(image)?.width(900).height(640).url() ||
   "/optimizer-og.png";
 
 const tipCategories = [
@@ -358,6 +359,26 @@ const homeFaqs = [
     answer:
       "The roadmap includes more generators, text utilities, color tools, and workflow helpers that fit the same fast, focused design as the current toolkit.",
   },
+  {
+    question: "How do I reduce image file size for a website?",
+    answer:
+      "Start by resizing images to the dimensions your layout actually needs, then compress JPG, PNG, JPEG, or WebP files with the image optimizer before publishing.",
+  },
+  {
+    question: "How do I generate a secure password?",
+    answer:
+      "Use a random password generator with custom rules for length, uppercase letters, numbers, and symbols, then store the result in a password manager.",
+  },
+  {
+    question: "How does Next.js caching work?",
+    answer:
+      "Next.js caching can reuse rendered pages and fetched data through static rendering, revalidation, and fetch cache options so repeated visits do less server work.",
+  },
+  {
+    question: "What is a good Lighthouse performance score?",
+    answer:
+      "A Lighthouse performance score above 90 is generally strong, but real-user Core Web Vitals such as LCP, CLS, and INP matter more than one lab score.",
+  },
 ];
 
 const whyBenefits = [
@@ -576,9 +597,9 @@ export default async function Home({ searchParams }) {
                 <span key={color} className={`h-6 w-6 rounded-full border-2 border-white ${color}`} />
               ))}
             </div>
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold">+138k devs</span>
-            <span className="font-semibold text-amber-500">5.0 stars</span>
-            <span>4.9/5 - loved on Product Hunt</span>
+            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold">{LIVE_TOOLS.length} live tools</span>
+            <span className="font-semibold text-amber-500">No signup needed</span>
+            <span>Built for public web, image, and developer workflows</span>
           </div>
         </div>
 
@@ -629,21 +650,24 @@ export default async function Home({ searchParams }) {
                 <span className="font-heading text-4xl text-slate-950">-87<span className="text-xl">%</span></span>
               </div>
               <div className="mt-5 h-px bg-emerald-950" />
-              <div className="mt-3 flex justify-end text-[10px] text-slate-500">1.2MB - 156KB</div>
+              <div className="mt-3 flex justify-between gap-3 text-[10px] text-slate-500">
+                <span>Example result</span>
+                <span>1.2MB - 156KB</span>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-[1fr_130px]">
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">Lighthouse</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">Example Audit</p>
                   <ArrowRight className="h-4 w-4 text-slate-400" />
                 </div>
                 <div className="mt-4 flex items-center gap-5">
                   <div className="flex h-16 w-16 items-center justify-center rounded-full border-[5px] border-emerald-950 text-lg font-semibold">98</div>
                   <ul className="space-y-1 text-xs text-slate-600">
-                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Fast LCP</li>
-                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Zero CLS</li>
-                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />A11y OK</li>
+                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Illustrative LCP</li>
+                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Illustrative CLS</li>
+                    <li className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Illustrative a11y</li>
                   </ul>
                 </div>
               </div>
@@ -770,7 +794,7 @@ export default async function Home({ searchParams }) {
                     <div className="rounded-2xl bg-[#f6f3ee] p-5">
                       <BarChart3 className="h-5 w-5 text-emerald-700" />
                       <p className="mt-10 font-heading text-5xl text-slate-950">98</p>
-                      <p className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-500">Speed score</p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.2em] text-slate-500">Example score</p>
                     </div>
                     <div className="rounded-2xl bg-[var(--brand-primary-ink)] p-5 text-white">
                       <Code2 className="h-5 w-5 text-white/70" />

@@ -33,16 +33,23 @@ const FEATURED_LABELS = {
 };
 
 export const metadata = {
-  title: "All Tools",
+  title: "Free Developer Tools Online",
   description:
-    "Browse all ColorMind.space tools. Use image optimization, image resizing, and password generation tools, with many more utilities launching soon.",
+    "Browse free developer tools online: an all-in-one web performance toolkit with image compression, resizing, conversion, password generation, and no signup.",
+  keywords: [
+    "free developer tools online",
+    "all-in-one web performance toolkit",
+    "online tools for web developers no signup",
+    "best free image compression tools 2026",
+    "website speed optimization tools",
+  ],
   alternates: {
     canonical: "/tools",
   },
   openGraph: {
     title: "All Tools | ColorMind.space",
     description:
-      "Explore every tool on ColorMind.space. Practical tools for image workflows, security, and creator productivity.",
+      "Explore free developer tools online for image workflows, security, web performance, and creator productivity.",
     url: "/tools",
     images: [
       {
@@ -57,7 +64,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "All Tools | ColorMind.space",
     description:
-      "Explore every tool on ColorMind.space for creators, marketers, and developers.",
+      "Explore free online tools for web developers with image compression, resizing, conversion, and secure password generation.",
     images: ["/og-main.png"],
   },
 };

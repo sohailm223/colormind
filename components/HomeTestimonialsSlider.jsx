@@ -30,7 +30,6 @@ export default function HomeTestimonialsSlider({
     { items: firstRow, reverse: false },
     { items: secondRow, reverse: true },
   ];
-  const repeatItems = (items) => [...items, ...items, ...items];
 
   return (
     <div
@@ -41,21 +40,10 @@ export default function HomeTestimonialsSlider({
       <div className="space-y-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
         {rows.map((row, rowIndex) => (
           <div key={rowIndex} className="overflow-hidden">
-            <div
-              className={`testimonial-marquee-track ${
-                row.reverse ? "testimonial-marquee-reverse" : ""
-              }`}
-            >
-              {[0, 1].map((groupIndex) => (
-                <div key={groupIndex} className="testimonial-marquee-group">
-                  {repeatItems(row.items).map((item, index) => (
-                    <div
-                      key={`${groupIndex}-${item.name}-${index}`}
-                      className="testimonial-marquee-card"
-                    >
-                      <TestimonialCard item={item} />
-                    </div>
-                  ))}
+            <div className="testimonial-marquee-track">
+              {row.items.map((item) => (
+                <div key={item.name} className="testimonial-marquee-card">
+                  <TestimonialCard item={item} />
                 </div>
               ))}
             </div>
@@ -65,46 +53,18 @@ export default function HomeTestimonialsSlider({
 
       <style jsx>{`
         .testimonial-marquee-track {
-          display: flex;
-          width: max-content;
-          animation: testimonial-marquee 42s linear infinite;
-          will-change: transform;
-        }
-
-        .testimonial-marquee-reverse {
-          animation-direction: reverse;
-        }
-
-        .testimonial-marquee-group {
-          display: flex;
+          display: grid;
+          grid-template-columns: 1fr;
           gap: 20px;
-          padding-right: 20px;
         }
 
         .testimonial-marquee-card {
-          width: 330px;
-          flex: 0 0 auto;
+          min-width: 0;
         }
 
         @media (min-width: 768px) {
-          .testimonial-marquee-card {
-            width: 420px;
-          }
-        }
-
-        @keyframes testimonial-marquee {
-          from {
-            transform: translate3d(0, 0, 0);
-          }
-
-          to {
-            transform: translate3d(-50%, 0, 0);
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
           .testimonial-marquee-track {
-            animation: none;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
       `}</style>
