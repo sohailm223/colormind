@@ -16,17 +16,21 @@ const formatDate = (value) =>
     year: "numeric",
   });
 
+const isLocalImageUrl = (url) => typeof url === "string" && url.startsWith("/");
+
 const resolveImage = (image, width = 1400, height = 900) =>
+  (isLocalImageUrl(image?.url) && image.url) ||
+  urlForImage(image)?.width(width).height(height).quality(90).url() ||
+  image?.asset?.url ||
   image?.url ||
   image?._upload?.previewImage ||
-  image?.asset?.url ||
-  urlForImage(image)?.width(width).height(height).url() ||
   "/optimizer-og.png";
 
 const resolveMetaImage = (image, width = 1200, height = 630) =>
-  image?.url ||
+  (isLocalImageUrl(image?.url) && image.url) ||
+  urlForImage(image)?.width(width).height(height).quality(90).url() ||
   image?.asset?.url ||
-  urlForImage(image)?.width(width).height(height).url() ||
+  image?.url ||
   "/og-main.png";
 
 const plainTextFromBlock = (block) =>

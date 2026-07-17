@@ -55,11 +55,14 @@ const formatDate = (value) =>
     year: "numeric",
   });
 
+const isLocalImageUrl = (url) => typeof url === "string" && url.startsWith("/");
+
 const resolveBlogImage = (image) =>
+  (isLocalImageUrl(image?.url) && image.url) ||
+  urlForImage(image)?.width(900).height(640).quality(90).url() ||
+  image?.asset?.url ||
   image?.url ||
   image?._upload?.previewImage ||
-  image?.asset?.url ||
-  urlForImage(image)?.width(900).height(640).url() ||
   "/optimizer-og.png";
 
 const tipCategories = [
@@ -575,30 +578,39 @@ export default async function Home({ searchParams }) {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/tools/image-optimizer"
-              className="inline-flex items-center gap-2 rounded-2xl bg-[var(--brand-primary-ink)] px-6 py-3 text-sm font-bold text-white shadow-[0_16px_35px_rgba(6,78,59,0.2)] transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              className="inline-flex h-[54px] w-[250px] items-center justify-center gap-2 rounded-2xl bg-[var(--brand-primary-ink)] px-6 text-sm font-bold text-white shadow-[0_16px_35px_rgba(6,78,59,0.2)] transition hover:-translate-y-0.5 hover:bg-emerald-700"
             >
               Get Started - it&apos;s free
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/tools"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-6 py-3 text-sm font-semibold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary"
+              className="inline-flex h-[54px] w-[250px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-6 text-sm font-semibold text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:text-primary"
             >
               Explore all {LIVE_TOOLS.length} tools
               <ArrowRight className="h-4 w-4" />
             </Link>
+            <a
+              href="https://www.producthunt.com/products/colormind-space?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-colormind-space"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex transition hover:-translate-y-0.5"
+            >
+              <img
+                alt="ColorMind Space - The dev toolkit that skips the tab-hunting | Product Hunt"
+                width="250"
+                height="54"
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1198108&theme=light&t=1784282123125"
+              />
+            </a>
           </div>
 
           <div className="mx-auto mt-10 h-px w-24 bg-slate-300" />
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-700">
-            <div className="flex -space-x-2">
-              {["bg-rose-400", "bg-sky-400", "bg-emerald-400", "bg-violet-500", "bg-amber-400"].map((color) => (
-                <span key={color} className={`h-6 w-6 rounded-full border-2 border-white ${color}`} />
-              ))}
-            </div>
-            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold">{LIVE_TOOLS.length} live tools</span>
-            <span className="font-semibold text-amber-500">No signup needed</span>
+            <span className="rounded-full border border-amber-200 bg-amber-50 px-4 py-2 font-bold text-amber-600 shadow-sm">
+              No signup needed
+            </span>
             <span>Built for public web, image, and developer workflows</span>
           </div>
         </div>

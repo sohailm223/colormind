@@ -46,11 +46,14 @@ const formatDate = (value) =>
     year: "numeric",
   });
 
+const isLocalImageUrl = (url) => typeof url === "string" && url.startsWith("/");
+
 const resolveImage = (image) =>
+  (isLocalImageUrl(image?.url) && image.url) ||
+  urlForImage(image)?.width(1400).height(900).quality(90).url() ||
+  image?.asset?.url ||
   image?.url ||
   image?._upload?.previewImage ||
-  image?.asset?.url ||
-  urlForImage(image)?.width(1400).height(900).url() ||
   "/optimizer-og.png";
 
 export default async function BlogPage() {
