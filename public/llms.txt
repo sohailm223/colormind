@@ -42,6 +42,7 @@ ColorMind.space is not affiliated with colormind.io.
 
 - Core tools are free to use.
 - Core browser tools do not require signup.
+- ColorMind.space currently provides 10 live tools.
 - Image, colour, password, and code utilities are browser-first where possible.
 - Account features are used only for saved workspace data where available.
 - FileDrops stores files that a user intentionally uploads to create temporary share links.
