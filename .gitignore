@@ -63,6 +63,10 @@ Thumbs.db
 /back_16Sep.zip
 /lib.zip
 
+# Separately deployed integrations; keep local but outside the app repository.
+/hostinger-filedrops/
+/chrome-extension/
+
 # Framework/tooling caches
 .nuxt/
 .svelte-kit/
