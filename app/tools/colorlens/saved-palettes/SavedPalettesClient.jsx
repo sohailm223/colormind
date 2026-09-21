@@ -25,7 +25,7 @@ function downloadJson(palette) {
   URL.revokeObjectURL(url);
 }
 
-export default function SavedPalettesClient() {
+function SavedPalettesAccount() {
   const { isSignedIn, isLoaded } = useUser();
   const [palettes, setPalettes] = useState([]);
   const [colors, setColors] = useState([]);
@@ -288,4 +288,33 @@ export default function SavedPalettesClient() {
       </section>
     </main>
   );
+}
+
+function SavedPalettesUnavailable() {
+  return (
+    <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+      <section className="relative z-10 mx-auto max-w-5xl">
+        <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+          <ArrowLeft className="h-4 w-4" />
+          Back to profile
+        </Link>
+        <div className="mt-8 max-w-2xl rounded-[1.4rem] bg-white p-8 ring-1 ring-slate-200">
+          <p className="tool-startup-eyebrow w-fit">
+            <Palette className="h-4 w-4" />
+            Account colors
+          </p>
+          <h1 className="tool-startup-title mt-6">Saved palettes need account setup.</h1>
+          <p className="mt-4 text-base leading-8 text-slate-600">
+            Add your Clerk environment variables to enable account palette sync.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function SavedPalettesClient() {
+  // Do not call Clerk hooks when this deployment does not have Clerk configured.
+  if (!clerkEnabled) return <SavedPalettesUnavailable />;
+  return <SavedPalettesAccount />;
 }
