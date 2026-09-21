@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const STORAGE_ROOT = getFileDropsStorageRoot();
+const MAX_DOWNLOADS = 3;
 
 async function readBundle(token) {
   const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
@@ -70,6 +71,8 @@ export async function GET(request, { params }) {
       createdAt: bundle.createdAt,
       expiresAt: bundle.expiresAt,
       totalDownloads: bundle.totalDownloads || 0,
+      maxDownloads: MAX_DOWNLOADS,
+      downloadLimitReached: Number(bundle.totalDownloads || 0) >= MAX_DOWNLOADS,
       files,
     });
   } catch (e) {

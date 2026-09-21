@@ -3,19 +3,24 @@
 import React, { useEffect, useRef, useState } from "react";
 import JSZip from "jszip";
 import createWorkerPool from "@/lib/workerPool";
-import { emitEvent } from "@/lib/analytics";
+import { emitEvent, trackEvent } from "@/lib/analytics";
 import {
   ReactCompareSlider,
   ReactCompareSliderImage,
 } from "react-compare-slider";
 import { Upload, Download, FileImage, Settings, Trash2, ChevronRight, Zap, BarChart3, Package, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
+import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import OptimizerHero from "@/components/OptimizerHero";
 import { TOOL_SEO } from "@/data/toolSeo";
+import { loadImageHandoff } from "@/lib/browserImageHandoff";
+import { imageUrlToFile } from "@/lib/imageUrlToFile";
+import { rememberToolHistory } from "@/lib/toolActivity";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
 const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
 const ADV_KEY = "colormind_advanced_v1";
+const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
 const DEFAULT_QUALITY = 0.82;
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const MAX_FILE_COUNT = 20;
@@ -196,6 +201,8 @@ export default function ImageOptimizer() {
   const [previewForResize, setPreviewForResize] = useState(EXAMPLE_PREVIEW);
   const [applyToAllLarge, setApplyToAllLarge] = useState(false);
   const [isPageDragging, setIsPageDragging] = useState(false);
+  const [isReadingFiles, setIsReadingFiles] = useState(false);
+  const [isImportingUrl, setIsImportingUrl] = useState(false);
 
   // toasts
   const [toasts, setToasts] = useState([]);
@@ -206,6 +213,12 @@ export default function ImageOptimizer() {
   const [keepAspectRatio, setKeepAspectRatio] = useState(true);
   const [removeMetadata, setRemoveMetadata] = useState(true);
   const [convertNextGen, setConvertNextGen] = useState(true);
+  const overlayProgress = isReadingFiles
+    ? 72
+    : Math.round(
+        files.reduce((sum, file) => sum + (Number(file.progress) || 0), 0) /
+          Math.max(files.length, 1),
+      );
 
   const addToast = (msg, type = "success", ttl = 3500) => {
     const id = ++toastId.current;
@@ -333,14 +346,18 @@ export default function ImageOptimizer() {
   }
 
   // Handle Files
-  const handleFiles = async (list) => {
+  const handleFiles = async (list, options = {}) => {
+    setIsReadingFiles(true);
     const arr = [];
     const toAutoOptimizeIds = [];
+    const skipResizePrompt = Boolean(options.skipResizePrompt);
+    const source = options.source || "upload";
     const existingCount = filesRef.current.length;
     let slotsLeft = MAX_FILE_COUNT - existingCount;
 
     if (slotsLeft <= 0) {
       addToast(`Maximum ${MAX_FILE_COUNT} images allowed`, "error");
+      setIsReadingFiles(false);
       return;
     }
 
@@ -386,13 +403,13 @@ export default function ImageOptimizer() {
         progress: 0,
         compare: 50,
         usingServer: false,
-        message: null,
-        messageType: null,
+        message: source === "image-resizer" ? "Loaded from Image Resizer at resized dimensions." : null,
+        messageType: source === "image-resizer" ? "success" : null,
       };
 
       const meta = await readImageMeta(safeFile);
       fileObj.meta = meta;
-      if (meta.width > 2000 && !dontAskResize) {
+      if (meta.width > 2000 && !dontAskResize && !skipResizePrompt) {
         fileObj.status = "awaiting_resize";
         arr.push(fileObj);
         setFiles((prev) => [...prev, fileObj]);
@@ -415,6 +432,11 @@ export default function ImageOptimizer() {
     }
 
     if (arr.length > 0) {
+      trackEvent("file_upload_selected", {
+        tool_slug: "image-optimizer",
+        file_count: arr.length,
+        source,
+      });
       setFiles((prev) => {
         const existing = new Set(prev.map((p) => p.id));
         const toAdd = arr.filter((a) => !existing.has(a.id));
@@ -430,9 +452,168 @@ export default function ImageOptimizer() {
         });
       }, 150);
     }
+    setIsReadingFiles(false);
   };
 
   handleFilesRef.current = handleFiles;
+
+  const importImageUrl = async (url) => {
+    setIsImportingUrl(true);
+    setIsReadingFiles(true);
+    try {
+      const file = await imageUrlToFile(url);
+      await handleFilesRef.current?.([file], { source: "image-url" });
+      addToast("Image URL imported");
+      trackEvent("image_url_imported", {
+        tool_slug: "image-optimizer",
+      });
+      return true;
+    } catch (error) {
+      addToast(error.message || "Could not import image URL", "error");
+      return false;
+    } finally {
+      setIsImportingUrl(false);
+      setIsReadingFiles(false);
+    }
+  };
+
+  useEffect(() => {
+    const loadResizedImages = async () => {
+      try {
+        const raw = sessionStorage.getItem(RESIZER_TO_OPTIMIZER_KEY);
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        const handoffRecords = payload?.transferId
+          ? await loadImageHandoff(RESIZER_TO_OPTIMIZER_KEY)
+          : null;
+        const entries = Array.isArray(handoffRecords)
+          ? handoffRecords
+          : Array.isArray(payload?.files)
+            ? payload.files
+            : [];
+        if (!entries.length) return;
+        if (!payload?.transferId) sessionStorage.removeItem(RESIZER_TO_OPTIMIZER_KEY);
+
+        const resizedFiles = await Promise.all(
+          entries.map(async (entry, index) => {
+            const blob =
+              entry.blob ||
+              (entry.dataUrl
+                ? await fetch(entry.dataUrl).then((response) => response.blob())
+                : null);
+            if (!blob) return null;
+            return new File(
+              [blob],
+              entry.name || `resized-image-${index + 1}.${mimeToOutput(blob.type)}`,
+              {
+                type: entry.type || blob.type || "image/png",
+                lastModified: entry.lastModified || Date.now(),
+              }
+            );
+          })
+        );
+
+        const validFiles = resizedFiles.filter(Boolean);
+        await handleFilesRef.current?.(validFiles, {
+          skipResizePrompt: true,
+          source: "image-resizer",
+        });
+        addToast(`${validFiles.length} resized image${validFiles.length > 1 ? "s" : ""} loaded from Image Resizer.`);
+      } catch (error) {
+        console.error("Resizer handoff failed:", error);
+        addToast("Could not load resized images from Image Resizer.", "error");
+      }
+    };
+
+    loadResizedImages();
+  }, []);
+
+  useEffect(() => {
+    let dragDepth = 0;
+
+    const hasDraggedFiles = (event) =>
+      Array.from(event.dataTransfer?.types || []).includes("Files");
+
+    const onWindowDragEnter = (event) => {
+      if (!hasDraggedFiles(event)) return;
+      event.preventDefault();
+      dragDepth += 1;
+      setIsPageDragging(true);
+    };
+
+    const onWindowDragOver = (event) => {
+      if (!hasDraggedFiles(event)) return;
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = "copy";
+      }
+    };
+
+    const onWindowDragLeave = (event) => {
+      if (!hasDraggedFiles(event)) return;
+      event.preventDefault();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) setIsPageDragging(false);
+    };
+
+    const onWindowDrop = (event) => {
+      if (!hasDraggedFiles(event)) return;
+      event.preventDefault();
+      dragDepth = 0;
+      setIsPageDragging(false);
+      const droppedFiles = event.dataTransfer?.files;
+      if (droppedFiles?.length) {
+        handleFilesRef.current?.(droppedFiles);
+      }
+    };
+
+    const onWindowPaste = async (event) => {
+      const target = event.target;
+      const isEditable =
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.isContentEditable;
+      if (isEditable) return;
+
+      const items = Array.from(event.clipboardData?.items || []);
+      const imageFiles = items
+        .filter((item) => item.kind === "file" && item.type.startsWith("image/"))
+        .map((item) => item.getAsFile())
+        .filter(Boolean);
+
+      if (imageFiles.length) {
+        event.preventDefault();
+        await handleFilesRef.current?.(imageFiles, { source: "clipboard" });
+        addToast(`${imageFiles.length} pasted image${imageFiles.length > 1 ? "s" : ""} added.`);
+        trackEvent("file_upload_selected", {
+          tool_slug: "image-optimizer",
+          file_count: imageFiles.length,
+          source: "clipboard",
+        });
+        return;
+      }
+
+      const pastedText = event.clipboardData?.getData("text/plain")?.trim();
+      if (/^https?:\/\//i.test(pastedText || "")) {
+        event.preventDefault();
+        await importImageUrl(pastedText);
+      }
+    };
+
+    window.addEventListener("dragenter", onWindowDragEnter);
+    window.addEventListener("dragover", onWindowDragOver);
+    window.addEventListener("dragleave", onWindowDragLeave);
+    window.addEventListener("drop", onWindowDrop);
+    window.addEventListener("paste", onWindowPaste);
+
+    return () => {
+      window.removeEventListener("dragenter", onWindowDragEnter);
+      window.removeEventListener("dragover", onWindowDragOver);
+      window.removeEventListener("dragleave", onWindowDragLeave);
+      window.removeEventListener("drop", onWindowDrop);
+      window.removeEventListener("paste", onWindowPaste);
+    };
+  }, []);
 
   // Optimize server
   const optimizeServer = async (file, outFormat, preset) => {
@@ -747,6 +928,18 @@ export default function ImageOptimizer() {
     }
 
     addToast(`Downloaded ${item.name}`);
+    rememberToolHistory("image-optimizer", {
+      label: item.name,
+      originalSize: item.size,
+      resultSize: item.optimizedSize || item.size,
+      format: detectFileExtension(item, sourceBlob),
+    });
+    trackEvent("tool_result_downloaded", {
+      tool_slug: "image-optimizer",
+      file_count: 1,
+      original_bytes: item.size,
+      result_bytes: item.optimizedSize || item.size,
+    });
     emitEvent("image.downloaded", {
       id: item.id,
       bytes: item.optimizedSize || item.size,
@@ -781,6 +974,17 @@ export default function ImageOptimizer() {
     URL.revokeObjectURL(url);
 
     addToast("ZIP downloaded successfully");
+    rememberToolHistory("image-optimizer", {
+      label: "Optimized image batch",
+      fileCount: files.length,
+      resultSize: blob.size,
+      format: "zip",
+    });
+    trackEvent("tool_result_downloaded", {
+      tool_slug: "image-optimizer",
+      file_count: files.length,
+      result_bytes: blob.size,
+    });
     emitEvent("batch.downloaded", {
       count: files.length,
       bytes: blob.size,
@@ -909,13 +1113,30 @@ export default function ImageOptimizer() {
   // JSX
   return (
     <>
+      <GlobalFileDropOverlay
+        active={isPageDragging}
+        uploading={isReadingFiles || isOptimizing}
+        progress={overlayProgress}
+        title="Drop images anywhere"
+        subtitle="Release to add images to the optimizer."
+        uploadTitle={isOptimizing ? "Optimizing images" : "Preparing images"}
+        uploadSubtitle={isOptimizing ? "Compressing your images with the selected settings." : "Reading image details and building your optimizer workspace."}
+      />
       {showConfetti && <Confetti />}
       <Toasts toasts={toasts} dismiss={dismissToast} />
 
       {files.length === 0 ? (
-        <OptimizerHero onFilesSelected={handleFilesRef.current} />
+        <OptimizerHero
+          onFilesSelected={handleFilesRef.current}
+          quality={quality}
+          onQualityChange={setQuality}
+          autoOptimizeOnUpload={autoOptimizeOnUpload}
+          onAutoOptimizeChange={setAutoOptimizeOnUpload}
+          onUrlImport={importImageUrl}
+          urlImporting={isImportingUrl}
+        />
       ) : (
-        <div className="grid min-h-screen gap-4 bg-[#fbfaf7] p-3 text-slate-950 sm:gap-6 sm:p-5 lg:grid-cols-[340px_minmax(0,1fr)_320px] xl:grid-cols-[380px_minmax(0,1fr)_360px]">
+        <div className="grid min-h-screen gap-4 bg-[#fbfaf7] p-3 pb-28 text-slate-950 sm:gap-6 sm:p-5 sm:pb-28 lg:grid-cols-[340px_minmax(0,1fr)_320px] xl:grid-cols-[380px_minmax(0,1fr)_360px]">
         {/* Left Panel - Controls */}
         <div className="flex min-h-0 flex-col rounded-[1.5rem] bg-white/55 backdrop-blur">
           {/* Scrollable Content */}
@@ -943,7 +1164,10 @@ export default function ImageOptimizer() {
                   accept={allowed.join(",")}
                   multiple
                   className="hidden"
-                  onChange={(e) => e.target.files && handleFiles(e.target.files)}
+                  onChange={(e) => {
+                    if (e.target.files) handleFiles(e.target.files);
+                    e.target.value = "";
+                  }}
                 />
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
                   <Upload className="h-8 w-8 text-emerald-600" />
@@ -1251,48 +1475,6 @@ export default function ImageOptimizer() {
             )}
           </div>
 
-          {/* Fixed Bottom Buttons */}
-          {files.length > 0 && (
-            <div className="border-t border-slate-200 p-5 sm:p-6 flex gap-2">
-              <button
-                type="button"
-                className={`flex-1 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 ${
-                  isOptimizing
-                    ? "bg-emerald-600/70 cursor-not-allowed text-white"
-                    : "bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
-                }`}
-                onClick={optimizeAll}
-                disabled={isOptimizing}
-              >
-                <Zap className="h-4 w-4" />
-                {isOptimizing ? "Optimizing..." : `Optimize ${files.length} Image${files.length !== 1 ? "s" : ""}`}
-              </button>
-
-              <button
-                type="button"
-                className={`flex-1 rounded-xl px-3 sm:px-4 py-3 text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 ${
-                  isOptimizationComplete && optimizedCount > 0
-                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 cursor-pointer"
-                    : "bg-slate-100 text-slate-400 cursor-not-allowed"
-                }`}
-                onClick={downloadAllZip}
-                disabled={!isOptimizationComplete || optimizedCount === 0}
-              >
-                <Download className="h-4 w-4" />
-                Download All
-              </button>
-
-              <button
-                type="button"
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 sm:px-4 py-3 text-xs sm:text-sm font-black text-slate-950 hover:bg-slate-50 transition flex items-center justify-center gap-2"
-                onClick={() => setAdvancedOpen(true)}
-                title="Advanced Settings"
-              >
-                <Settings className="h-4 w-4" />
-                <span className="hidden sm:inline">Settings</span>
-              </button>
-            </div>
-          )}
         </div>
 
         {/* Center Panel - Preview & Files */}
@@ -1643,11 +1825,55 @@ export default function ImageOptimizer() {
           )}
         </div>
         </aside>
+
+        {files.length > 0 && (
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-3 shadow-[0_-18px_55px_rgba(15,23,42,0.10)] backdrop-blur">
+            <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-3">
+              <button
+                type="button"
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                  isOptimizing
+                    ? "cursor-not-allowed bg-emerald-600/70 text-white"
+                    : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
+                }`}
+                onClick={optimizeAll}
+                disabled={isOptimizing}
+              >
+                <Zap className="h-4 w-4" />
+                {isOptimizing ? "Optimizing..." : `Optimize ${files.length} Image${files.length !== 1 ? "s" : ""}`}
+              </button>
+
+              <button
+                type="button"
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                  isOptimizationComplete && optimizedCount > 0
+                    ? "cursor-pointer bg-primary text-white hover:bg-emerald-700"
+                    : "cursor-not-allowed bg-slate-100 text-slate-400"
+                }`}
+                onClick={downloadAllZip}
+                disabled={!isOptimizationComplete || optimizedCount === 0}
+              >
+                <Download className="h-4 w-4" />
+                Download All
+              </button>
+
+              <button
+                type="button"
+                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-slate-50"
+                onClick={() => setAdvancedOpen(true)}
+                title="Advanced Settings"
+              >
+                <Settings className="h-4 w-4" />
+                Settings
+              </button>
+            </div>
+          </div>
+        )}
         </div>
       )}
 
-      <section className="bg-white px-4 py-16 sm:px-6">
-        <div className="mx-auto max-w-7xl">
+      <section className="">
+        <div className="mx-auto container">
           <ToolSeoContent {...TOOL_SEO["image-optimizer"]} />
         </div>
       </section>

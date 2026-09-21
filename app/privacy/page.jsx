@@ -1,11 +1,31 @@
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Privacy Policy",
+  title: `Privacy Policy | ${SITE_NAME}`,
   description:
     "Privacy information for ColorMind.space tools, analytics, file uploads, and contact workflows.",
+  keywords: [
+    "ColorMind privacy policy",
+    "image tools privacy",
+    "browser tools privacy",
+    "FileDrops privacy",
+    "ColorMind data handling",
+  ],
   alternates: {
     canonical: "/privacy",
+  },
+  openGraph: {
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description:
+      "Privacy information for ColorMind.space tools, analytics, file uploads, and contact workflows.",
+    url: "/privacy",
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} privacy policy` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Privacy Policy | ${SITE_NAME}`,
+    description: "How ColorMind.space handles browser tools, analytics, uploads, and contact messages.",
+    images: ["/og-main.png"],
   },
 };
 

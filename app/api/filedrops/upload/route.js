@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { createReceiveCode } from "@/lib/filedropsReceiveCodes";
 
 
 export const runtime = "nodejs";
@@ -24,6 +25,12 @@ function sanitizeFileName(name) {
     .slice(0, 120);
 }
 
+function clampExpiryDays(value) {
+  const parsed = Number.parseInt(String(value || "5"), 10);
+  if (!Number.isFinite(parsed)) return 5;
+  return Math.max(1, Math.min(7, parsed));
+}
+
 async function ensureDir(p) {
   await fs.mkdir(p, { recursive: true });
 }
@@ -36,15 +43,19 @@ async function parseMultipart(request) {
   if (typeof request.formData === "function") {
     const formData = await request.formData();
     const files = [];
+    const fields = {};
     for (const entry of formData.entries()) {
       // entries returns [key, value]
       const [key, value] = entry;
       // value can be a File (web)
       if (!value) continue;
       const isFile = typeof value === "object" && typeof value.arrayBuffer === "function";
-      if (!isFile) continue;
-      if (key !== "files" && key !== "file") continue;
-      files.push(value);
+      if (isFile) {
+        if (key !== "files" && key !== "file") continue;
+        files.push(value);
+      } else {
+        fields[key] = value;
+      }
     }
 
     if (!files.length) {
@@ -57,6 +68,7 @@ async function parseMultipart(request) {
 
     return {
       files,
+      fields,
     };
   }
 
@@ -75,6 +87,7 @@ export async function POST(request) {
     // In v1 we accept multipart and store files on server disk.
     const filesObj = await parseMultipart(request);
     const uploaded = toArray(filesObj.files || filesObj.file || filesObj.upload);
+    const expiryDays = clampExpiryDays(filesObj.fields?.expiryDays);
 
     if (!uploaded.length) {
       return NextResponse.json({ error: "No files uploaded." }, { status: 400 });
@@ -83,11 +96,12 @@ export async function POST(request) {
     // Ensure owner token cookie exists (dashboard/delete/search)
     const url = new URL(request.url);
     const ownerFromCookie = request.cookies.get(OWNER_COOKIE)?.value;
-    const ownerToken = ownerFromCookie || randomToken(32);
+    const ownerFromHeader = request.headers.get("x-filedrops-owner");
+    const ownerToken = ownerFromCookie || ownerFromHeader || randomToken(32);
 
-    // Create drop token
+    // Create drop token and short receive code
     const token = randomToken(32);
-    const expiresAt = Date.now() + 5 * 24 * 60 * 60 * 1000;
+    const expiresAt = Date.now() + expiryDays * 24 * 60 * 60 * 1000;
 
     const dropDir = path.join(STORAGE_ROOT, token);
     const filesDir = path.join(dropDir, "files");
@@ -133,10 +147,16 @@ export async function POST(request) {
     }
 
 
+    const createdAt = Date.now();
+    const { receiveCode, codeExpiresAt } = await createReceiveCode(token, createdAt);
+
     const bundle = {
       token,
-      createdAt: Date.now(),
+      createdAt,
       expiresAt,
+      receiveCode,
+      codeExpiresAt,
+      expiryDays,
       totalDownloads: 0,
       ownerToken,
       files: filesMeta,
@@ -159,7 +179,7 @@ export async function POST(request) {
       index = [];
     }
 
-    index.unshift({ token, createdAt: bundle.createdAt, expiresAt: bundle.expiresAt });
+    index.unshift({ token, createdAt: bundle.createdAt, expiresAt: bundle.expiresAt, expiryDays });
     index = index.slice(0, 25);
     await fs.writeFile(indexPath, JSON.stringify(index, null, 2));
 
@@ -168,8 +188,12 @@ export async function POST(request) {
 
     const res = NextResponse.json({
       token,
+      ownerToken,
       publicUrl,
+      receiveCode,
+      codeExpiresAt,
       expiresAt: bundle.expiresAt,
+      expiryDays,
       files: bundle.files.map((f) => ({
         id: f.id,
         name: f.name,

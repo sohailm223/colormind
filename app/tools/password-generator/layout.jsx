@@ -3,7 +3,7 @@ export const metadata = {
     "Secure Random Password Generator With Custom Rules | ColorMind.space",
 
   description:
-    "Use a secure random password generator with custom rules. Create strong passwords online free for developers, API users, admin accounts, and private workflows.",
+    "Use a secure random password generator with custom rules. Create strong passwords online free, copy instantly, and save passwords locally with project names and optional usernames.",
 
   alternates: {
     canonical: "/tools/password-generator",
@@ -27,6 +27,9 @@ export const metadata = {
     "password strength tool",
     "online password generator",
     "private password generator",
+    "password generator with local save",
+    "save generated passwords",
+    "browser password vault",
   ],
 
   openGraph: {
@@ -34,7 +37,7 @@ export const metadata = {
       "Secure Random Password Generator With Custom Rules | ColorMind.space",
 
     description:
-      "Create secure passwords instantly with custom length, symbols, numbers, and character options. Private and browser-based password generation.",
+      "Create secure passwords instantly with custom length, symbols, numbers, character options, instant copy, and browser-local saved password entries.",
 
     url: "/tools/password-generator",
 
@@ -55,7 +58,7 @@ export const metadata = {
       "Secure Random Password Generator | ColorMind.space",
 
     description:
-      "Generate strong passwords instantly with customizable options for symbols, numbers, uppercase, and length. 100% browser-based and secure.",
+      "Generate strong passwords instantly with custom rules, instant copy, and browser-local saving by project name and username.",
 
     images: ["/og-main.png"],
   },

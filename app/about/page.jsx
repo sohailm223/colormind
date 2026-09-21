@@ -1,13 +1,34 @@
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "About",
+  title: `About ${SITE_NAME} - Browser Tools for Web Workflows`,
   description:
     "Learn about ColorMind.space, a practical toolkit for image workflows, developer utilities, web performance, and production-friendly pro tips.",
+  keywords: [
+    "about ColorMind.space",
+    "browser based developer tools",
+    "image workflow tools",
+    "web performance guides",
+    "developer productivity tools",
+  ],
   alternates: {
     canonical: "/about",
+  },
+  openGraph: {
+    title: `About ${SITE_NAME}`,
+    description:
+      "Learn about ColorMind.space tools for image workflows, developer utilities, performance, and practical web guides.",
+    url: "/about",
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} about page` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `About ${SITE_NAME}`,
+    description:
+      "Browser-based image, security, and developer workflow tools from ColorMind.space.",
+    images: ["/og-main.png"],
   },
 };
 
@@ -27,7 +48,7 @@ export default function AboutPage() {
     description: SITE_DESCRIPTION,
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },
-    author: { "@id": `${SITE_URL}/#person-sohail` },
+    author: { "@id": `${SITE_URL}/#organization` },
   };
 
   return (
@@ -45,7 +66,7 @@ export default function AboutPage() {
             Practical tools for people who build the web.
           </h1>
           <p className="text-base leading-8 text-slate-600">
-            {SITE_NAME} is created and maintained by {SITE_AUTHOR.name}. The site focuses on
+            {SITE_NAME} is maintained by the ColorMind team. The site focuses on
             everyday production workflows: optimizing image assets, resizing batches, converting
             formats, generating secure passwords, sharing temporary files, and publishing concise
             field notes for developers.

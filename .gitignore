@@ -58,6 +58,11 @@ pids/
 Thumbs.db
 *.pem
 
+# Local archive exports (not application assets)
+/CMS.zip
+/back_16Sep.zip
+/lib.zip
+
 # Framework/tooling caches
 .nuxt/
 .svelte-kit/

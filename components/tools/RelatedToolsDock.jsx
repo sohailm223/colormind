@@ -17,6 +17,7 @@ import {
   Minimize2,
   Shield,
   Sparkles,
+  Palette,
 } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
 
@@ -27,6 +28,9 @@ const TOOL_ICONS = {
   "image-converter": FileImage,
   "password-generator": KeyRound,
   filedrops: Shield,
+  colorlens: Palette,
+  "palette-studio": Sparkles,
+  "color-palette": Palette,
 };
 
 const RELATED_ORDER = {
@@ -36,6 +40,8 @@ const RELATED_ORDER = {
     "image-downloader",
     "password-generator",
     "filedrops",
+    "colorlens",
+    "color-palette",
   ],
   "image-resizer": [
     "image-optimizer",
@@ -43,6 +49,8 @@ const RELATED_ORDER = {
     "image-downloader",
     "filedrops",
     "password-generator",
+    "colorlens",
+    "color-palette",
   ],
   "image-downloader": [
     "image-optimizer",
@@ -50,6 +58,8 @@ const RELATED_ORDER = {
     "image-converter",
     "filedrops",
     "password-generator",
+    "colorlens",
+    "color-palette",
   ],
   "image-converter": [
     "image-optimizer",
@@ -57,6 +67,8 @@ const RELATED_ORDER = {
     "image-downloader",
     "filedrops",
     "password-generator",
+    "colorlens",
+    "color-palette",
   ],
   "password-generator": [
     "filedrops",
@@ -64,10 +76,37 @@ const RELATED_ORDER = {
     "image-resizer",
     "image-converter",
     "image-downloader",
+    "colorlens",
+    "color-palette",
   ],
   filedrops: [
     "password-generator",
     "image-downloader",
+    "image-optimizer",
+    "image-resizer",
+    "image-converter",
+    "colorlens",
+    "color-palette",
+  ],
+  colorlens: [
+    "palette-studio",
+    "color-palette",
+    "image-optimizer",
+    "image-resizer",
+    "image-converter",
+    "image-downloader",
+  ],
+  "color-palette": [
+    "palette-studio",
+    "colorlens",
+    "image-optimizer",
+    "image-resizer",
+    "image-converter",
+    "image-downloader",
+  ],
+  "palette-studio": [
+    "color-palette",
+    "colorlens",
     "image-optimizer",
     "image-resizer",
     "image-converter",
@@ -82,6 +121,9 @@ function inferSlug(title = "") {
   if (normalized.includes("converter")) return "image-converter";
   if (normalized.includes("password")) return "password-generator";
   if (normalized.includes("file")) return "filedrops";
+  if (normalized.includes("palette studio")) return "palette-studio";
+  if (normalized.includes("palette")) return "color-palette";
+  if (normalized.includes("color") || normalized.includes("colour")) return "colorlens";
   return "";
 }
 

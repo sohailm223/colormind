@@ -1,283 +1,279 @@
 "use client";
 
 import React, { useRef } from "react";
-import { Autoplay, FreeMode } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/free-mode";
 import {
-  ArrowRight,
-  Check,
-  Cog,
   FileImage,
+  ImageDown,
+  Link2,
+  Loader2,
   Lock,
+  Settings2,
   Sparkles,
   Upload,
-  Zap,
 } from "lucide-react";
+import PageTitleHeader from "@/components/PageTitleHeader";
+import AutoImageCompare from "./optimizer/AutoImageCompare";
 
-const featureCards = [
-  {
-    title: "Smart Compression",
-    description: "Balanced quality and smaller files for production assets.",
-    icon: Zap,
-  },
-  {
-    title: "Batch Processing",
-    description: "Drop up to 20 images and optimize them in one focused flow.",
-    icon: Cog,
-  },
-  {
-    title: "Private Workflow",
-    description: "No account required, with browser-first processing where possible.",
-    icon: Lock,
-  },
+
+const badges = [
+  [Sparkles, "Batch upload"],
+  [Settings2, "Quality control"],
+  [Lock, "Private by default"],
 ];
 
-const previewStats = [
-  ["Before", "1.2 MB"],
-  ["After", "156 KB"],
-  ["Saved", "87%"],
+const variants = {
+  optimizer: [
+    {
+      seed: "colormind-hero-a",
+      name: "hero-banner.jpg",
+      before: "1.2 MB",
+      after: "156 KB",
+      saving: "87%",
+    },
+    {
+      seed: "colormind-hero-b",
+      name: "dashboard-shot.png",
+      before: "980 KB",
+      after: "188 KB",
+      saving: "81%",
+    },
+    {
+      seed: "colormind-hero-c",
+      name: "product-grid.webp",
+      before: "2.4 MB",
+      after: "410 KB",
+      saving: "83%",
+    },
+  ],
+};
+
+const stats = [
+  ["Average saving", "87%"],
+  ["Max file size", "10 MB"],
+  ["Files stay private", "Locked"],
 ];
 
-export default function OptimizerHero({ onFilesSelected }) {
+export default function OptimizerHero({
+  onFilesSelected,
+  quality = 0.75,
+  onQualityChange,
+  autoOptimizeOnUpload = true,
+  onAutoOptimizeChange,
+  onUrlImport,
+  urlImporting = false,
+}) {
   const fileInputRef = useRef(null);
   const dragDepthRef = useRef(0);
   const [dragActive, setDragActive] = React.useState(false);
+  const [imageUrl, setImageUrl] = React.useState("");
+  const qualityPercent = Math.round(quality * 100);
+  const qualityTrack = `${Math.max(0, Math.min(100, ((quality - 0.5) / 0.45) * 100))}%`;
 
-  const handleDragEnter = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDragEnter = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     dragDepthRef.current += 1;
     setDragActive(true);
   };
 
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
   };
 
-  const handleDragLeave = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
-    if (dragDepthRef.current === 0) {
-      setDragActive(false);
-    }
+    if (dragDepthRef.current === 0) setDragActive(false);
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDrop = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     dragDepthRef.current = 0;
     setDragActive(false);
-
-    const files = Array.from(e.dataTransfer.files || []);
-    onFilesSelected(files);
+    onFilesSelected(Array.from(event.dataTransfer.files || []));
   };
 
-  const handleFileSelect = (e) => {
-    const files = Array.from(e.target.files || []);
-    onFilesSelected(files);
+  const handleFileSelect = (event) => {
+    onFilesSelected(Array.from(event.target.files || []));
+    event.target.value = "";
+  };
+
+  const handleUrlSubmit = async (event) => {
+    event.preventDefault();
+    const value = imageUrl.trim();
+    if (!value || urlImporting) return;
+    const imported = await onUrlImport?.(value);
+    if (imported) setImageUrl("");
   };
 
   return (
     <section
-      className="relative overflow-hidden bg-[#f6f3ee] px-4 py-16 sm:px-6 lg:py-20"
+      className="tool-startup-bg relative min-h-screen overflow-hidden px-5 py-10 text-slate-950 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <div
-        className="absolute inset-0 opacity-70"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(6,78,59,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(6,78,59,0.055) 1px, transparent 1px)",
-          backgroundSize: "34px 34px",
-        }}
-      />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.74),transparent_30%),radial-gradient(circle_at_78%_75%,rgba(112,128,96,0.12),transparent_32%)]" />
 
-      <div className="relative mx-auto max-w-7xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 shadow-sm">
-              <Sparkles className="h-3.5 w-3.5" />
-              Browser-first optimizer
-            </div>
+      <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
+        <div className="max-w-3xl lg:w-[44%]">
+          <PageTitleHeader
+            eyebrow="Free browser-first optimizer"
+            mainTitle=" Free image compressor online."
+            title=" Compress JPG, PNG & WebP images {{online for free.}}"
+            description=" Reduce image file sizes without noticeable quality loss. Upload JPG, PNG,
+  JPEG, or WebP files, choose your quality, and download optimized images in
+  seconds."
+          />
 
-            <h2 className="mt-6 max-w-2xl text-5xl font-medium leading-[0.92] text-slate-950 md:text-7xl">
-              Compress images without the messy workflow.
-            </h2>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600">
-              Upload JPG, PNG, and WebP files, tune quality, convert formats, and
-              download a clean optimized batch in seconds.
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              {["JPG", "PNG", "WebP", "Bulk ZIP", "Quality Control"].map((item) => (
-                <span
-                  key={item}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm"
-                >
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  {item}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-10 grid gap-3 sm:grid-cols-3">
-              {previewStats.map(([label, value]) => (
-                <div key={label} className="rounded-2xl border border-slate-200 bg-white/85 p-4 shadow-sm">
-                  <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">
-                    {label}
-                  </p>
-                  <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
-                </div>
-              ))}
-            </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {badges.map(([Icon, label]) => (
+              <span
+                key={label}
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/76 px-4 text-sm font-black text-slate-700 ring-1 ring-slate-200/80"
+              >
+                <Icon className="h-4 w-4 text-primary" />
+                {label}
+              </span>
+            ))}
           </div>
 
-          <div className="relative">
-            <div className="rounded-[2rem] border border-slate-200 bg-white p-4 shadow-[0_28px_90px_rgba(15,23,42,0.08)]">
-              <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                </div>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-700">
-                  87% smaller
-                </span>
-              </div>
-
+          <div className="mt-10 flex flex-col gap-6 border-t border-primary/20 pt-7 sm:flex-row">
+            {stats.map(([label, value], index) => (
               <div
-                className={`mt-4 rounded-[1.5rem] border-2 p-5 transition sm:p-7 ${
-                  dragActive
-                    ? "border-emerald-500 bg-emerald-50 shadow-[0_18px_55px_rgba(16,185,129,0.18)]"
-                    : "border-dashed border-slate-300 bg-[#fbfaf7] hover:border-emerald-400 hover:bg-emerald-50/40"
-                }`}
+                key={label}
+                className={`min-w-[150px] ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-9" : ""}`}
               >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  accept=".jpg,.jpeg,.png,.webp"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                  id="optimizer-file-input"
-                />
-
-                <label
-                  htmlFor="optimizer-file-input"
-                  className="flex min-h-[360px] cursor-pointer flex-col items-center justify-center text-center"
-                >
-                  <span className="flex h-24 w-24 items-center justify-center rounded-3xl border border-emerald-200 bg-white text-emerald-700 shadow-[0_20px_60px_rgba(6,78,59,0.12)]">
-                    <Upload className="h-10 w-10" />
-                  </span>
-                  <span className="mt-8 text-3xl font-black leading-tight text-slate-950">
-                    Drag and drop images here
-                  </span>
-                  <span className="mt-3 text-sm text-slate-500">
-                    or <strong className="font-black text-emerald-700">click to browse</strong> from your device
-                  </span>
-                  <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-500 shadow-sm">
-                    <FileImage className="h-4 w-4 text-emerald-600" />
-                    JPG, PNG, WebP - max 10MB each
-                  </span>
-                </label>
+                <p className="text-base font-semibold text-slate-600">
+                  {label}
+                </p>
+                <p className="mt-4 text-4xl font-semibold text-slate-950">
+                  {value === "Locked" ? (
+                    <Lock className="h-10 w-10 text-slate-950" />
+                  ) : (
+                    value
+                  )}
+                </p>
               </div>
-            </div>
-
-            <div className="pointer-events-none absolute -bottom-8 left-8 hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.1)] md:block">
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                  <ArrowRight className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs font-black text-slate-950">Auto optimize on upload</p>
-                  <p className="mt-1 text-[11px] text-slate-500">Ready for repeat workflows</p>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-16 overflow-hidden rounded-[1.5rem] bg-white/70 p-5">
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
-                Optimize workflow
-              </p>
-              <h2 className="mt-2 text-2xl font-medium text-slate-950">
-                Compress once, ship lighter assets.
-              </h2>
+        <div className="relative lg:w-[54%]">
+          <div className="overflow-hidden rounded-[1.65rem] ring-1 bg-[#FCF9F7] ring-slate-200/90 backdrop-blur">
+            <div className="flex h-16 items-center justify-between  px-6">
+              <div className="flex items-center gap-4">
+                <FileImage className="h-7 w-7 text-primary" />
+                <span className="text-lg font-black text-slate-950">
+                  Image Optimizer
+                </span>
+              </div>
+              <div className="flex items-center gap-5">
+                <span className="hidden items-center gap-3 sm:flex">
+                  <span className="h-3 w-3 rounded-full bg-rose-400" />
+                  <span className="h-3 w-3 rounded-full bg-amber-400" />
+                  <span className="h-3 w-3 rounded-full bg-emerald-400" />
+                </span>
+                <span className="rounded-full bg-emerald-50 px-5 py-2 text-sm font-black text-primary ring-1 ring-emerald-100">
+                  Up to 87% smaller
+                </span>
+              </div>
             </div>
-            <p className="max-w-md text-sm leading-6 text-slate-600">
-              A focused browser-first flow for quality, batches, and private image prep.
-            </p>
-          </div>
 
-          <Swiper
-            modules={[Autoplay, FreeMode]}
-            slidesPerView="auto"
-            spaceBetween={18}
-            loop
-            speed={4200}
-            allowTouchMove={false}
-            freeMode={{ enabled: true, momentum: false }}
-            autoplay={{
-              delay: 0,
-              disableOnInteraction: false,
-            }}
-            className="optimizer-feature-swiper !max-w-full !overflow-hidden"
-          >
-            {[...featureCards, ...featureCards].map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <SwiperSlide key={`${feature.title}-${index}`} className="optimizer-feature-slide">
-                  <div className="flex min-h-36 flex-col justify-between rounded-2xl bg-[#f6f3ee] px-4 py-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h3 className="mt-4 text-base font-medium text-slate-950">{feature.title}</h3>
-                      <p className="mt-2 text-sm leading-5 text-slate-600">{feature.description}</p>
-                    </div>
-                  </div>
-                </SwiperSlide>
-              );
-            })}
-          </Swiper>
+            <div
+              className={`relative m-6 mt-1 flex min-h-[360px] flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed px-6 py-8 text-center transition duration-300 ${
+                dragActive
+                  ? "scale-[1.01] border-primary bg-primary/10"
+                  : "border-primary/40 bg-[#FBF7F2] hover:border-primary hover:bg-white/35"
+              }`}
+            >
+              <input
+                ref={fileInputRef}
+                id="optimizer-file-input"
+                type="file"
+                multiple
+                accept=".jpg,.jpeg,.png,.webp"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+
+              <label
+                htmlFor="optimizer-file-input"
+                className="flex cursor-pointer flex-col items-center"
+              >
+                <ImageDown
+                  className="h-20 w-20 text-primary"
+                  strokeWidth={1.45}
+                />
+                <span className="mt-7 text-3xl font-black tracking-[-0.02em] text-slate-950">
+                  Drop images here
+                </span>
+                <span className="mt-3 text-lg font-semibold text-slate-500">
+                  or click to browse, paste, or use an image URL
+                </span>
+                <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/78 px-5 py-3 text-sm font-semibold text-slate-600 ring-1 ring-slate-200/80">
+                  JPG, PNG and WebP - max 10 MB each
+                </span>
+              </label>
+
+              <form
+                onSubmit={handleUrlSubmit}
+                className="mt-7 grid w-full max-w-2xl gap-3 rounded-[1.1rem] bg-white/86 p-3 sm:grid-cols-[1fr_auto]"
+              >
+                <label className="sr-only" htmlFor="optimizer-image-url">
+                  Paste direct image URL
+                </label>
+                <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-[#fff] border px-4">
+                  <Link2 className="h-5 w-5 shrink-0 text-primary" />
+                  <input
+                    id="optimizer-image-url"
+                    type="url"
+                    value={imageUrl}
+                    onChange={(event) => setImageUrl(event.target.value)}
+                    placeholder="Paste direct image URL"
+                    className="h-12 min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-400"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={!imageUrl.trim() || urlImporting}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-black text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {urlImporting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ImageDown className="h-4 w-4" />
+                  )}
+                  Optimize URL
+                </button>
+              </form>
+            </div>
+
+          </div>
         </div>
       </div>
       <style jsx global>{`
-        .optimizer-feature-swiper .swiper-wrapper {
-          align-items: stretch;
-          display: flex;
-          transition-timing-function: linear !important;
+        .optimizer-hero-quality::-webkit-slider-thumb {
+          appearance: none;
+          width: 28px;
+          height: 28px;
+          border-radius: 999px;
+          background: #708060;
+          border: 4px solid white;
+          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
         }
 
-        .optimizer-feature-swiper .swiper-slide {
-          flex-shrink: 0;
-          height: auto;
-        }
-
-        .optimizer-feature-swiper .optimizer-feature-slide {
-          width: 360px !important;
-        }
-
-        @media (min-width: 768px) {
-          .optimizer-feature-swiper .optimizer-feature-slide {
-            width: 420px !important;
-          }
-        }
-
-        @media (min-width: 1280px) {
-          .optimizer-feature-swiper .optimizer-feature-slide {
-            width: 32% !important;
-            min-width: 380px;
-          }
+        .optimizer-hero-quality::-moz-range-thumb {
+          width: 28px;
+          height: 28px;
+          border-radius: 999px;
+          background: #708060;
+          border: 4px solid white;
+          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
         }
       `}</style>
     </section>

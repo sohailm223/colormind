@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import slugify from "slugify";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Sparkles, Wrench } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Facebook, Linkedin, Mail, Sparkles, Twitter, Wrench } from "lucide-react";
 import { getBlogPostBySlug, getBlogSlugs, getRelatedPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { SITE_URL } from "@/lib/site";
+import { getCodedBlogPost } from "@/content/blog";
 
 export const revalidate = 15;
 
@@ -33,6 +35,38 @@ const resolveMetaImage = (image, width = 1200, height = 630) =>
   image?.url ||
   "/og-main.png";
 
+const toAbsoluteUrl = (url) => {
+  if (!url) return SITE_URL;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${SITE_URL}${url.startsWith("/") ? url : `/${url}`}`;
+};
+
+const cleanFaqs = (faqs = []) =>
+  faqs.filter((faq) => faq?.question?.trim() && faq?.answer?.trim());
+
+const getShareLinks = ({ title, url, description }) => [
+  {
+    label: "Share on X",
+    href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
+    Icon: Twitter,
+  },
+  {
+    label: "Share on LinkedIn",
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+    Icon: Linkedin,
+  },
+  {
+    label: "Share on Facebook",
+    href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    Icon: Facebook,
+  },
+  {
+    label: "Share by email",
+    href: `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${description}\n\n${url}`)}`,
+    Icon: Mail,
+  },
+];
+
 const plainTextFromBlock = (block) =>
   Array.isArray(block?.children)
     ? block.children.map((item) => item?.text || "").join("")
@@ -46,6 +80,8 @@ const headingIdFromText = (text) =>
   });
 
 function buildTableOfContents(post) {
+  const codedPost = getCodedBlogPost(post?.slug);
+  if (codedPost?.tableOfContents?.length) return codedPost.tableOfContents;
   if (!Array.isArray(post?.body)) return [];
   return post.body
     .filter((block) => block?._type === "block" && ["h2", "h3"].includes(block.style))
@@ -214,6 +250,17 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
+  if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
+    return {
+      alternates: {
+        canonical: "/blog/why-image-optimization-is-critical-for-fast-seo-growth",
+      },
+      robots: {
+        index: false,
+        follow: true,
+      },
+    };
+  }
   const post = await getBlogPostBySlug(params.slug);
   if (!post) {
     return {
@@ -221,40 +268,59 @@ export async function generateMetadata({ params }) {
     };
   }
 
+  const seo = post.seo || {};
+  const canonicalPath = seo.canonicalUrl || `/blog/${post.slug}`;
+  const metaDescription = seo.metaDescription || post.excerpt;
+  const ogTitle = seo.openGraph?.title || `${post.title} | ColorMind.space`;
+  const ogDescription = seo.openGraph?.description || metaDescription;
+  const ogImage = resolveMetaImage(seo.openGraph?.image || post.featuredImage, 1200, 630);
+  const twitterTitle = seo.twitter?.title || ogTitle;
+  const twitterDescription = seo.twitter?.description || ogDescription;
+  const twitterImage = resolveMetaImage(seo.twitter?.image || seo.openGraph?.image || post.featuredImage, 1200, 630);
+  const keywords = [seo.focusKeyword, ...(Array.isArray(seo.tags) ? seo.tags : [])].filter(Boolean);
+
   return {
     title: post.title,
-    description: post.excerpt,
+    description: metaDescription,
+    keywords,
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      canonical: canonicalPath,
     },
     openGraph: {
-      title: `${post.title} | ColorMind.space`,
-      description: post.excerpt,
-      url: `/blog/${post.slug}`,
+      title: ogTitle,
+      description: ogDescription,
+      url: toAbsoluteUrl(canonicalPath),
       type: "article",
       publishedTime: post.publishedAt,
+      modifiedTime: post._updatedAt,
+      tags: keywords,
       images: [
         {
-          url: resolveMetaImage(post.featuredImage, 1200, 630),
+          url: ogImage,
           width: 1200,
           height: 630,
-          alt: post.featuredImage?.alt || post.title,
+          alt: seo.openGraph?.image?.alt || post.featuredImage?.alt || post.title,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${post.title} | ColorMind.space`,
-      description: post.excerpt,
-      images: [resolveMetaImage(post.featuredImage, 1200, 630)],
+      title: twitterTitle,
+      description: twitterDescription,
+      images: [twitterImage],
     },
   };
 }
 
 export default async function BlogPostPage({ params }) {
+  if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
+    redirect("/blog/why-image-optimization-is-critical-for-fast-seo-growth");
+  }
   const post = await getBlogPostBySlug(params.slug);
   if (!post) notFound();
 
+  const codedPost = getCodedBlogPost(post.slug);
+  const CodedArticle = codedPost?.Component;
   const tableOfContents = buildTableOfContents(post);
   const related = await getRelatedPosts({
     slug: post.slug,
@@ -262,53 +328,79 @@ export default async function BlogPostPage({ params }) {
     limit: 3,
   });
   const quickProTip = getQuickProTip(post.slug);
-
-  const fallbackToolPromo = {
-    title: "Optimize Images",
-    description: "Compress JPG, PNG, and WebP images without visible quality loss.",
-    buttonText: "Try Image Optimizer",
-    buttonHref: "/tools/image-optimizer",
-    image: {
-      url: "/optimizer-og.png",
-      alt: "Image optimizer preview",
-    },
+  const selectedTool = post.selectedTool || {
+    name: "Image Optimizer",
+    href: "/tools/image-optimizer",
+    summary: "Compress PNG, JPG, JPEG, and WebP files while preserving visual quality.",
   };
-
-  const toolPromo = { ...fallbackToolPromo, ...(post.toolPromo || {}) };
+  const faqs = cleanFaqs(post.faqs);
+  const seo = post.seo || {};
+  const canonicalPath = seo.canonicalUrl || `/blog/${post.slug}`;
+  const canonicalUrl = toAbsoluteUrl(canonicalPath);
+  const metaDescription = seo.metaDescription || post.excerpt;
+  const keywords = [seo.focusKeyword, ...(Array.isArray(seo.tags) ? seo.tags : [])].filter(Boolean);
+  const shareLinks = getShareLinks({
+    title: post.title,
+    url: canonicalUrl,
+    description: metaDescription,
+  });
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "@id": `https://colormind.space/blog/${post.slug}#blog-posting`,
+    "@id": `${canonicalUrl}#blog-posting`,
     headline: post.title,
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post._updatedAt || post.publishedAt,
     author: {
       "@type": "Person",
       name: post.author?.name || "ColorMind Team",
     },
     image: [resolveMetaImage(post.featuredImage, 1200, 630)],
-    description: post.excerpt,
+    description: metaDescription,
+    keywords,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://colormind.space/blog/${post.slug}`,
+      "@id": canonicalUrl,
     },
     publisher: {
       "@type": "Organization",
-      "@id": "https://colormind.space/#organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "ColorMind.space",
       logo: {
         "@type": "ImageObject",
-        url: "https://colormind.space/logo.png",
+        url: `${SITE_URL}/logo.png`,
       },
     },
   };
+  const faqSchema =
+    faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": `${canonicalUrl}#faq`,
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbfaf7] text-slate-950">
+    <main className="min-h-screen overflow-x-clip bg-[#fbfaf7] text-slate-950">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
 
       <section className="relative px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-40">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] opacity-70">
@@ -351,6 +443,18 @@ export default async function BlogPostPage({ params }) {
                   {post.readingTime} min read
                 </span>
               </div>
+              {keywords.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {keywords.map((keyword) => (
+                    <span
+                      key={keyword}
+                      className="rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-[11px] font-bold text-slate-600"
+                    >
+                      {keyword}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="relative min-h-[420px]">
@@ -370,13 +474,13 @@ export default async function BlogPostPage({ params }) {
                   Use this with
                 </p>
                 <h2 className="mt-3 font-heading text-3xl leading-none text-slate-950">
-                  {toolPromo.title || "ColorMind tools"}
+                  {selectedTool.name}
                 </h2>
                 <Link
-                  href={toolPromo.buttonHref || "/tools/image-optimizer"}
+                  href={selectedTool.href || "/tools"}
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5"
                 >
-                  {toolPromo.buttonText || "Open Tool"}
+                  Open tool
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -387,37 +491,119 @@ export default async function BlogPostPage({ params }) {
 
       <section className="bg-white px-4 py-16 md:px-6 md:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[260px_minmax(0,760px)_260px]">
-          <aside className="hidden self-start lg:block">
-            <div className="sticky top-[104px] max-h-[calc(100vh-124px)] overflow-y-auto pr-2">
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
-                Article map
-              </p>
-              {tableOfContents.length > 0 ? (
-                <nav className="mt-5 space-y-3">
-                  {tableOfContents.map((item) => (
+          <aside className="hidden self-start lg:sticky lg:top-[104px] lg:block">
+            <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
+              <div className="rounded-[1.25rem] border border-slate-200 bg-[#fbfaf7] p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                  Article map
+                </p>
+                {tableOfContents.length > 0 ? (
+                  <nav className="mt-5 space-y-3">
+                    {tableOfContents.map((item) => (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        className={`block text-sm leading-6 text-slate-500 transition hover:text-primary ${
+                          item.level === "h3" ? "pl-4 text-xs" : ""
+                        }`}
+                      >
+                        {item.text}
+                      </a>
+                    ))}
+                  </nav>
+                ) : (
+                  <p className="mt-5 text-sm leading-6 text-slate-500">A short read without section jumps.</p>
+                )}
+              </div>
+
+              <div className="rounded-[1.25rem] border border-slate-200 bg-white p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                  Article details
+                </p>
+                <dl className="mt-5 space-y-4 text-sm">
+                  <div>
+                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Category</dt>
+                    <dd className="mt-1 text-slate-700">{post.category?.title || "Field Note"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Focus keyword</dt>
+                    <dd className="mt-1 text-slate-700">{seo.focusKeyword || "Not set"}</dd>
+                  </div>
+                  {keywords.length > 0 && (
+                    <div>
+                      <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Keywords</dt>
+                      <dd className="mt-2 flex flex-wrap gap-2">
+                        {keywords.map((keyword) => (
+                          <span key={keyword} className="rounded-full bg-[#f6f3ee] px-2.5 py-1 text-xs text-slate-600">
+                            {keyword}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
+
+              <div className="rounded-[1.25rem] border border-slate-200 bg-white p-5">
+                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                  Share
+                </p>
+                <div className="mt-4 grid grid-cols-4 gap-2">
+                  {shareLinks.map(({ label, href, Icon }) => (
                     <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className={`block text-sm leading-6 text-slate-500 transition hover:text-primary ${
-                        item.level === "h3" ? "pl-4 text-xs" : ""
-                      }`}
+                      key={label}
+                      href={href}
+                      target={href.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
+                      aria-label={label}
+                      title={label}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-[#fbfaf7] text-slate-600 transition hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary hover:text-white"
                     >
-                      {item.text}
+                      <Icon className="h-4 w-4" />
                     </a>
                   ))}
-                </nav>
-              ) : (
-                <p className="mt-5 text-sm leading-6 text-slate-500">A short read without section jumps.</p>
-              )}
+                </div>
+              </div>
             </div>
           </aside>
 
           <article className="min-w-0">
-            {renderBodyBlocks(post.body)}
+            {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
           </article>
 
-          <aside className="hidden self-start lg:block">
-            <div className="sticky top-[104px] max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
+          <aside className="hidden self-start lg:sticky lg:top-[104px] lg:block">
+            <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
+              <Link
+                href={selectedTool.href || "/tools"}
+                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:-translate-y-0.5"
+              >
+                <Wrench className="h-6 w-6 text-white/75" />
+                <h3 className="mt-5 font-heading text-3xl leading-none">
+                  {selectedTool.name}
+                </h3>
+                <p className="mt-3 text-sm leading-6 text-white/75">
+                  {selectedTool.summary}
+                </p>
+              </Link>
+              {related.length > 0 && (
+                <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
+                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                    Related
+                  </p>
+                  <div className="mt-4 space-y-4">
+                    {related.map((item) => (
+                      <Link key={item._id || item.slug} href={`/blog/${item.slug}`} className="group block">
+                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">
+                          {item.category?.title || "Field Note"}
+                        </p>
+                        <h3 className="mt-2 text-sm font-bold leading-5 text-slate-950 transition group-hover:text-primary">
+                          {item.title}
+                        </h3>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
               <Link
                 href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
                 className="group block rounded-[1.5rem] bg-[#f6f3ee] p-5 transition hover:-translate-y-0.5 hover:bg-primary hover:text-white"
@@ -440,72 +626,10 @@ export default async function BlogPostPage({ params }) {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
-              <Link
-                href={toolPromo.buttonHref || "/tools/image-optimizer"}
-                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:-translate-y-0.5"
-              >
-                <Wrench className="h-6 w-6 text-white/75" />
-                <h3 className="mt-5 font-heading text-3xl leading-none">
-                  {toolPromo.title || "Try the tool"}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-white/75">
-                  {toolPromo.description}
-                </p>
-              </Link>
             </div>
           </aside>
         </div>
       </section>
-
-      {related.length > 0 && (
-        <section className="bg-[#f6f3ee] px-4 py-20 md:px-6 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.34em] text-slate-500">
-                  Keep reading
-                </p>
-                <h2 className="mt-4 font-heading text-5xl leading-[0.9] text-slate-950 md:text-7xl">
-                  Related
-                  <span className="block italic text-slate-500">dispatches.</span>
-                </h2>
-              </div>
-              <Link href="/blog" className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-primary transition hover:-translate-y-0.5">
-                View all
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-12 divide-y divide-slate-300/70">
-              {related.map((item, index) => (
-                <Link
-                  key={item._id}
-                  href={`/blog/${item.slug}`}
-                  className="group grid gap-6 py-8 md:grid-cols-[100px_1fr_160px] md:items-center"
-                >
-                  <span className="font-heading text-6xl leading-none text-primary/25 transition group-hover:text-primary">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">
-                      {item.category?.title || "Field Note"}
-                    </p>
-                    <h3 className="mt-3 font-heading text-3xl leading-tight text-slate-950 transition group-hover:text-primary md:text-5xl">
-                      {item.title}
-                    </h3>
-                    <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-                      {item.excerpt}
-                    </p>
-                  </div>
-                  <div className="text-sm font-bold text-primary md:text-right">
-                    Read next
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
     </main>
   );
 }

@@ -3,30 +3,40 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Layers3 } from "lucide-react";
 import CopyCode from "@/components/pro-tips/CopyCode";
 import TechLogo from "@/components/pro-tips/TechLogo";
-import { getProTip, getProTipCategory, getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { getAllProTips, getProTip, getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-export function generateStaticParams() {
-  return proTipCategories.flatMap((category) =>
-    getProTipsForCategory(category.slug).map((tip) => ({
+export async function generateStaticParams() {
+  const proTipCategories = await getProTipCategories();
+  const categoryTips = await Promise.all(
+    proTipCategories.map(async (category) => ({
+      category,
+      tips: await getProTipsForCategory(category.slug),
+    })),
+  );
+
+  return categoryTips.flatMap(({ category, tips }) =>
+    tips.map((tip) => ({
       topic: category.slug,
       tip: tip.slug,
-    }))
+    })),
   );
 }
 
-export function generateMetadata({ params }) {
-  const category = getProTipCategory(params.topic);
-  const tip = getProTip(params.topic, params.tip);
+export async function generateMetadata({ params }) {
+  const category = await getProTipCategory(params.topic);
+  const tip = await getProTip(params.topic, params.tip);
 
   if (!tip || category.slug !== params.topic) {
     return {};
   }
 
   return {
-    title: `${tip.title} | ${category.name} Pro Tip`,
-    description: tip.summary,
+    title: tip.seo?.metaTitle || `${tip.title} | ${category.name} Pro Tip`,
+    description: tip.seo?.metaDescription || tip.summary,
     keywords: [
+      tip.seo?.focusKeyword,
+      ...(Array.isArray(tip.seo?.tags) ? tip.seo.tags : []),
       tip.title,
       tip.summary,
       category.name,
@@ -41,24 +51,27 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ProTipDetailPage({ params }) {
-  const category = getProTipCategory(params.topic);
-  const tip = getProTip(params.topic, params.tip);
-  const siblingTips = getProTipsForCategory(category.slug);
-  const currentIndex = siblingTips.findIndex((item) => item.slug === params.tip);
-  const previousTip = siblingTips[(currentIndex - 1 + siblingTips.length) % siblingTips.length];
-  const nextTip = siblingTips[(currentIndex + 1) % siblingTips.length];
-  const crossStackTips = proTipCategories
-    .filter((item) => item.slug !== category.slug)
-    .map((item) => ({
-      category: item,
-      tip: getProTipsForCategory(item.slug)[0],
-    }))
-    .filter((item) => item.tip);
+export default async function ProTipDetailPage({ params }) {
+  const category = await getProTipCategory(params.topic);
+  const tip = await getProTip(params.topic, params.tip);
 
   if (!tip || category.slug !== params.topic) {
     notFound();
   }
+
+  const siblingTips = await getProTipsForCategory(category.slug);
+  const currentIndex = siblingTips.findIndex((item) => item.slug === params.tip);
+  const previousTip = siblingTips[(currentIndex - 1 + siblingTips.length) % siblingTips.length];
+  const nextTip = siblingTips[(currentIndex + 1) % siblingTips.length];
+  const proTipCategories = await getProTipCategories();
+  const allTips = await getAllProTips();
+  const crossStackTips = proTipCategories
+    .filter((item) => item.slug !== category.slug)
+    .map((item) => ({
+      category: item,
+      tip: allTips.find((tipItem) => tipItem.category?.slug === item.slug),
+    }))
+    .filter((item) => item.tip);
 
   const pageUrl = `${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`;
   const articleId = `${pageUrl}#tech-article`;

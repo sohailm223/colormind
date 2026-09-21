@@ -1,11 +1,31 @@
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Terms of Use",
+  title: `Terms of Use | ${SITE_NAME}`,
   description:
     "Terms for using ColorMind.space tools, guides, image utilities, password generation, and FileDrops Beta.",
+  keywords: [
+    "ColorMind terms",
+    "ColorMind terms of use",
+    "image tools terms",
+    "FileDrops terms",
+    "developer tools acceptable use",
+  ],
   alternates: {
     canonical: "/terms",
+  },
+  openGraph: {
+    title: `Terms of Use | ${SITE_NAME}`,
+    description:
+      "Terms for using ColorMind.space tools, guides, image utilities, password generation, and FileDrops Beta.",
+    url: "/terms",
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} terms of use` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Terms of Use | ${SITE_NAME}`,
+    description: "Acceptable use terms for ColorMind.space browser tools and guides.",
+    images: ["/og-main.png"],
   },
 };
 

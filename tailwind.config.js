@@ -68,8 +68,10 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 		fontFamily: {
-			default: ["var(--font-body)"],
-			heading: ["var(--font-heading)"],
+			default: ["var(--font-body)", "sans-serif"],
+			body: ["var(--font-body)", "sans-serif"],
+			heading: ["var(--font-heading)", "sans-serif"],
+			highlight: ["var(--font-highlight)", "monospace"],
 		},
   	}
   },

@@ -1,13 +1,30 @@
 "use client";
 
-function TestimonialCard({ item }) {
+import { Quote, ShieldCheck, Star } from "lucide-react";
+import SectionHeading from "@/components/ui/section-heading";
+
+function TestimonialCard({ item, featured = false }) {
   return (
-    <article className="h-full rounded-[1.15rem] border border-slate-200 bg-white/85 p-5 backdrop-blur">
-      <p className="text-lg font-medium leading-snug text-slate-950">
+    <article
+      className={`group relative h-full overflow-hidden rounded-xl bg-white/76 p-5 transition duration-300 hover:-translate-y-1 hover:bg-white ${
+        featured ? "md:p-7" : ""
+      }`}
+    >
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#eef2e8] text-primary">
+          <Quote className="h-4 w-4" />
+        </span>
+        <span className="flex items-center gap-1 text-primary">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Star key={index} className="h-3.5 w-3.5 fill-current" />
+          ))}
+        </span>
+      </div>
+      <p className={`${featured ? "text-xl md:text-2xl" : "text-base"} font-medium leading-relaxed text-slate-950`}>
         &quot;{item.quote}&quot;
       </p>
-      <div className="mt-7 flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--brand-primary-ink)] text-xs font-semibold text-white">
+      <div className="mt-7 flex items-center gap-3 pt-5">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--brand-primary-ink)] text-xs font-semibold text-white">
           {item.initials}
         </span>
         <span>
@@ -27,22 +44,38 @@ export default function HomeTestimonialsSlider({
   const firstRow = testimonials.filter((_, index) => index % 2 === 0);
   const secondRow = testimonials.filter((_, index) => index % 2 === 1);
   const rows = [
-    { items: firstRow, reverse: false },
-    { items: secondRow, reverse: true },
+    { items: firstRow, direction: "ltr" },
+    { items: secondRow, direction: "rtl" },
   ];
 
   return (
-    <div
-      className={`relative mt-14 overflow-hidden py-2 ${
+    <section
+      className={`relative overflow-hidden py-20 md:py-28 ${
         fullBleed ? "w-screen [margin-left:calc(50%_-_50vw)]" : "w-full"
       } ${className}`}
     >
-      <div className="space-y-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
+      <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <SectionHeading
+            eyebrow="Verified Community Feedback"
+            icon={ShieldCheck}
+            title="Useful enough {{to keep open.}}"
+          />
+          <p className="max-w-md text-base leading-relaxed text-slate-600 md:text-right">
+            Practical feedback from developers, designers, and creators who rely on ColorMind for daily asset, color, and security tasks.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-12 space-y-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
         {rows.map((row, rowIndex) => (
-          <div key={rowIndex} className="overflow-hidden">
-            <div className="testimonial-marquee-track">
-              {row.items.map((item) => (
-                <div key={item.name} className="testimonial-marquee-card">
+          <div key={rowIndex} className="testimonial-marquee-row">
+            <div className={`testimonial-marquee-track ${row.direction === "ltr" ? "is-ltr" : "is-rtl"}`}>
+              {[...row.items, ...row.items].map((item, itemIndex) => (
+                <div
+                  key={`${item.name}-${itemIndex}`}
+                  className="testimonial-marquee-card"
+                >
                   <TestimonialCard item={item} />
                 </div>
               ))}
@@ -52,22 +85,62 @@ export default function HomeTestimonialsSlider({
       </div>
 
       <style jsx>{`
+        .testimonial-marquee-row {
+          overflow: hidden;
+        }
+
         .testimonial-marquee-track {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 20px;
+          display: flex;
+          width: max-content;
+          gap: 1.25rem;
+          will-change: transform;
+          animation-duration: 42s;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+        }
+
+        .testimonial-marquee-row:hover .testimonial-marquee-track {
+          animation-play-state: paused;
+        }
+
+        .testimonial-marquee-track.is-rtl {
+          animation-name: testimonial-rtl;
+        }
+
+        .testimonial-marquee-track.is-ltr {
+          animation-name: testimonial-ltr;
         }
 
         .testimonial-marquee-card {
-          min-width: 0;
+          width: min(82vw, 390px);
+          flex: 0 0 auto;
         }
 
-        @media (min-width: 768px) {
+        @keyframes testimonial-rtl {
+          from {
+            transform: translateX(0);
+          }
+          to {
+            transform: translateX(calc(-50% - 0.625rem));
+          }
+        }
+
+        @keyframes testimonial-ltr {
+          from {
+            transform: translateX(calc(-50% - 0.625rem));
+          }
+          to {
+            transform: translateX(0);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
           .testimonial-marquee-track {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            animation: none;
+            transform: none;
           }
         }
       `}</style>
-    </div>
+    </section>
   );
 }

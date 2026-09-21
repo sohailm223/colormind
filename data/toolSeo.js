@@ -91,23 +91,23 @@ export const TOOL_SEO = {
     slug: "image-resizer",
     title: "Resize Image Online for Web, Instagram, and Apps",
     intro:
-      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements.",
+      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements. Upload in batches, add more images without replacing your current set, use presets or custom dimensions, rename files, choose JPG, PNG, or WebP output, and send resized images to the Image Optimizer when you want lighter assets.",
     sections: [
       {
-        heading: "Bulk Resize Images",
-        body: "Upload multiple JPG, PNG, JPEG, or WebP images and apply the same target dimensions across the full set.",
+        heading: "Bulk Uploads and Batch Resize",
+        body: "Drag and drop JPG, PNG, JPEG, or WebP files, keep adding new images to the same batch, remove individual files when needed, or reset the full workspace in one action.",
       },
       {
-        heading: "Crop Image to Size Online Free",
-        body: "Choose fit or fill behavior depending on whether you need full-frame images or cropped output for a specific placement.",
+        heading: "Custom Sizes, Presets, and Aspect Ratio",
+        body: "Set exact width and height values, use auto height, lock aspect ratio, or pick ready-made presets for common website, product, ad, and social media image sizes.",
       },
       {
-        heading: "Export Quickly",
-        body: "Download resized images individually or export everything together as a ZIP file.",
+        heading: "Fit, Fill, Drag, Rotate, and Backgrounds",
+        body: "Choose fit or fill for every image, drag the image inside the canvas, rotate it, adjust scale, and control the canvas background with solid, transparent, or custom color options.",
       },
       {
-        heading: "Consistent Visual Assets",
-        body: "Create matching image sizes for product grids, blog cards, portfolios, thumbnails, and responsive layouts.",
+        heading: "Export Formats and Optimizer Handoff",
+        body: "Rename output files, download one resized image, export the full batch as a ZIP, choose JPG, PNG, or WebP, and move resized images directly into the Image Optimizer workflow.",
       },
     ],
     faqs: [
@@ -116,12 +116,20 @@ export const TOOL_SEO = {
         answer: "Yes. Set custom width and height values for Instagram posts, covers, stories, website images, thumbnails, or ad creative.",
       },
       {
-        question: "Does resizing change the image format?",
-        answer: "The resizer exports clean image files after resizing and keeps the workflow focused on dimensions.",
+        question: "Can I add more images after uploading?",
+        answer: "Yes. Choosing more files adds them to your current batch instead of replacing older images. You can remove files individually or use reset all.",
       },
       {
-        question: "Can I resize many files together?",
-        answer: "Yes. Upload multiple images, apply one size, and download the resized set.",
+        question: "Can I choose the download format?",
+        answer: "Yes. Export resized images as JPG, PNG, or WebP depending on whether you need smaller photos, transparent graphics, or modern web assets.",
+      },
+      {
+        question: "Can I rename resized files before downloading?",
+        answer: "Yes. Click the file name on an image card to edit the output name before downloading that image or exporting the ZIP.",
+      },
+      {
+        question: "Can I optimize images after resizing?",
+        answer: "Yes. Use the optimize resized images action to send your resized batch into the Image Optimizer and reduce file size for faster pages.",
       },
       {
         question: "What is the best image size for a website?",
@@ -175,7 +183,7 @@ export const TOOL_SEO = {
     slug: "password-generator",
     title: "Secure Random Password Generator With Custom Rules",
     intro:
-      "Create secure random passwords with customizable length, numbers, symbols, uppercase letters, and lowercase letters for safer accounts, developers, and API users.",
+      "Create secure random passwords with customizable length, numbers, symbols, uppercase letters, and lowercase letters for safer accounts, developers, and API users. Save generated passwords locally with a project name and optional username so you can reuse them later from the same browser.",
     sections: [
       {
         heading: "Password Generator With Custom Rules",
@@ -183,7 +191,7 @@ export const TOOL_SEO = {
       },
       {
         heading: "One-Click Copy",
-        body: "Generate a password and copy it instantly so you can save it in your preferred password manager.",
+        body: "Generate a password and copy it instantly, or save it in the browser-local vault with project and username details for future reference.",
       },
       {
         heading: "Preset Workflows",
@@ -191,7 +199,7 @@ export const TOOL_SEO = {
       },
       {
         heading: "Private Generation",
-        body: "Passwords are generated in your browser, keeping the workflow fast and private.",
+        body: "Passwords are generated in your browser. When you choose to save one, ColorMind Vault stores the encrypted record under your signed-in account.",
       },
     ],
     faqs: [
@@ -205,38 +213,62 @@ export const TOOL_SEO = {
       },
       {
         question: "Where should I store passwords?",
-        answer: "Use a trusted password manager so you do not need to remember or reuse complex passwords.",
+        answer: "You can save generated passwords locally in this browser with project and username details. For critical accounts, also keep credentials in a trusted password manager.",
       },
       {
         question: "Are passwords sent to a server?",
-        answer: "No. This generator creates passwords locally in your browser.",
+        answer: "No. Password generation happens locally in your browser. Saved Vault records require login and are encrypted before storage.",
       },
     ],
   },
   filedrops: {
     slug: "filedrops",
-    title: "Share Files With Expiring Links",
+    title: "Free 5GB File Transfer With No Login and Expiring Links",
     intro:
-      "Use FileDrops Beta to share files with expiring links, create temporary file sharing with no signup, preview supported files, and let recipients download the drop before it expires.",
+      "Use FileDrops Beta to send large files up to 5GB for free with no login needed. Create private temporary download links, share files for five days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
     sections: [
       {
-        heading: "Temporary File Sharing With No Signup",
-        body: "Upload one or more files and generate a unique download page that can be shared by copy, email, or messaging apps.",
+        heading: "Free 5GB File Transfer",
+        body: "FileDrops supports large temporary transfers up to 5GB, making it useful for client assets, design exports, website files, videos, PDFs, ZIP archives, screenshots, and project handoffs without paid transfer friction.",
       },
       {
-        heading: "Automatic Expiration",
-        body: "FileDrops links expire after five days so temporary transfers do not stay available forever.",
+        heading: "No Login File Sharing",
+        body: "Upload one or more files and generate a unique download page without creating an account. Recipients can open the private link and download files without signup, login, or extra onboarding.",
       },
       {
-        heading: "Preview Supported Files",
-        body: "Recipients can preview common image, video, audio, and PDF files before downloading the full drop.",
+        heading: "Five-Day Expiring Download Links",
+        body: "Every FileDrops link expires after five days, with a visible countdown so uploaders and recipients know exactly when a temporary file transfer will stop being available.",
       },
       {
-        heading: "Owner Dashboard",
-        body: "After uploading, your browser receives an owner token that lets you search recent drops and remove active uploads.",
+        heading: "Private Share Links for Clients and Teams",
+        body: "Random share tokens help keep download links difficult to guess, so FileDrops works well for quick private file transfer, agency handoffs, support attachments, temporary client reviews, and team collaboration.",
+      },
+      {
+        heading: "Owner Dashboard and Download Monitoring",
+        body: "After uploading, your browser receives an owner token that lets you search recent drops, reopen old links, copy previous share URLs, monitor total download counts, and remove active uploads.",
+      },
+      {
+        heading: "Preview Before Download",
+        body: "Recipients can preview supported image, video, audio, and PDF files before downloading the full drop, while unsupported formats remain available as secure downloads.",
+      },
+      {
+        heading: "Batch Downloads and ZIP Packaging",
+        body: "Share one file or a batch of files. Multiple-file drops can be downloaded together as a ZIP archive, which is useful for client assets, reports, screenshots, and project handoffs.",
+      },
+      {
+        heading: "Browser-Based Temporary Upload Workflow",
+        body: "The FileDrops workspace keeps upload progress, selected files, generated links, recent uploads, and owner cleanup in one place, giving users a faster alternative to email attachments and messy file transfer threads.",
       },
     ],
     faqs: [
+      {
+        question: "Can I send files up to 5GB for free?",
+        answer: "Yes. FileDrops Beta supports uploads up to 5GB, making it useful for large images, videos, PDFs, ZIP files, and project folders compressed into archives.",
+      },
+      {
+        question: "Do I need to create an account or log in?",
+        answer: "No. FileDrops is designed for no-login temporary file sharing. Upload files, generate a private expiring link, and share it with your recipient.",
+      },
       {
         question: "How long do FileDrops links last?",
         answer: "FileDrops Beta download links expire after five days and expired drops are removed when accessed.",
@@ -250,8 +282,188 @@ export const TOOL_SEO = {
         answer: "Yes. The uploader dashboard can delete drops created from the same browser owner token.",
       },
       {
+        question: "Can I see if someone downloaded my files?",
+        answer: "Yes. The owner dashboard shows download counts for recent FileDrops so you can monitor whether a shared link has been used.",
+      },
+      {
+        question: "Is FileDrops good for client file sharing?",
+        answer: "Yes. It is built for temporary client handoffs, design reviews, support attachments, reports, screenshots, and private share links that do not need permanent hosting.",
+      },
+      {
+        question: "Can I reopen or copy an old FileDrops link?",
+        answer: "Yes. Click a recent upload in the owner dashboard to view its details, copy the share link, open the download page, or delete the drop.",
+      },
+      {
         question: "Which files can be previewed?",
         answer: "Images, video, audio, and PDF files can be previewed when the browser supports the format.",
+      },
+    ],
+  },
+  "code-diff-checker": {
+    slug: "code-diff-checker",
+    title: "Free Code Diff Checker and Code Reviewer",
+    intro:
+      "Compare original and changed code side by side, inspect added, removed, and modified lines, and save your last two comparisons locally in the browser.",
+    sections: [
+      {
+        heading: "Local Code Comparison",
+        body: "Paste code or upload files into the original and changed panels, then compare differences without sending code to a server.",
+      },
+      {
+        heading: "Side-by-Side and Inline Diff",
+        body: "Switch between side-by-side and inline views to inspect changes in the format that best fits your review workflow.",
+      },
+      {
+        heading: "Recent Comparison History",
+        body: "Guest users can automatically keep the last two successful comparisons in local browser storage for quick reopening.",
+      },
+      {
+        heading: "AI Review Ready",
+        body: "The interface includes prepared AI review and explain-changes sections so a future API integration can add deeper review insights.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Does the Code Diff Checker upload my code?",
+        answer: "No. Basic comparison, file reading, and recent history work locally in your browser.",
+      },
+      {
+        question: "How many comparisons are saved?",
+        answer: "Guest users can save the latest two successful comparisons locally. Older comparisons are removed automatically.",
+      },
+      {
+        question: "Can I compare uploaded code files?",
+        answer: "Yes. Upload a file into either panel and the tool will read it locally, set the file name, and detect the language from the extension.",
+      },
+      {
+        question: "Is AI code review active?",
+        answer: "The AI review interface is prepared for future integration. The current diff checker works without requiring an AI API.",
+      },
+    ],
+  },
+  colorlens: {
+    slug: "colorlens",
+    title: "ColorLens Colour Name Finder",
+    intro:
+      "Use ColorLens to pick a colour, enter a HEX value, upload an image, find the closest recognised real colour name, compare exact and closest matches, extract palettes, and check accessible colour contrast.",
+    sections: [
+      {
+        heading: "Real Colour Name Results",
+        body: "ColorLens separates the exact picked colour from the closest recognised named reference and shows the colour-name source plus match similarity.",
+      },
+      {
+        heading: "Image Colour Picker",
+        body: "Upload JPG, PNG, or WebP images, inspect pixels with an eyedropper-style workspace, and collect multiple colours from one image.",
+      },
+      {
+        heading: "Palette Extraction and Export",
+        body: "Extract dominant image palettes, generate complementary, analogous, triadic, monochromatic, and gradient palettes, then download CSS, JSON, CSV, or palette notes.",
+      },
+      {
+        heading: "Accessibility Checks",
+        body: "Check text and background contrast, see WCAG readability results, and get a black or white text recommendation.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Does ColorLens invent colour names?",
+        answer: "No. It compares the picked colour against recognised named-colour libraries and clearly labels whether the result is exact or the closest match.",
+      },
+      {
+        question: "Can I pick a colour from an image?",
+        answer: "Yes. Upload an image, click a pixel, and ColorLens shows the picked colour codes and closest recognised name.",
+      },
+      {
+        question: "Can I save palettes?",
+        answer: "Yes. Saved palettes are stored locally in your browser with a name and project tag.",
+      },
+      {
+        question: "Can I check colour accessibility?",
+        answer: "Yes. The contrast checker reports WCAG pass or fail results for normal and large text.",
+      },
+    ],
+  },
+  "palette-studio": {
+    slug: "palette-studio",
+    title: "Free Palette Studio and Color Palette Generator",
+    intro:
+      "Generate shareable color palettes for websites, branding, UI systems, social graphics, and product launches with lock and reroll controls, WCAG contrast checks, and production-ready exports.",
+    sections: [
+      {
+        heading: "Lock and Reroll Palette Generator",
+        body: "Use Palette Studio like a fast creative workspace: lock the colours you love, press spacebar to reroll the rest, edit HEX values directly, and share the exact palette through the URL.",
+      },
+      {
+        heading: "Built-In WCAG Contrast Checks",
+        body: "Every adjacent colour pair is checked with real WCAG contrast math so designers and developers can spot accessible AA, AAA, large-text, and failing combinations before exporting.",
+      },
+      {
+        heading: "CSS, Tailwind, and SCSS Export",
+        body: "Copy CSS variables, Tailwind config colours, or SCSS variables instantly. You can also download the palette as JSON for handoff, documentation, or future tooling.",
+      },
+      {
+        heading: "Shareable Palette URLs",
+        body: "Palette links keep the selected colours in the query string, making it easy to share colour directions with clients, teammates, communities, and design-tool roundups.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do I use Palette Studio?",
+        answer: "Click Reroll or press the spacebar to generate new colours. Lock any swatch you want to keep, edit HEX values directly, then export the palette.",
+      },
+      {
+        question: "Can I share a generated palette?",
+        answer: "Yes. Palette Studio stores colours in the URL with a colors query parameter, so copying the page URL shares the same palette.",
+      },
+      {
+        question: "Does Palette Studio check accessibility?",
+        answer: "Yes. It calculates WCAG contrast ratios for adjacent palette pairs and labels AA, AAA, large-text, or failing contrast combinations.",
+      },
+      {
+        question: "What export formats are supported?",
+        answer: "You can copy CSS variables, Tailwind config colours, SCSS variables, or download the palette as JSON.",
+      },
+    ],
+  },
+  "color-palette": {
+    slug: "color-palette",
+    title: "Color Palette Collections by Category",
+    intro:
+      "Browse curated color palettes by category for websites, branding, social media, interiors, seasonal campaigns, and visual inspiration.",
+    sections: [
+      {
+        heading: "Category-Based Palette Discovery",
+        body: "Explore new, popular, random, pastel, vintage, retro, neon, gold, light, dark, warm, cold, seasonal, and mood-based color palettes.",
+      },
+      {
+        heading: "Fast Palette Copying",
+        body: "Copy a full palette or CSS variable set instantly, then use the colours in landing pages, brand systems, social graphics, and client concepts.",
+      },
+      {
+        heading: "Sanity-Managed Palettes",
+        body: "Palette categories and palette entries are available as Sanity document types, so the collection can grow through Studio without code changes.",
+      },
+      {
+        heading: "Collections for Real Projects",
+        body: "Save liked palettes into a temporary collection while comparing options for websites, campaigns, interiors, wedding palettes, and social media designs.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Can palettes be managed from Sanity?",
+        answer: "Yes. The tool includes Color Palette and Color Palette Category schema types for Sanity Studio.",
+      },
+      {
+        question: "Can I copy palette colours?",
+        answer: "Yes. Click a palette to copy all HEX colours, or use Copy CSS to copy CSS variables.",
+      },
+      {
+        question: "Does the page work without Sanity content?",
+        answer: "Yes. It ships with curated fallback palettes and automatically uses Sanity palettes when they are available.",
+      },
+      {
+        question: "Can I browse palettes by category?",
+        answer: "Yes. Use the category sidebar for new, popular, random, collection, style, mood, and seasonal palettes.",
       },
     ],
   },

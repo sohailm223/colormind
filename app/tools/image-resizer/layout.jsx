@@ -3,7 +3,7 @@ export const metadata = {
     "Resize Image Online - Crop and Bulk Resize Images | ColorMind.space",
 
   description:
-    "Resize image online for Instagram, websites, ecommerce, and apps. Crop images to size online free, bulk resize JPG, PNG, JPEG, and WebP files, then export fast.",
+    "Resize image online for Instagram, websites, ecommerce, and apps. Bulk upload JPG, PNG, JPEG, and WebP, use presets or custom sizes, fit or fill, rename files, export JPG, PNG, or WebP, and optimize resized images.",
 
   alternates: {
     canonical: "/tools/image-resizer",
@@ -27,6 +27,10 @@ export const metadata = {
     "online photo resizer",
     "image size changer",
     "social media image resizer",
+    "resize image and change format",
+    "image resizer with presets",
+    "rename resized images",
+    "optimize resized images",
   ],
 
   openGraph: {
@@ -34,7 +38,7 @@ export const metadata = {
       "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
 
     description:
-      "Resize images for Instagram, websites, ecommerce, and apps. Crop, fit, and bulk export JPG, PNG, JPEG, and WebP files.",
+      "Resize images for Instagram, websites, ecommerce, and apps. Use presets, custom dimensions, fit or fill, filename edits, JPG, PNG, or WebP exports, and optimizer handoff.",
 
     url: "/tools/image-resizer",
 
@@ -55,7 +59,7 @@ export const metadata = {
       "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
 
     description:
-      "Fast online image resizer for Instagram, website images, ecommerce assets, and bulk exports.",
+      "Fast online image resizer with batch uploads, presets, custom dimensions, JPG, PNG, or WebP exports, and optimizer handoff.",
 
     images: ["/og-main.png"],
   },

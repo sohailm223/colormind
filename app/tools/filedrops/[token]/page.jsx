@@ -1,13 +1,22 @@
 import React from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Clock3, Download, Shield } from "lucide-react";
+import { Clock3, Download, Eye, FileArchive, Shield } from "lucide-react";
 
-import ToolPageHeader from "@/components/tools/ToolPageHeader";
+import ExpiryCountdown from "@/components/filedrops/ExpiryCountdown";
 
 export const metadata = {
   title: "FileDrops Beta Download",
   description: "Download files shared through a secure ColorMind.space FileDrops Beta link.",
+  keywords: [
+    "FileDrops download",
+    "temporary file download",
+    "expiring file link",
+    "private file transfer",
+  ],
+  alternates: {
+    canonical: "/tools/filedrops",
+  },
   robots: {
     index: false,
     follow: false,
@@ -56,22 +65,19 @@ async function fetchMeta(token) {
 
 function UnavailableState({ title, description, message, icon: Icon = Shield }) {
   return (
-    <div className="relative min-h-screen overflow-hidden pb-20 pt-4 text-slate-950 md:pt-5">
-      <ToolPageHeader
-        icon={Icon}
-        label="FileDrops"
-        title={title}
-        description={description}
-        meta={
-          <span className="inline-flex rounded-full border border-slate-200 px-3 py-1 text-[11px] font-medium text-slate-600">
-            Expired or removed
-          </span>
-        }
-      />
-      <div className="mx-auto mt-8 max-w-3xl px-4 md:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+    <div className="relative min-h-screen overflow-hidden bg-[#f6f3ee] px-4 py-16 text-slate-950">
+      <div className="mx-auto max-w-3xl bg-white/70 p-8 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-red-50 text-red-600">
+          <Icon className="h-8 w-8" />
+        </span>
+        <h1 className="mt-6 font-heading text-5xl text-slate-950">{title}</h1>
+        <p className="mt-4 text-base leading-7 text-slate-600">{description}</p>
+        <div className="mt-6 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-600">
           {message}
         </div>
+        <Link href="/tools/filedrops" className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-black text-white">
+          Create a new FileDrop
+        </Link>
       </div>
     </div>
   );
@@ -80,11 +86,11 @@ function UnavailableState({ title, description, message, icon: Icon = Shield }) 
 function FilePreview({ file }) {
   if (file.previewKind === "image" && file.previewUrl) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={file.previewUrl} alt={file.name} className="w-full rounded-xl border border-slate-200 bg-slate-100" />;
+    return <img src={file.previewUrl} alt={file.name} className="max-h-[520px] w-full rounded-[1.25rem] bg-slate-100 object-contain" />;
   }
 
   if (file.previewKind === "video" && file.previewUrl) {
-    return <video src={file.previewUrl} controls className="w-full rounded-xl border border-slate-200 bg-slate-100" />;
+    return <video src={file.previewUrl} controls className="w-full rounded-[1.25rem] bg-slate-100" />;
   }
 
   if (file.previewKind === "audio" && file.previewUrl) {
@@ -96,14 +102,17 @@ function FilePreview({ file }) {
       <iframe
         src={file.previewUrl}
         title={file.name}
-        className="h-64 w-full rounded-xl border border-slate-200 bg-slate-100"
+        className="h-[520px] w-full rounded-[1.25rem] bg-slate-100"
       />
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-100 p-4 text-xs text-slate-500">
-      Preview is not supported for this file type.
+    <div className="grid min-h-[320px] place-items-center rounded-[1.25rem] bg-slate-50 p-8 text-center">
+      <div>
+        <FileArchive className="mx-auto h-14 w-14 text-slate-300" />
+        <p className="mt-4 text-sm font-semibold text-slate-500">Preview is not supported for this file type.</p>
+      </div>
     </div>
   );
 }
@@ -116,7 +125,7 @@ export default async function FileDropsDownloadPage({ params }) {
     return (
       <UnavailableState
         icon={json?.expired ? Clock3 : Shield}
-        title={json?.expired ? "Expired" : "Download Unavailable"}
+        title={json?.expired ? "Expired" : "Download unavailable"}
         description="This shared drop is no longer available."
         message={json?.error || "This file has expired or has been permanently removed."}
       />
@@ -125,101 +134,136 @@ export default async function FileDropsDownloadPage({ params }) {
 
   const drop = json;
   const files = drop?.files || [];
+  const totalBytes = files.reduce((sum, file) => sum + (file.size || 0), 0);
+  const primaryFile = files[0];
+  const maxDownloads = drop?.maxDownloads || 3;
+  const totalDownloads = drop?.totalDownloads || 0;
+  const downloadLimitReached = Boolean(drop?.downloadLimitReached || totalDownloads >= maxDownloads);
 
   return (
-    <div className="relative min-h-screen overflow-hidden pb-20 pt-4 text-slate-950 md:pt-5">
-      <ToolPageHeader
-        icon={Download}
-        label="FileDrops"
-        title="Your Download Page"
-        description="Preview supported files or download the entire shared drop."
-        meta={
-          <span className="inline-flex rounded-full border border-slate-200 px-3 py-1 text-[11px] font-medium text-slate-600">
-            Expires: {formatDate(drop?.expiresAt)}
-          </span>
-        }
-        action={
-          <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-blue-700">
-            <Clock3 className="h-4 w-4 text-blue-700" />
-            {formatDate(drop?.expiresAt)}
-          </span>
-        }
+    <div className="relative min-h-screen overflow-hidden bg-[#f6f3ee] pb-16 text-slate-950">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[620px] opacity-70"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(6,78,59,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(6,78,59,0.055) 1px, transparent 1px)",
+          backgroundSize: "34px 34px",
+          maskImage: "linear-gradient(to bottom, black, transparent 88%)",
+        }}
       />
 
-      <div className="mx-auto mt-8 max-w-5xl px-4 md:px-6">
-        <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 backdrop-blur-xl md:p-6">
-            <h2 className="text-lg font-semibold text-slate-950">Files</h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Total downloads: <span className="font-semibold text-slate-700">{drop?.totalDownloads ?? 0}</span>
-            </p>
-
-            <div className="mt-4 space-y-4">
-              {files.map((file) => (
-                <article key={file.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-semibold text-slate-950">{file.name}</h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {formatBytes(file.size)} - {file.type || "unknown"}
-                      </p>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Uploaded: {formatDate(file.uploadedAt)}
-                      </p>
-                    </div>
-                    {file.previewUrl ? (
-                      <a
-                        href={file.previewUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-semibold text-blue-700 transition hover:text-blue-700"
-                      >
-                        Open preview
-                      </a>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-4">
-                    <FilePreview file={file} />
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 backdrop-blur-xl md:p-6">
-            <h2 className="text-sm font-semibold text-slate-950">Download Drop</h2>
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              Download all shared files. Multiple files are bundled as a ZIP archive.
-            </p>
-
-            <Link
-              href={`/api/filedrops/download/${drop.token}`}
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-blue-300/40 bg-blue-500/15 px-6 py-4 text-sm font-bold text-blue-700 transition hover:bg-blue-500/25"
-            >
-              <Download className="h-4 w-4" />
-              Download All
-            </Link>
-
-            <div className="mt-5 space-y-2 text-[11px] text-slate-500">
+      <main className="relative z-10 mx-auto max-w-7xl px-4 pt-10 md:px-6 md:pt-14">
+        <section className="overflow-hidden bg-white/70">
+          <div className="bg-[#fbfaf7]/70 p-5 md:p-7">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <span className="font-semibold text-slate-600">Expiry:</span> {formatDate(drop.expiresAt)}
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+                  <Shield className="h-3.5 w-3.5" />
+                  Trusted FileDrop
+                </div>
+                <h1 className="mt-5 max-w-3xl font-heading text-5xl leading-[0.92] text-slate-950 md:text-6xl">
+                  Your files are ready to download.
+                </h1>
+                <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">
+                  Preview supported files, check the expiry countdown, and download the full secure drop before it disappears.
+                </p>
               </div>
-              <div>
-                <span className="font-semibold text-slate-600">Status:</span> Active
+              <div className="grid min-w-[260px] grid-cols-3 gap-2 rounded-[1.25rem] bg-white/85 p-3">
+                {[
+                  ["Files", files.length],
+                  ["Size", formatBytes(totalBytes)],
+                  ["Downloads", `${totalDownloads} / ${maxDownloads}`],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-slate-50 px-3 py-3 text-center">
+                    <div className="text-lg font-black text-slate-950">{value}</div>
+                    <div className="mt-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
+                  </div>
+                ))}
               </div>
             </div>
+          </div>
 
-            <p className="mt-5 text-xs leading-5 text-slate-500">
-              This is a secure share link. Files are removed automatically after expiration.
-            </p>
-          </aside>
-        </div>
+          <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section className="p-5 md:p-7">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
+                  <h2 className="mt-2 text-xl font-black text-slate-950">{primaryFile?.name || "Shared files"}</h2>
+                </div>
+                {primaryFile?.previewUrl && (
+                  <a
+                    href={primaryFile.previewUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-black text-slate-600 transition hover:text-primary"
+                  >
+                    <Eye className="h-4 w-4" />
+                    Open preview
+                  </a>
+                )}
+              </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-600">
-          If the download fails, the link may have expired.
+              {primaryFile ? <FilePreview file={primaryFile} /> : null}
+
+              {files.length > 1 && (
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {files.slice(1).map((file) => (
+                    <article key={file.id} className="rounded-2xl bg-slate-50 p-3">
+                      <div className="truncate text-sm font-black text-slate-950">{file.name}</div>
+                      <div className="mt-1 text-xs font-semibold text-slate-500">{formatBytes(file.size)} / {file.type || "unknown"}</div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <aside className="flex flex-col gap-5 p-5 md:p-7">
+              <ExpiryCountdown expiresAt={drop.expiresAt} createdAt={drop.createdAt} />
+
+              <div className="rounded-[1.25rem] bg-white/85 p-5">
+                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Download drop</p>
+                <h2 className="mt-2 font-heading text-3xl text-slate-950">Secure package</h2>
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  {downloadLimitReached
+                    ? "This FileDrop has reached the maximum download limit."
+                    : "Multiple files are bundled as a ZIP archive. Single-file drops download directly."}
+                </p>
+
+                {downloadLimitReached ? (
+                  <div className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-black leading-6 text-red-700">
+                    Download limit reached. This link allows a maximum of {maxDownloads} downloads.
+                  </div>
+                ) : (
+                  <Link
+                    href={`/api/filedrops/download/${drop.token}`}
+                    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-black text-white transition hover:-translate-y-0.5"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download All
+                  </Link>
+                )}
+              </div>
+
+              <div className="rounded-[1.25rem] bg-slate-50 p-5">
+                <div className="flex items-center gap-2 text-sm font-black text-slate-950">
+                  <Shield className="h-4 w-4 text-primary" />
+                  FileDrop trust notes
+                </div>
+                <div className="mt-4 space-y-3 text-xs font-semibold leading-5 text-slate-600">
+                  <p>Expiry: {formatDate(drop.expiresAt)}</p>
+                  <p>Status: Active</p>
+                  <p>Download limit: {totalDownloads} of {maxDownloads} used</p>
+                  <p>Files are removed automatically after expiration.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <p className="mt-6 text-center text-xs font-semibold text-slate-500">
+          If the download fails, the link may have expired or been removed by the uploader.
         </p>
-      </div>
+      </main>
     </div>
   );
 }

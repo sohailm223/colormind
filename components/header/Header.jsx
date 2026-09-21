@@ -5,7 +5,18 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
-import { ChevronDown, LayoutGrid, LogIn, Menu, MoveUpRight, Search } from "lucide-react";
+import {
+  ChevronDown,
+  Code2,
+  Image as ImageIcon,
+  LayoutGrid,
+  Menu,
+  MoveUpRight,
+  Palette,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
+import AccountDropdown from "@/components/account/AccountDropdown";
 import { LIVE_TOOLS } from "@/data/tools";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,9 +28,9 @@ import {
 
 const STICKY_OFFSET = 90;
 const TOP_TOOLS = [
-  { slug: "image-optimizer", label: "Optimizer" },
-  { slug: "image-resizer", label: "Resizer" },
-  { slug: "password-generator", label: "Password Generator" },
+  { slug: "image-optimizer", label: "Image Optimizer" },
+  { slug: "image-resizer", label: "Image Resizer" },
+  { slug: "filedrops", label: "FileDrops" },
 ].map(({ slug, label }) => ({
   ...LIVE_TOOLS.find((tool) => tool.slug === slug),
   label,
@@ -30,6 +41,41 @@ const RESOURCE_LINKS = [
   { label: "Pro Tips", href: "/pro-tips" },
   { label: "Contact", href: "/contact" },
 ];
+
+const TOOL_CATEGORY_META = {
+  Image: {
+    icon: ImageIcon,
+    description: "Optimize, resize, convert, and collect web-ready images.",
+  },
+  Color: {
+    icon: Palette,
+    description: "Name colours, browse palettes, and build brand-ready combinations.",
+  },
+  Security: {
+    icon: ShieldCheck,
+    description: "Generate safer passwords and share temporary files.",
+  },
+  Developer: {
+    icon: Code2,
+    description: "Review code changes and practical developer workflows.",
+  },
+};
+
+const TOOL_GROUPS = LIVE_TOOLS.reduce((groups, tool) => {
+  const category = tool.category || "Tools";
+  if (!groups[category]) groups[category] = [];
+  groups[category].push(tool);
+  return groups;
+}, {});
+
+const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer"].filter(
+  (category) => TOOL_GROUPS[category]?.length,
+);
+
+function CategoryIcon({ category, className = "h-4 w-4" }) {
+  const Icon = TOOL_CATEGORY_META[category]?.icon || LayoutGrid;
+  return <Icon className={className} />;
+}
 
 /* ---------------- Magnetic wrapper (GSAP) ---------------- */
 function useMagnetic(strength = 0.35) {
@@ -208,39 +254,63 @@ export default function Header() {
 
               {toolsOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[380px] origin-top rounded-2xl border border-zinc-200 bg-white/95 p-2 shadow-2xl shadow-zinc-900/[0.1] backdrop-blur-xl"
+                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(900px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.6rem] border border-zinc-200 bg-white/95 shadow-2xl shadow-zinc-900/[0.12] backdrop-blur-xl"
                   role="menu"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <span className="absolute -top-3 left-0 h-3 w-full" aria-hidden="true" />
-                  {LIVE_TOOLS.map((tool) => (
-                    <Link
-                      key={tool.slug}
-                      href={tool.href}
-                      data-menu-item
-                      role="menuitem"
-                      onClick={() => setToolsOpen(false)}
-                      className="group flex items-start gap-3 rounded-xl px-3 py-3 transition-colors duration-200 hover:bg-primary/10"
-                    >
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:rotate-12 group-hover:bg-primary/15">
+                  <div className="grid grid-cols-[250px_minmax(0,1fr)]">
+                    <div className="bg-[#f6f3ee] p-5">
+                      <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">Toolbox</p>
+                      <h2 className="mt-3 text-3xl font-black leading-none text-zinc-950">All tools by workflow</h2>
+                      <p className="mt-4 text-sm leading-6 text-zinc-600">
+                        Jump straight into image, colour, security, and developer utilities.
+                      </p>
+                      <Link
+                        href="/tools"
+                        data-menu-item
+                        role="menuitem"
+                        onClick={() => setToolsOpen(false)}
+                        className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-white transition hover:bg-zinc-950"
+                      >
+                        Browse all {LIVE_TOOLS.length}
                         <MoveUpRight className="h-4 w-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-zinc-900">{tool.name}</span>
-                        <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{tool.summary}</span>
-                      </span>
-                    </Link>
-                  ))}
-                  <Link
-                    href="/tools"
-                    data-menu-item
-                    role="menuitem"
-                    onClick={() => setToolsOpen(false)}
-                    className="mt-1 flex items-center justify-between rounded-xl border-t border-zinc-100 px-3 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
-                  >
-                    Browse all tools
-                    <MoveUpRight className="h-4 w-4" />
-                  </Link>
+                      </Link>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 p-4">
+                      {TOOL_CATEGORY_ORDER.map((category) => (
+                        <section key={category} data-menu-item className="rounded-2xl border border-zinc-100 bg-white p-3">
+                          <div className="mb-2 flex items-start gap-3">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                              <CategoryIcon category={category} />
+                            </span>
+                            <span>
+                              <span className="block text-sm font-black text-zinc-950">{category}</span>
+                              <span className="mt-0.5 block text-xs leading-5 text-zinc-500">
+                                {TOOL_CATEGORY_META[category]?.description}
+                              </span>
+                            </span>
+                          </div>
+
+                          <div className="space-y-1">
+                            {TOOL_GROUPS[category].map((tool) => (
+                              <Link
+                                key={tool.slug}
+                                href={tool.href}
+                                role="menuitem"
+                                onClick={() => setToolsOpen(false)}
+                                className="group flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-primary/10 hover:text-zinc-950"
+                              >
+                                <span className="min-w-0 truncate">{tool.name}</span>
+                                <MoveUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                              </Link>
+                            ))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
@@ -291,20 +361,9 @@ export default function Header() {
               </span>
             </Magnetic>
 
-            {/* Login */}
-            <Magnetic strength={0.25} className="ml-1">
-              <Link
-                href="/login"
-                className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white 2xl:text-sm"
-              >
-                <span
-  className="absolute inset-0 -translate-y-full bg-primary transition-transform duration-500 group-hover:translate-y-0"
-  style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }}
-/>
-                <LogIn className="relative z-10 h-3.5 w-3.5" />
-                <span className="relative z-10">Login</span>
-              </Link>
-            </Magnetic>
+            <div className="ml-1">
+              <AccountDropdown />
+            </div>
           </div>
 
           {/* MOBILE: search + menu */}
@@ -333,27 +392,42 @@ export default function Header() {
                 </div>
 
                 <div className="mb-6">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
-                  <div className="space-y-2">
-                    {LIVE_TOOLS.map((tool) => (
-                      <SheetClose asChild key={tool.slug}>
-                        <Link href={tool.href} className="flex items-start gap-3 rounded-2xl bg-slate-50 px-3 py-3 text-sm text-zinc-700 transition-colors hover:bg-primary/10 hover:text-primary">
-                          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary">
-                            <MoveUpRight className="h-4 w-4" />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block font-semibold text-zinc-950">{tool.name}</span>
-                            <span className="mt-0.5 block text-xs leading-5 text-zinc-500">{tool.summary}</span>
-                          </span>
-                        </Link>
-                      </SheetClose>
-                    ))}
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
                     <SheetClose asChild>
-                      <Link href="/tools" className="flex items-center justify-between rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white">
-                        Browse all tools
+                      <Link href="/tools" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-black text-primary">
+                        All {LIVE_TOOLS.length}
                         <MoveUpRight className="h-4 w-4" />
                       </Link>
                     </SheetClose>
+                  </div>
+                  <div className="space-y-4">
+                    {TOOL_CATEGORY_ORDER.map((category) => (
+                      <section key={category} className="rounded-[1.35rem] border border-slate-200 bg-slate-50/80 p-3">
+                        <div className="mb-2 flex items-center gap-2 px-1">
+                          <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-primary">
+                            <CategoryIcon category={category} />
+                          </span>
+                          <span>
+                            <span className="block text-sm font-black text-zinc-950">{category}</span>
+                            <span className="block text-[11px] text-zinc-500">{TOOL_GROUPS[category].length} tools</span>
+                          </span>
+                        </div>
+                        <div className="grid gap-2">
+                          {TOOL_GROUPS[category].map((tool) => (
+                            <SheetClose asChild key={tool.slug}>
+                              <Link href={tool.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 text-sm text-zinc-700 shadow-sm transition-colors hover:bg-primary/10 hover:text-primary">
+                                <span className="min-w-0">
+                                  <span className="block truncate font-semibold text-zinc-950">{tool.name}</span>
+                                  <span className="mt-0.5 block truncate text-xs text-zinc-500">{tool.summary}</span>
+                                </span>
+                                <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                      </section>
+                    ))}
                   </div>
                 </div>
 
@@ -370,12 +444,7 @@ export default function Header() {
                   </div>
                 </div>
 
-                <SheetClose asChild>
-                  <Link href="/login" className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary">
-                    <LogIn className="h-4 w-4" />
-                    Login
-                  </Link>
-                </SheetClose>
+                <AccountDropdown onNavigate={() => {}} />
               </SheetContent>
             </Sheet>
           </div>

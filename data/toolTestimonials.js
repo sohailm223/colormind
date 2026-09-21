@@ -36,6 +36,30 @@ export const TOOL_TESTIMONIALS = {
       role: "Full-stack Developer",
       initials: "O",
     },
+    {
+      quote: "I use ColorMind when I need to finish small production tasks without switching context.",
+      name: "Tara Quinn",
+      role: "Product Designer",
+      initials: "T",
+    },
+    {
+      quote: "The tools feel focused. I can compress, resize, convert, and move on.",
+      name: "Julian Hart",
+      role: "Frontend Lead",
+      initials: "J",
+    },
+    {
+      quote: "It has the kind of utilities I reach for during real client work, not just demos.",
+      name: "Meera Kapoor",
+      role: "Agency Strategist",
+      initials: "M",
+    },
+    {
+      quote: "The interface is calm enough for everyday use, and the workflows are direct.",
+      name: "Ethan Cole",
+      role: "Web Builder",
+      initials: "E",
+    },
   ],
   "image-optimizer": [
     {

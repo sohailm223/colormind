@@ -1,457 +1,611 @@
-'use client'
-import React, { useState, useEffect } from 'react';
-import { Autoplay, FreeMode } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/free-mode";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
-  Copy,
-  RefreshCw,
   Check,
+  Copy,
   Eye,
   EyeOff,
-  Shield,
-  Mail,
-  Wifi,
-  Code,
+  Heart,
   Lock,
+  RefreshCw,
+  Save,
+  Shield,
   Sparkles,
-  Info,
-  Star
-} from 'lucide-react';
+  X,
+} from "lucide-react";
+
 import InternalToolsLinks from "@/components/InternalToolsLinks";
-import ToolPageHeader from "@/components/tools/ToolPageHeader";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
+import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { TOOL_SEO } from "@/data/toolSeo";
+import { trackEvent } from "@/lib/analytics";
+import { copyText } from "@/lib/clipboard";
 
 const PRESETS = {
-  banking: { label: 'Banking', length: 20, symbols: true, numbers: true, uppercase: true, icon: Shield, color: 'from-primary to-primary/75' },
-  email: { label: 'Email', length: 16, symbols: true, numbers: true, uppercase: true, icon: Mail, color: 'from-primary to-primary/75' },
-  wifi: { label: 'Wi-Fi', length: 24, symbols: false, numbers: true, uppercase: false, icon: Wifi, color: 'from-primary to-primary/75' },
-  developer: { label: 'Developer', length: 32, symbols: true, numbers: true, uppercase: true, icon: Code, color: 'from-primary to-primary/75' },
-  social: { label: 'Social', length: 14, symbols: false, numbers: true, uppercase: false, icon: Lock, color: 'from-primary to-primary/75' },
+  standard: { label: "Standard", length: 16, uppercase: true, numbers: true, symbols: true },
+  readable: { label: "Readable", length: 14, uppercase: true, numbers: true, symbols: false },
+  strong: { label: "Strong", length: 22, uppercase: true, numbers: true, symbols: true },
 };
 
-const PASSWORD_FEATURES = [
-  ["Local Generation", "Passwords are generated in your browser.", Lock],
-  ["Quick Presets", "Use rules for banking, email, Wi-Fi, and more.", Sparkles],
-  ["Strength Meter", "See entropy and crack-time feedback instantly.", Shield],
-  ["One-Click Copy", "Copy securely into your password manager.", Copy],
-];
+const CATEGORIES = ["Work", "Personal", "Finance", "Social", "Developer", "Client", "Other"];
 
-const secureRandom = (max) => {
-  const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
-  return arr[0] % max;
+const defaultSaveForm = {
+  websiteName: "",
+  websiteUrl: "",
+  username: "",
+  password: "",
+  category: "Work",
+  notes: "",
+  favorite: false,
 };
 
-const crackTime = (entropy) => {
-  const seconds = Math.pow(2, entropy) / 1e9;
-  if (seconds < 60) return '< 1 minute';
-  if (seconds < 3600) return '< 1 hour';
-  if (seconds < 86400) return '< 1 day';
-  if (seconds < 31536000) return '< 1 year';
-  return 'Centuries+';
-};
+function secureRandom(max) {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return values[0] % max;
+}
+
+function estimateEntropy(password, uppercase, numbers, symbols) {
+  let pool = 26;
+  if (uppercase) pool += 26;
+  if (numbers) pool += 10;
+  if (symbols) pool += 22;
+  return password ? Math.round(password.length * Math.log2(pool)) : 0;
+}
+
+function buildPassword({ length, uppercase, numbers, symbols }) {
+  let chars = "abcdefghijklmnopqrstuvwxyz";
+  if (uppercase) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if (numbers) chars += "0123456789";
+  if (symbols) chars += "!@#$%^&*()_+{}[]<>?";
+  return Array.from({ length }, () => chars[secureRandom(chars.length)]).join("");
+}
 
 export default function PasswordGenerator() {
   const [length, setLength] = useState(16);
-  const [symbols, setSymbols] = useState(true);
-  const [numbers, setNumbers] = useState(true);
   const [uppercase, setUppercase] = useState(true);
-  const [password, setPassword] = useState('');
+  const [numbers, setNumbers] = useState(true);
+  const [symbols, setSymbols] = useState(true);
+  const [password, setPassword] = useState("");
   const [masked, setMasked] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [showToast, setShowToast] = useState(false);
-  const [activePreset, setActivePreset] = useState(null);
+  const [activePreset, setActivePreset] = useState("standard");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [toast, setToast] = useState("");
+  const [pulseKey, setPulseKey] = useState(0);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saveVisible, setSaveVisible] = useState(false);
+  const [saveForm, setSaveForm] = useState(defaultSaveForm);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [vaultStatus, setVaultStatus] = useState(null);
 
-  useEffect(() => generate(), []);
+  const entropy = useMemo(
+    () => estimateEntropy(password, uppercase, numbers, symbols),
+    [numbers, password, symbols, uppercase],
+  );
+  const strengthLabel = entropy < 45 ? "Fair" : entropy < 75 ? "Strong" : "Very strong";
+  const lengthPercent = ((length - 8) / 24) * 100;
+  const strengthBars = Math.max(1, Math.min(4, Math.ceil(entropy / 30)));
+  const vaultReady =
+    vaultStatus?.clerkConfigured &&
+    vaultStatus?.sanityConfigured &&
+    vaultStatus?.sanityWriteConfigured &&
+    vaultStatus?.vaultSecretConfigured;
+  const vaultSetupMessage =
+    "Vault storage needs SANITY_API_WRITE_TOKEN in .env.local. Add the token, then restart the dev server.";
 
-  const generate = () => {
-    setIsGenerating(true);
-    setTimeout(() => {
-      let chars = 'abcdefghijklmnopqrstuvwxyz';
-      if (uppercase) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      if (numbers) chars += '0123456789';
-      if (symbols) chars += '!@#$%^&*()_+{}[]<>?';
-
-      let result = '';
-      for (let i = 0; i < length; i++) {
-        result += chars[secureRandom(chars.length)];
-      }
-      setPassword(result);
-      setIsGenerating(false);
-    }, 300);
+  const showToast = (message) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2200);
   };
+
+  const generate = (settings) => {
+    const nextSettings = settings || { length, uppercase, numbers, symbols };
+    setIsGenerating(true);
+    window.setTimeout(() => {
+      const next = buildPassword(nextSettings);
+      setPassword(next);
+      setPulseKey((value) => value + 1);
+      setIsGenerating(false);
+      trackEvent("password_generated", {
+        tool_slug: "password-generator",
+        length: nextSettings.length,
+        has_uppercase: nextSettings.uppercase,
+        has_numbers: nextSettings.numbers,
+        has_symbols: nextSettings.symbols,
+        preset: activePreset,
+      });
+    }, 160);
+  };
+
+  useEffect(() => {
+    generate({ length: 16, uppercase: true, numbers: true, symbols: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadVaultStatus() {
+      try {
+        const response = await fetch("/api/vault/status", { cache: "no-store" });
+        const data = await response.json();
+        if (!cancelled) setVaultStatus(data);
+      } catch {
+        if (!cancelled) setVaultStatus({ ok: false });
+      }
+    }
+
+    loadVaultStatus();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const applyPreset = (key) => {
-    const p = PRESETS[key];
+    const preset = PRESETS[key];
     setActivePreset(key);
-    setLength(p.length);
-    setSymbols(p.symbols);
-    setNumbers(p.numbers);
-    setUppercase(p.uppercase);
-    setTimeout(generate, 100);
+    setLength(preset.length);
+    setUppercase(preset.uppercase);
+    setNumbers(preset.numbers);
+    setSymbols(preset.symbols);
+    generate(preset);
   };
 
-  const copy = async () => {
-    if (!password) return;
-    await navigator.clipboard.writeText(password);
+  const copyPassword = async (value = password) => {
+    if (!value) return;
+    await copyText(value, "Password copied", {
+      tool_slug: "password-generator",
+      copy_type: "generated_password",
+      strength_bits: entropy,
+    });
     setCopied(true);
-    setShowToast(true);
-    setTimeout(() => setCopied(false), 2000);
-    setTimeout(() => setShowToast(false), 3000);
+    showToast("Password copied");
+    window.setTimeout(() => setCopied(false), 1500);
   };
 
-  const entropy = password ? Math.round(password.length * Math.log2(94)) : 0;
-  const strengthPct = Math.min(entropy / 120, 1) * 100;
-  const strengthLabel = entropy < 40 ? 'Weak' : entropy < 70 ? 'Good' : 'Strong';
-  const strengthColor = entropy < 40 ? 'bg-red-500' : entropy < 70 ? 'bg-yellow-500' : 'bg-green-500';
-  const strengthGlow = entropy < 40 ? 'shadow-red-500/50' : entropy < 70 ? 'shadow-yellow-500/50' : 'shadow-green-500/50';
+  const openSaveModal = () => {
+    setSaveError(vaultStatus && !vaultReady ? vaultSetupMessage : "");
+    setSaveVisible(false);
+    setSaveForm((current) => ({
+      ...defaultSaveForm,
+      websiteName: current.websiteName,
+      websiteUrl: current.websiteUrl,
+      username: current.username,
+      category: current.category || "Work",
+      password,
+    }));
+    setSaveOpen(true);
+  };
+
+  const updateSaveForm = (key, value) => {
+    setSaveForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const savePassword = async (event) => {
+    event.preventDefault();
+    setSaveError("");
+
+    if (!saveForm.websiteName.trim()) {
+      setSaveError("Website name is required.");
+      return;
+    }
+
+    if (!saveForm.password.trim()) {
+      setSaveError("Password is required.");
+      return;
+    }
+
+    if (vaultStatus && !vaultReady) {
+      setSaveError(vaultSetupMessage);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const response = await fetch("/api/vault/passwords", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(saveForm),
+      });
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || "Could not save this password.");
+      }
+
+      setSaveOpen(false);
+      setSaveForm(defaultSaveForm);
+      showToast("Password saved to Vault");
+      trackEvent("password_vault_saved", {
+        tool_slug: "password-generator",
+        category: saveForm.category,
+        favorite: saveForm.favorite,
+      });
+    } catch (error) {
+      setSaveError(error.message || "Could not save this password.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleClass = (active) =>
+    `inline-flex items-center gap-3 text-base font-semibold transition ${
+      active ? "text-slate-950" : "text-slate-500 hover:text-slate-950"
+    }`;
 
   return (
-     <div className="relative min-h-screen overflow-hidden bg-[#f6f3ee] pb-20 pt-12 text-slate-950 md:pt-16">
-    <div className="relative min-h-screen overflow-hidden bg-[#f6f3ee] pb-20 text-slate-950">
-      {false && (
-      <ToolPageHeader
+    <main className="min-h-screen bg-[#f6f3ee] text-slate-950">
+      <ToolHeroShell
+        eyebrow="Browser-first password generator"
+        title="Generate passwords without second guessing."
+        description="Create strong passwords with clear controls, instant copy, and an optional secure vault when you want to save one."
         icon={Lock}
-        label="Password Generator"
-        title="Generate Secure Passwords"
-        description="Create strong passwords with custom rules and instant copy."
-        meta={
-          <span className="inline-flex rounded-full border border-slate-200 px-3 py-1 text-[11px] font-medium text-slate-600">
-            Browser generated
-          </span>
-        }
-        action={
-          password ? (
-            <span className={`inline-flex rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold ${strengthColor.replace("bg-", "text-")}`}>
-              {strengthLabel} / {entropy} bits
-            </span>
-          ) : null
-        }
-      />
-      )}
-      
+        badges={[
+          [Shield, "Local only"],
+          [Sparkles, "Strong by default"],
+          [Copy, "Instant copy"],
+        ]}
+        stats={[
+          ["Entropy", `${entropy} bits`],
+          ["Strength", strengthLabel],
+          ["Stored only if saved", "Locked"],
+        ]}
+      >
+        <ToolMockWindow icon={Shield} title="Password Generator" status={strengthLabel}>
 
-      <div className="relative z-10 mx-auto grid max-w-7xl items-start gap-6 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[40%_60%]">
-        <div className="py-2 md:pr-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 shadow-sm">
-            <Lock className="h-3.5 w-3.5" />
-            Browser-first password generator
-          </div>
-          <h1 className="mt-6 max-w-2xl text-5xl font-medium leading-[0.92] text-slate-950 md:text-7xl">
-            Generate passwords without second guessing.
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-8 text-slate-600">
-            Create strong passwords with custom rules, instant copy, presets, and local browser generation.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2">
-            {["Local", "Strong bits", "Presets", "Instant copy", "Private"].map((item) => (
-              <span key={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm">
-                <Check className="h-3.5 w-3.5 text-primary" />
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="w-full">
-          {/* Main Container */}
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
-            
-            {/* Password Display Section */}
-            <div className="border-b border-slate-200 bg-gradient-to-br from-primary/10 to-white p-6 md:p-8">
-              <div className="flex items-center justify-between mb-4">
-                <label className="text-sm font-semibold text-slate-700 flex items-center gap-2">
-                  <Star className="w-4 h-4 text-yellow-400" />
-                  Your Secure Password
-                </label>
-                {password && (
-                  <div className={`px-4 py-1.5 rounded-full text-xs font-bold ${strengthColor} ${strengthGlow} shadow-lg`}>
-                    {strengthLabel}
-                  </div>
-                )}
+          <div className="p-6 md:p-8 lg:p-10">
+            <p className="text-base font-semibold text-slate-950">Your password</p>
+            <div className="mt-5 flex items-center gap-4">
+              <div
+                key={pulseKey}
+                className="password-pop min-h-[58px] flex-1 break-all text-4xl font-medium leading-tight tracking-[0.08em] text-slate-950"
+              >
+                {masked ? "*".repeat(password.length) : password}
               </div>
-              
-              <div className="relative group">
-                <div className={`absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/20 to-primary/10 blur-xl transition-opacity ${password ? 'opacity-100' : 'opacity-0'}`} />
-                <div className="relative bg-slate-100 backdrop-blur-sm border-2 border-slate-200 rounded-2xl overflow-hidden transition-all duration-300 group-hover:border-slate-200">
-                  <div className="p-6">
-                    <div className={`font-default text-2xl md:text-3xl text-slate-950 tracking-wider break-all leading-relaxed min-h-[80px] flex items-center ${isGenerating ? 'animate-pulse' : ''}`}>
-                      {password ? (masked ? '•'.repeat(password.length) : password) : 'Click generate to create password...'}
-                    </div>
-                  </div>
-                  
-                  <div className="flex border-t border-slate-200 bg-slate-50">
-                    <button
-                      onClick={() => setMasked(!masked)}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-4 text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-all"
-                    >
-                      {masked ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
-                      <span className="text-sm font-medium hidden md:inline">{masked ? 'Show' : 'Hide'}</span>
-                    </button>
-                    <div className="w-px bg-slate-100" />
-                    <button
-                      onClick={copy}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-4 text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-all"
-                    >
-                      {copied ? <Check className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
-                      <span className="text-sm font-medium hidden md:inline">{copied ? 'Copied!' : 'Copy'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Strength Meter */}
-              {password && (
-                <div className="mt-6">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs text-slate-500">Security Level</span>
-                    <span className="text-xs text-slate-500">{entropy} bits · {crackTime(entropy)}</span>
-                  </div>
-                  <div className="relative h-2 bg-slate-50 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full ${strengthColor} transition-all duration-700 ease-out`}
-                      style={{ width: `${strengthPct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => copyPassword()}
+                className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-slate-950 text-white transition hover:bg-primary"
+                aria-label="Copy password"
+              >
+                {copied ? <Check className="h-7 w-7" /> : <Copy className="h-7 w-7" />}
+              </button>
             </div>
 
-            {/* Controls Section */}
-            <div className="p-6 md:p-8">
-              
-              {/* Quick Presets */}
-              <div className="mb-8">
-                <h3 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  Quick Presets
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                  {Object.entries(PRESETS).map(([key, preset]) => {
-                    const Icon = preset.icon;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => applyPreset(key)}
-                        className={`group relative p-5 rounded-2xl border-2 transition-all duration-300 ${
-                          activePreset === key
-                            ? 'border-primary/30 bg-primary/10 scale-105'
-                            : 'border-slate-200 bg-slate-50 hover:border-slate-200 hover:bg-slate-100 hover:scale-105'
-                        }`}
-                      >
-                        <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-br ${preset.color} flex items-center justify-center shadow-lg transition-transform group-hover:rotate-12`}>
-                          <Icon className="w-6 h-6 text-white" />
-                        </div>
-                        <p className="text-sm font-semibold text-slate-700 group-hover:text-slate-950 transition-colors">
-                          {preset.label}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+            <div className="mt-7 flex flex-wrap items-center gap-6">
+              <span className="inline-flex items-center gap-3 text-base font-semibold text-slate-950">
+                <Shield className="h-6 w-6 text-primary" />
+                {strengthLabel}
+              </span>
+              <span className="rounded-full bg-primary/15 px-5 py-2 text-base font-semibold text-primary">
+                {entropy} bits
+              </span>
+              <div className="flex gap-2">
+                {[0, 1, 2, 3].map((index) => (
+                  <span
+                    key={index}
+                    className={`h-2.5 w-9 rounded-full transition ${
+                      index < strengthBars ? "bg-primary" : "bg-slate-200"
+                    }`}
+                  />
+                ))}
               </div>
+              <button
+                type="button"
+                onClick={() => setMasked((value) => !value)}
+                className="ml-auto inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary"
+              >
+                {masked ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                {masked ? "Show" : "Hide"}
+              </button>
+            </div>
 
-              {/* Length Slider */}
-              <div className="mb-8">
-                <div className="flex justify-between items-center mb-4">
-                  <label className="text-sm font-semibold text-slate-700">Password Length</label>
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl font-bold text-slate-950">{length}</span>
-                    <span className="text-sm text-gray-500">characters</span>
-                  </div>
-                </div>
-                <input
-                  type="range"
-                  min="8"
-                  max="40"
-                  value={length}
-                  onChange={(e) => setLength(+e.target.value)}
-                  className="w-full h-3 bg-slate-100 rounded-full appearance-none cursor-pointer"
-                  style={{
-                    background: `linear-gradient(to right, var(--brand-primary) 0%, var(--brand-primary) ${((length - 8) / 32) * 100}%, rgba(15,23,42,0.08) ${((length - 8) / 32) * 100}%, rgba(15,23,42,0.08) 100%)`
-                  }}
-                />
-                <div className="flex justify-between mt-2 text-xs text-gray-500">
-                  <span>Short (8)</span>
-                  <span>Medium (24)</span>
-                  <span>Long (40)</span>
-                </div>
-              </div>
+            <div className="my-8 border-t border-slate-200" />
 
-              {/* Character Options */}
-              <div className="mb-8">
-                <h3 className="text-sm font-semibold text-slate-700 mb-4">Include Characters</h3>
-                <div className="grid md:grid-cols-3 gap-4">
-                  {[
-                    { label: 'Uppercase (A-Z)', checked: uppercase, setter: setUppercase, example: 'ABC' },
-                    { label: 'Numbers (0-9)', checked: numbers, setter: setNumbers, example: '123' },
-                    { label: 'Symbols (!@#)', checked: symbols, setter: setSymbols, example: '!@#' },
-                  ].map((option) => (
-                    <label
-                      key={option.label}
-                      className={`relative flex items-center justify-between p-5 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-                        option.checked
-                          ? 'border-primary/50 bg-primary/10'
-                          : 'border-slate-200 bg-slate-50 hover:border-slate-200 hover:bg-slate-100'
+            <div className="flex items-center justify-between gap-4">
+              <label className="text-base font-semibold text-slate-950" htmlFor="password-length">
+                Length
+              </label>
+              <span className="inline-flex items-center gap-3 text-base text-slate-700">
+                <strong className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-xl text-slate-950">
+                  {length}
+                </strong>
+                characters
+              </span>
+            </div>
+            <input
+              id="password-length"
+              type="range"
+              min="8"
+              max="32"
+              value={length}
+              onChange={(event) => {
+                setLength(Number(event.target.value));
+                setActivePreset("custom");
+              }}
+              onMouseUp={() => generate({ length, uppercase, numbers, symbols })}
+              onTouchEnd={() => generate({ length, uppercase, numbers, symbols })}
+              className="password-range mt-7 h-3 w-full cursor-pointer appearance-none rounded-full"
+              style={{
+                background: `linear-gradient(to right, var(--brand-primary) 0%, var(--brand-primary) ${lengthPercent}%, rgba(15,23,42,0.12) ${lengthPercent}%, rgba(15,23,42,0.12) 100%)`,
+              }}
+            />
+            <div className="mt-3 flex justify-between text-sm font-semibold text-slate-500">
+              <span>8</span>
+              <span>32</span>
+            </div>
+
+            <div className="mt-8">
+              <p className="mb-5 text-base font-semibold text-slate-950">Include</p>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  ["Uppercase (A-Z)", uppercase, setUppercase],
+                  ["Numbers (0-9)", numbers, setNumbers],
+                  ["Symbols (!@#)", symbols, setSymbols],
+                ].map(([label, active, setter]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => {
+                      setter(!active);
+                      setActivePreset("custom");
+                    }}
+                    className={toggleClass(active)}
+                    aria-pressed={active}
+                  >
+                    <span
+                      className={`grid h-7 w-7 place-items-center rounded-md ${
+                        active ? "bg-primary text-white" : "border border-slate-200 bg-white text-transparent"
                       }`}
                     >
-                      <div>
-                        <p className="text-sm font-semibold text-slate-950 mb-1">{option.label}</p>
-                        <p className="text-xs text-gray-500 font-default">{option.example}</p>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={option.checked}
-                        onChange={() => option.setter(!option.checked)}
-                        className="w-6 h-6 rounded-lg bg-slate-100 border-2 border-slate-200 text-primary focus:ring-2 focus:ring-primary/40 cursor-pointer"
-                      />
-                    </label>
-                  ))}
-                </div>
+                      <Check className="h-4 w-4" />
+                    </span>
+                    {label}
+                  </button>
+                ))}
               </div>
+            </div>
 
-              {/* Generate Button */}
+            <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_190px]">
               <button
-                onClick={generate}
+                type="button"
+                onClick={() => generate()}
                 disabled={isGenerating}
-                className="w-full group relative px-8 py-5 bg-primary text-white rounded-2xl font-bold text-lg transition-all duration-300 hover:bg-primary/90 hover:scale-[1.01] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden"
+                className="inline-flex h-16 items-center justify-center gap-3 rounded-lg bg-primary px-6 text-xl font-semibold text-white transition hover:bg-primary/90 disabled:opacity-60"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-                <span className="relative flex items-center justify-center gap-3">
-                  <RefreshCw className={`w-6 h-6 ${isGenerating ? 'animate-spin' : ''}`} />
-                  {isGenerating ? 'Generating...' : 'Generate Password'}
-                </span>
+                <RefreshCw className={`h-6 w-6 ${isGenerating ? "animate-spin" : ""}`} />
+                Generate new password
               </button>
+              <button
+                type="button"
+                onClick={openSaveModal}
+                disabled={!password}
+                className="inline-flex h-16 items-center justify-center gap-2 rounded-lg border border-primary/25 bg-white px-5 text-base font-semibold text-primary transition hover:bg-primary/10 disabled:opacity-50"
+              >
+                <Save className="h-5 w-5" />
+                Save
+              </button>
+            </div>
 
-              {/* Info Box */}
-              <div className="mt-6 flex items-start gap-3 p-4 bg-primary/5 border border-primary/20 rounded-2xl">
-                <Info className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                <div className="text-sm">
-                  <p className="text-primary font-semibold mb-1">100% Private & Secure</p>
-                  <p className="text-slate-600 leading-relaxed">
-                    All passwords are generated locally in your browser. No data is ever stored or transmitted to any server.
-                  </p>
-                </div>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 text-base font-semibold text-slate-500">
+              <Shield className="h-5 w-5 text-primary" />
+              Generated locally. Save only when you choose.
+              <span className="hidden sm:inline">|</span>
+              <button
+                type="button"
+                onClick={() => applyPreset(activePreset === "custom" ? "standard" : activePreset)}
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Refresh current setup
+              </button>
             </div>
           </div>
+        </ToolMockWindow>
+      </ToolHeroShell>
 
-         
-      </div>
-      </div>
-
-      <section className="relative z-10 mx-auto max-w-7xl px-4 md:px-6">
-        <div className="relative overflow-hidden rounded-[1.5rem] bg-white/70 p-5">
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
-                Password workflow
-              </p>
-              <h2 className="mt-2 text-2xl font-medium text-slate-950">
-                Pick rules, generate, copy, save.
-              </h2>
-            </div>
-            <p className="max-w-md text-sm leading-6 text-slate-600">
-              Built for strong account credentials, Wi-Fi keys, developer secrets, and everyday logins.
-            </p>
-          </div>
-          <Swiper
-            modules={[Autoplay, FreeMode]}
-            slidesPerView="auto"
-            spaceBetween={18}
-            loop
-            speed={4200}
-            allowTouchMove={false}
-            freeMode={{ enabled: true, momentum: false }}
-            autoplay={{ delay: 0, disableOnInteraction: false }}
-            className="password-feature-swiper !max-w-full !overflow-hidden"
-          >
-            {[...PASSWORD_FEATURES, ...PASSWORD_FEATURES].map(([title, copy, Icon], index) => (
-              <SwiperSlide key={`${title}-${index}`} className="password-feature-slide">
-                <div className="flex h-full min-h-36 flex-col justify-between rounded-2xl bg-[#f6f3ee] px-4 py-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <h3 className="mt-4 text-base font-medium text-slate-950">{title}</h3>
-                    <p className="mt-2 text-sm leading-5 text-slate-600">{copy}</p>
-                  </div>
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        </div>
-      </section>
-</div>
- 
-    <section className=" bg-white px-4 py-16 md:px-6">
-          <div className="mx-auto max-w-7xl">
+      <section className="mx-auto mt-16 max-w-7xl px-0">
         <ToolSeoContent {...TOOL_SEO["password-generator"]} />
-      </div>
+        <InternalToolsLinks currentTool="password-generator" />
       </section>
 
-      {/* Toast Notification */}
-      {showToast && (
-        <div className="fixed bottom-8 right-8 bg-gradient-to-r from-green-600 to-emerald-600 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border border-emerald-200 animate-slide-up max-w-sm z-7 ">
-          <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-            <Check className="w-7 h-7" />
-          </div>
-          <div>
-            <p className="font-bold text-lg">Success!</p>
-            <p className="text-sm text-white/90">Password copied to clipboard</p>
-          </div>
+      {saveOpen && (
+        <div className="fixed inset-0 z-[90] grid place-items-center bg-slate-950/45 px-4 py-8 backdrop-blur-sm">
+          <form
+            onSubmit={savePassword}
+            className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] bg-white p-5 shadow-2xl md:p-7"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">ColorMind Vault</p>
+                <h2 className="mt-2 text-3xl font-semibold text-slate-950">Save password</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Store this password in your account with the website, username, category, and notes.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSaveOpen(false)}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-600 transition hover:text-slate-950"
+                aria-label="Close save password dialog"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                Website name
+                <input
+                  value={saveForm.websiteName}
+                  onChange={(event) => updateSaveForm("websiteName", event.target.value)}
+                  placeholder="ColorMind"
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
+                />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                Website URL
+                <input
+                  value={saveForm.websiteUrl}
+                  onChange={(event) => updateSaveForm("websiteUrl", event.target.value)}
+                  placeholder="https://example.com"
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
+                />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                Username / Email
+                <input
+                  value={saveForm.username}
+                  onChange={(event) => updateSaveForm("username", event.target.value)}
+                  placeholder="name@example.com"
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
+                />
+              </label>
+              <label className="space-y-2 text-sm font-semibold text-slate-700">
+                Category
+                <select
+                  value={saveForm.category}
+                  onChange={(event) => updateSaveForm("category", event.target.value)}
+                  className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
+                >
+                  {CATEGORIES.map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className="mt-4 block space-y-2 text-sm font-semibold text-slate-700">
+              Password
+              <div className="flex overflow-hidden rounded-xl border border-slate-200 bg-slate-50 focus-within:border-primary">
+                <input
+                  type={saveVisible ? "text" : "password"}
+                  value={saveForm.password}
+                  onChange={(event) => updateSaveForm("password", event.target.value)}
+                  className="h-12 min-w-0 flex-1 bg-transparent px-4 text-base text-slate-950 outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSaveVisible((value) => !value)}
+                  className="grid h-12 w-12 place-items-center text-slate-600 transition hover:text-primary"
+                  aria-label={saveVisible ? "Hide password" : "Show password"}
+                >
+                  {saveVisible ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyPassword(saveForm.password)}
+                  className="grid h-12 w-12 place-items-center text-slate-600 transition hover:text-primary"
+                  aria-label="Copy password"
+                >
+                  <Copy className="h-5 w-5" />
+                </button>
+              </div>
+            </label>
+
+            <label className="mt-4 block space-y-2 text-sm font-semibold text-slate-700">
+              Notes
+              <textarea
+                value={saveForm.notes}
+                onChange={(event) => updateSaveForm("notes", event.target.value)}
+                rows={3}
+                placeholder="Optional recovery notes or project context"
+                className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base text-slate-950 outline-none transition focus:border-primary"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => updateSaveForm("favorite", !saveForm.favorite)}
+              className={`mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                saveForm.favorite
+                  ? "border-rose-200 bg-rose-50 text-rose-600"
+                  : "border-slate-200 bg-white text-slate-600 hover:text-slate-950"
+              }`}
+              aria-pressed={saveForm.favorite}
+            >
+              <Heart className={`h-4 w-4 ${saveForm.favorite ? "fill-current" : ""}`} />
+              Favourite
+            </button>
+
+            {saveError && (
+              <div className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-800">
+                {saveError}{" "}
+                <Link href="/tools/password-generator/saved" className="underline underline-offset-4">
+                  Open Vault
+                </Link>
+              </div>
+            )}
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
+              <button
+                type="submit"
+                disabled={saving || (vaultStatus && !vaultReady)}
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-4 text-base font-black text-white transition hover:bg-primary disabled:opacity-60"
+              >
+                <Save className="h-5 w-5" />
+                {saving ? "Saving..." : "Save password"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSaveOpen(false)}
+                className="inline-flex h-[52px] items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-4 text-base font-black text-slate-700 transition hover:text-slate-950"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white shadow-2xl">
+          {toast}
         </div>
       )}
 
       <style jsx>{`
-        @keyframes slide-up {
-          from {
-            opacity: 0;
-            transform: translateY(40px) scale(0.95);
+        @keyframes password-pop {
+          0% {
+            opacity: 0.45;
+            transform: translateY(6px) scale(0.99);
+            filter: blur(2px);
           }
-          to {
+          100% {
             opacity: 1;
             transform: translateY(0) scale(1);
+            filter: blur(0);
           }
         }
-        .animate-slide-up {
-          animation: slide-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+        .password-pop {
+          animation: password-pop 0.24s ease both;
         }
       `}</style>
       <style jsx global>{`
-        .password-feature-swiper .swiper-wrapper {
-          align-items: stretch;
-          display: flex;
-          transition-timing-function: linear !important;
+        .password-range::-webkit-slider-thumb {
+          appearance: none;
+          width: 26px;
+          height: 26px;
+          border-radius: 999px;
+          background: var(--brand-primary);
+          border: 5px solid white;
+          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
         }
 
-        .password-feature-swiper .swiper-slide {
-          flex-shrink: 0;
-          height: auto;
-        }
-
-        .password-feature-swiper .password-feature-slide {
-          width: calc((100% - 18px) / 2) !important;
-        }
-
-        @media (min-width: 640px) {
-          .password-feature-swiper .password-feature-slide {
-            width: calc((100% - 36px) / 3) !important;
-          }
-        }
-
-        @media (min-width: 1024px) {
-          .password-feature-swiper .password-feature-slide {
-            width: calc((100% - 54px) / 4) !important;
-          }
+        .password-range::-moz-range-thumb {
+          width: 26px;
+          height: 26px;
+          border-radius: 999px;
+          background: var(--brand-primary);
+          border: 5px solid white;
+          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
         }
       `}</style>
-    </div>
+    </main>
   );
 }
-
-

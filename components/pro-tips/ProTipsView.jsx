@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Copy, Sparkles, Terminal, Zap } from "lucide-react";
-import { getProTipCategory, getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
 import TechLogo from "@/components/pro-tips/TechLogo";
+import ProTipsScrollTracker from "@/components/pro-tips/ProTipsScrollTracker";
 
 const levelStyles = {
   Beginner: "bg-primary/10 text-primary",
@@ -9,13 +10,15 @@ const levelStyles = {
   Advanced: "bg-rose-100 text-rose-700",
 };
 
-export default function ProTipsView({ activeSlug = "next-js" }) {
-  const activeCategory = getProTipCategory(activeSlug);
-  const activeTips = getProTipsForCategory(activeCategory.slug);
+export default async function ProTipsView({ activeSlug = "next-js" }) {
+  const proTipCategories = await getProTipCategories();
+  const activeCategory = await getProTipCategory(activeSlug);
+  const activeTips = await getProTipsForCategory(activeCategory.slug);
   const featuredTip = activeTips[0];
 
   return (
-    <main className="relative overflow-hidden bg-[#fbfaf7] text-slate-950">
+    <main id="pro-tips-page" className="relative overflow-hidden bg-[#fbfaf7] text-slate-950">
+      <ProTipsScrollTracker selector="#pro-tips-page" page={`pro-tips-${activeCategory.slug}`} />
       <section className="relative overflow-hidden px-4 pb-0 pt-28 md:px-6 md:pt-32">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-70">
           <div
@@ -99,8 +102,9 @@ export default function ProTipsView({ activeSlug = "next-js" }) {
               </Link>
             </div>
             <nav className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-7" aria-label="Pro tip topics">
-              {proTipCategories.map((category) => {
+              {await Promise.all(proTipCategories.map(async (category) => {
                 const active = activeCategory.slug === category.slug;
+                const categoryTips = await getProTipsForCategory(category.slug);
                 return (
                   <Link
                     key={category.slug}
@@ -114,11 +118,11 @@ export default function ProTipsView({ activeSlug = "next-js" }) {
                     <TechLogo slug={category.slug} className={active ? "bg-white/15 text-white" : "group-hover:bg-white/15 group-hover:text-white"} />
                     <span className="mt-4 block text-sm font-black">{category.name}</span>
                     <span className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${active ? "bg-white/15" : "bg-white text-primary group-hover:bg-white/15 group-hover:text-white"}`}>
-                      {getProTipsForCategory(category.slug).length} tips
+                      {categoryTips.length} tips
                     </span>
                   </Link>
                 );
-              })}
+              }))}
             </nav>
           </div>
         </div>

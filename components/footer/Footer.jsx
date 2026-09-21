@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Check, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { SITE_BRAND_NOTE, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS } from "@/lib/site";
 
 const footerGroups = [
@@ -13,6 +13,10 @@ const footerGroups = [
       { label: "Image Converter", href: "/tools/image-converter/png-to-jpg" },
       { label: "Password Generator", href: "/tools/password-generator" },
       { label: "FileDrops Beta", href: "/tools/filedrops" },
+      { label: "Code Diff Checker", href: "/tools/code-diff-checker" },
+      { label: "ColorLens", href: "/tools/colorlens" },
+      { label: "Palette Studio", href: "/tools/palette-studio" },
+      { label: "Color Palette", href: "/tools/color-palette" },
     ],
   },
   {
@@ -62,39 +66,33 @@ export default function Footer() {
 
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
         <div className="relative">
-          <div className="rounded-[2rem] bg-primary px-6 py-8 text-white md:px-10 md:py-10">
-            <div className="grid gap-8 md:grid-cols-[0.9fr_1fr] md:items-end">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/70">
-                  Newsletter
-                </p>
-                <h2 className="mt-4 font-heading text-4xl font-medium leading-[0.95] md:text-6xl">
-                  One useful tip,
-                  <span className="block italic text-white/70">every week.</span>
-                </h2>
-              </div>
-
-              <form className="flex flex-col gap-3 sm:flex-row md:ml-auto md:w-full md:max-w-xl">
-                <label className="sr-only" htmlFor="footer-email">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  className="min-h-12 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-5 text-sm text-white outline-none transition placeholder:text-white/55 focus:border-white/70"
-                />
-                <button
-                  type="button"
-                  className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:bg-[#f6f3ee]"
-                >
-                  Subscribe
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </form>
+          {/* <div className="grid gap-8 border-b border-slate-300/80 pb-12 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-[0.42em] text-primary">
+                Useful tools, without the drag
+              </p>
+              <h2 className="mt-5 max-w-2xl font-heading text-[clamp(2.75rem,5vw,4.8rem)] leading-[0.92] text-slate-950">
+                Open the toolkit.
+                <span className="block italic text-primary">Close the tabs.</span>
+              </h2>
             </div>
-          </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/tools"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-slate-950"
+              >
+                Explore all tools
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/pro-tips"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/35 bg-white/70 px-6 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:bg-white"
+              >
+                Read Pro Tips
+                <Sparkles className="h-4 w-4" />
+              </Link>
+            </div>
+          </div> */}
 
           <div className="mt-14 grid gap-12 md:grid-cols-[1.15fr_2fr]">
             <div className="max-w-xs">
@@ -114,6 +112,14 @@ export default function Footer() {
                 <Mail className="h-4 w-4" />
                 {SITE_EMAIL}
               </a>
+              <div className="mt-6 grid gap-2">
+                {["Browser-first where possible", "No signup for core tools", "FileDrops up to 5 GB"].map((item) => (
+                  <span key={item} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <Check className="h-4 w-4 text-primary" />
+                    {item}
+                  </span>
+                ))}
+              </div>
               <div className="mt-6 flex items-center gap-3 text-primary">
                 {SITE_SOCIAL_LINKS.map((item) => (
                   <Link
@@ -158,11 +164,11 @@ export default function Footer() {
             className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
             data-company="ColorMind.space"
             data-email={SITE_EMAIL}
-            data-services="6"
+            data-services="10"
           >
-            <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 6 tools.</p>
+            <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 10 tools.</p>
             <p>
-              Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, and FileDrops Beta.
+              Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and Color Palette.
             </p>
             <p>
               Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
@@ -171,7 +177,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-slate-300/80 pt-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {year} {SITE_NAME}. All rights reserved.</p>
+          <p className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-primary" />
+            &copy; {year} {SITE_NAME}. All rights reserved.
+          </p>
           <div className="flex items-center gap-6">
             <Link href="/privacy" className="transition hover:text-slate-950">
               Privacy

@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
-import { getProTipCategory, proTipCategories } from "@/data/proTips";
+import { getProTipCategories, getProTipCategory } from "@/lib/proTips/service";
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const proTipCategories = await getProTipCategories();
   return proTipCategories.map((category) => ({ topic: category.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const category = getProTipCategory(params.topic);
+export async function generateMetadata({ params }) {
+  const category = await getProTipCategory(params.topic);
 
   if (category.slug !== params.topic) {
     return {};
@@ -35,8 +36,8 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ProTipTopicPage({ params }) {
-  const category = getProTipCategory(params.topic);
+export default async function ProTipTopicPage({ params }) {
+  const category = await getProTipCategory(params.topic);
 
   if (category.slug !== params.topic) {
     notFound();

@@ -1,10 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Autoplay, FreeMode } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-import "swiper/css/free-mode";
 import {
   ArrowDownToLine,
   Check,
@@ -20,19 +16,15 @@ import {
   ScanSearch,
   Search,
   ShieldCheck,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { TOOL_SEO } from "@/data/toolSeo";
+import { trackEvent } from "@/lib/analytics";
+import { rememberToolHistory } from "@/lib/toolActivity";
 
 const SCAN_TIMEOUT_MS = 60_000;
-
-const DOWNLOADER_FEATURES = [
-  ["Scan Pages", "Paste a public URL and discover accessible image files.", ScanSearch],
-  ["Preview First", "Review found images before saving anything locally.", ImageIcon],
-  ["Selective Save", "Pick one image, selected images, or a full group.", Check],
-  ["Original Files", "Download source assets without recompressing them.", Download],
-];
 
 const formatBytes = (bytes) => {
   if (!bytes) return "Unknown size";
@@ -131,6 +123,10 @@ export default function ImageDownloader() {
     setImages([]);
     setSelected(new Set());
     setPageUrl("");
+    trackEvent("image_downloader_scan_started", {
+      tool_slug: "image-downloader",
+      has_url: Boolean(url.trim()),
+    });
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), SCAN_TIMEOUT_MS);
 
@@ -149,6 +145,11 @@ export default function ImageDownloader() {
       setPageUrl(payload.pageUrl || url);
       setNotice(payload.warning || "");
       setSelected(new Set((payload.images || []).filter((image) => image.downloadable).map((image) => image.id)));
+      trackEvent("image_downloader_scan_completed", {
+        tool_slug: "image-downloader",
+        image_count: payload.images?.length || 0,
+        downloadable_count: (payload.images || []).filter((image) => image.downloadable).length,
+      });
     } catch (scanError) {
       setError(
         scanError.name === "AbortError"
@@ -183,6 +184,16 @@ export default function ImageDownloader() {
 
     try {
       await downloadBlob(downloadImages);
+      rememberToolHistory("image-downloader", {
+        label: downloadImages.length === 1 ? downloadImages[0]?.filename : "Downloaded image batch",
+        fileCount: downloadImages.length,
+        sourceUrl: pageUrl,
+      });
+      trackEvent("tool_result_downloaded", {
+        tool_slug: "image-downloader",
+        file_count: downloadImages.length,
+        source: id,
+      });
     } catch (downloadError) {
       setError(downloadError.message);
     } finally {
@@ -192,45 +203,156 @@ export default function ImageDownloader() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f6f3ee] pt-12 text-slate-950 md:pt-16">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[760px] opacity-70"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(6,78,59,0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(6,78,59,0.055) 1px, transparent 1px)",
-          backgroundSize: "34px 34px",
-        }}
-      />
-      <section className="relative mx-auto max-w-7xl px-4 md:px-6">
-        <div className={hasStarted ? "" : "grid items-start gap-6 lg:grid-cols-[40%_60%]"}>
+    <main className="tool-startup-bg relative min-h-screen overflow-hidden text-slate-950">
+      <section className={`relative mx-auto ${hasStarted ? "max-w-7xl px-4 pt-12 md:px-6 md:pt-16" : "max-w-[1540px] px-5 py-12 md:px-10 lg:px-16 xl:px-20"}`}>
         {!hasStarted && (
-          <div className="relative mb-6 grid items-center gap-8 p-0 md:pr-8">
-            <div className="relative">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/85 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-emerald-700 shadow-sm">
-                <ImageIcon className="h-3.5 w-3.5" />
+          <div className="relative flex min-h-[calc(100vh-6rem)] flex-col justify-center gap-14 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-3xl lg:w-[41%]">
+              <div className="inline-flex items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
+                <ImageIcon className="h-4 w-4" />
                 Browser-first downloader
               </div>
-              <h1 className="mt-6 max-w-2xl text-5xl font-medium leading-[0.92] text-slate-950 md:text-7xl">
+              <h1 className="tool-startup-title mt-10 max-w-3xl text-slate-950">
                 Download images without digging through source.
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-8 text-slate-600">
-                Paste a public URL, preview discovered images, then download selected original files.
+              <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-600">
+                Paste a public page URL, preview every discovered image, then download exactly what you need.
               </p>
-              <div className="mt-8 flex flex-wrap gap-2">
-                {["Original files", "Preview first", "Selective downloads", "ZIP export"].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm">
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    {item}
+              <div className="mt-10 flex flex-wrap gap-3 text-sm font-black text-slate-700">
+                {[
+                  [Sparkles, "Original quality"],
+                  [ImageIcon, "Preview first"],
+                  [Check, "Selective downloads"],
+                  [FileText, "ZIP export"],
+                ].map(([Icon, label]) => (
+                  <span key={label} className="inline-flex h-14 items-center gap-3 rounded-xl bg-white/76 px-4 ring-1 ring-slate-200/80">
+                    <Icon className="h-5 w-5 text-primary" />
+                    {label}
                   </span>
+                ))}
+              </div>
+              <div className="mt-14 flex flex-col gap-6 border-t border-primary/20 pt-8 sm:flex-row">
+                {[
+                  [Globe2, "Public pages only"],
+                  [Search, "Preview before download"],
+                  [ShieldCheck, "No account needed"],
+                ].map(([Icon, label], index) => (
+                  <div key={label} className={`min-w-[160px] ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-9" : ""}`}>
+                    <Icon className="mb-3 h-7 w-7 text-primary" strokeWidth={1.7} />
+                    <p className="text-base font-black text-slate-800">{label}</p>
+                  </div>
                 ))}
               </div>
             </div>
 
-       
+            <div className="relative lg:w-[56%]">
+              <div className="overflow-hidden rounded-[1.65rem] bg-white/72 ring-1 ring-slate-200/90 backdrop-blur-xl">
+                <div className="flex h-20 items-center justify-between border-b border-slate-200/80 px-7">
+                  <span className="hidden items-center gap-3 sm:flex">
+                    <span className="h-3 w-3 rounded-full bg-rose-400" />
+                    <span className="h-3 w-3 rounded-full bg-amber-400" />
+                    <span className="h-3 w-3 rounded-full bg-emerald-400" />
+                  </span>
+                  <div className="flex items-center gap-4">
+                    <ScanSearch className="h-8 w-8 text-primary" />
+                    <span className="text-xl font-black text-slate-950">Image Downloader</span>
+                  </div>
+                  <span className="rounded-full bg-primary/10 px-5 py-2 text-sm font-black text-primary ring-1 ring-primary/15">
+                    Ready to scan
+                  </span>
+                </div>
+
+                <div className="px-7 py-16 text-center">
+                  <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/15">
+                    <ScanSearch className="h-12 w-12" strokeWidth={1.55} />
+                  </span>
+                  <h2 className="mt-8 text-3xl font-black text-slate-950">Find images on any public page</h2>
+                  <p className="mt-4 text-lg font-semibold text-slate-500">
+                    Paste a webpage link and we&apos;ll collect the visible images for you.
+                  </p>
+
+                  {notice && (
+                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-amber-50 p-4 text-left text-sm text-amber-800 ring-1 ring-amber-200">
+                      {notice}
+                    </div>
+                  )}
+
+                  {error && (
+                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-red-50 p-4 text-left text-sm text-red-700 ring-1 ring-red-200">
+                      {error}
+                    </div>
+                  )}
+
+                  <form onSubmit={scanWebsite} className="mx-auto mt-10 flex max-w-4xl flex-col gap-4 xl:flex-row">
+                    <label className="relative block min-w-0 flex-1">
+                      <LinkIcon className="pointer-events-none absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-400" />
+                      <input
+                        value={url}
+                        onChange={(event) => setUrl(event.target.value)}
+                        placeholder="https://example.com/article"
+                        className="h-20 w-full rounded-xl bg-white pl-16 pr-4 text-lg font-semibold text-slate-950 outline-none ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/25"
+                        type="url"
+                        required
+                      />
+                    </label>
+                    <label className="flex h-20 items-center justify-center gap-3 rounded-xl bg-white px-5 text-sm font-black text-slate-700 ring-1 ring-slate-200">
+                      <input
+                        type="checkbox"
+                        checked={onlyDownloadable}
+                        onChange={(event) => setOnlyDownloadable(event.target.checked)}
+                        className="h-5 w-5 accent-primary"
+                      />
+                      Images only
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={isScanning}
+                      className="inline-flex h-20 min-w-[200px] items-center justify-center gap-3 rounded-xl bg-primary px-7 text-base font-black text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {isScanning ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
+                      {isScanning ? "Scanning..." : "Scan images"}
+                    </button>
+                  </form>
+
+                  <div className="mx-auto mt-10 flex max-w-4xl items-start gap-3 border-t border-primary/15 pt-6 text-left text-sm font-semibold leading-6 text-slate-600">
+                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                    Only download images you own, have permission to use, or are licensed for your purpose.
+                  </div>
+                </div>
+              </div>
+
+              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[620px] rounded-[1.35rem] bg-white/88 p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80 backdrop-blur md:block">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+                  <div className="flex-1">
+                    <div className="mb-4 flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-rose-400" />
+                      <span className="h-2 w-2 rounded-full bg-amber-400" />
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    </div>
+                    <img src="/1.webp" alt="" className="h-24 w-full rounded-xl object-cover" />
+                    <div className="mt-4 h-2 w-4/5 rounded-full bg-slate-200" />
+                    <div className="mt-3 flex gap-3">
+                      <img src="/2.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
+                      <img src="/3.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
+                      <img src="/4.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
+                    </div>
+                  </div>
+                  <div className="w-full border-primary/15 lg:w-56 lg:border-l lg:pl-7">
+                    <p className="font-heading text-3xl text-slate-950">12 images found</p>
+                    <p className="mt-3 text-base font-semibold text-slate-500">Preview before downloading</p>
+                    <span className="mt-9 inline-flex h-14 items-center gap-3 rounded-xl bg-white px-5 text-sm font-black text-primary ring-1 ring-primary/25">
+                      View results
+                      <ChevronDown className="h-4 w-4 -rotate-90" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
-        <div className={hasStarted ? "" : "space-y-5"}>
+        {hasStarted && (
+        <div>
         {notice && (
           <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
             {notice}
@@ -243,7 +365,7 @@ export default function ImageDownloader() {
           </div>
         )}
 
-        <div className="rounded-[2rem] border border-slate-200 bg-white p-4 shadow-[0_28px_90px_rgba(15,23,42,0.08)] sm:p-6 md:p-7">
+        <div className="rounded-[2rem] border border-slate-200 bg-white/90 p-4 sm:p-6 md:p-7">
           {!hasStarted && (
             <div className="mb-7 rounded-[1.35rem] border-2 border-dashed border-primary/20 bg-[#fbfaf7] p-7 text-center">
               <div className="relative mx-auto mb-5 flex h-32 w-44 items-center justify-center">
@@ -384,7 +506,7 @@ export default function ImageDownloader() {
           )}
         </div>
         </div>
-        </div>
+        )}
       </section>
 
       <section className="mx-auto mt-6 max-w-7xl px-4 md:px-6">
@@ -448,7 +570,7 @@ export default function ImageDownloader() {
                 <div className="p-4">
                   <h3 className="truncate text-sm font-medium text-slate-950">{image.filename}</h3>
                   <p className="mt-1 text-xs text-slate-500">
-                    {formatBytes(image.size)} · {image.source}
+                    {formatBytes(image.size)} - {image.source}
                   </p>
                   <p className="mt-3 line-clamp-2 break-all text-xs text-slate-500">{image.url}</p>
 
@@ -483,87 +605,11 @@ export default function ImageDownloader() {
         </div>
       </section>
 
-      {!hasStarted && (
-        <section className="mx-auto mt-8 max-w-7xl px-4 md:px-6">
-          <div className="relative overflow-hidden rounded-[1.5rem] bg-white/70 p-5">
-            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
-                  Download workflow
-                </p>
-                <h2 className="mt-2 text-2xl font-medium text-slate-950">
-                  Scan, preview, select, download.
-                </h2>
-              </div>
-              <p className="max-w-md text-sm leading-6 text-slate-600">
-                Built for public pages, content audits, image collection, and quick asset handoff.
-              </p>
-            </div>
-            <Swiper
-              modules={[Autoplay, FreeMode]}
-              slidesPerView="auto"
-              spaceBetween={18}
-              loop
-              speed={4200}
-              allowTouchMove={false}
-              freeMode={{ enabled: true, momentum: false }}
-              autoplay={{
-                delay: 0,
-                disableOnInteraction: false,
-              }}
-              className="downloader-feature-swiper !max-w-full !overflow-hidden"
-            >
-              {[...DOWNLOADER_FEATURES, ...DOWNLOADER_FEATURES].map(([title, copy, Icon], index) => (
-                <SwiperSlide key={`${title}-${index}`} className="downloader-feature-slide">
-                  <div className="flex h-full min-h-36 flex-col justify-between rounded-2xl bg-[#f6f3ee] px-4 py-4">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <h3 className="mt-4 text-base font-medium text-slate-950">{title}</h3>
-                      <p className="mt-2 text-sm leading-5 text-slate-600">{copy}</p>
-                    </div>
-                  </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
-        </section>
-      )}
-
      <section className="bg-white">
           <div>
         <ToolSeoContent {...TOOL_SEO["image-downloader"]} />
       </div>
       </section>
-      <style jsx global>{`
-        .downloader-feature-swiper .swiper-wrapper {
-          align-items: stretch;
-          display: flex;
-          transition-timing-function: linear !important;
-        }
-
-        .downloader-feature-swiper .swiper-slide {
-          flex-shrink: 0;
-          height: auto;
-        }
-
-        .downloader-feature-swiper .downloader-feature-slide {
-          width: calc((100% - 18px) / 2) !important;
-        }
-
-        @media (min-width: 640px) {
-          .downloader-feature-swiper .downloader-feature-slide {
-            width: calc((100% - 36px) / 3) !important;
-          }
-        }
-
-        @media (min-width: 1024px) {
-          .downloader-feature-swiper .downloader-feature-slide {
-            width: calc((100% - 54px) / 4) !important;
-          }
-        }
-      `}</style>
     </main>
   );
 }

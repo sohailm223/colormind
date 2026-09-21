@@ -9,9 +9,13 @@ export const dynamic = "force-dynamic";
 const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
+function getOwnerToken(request) {
+  return request.cookies.get(OWNER_COOKIE)?.value || request.headers.get("x-filedrops-owner") || "";
+}
+
 export async function GET(request) {
   try {
-    const ownerToken = request.cookies.get(OWNER_COOKIE)?.value;
+    const ownerToken = getOwnerToken(request);
     if (!ownerToken) return NextResponse.json({ error: "Not authorized." }, { status: 401 });
 
     const url = new URL(request.url);
@@ -46,6 +50,9 @@ export async function GET(request) {
           displayName,
           expiresAt: bundle.expiresAt,
           totalBytes: bundle.storageBytes || 0,
+          totalDownloads: bundle.totalDownloads || 0,
+          fileCount: Array.isArray(bundle.files) ? bundle.files.length : 0,
+          publicUrl: `/tools/filedrops/${item.token}`,
         });
       } catch {
         // ignore

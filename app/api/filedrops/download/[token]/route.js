@@ -8,6 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const STORAGE_ROOT = getFileDropsStorageRoot();
+const MAX_DOWNLOADS = 3;
+const LIMIT_MESSAGE = "This FileDrop has reached the maximum download limit of 3 downloads.";
 
 async function readBundle(token) {
   const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
@@ -34,9 +36,18 @@ export async function GET(_req, { params }) {
       return NextResponse.json({ error: "Expired." }, { status: 410 });
     }
 
-    // Increment download count (best effort)
-    bundle.totalDownloads = (bundle.totalDownloads || 0) + 1;
-    await fs.writeFile(path.join(STORAGE_ROOT, token, "bundle.json"), JSON.stringify(bundle, null, 2));
+    const currentDownloads = Number(bundle.totalDownloads || 0);
+    if (currentDownloads >= MAX_DOWNLOADS) {
+      return NextResponse.json(
+        {
+          error: "Download limit reached.",
+          message: LIMIT_MESSAGE,
+          maxDownloads: MAX_DOWNLOADS,
+          totalDownloads: currentDownloads,
+        },
+        { status: 429 },
+      );
+    }
 
     const files = bundle.files || [];
     if (!files.length) return NextResponse.json({ error: "No files." }, { status: 404 });
@@ -47,6 +58,8 @@ export async function GET(_req, { params }) {
       const f = files[0];
       const filePath = path.join(filesDir, f.id);
       const bytes = await fs.readFile(filePath);
+      bundle.totalDownloads = currentDownloads + 1;
+      await fs.writeFile(path.join(STORAGE_ROOT, token, "bundle.json"), JSON.stringify(bundle, null, 2));
       return new NextResponse(bytes, {
         headers: {
           "content-type": f.type || "application/octet-stream",
@@ -66,6 +79,8 @@ export async function GET(_req, { params }) {
     );
 
     const archive = await zip.generateAsync({ type: "nodebuffer", compression: "STORE" });
+    bundle.totalDownloads = currentDownloads + 1;
+    await fs.writeFile(path.join(STORAGE_ROOT, token, "bundle.json"), JSON.stringify(bundle, null, 2));
 
     return new NextResponse(archive, {
       headers: {

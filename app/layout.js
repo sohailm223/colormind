@@ -2,16 +2,30 @@ import "./style/headingFont.css";
 import "./style/satoshi.css";
 import "./globals.css";
 import Script from "next/script";
+import { ClerkProvider } from "@clerk/nextjs";
 import SiteChrome from "@/components/SiteChrome";
 import Footer from "@/components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_AUTHOR, SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
+import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
+import { Courier_Prime, Inter_Tight } from "next/font/google";
+
+const highlightFont = Courier_Prime({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-highlight",
+  display: "swap",
+});
+
+const bodyFont = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
 
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
-const authorId = `${SITE_URL}/#person-sohail`;
 const toolCatalogId = `${SITE_URL}/tools#catalog`;
 
 const websiteJsonLd = {
@@ -41,7 +55,6 @@ const organizationJsonLd = {
   image: `${SITE_URL}/og-main.png`,
   email: SITE_EMAIL,
   description: SITE_DESCRIPTION,
-  founder: { "@id": authorId },
   contactPoint: {
     "@type": "ContactPoint",
     email: SITE_EMAIL,
@@ -60,24 +73,6 @@ const organizationJsonLd = {
   sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": authorId,
-  name: SITE_AUTHOR.name,
-  url: SITE_AUTHOR.url,
-  email: SITE_AUTHOR.email,
-  jobTitle: "Creator and publisher",
-  worksFor: { "@id": organizationId },
-  knowsAbout: [
-    "web performance",
-    "image optimization",
-    "developer tools",
-    "frontend development",
-    "technical SEO",
-  ],
-};
-
 const softwareJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -87,7 +82,7 @@ const softwareJsonLd = {
   operatingSystem: "Web",
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  author: { "@id": authorId },
+  author: { "@id": organizationId },
   publisher: { "@id": organizationId },
   featureList: LIVE_TOOLS.map((tool) => tool.name),
 };
@@ -170,7 +165,6 @@ const jsonLdGraph = {
   "@graph": [
     websiteJsonLd,
     organizationJsonLd,
-    personJsonLd,
     softwareJsonLd,
     serviceJsonLd,
     localBusinessJsonLd,
@@ -249,16 +243,26 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
+  const page = (
+    <>
+      <SpeedInsights />
+      <SiteChrome footer={<Footer />}>{children}</SiteChrome>
+      <Analytics />
+    </>
+  );
+
   return (
-    <html lang="en">
+    <html lang="en" className={`${highlightFont.variable} ${bodyFont.variable}`}>
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="company" content="ColorMind.space" />
         <meta name="brand:disambiguation" content={SITE_BRAND_NOTE} />
         <meta name="contact:email" content={SITE_EMAIL} />
-        <meta name="services" content="6" />
+        <meta name="services" content={String(LIVE_TOOLS.length)} />
         <meta
           name="service:list"
-          content="Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta"
+          content={LIVE_TOOLS.map((tool) => tool.name).join(", ")}
         />
         <Script
           id="gtm-script"
@@ -279,7 +283,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         />
       </head>
 
-      <body className="font-default min-h-screen flex flex-col bg-[#f8fbff] text-slate-950 antialiased">
+      <body className="font-default min-h-screen flex flex-col bg-[#faf8f5] text-slate-950 antialiased">
         <div
           className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
           data-entity-profile="true"
@@ -287,7 +291,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           data-email={SITE_EMAIL}
           data-services={String(LIVE_TOOLS.length)}
         >
-          Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: 6. Services Offered: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta.
+          Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: {LIVE_TOOLS.length}. Services Offered: {LIVE_TOOLS.map((tool) => tool.name).join(", ")}.
           {SITE_BRAND_NOTE}
         </div>
         <noscript>
@@ -298,10 +302,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-        <SpeedInsights />
-        
-        <SiteChrome footer={<Footer />}>{children}</SiteChrome>
-        <Analytics />
+        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+          <ClerkProvider>{page}</ClerkProvider>
+        ) : (
+          page
+        )}
       </body>
     </html>
   );

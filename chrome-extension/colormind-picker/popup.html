@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ColorMind Picker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="picker-shell" data-view="home">
+      <header class="app-header">
+        <button id="backButton" class="nav-button back-button" type="button" aria-label="Back">Back</button>
+        <img class="brand-logo" src="picker-icon.png" alt="" />
+        <div class="brand-copy">
+          <h1>ColorMind</h1>
+          <p>Pick. Save. Create.</p>
+        </div>
+        <button id="settingsButton" class="nav-button settings-button" type="button" aria-label="Settings">Settings</button>
+        <button id="closeButton" class="nav-button close-button" type="button" aria-label="Close">Close</button>
+      </header>
+
+      <section id="homeView" class="view-stack">
+        <div class="hero-pick">
+          <button id="startPicker" class="pick-orb" type="button" aria-label="Pick color">
+            <span class="icon-pipette"></span>
+          </button>
+          <h2>Pick Color</h2>
+          <p>Click to activate color picker<br />on this page</p>
+        </div>
+
+        <div class="divider"><span></span><em>OR</em><span></span></div>
+
+        <button id="analyzeWebsite" class="action-row soft" type="button">
+          <span class="row-icon globe"></span>
+          <span>
+            <strong>Save This Website Palette</strong>
+            <small>Automatically detect and save colors from this website</small>
+          </span>
+          <i></i>
+        </button>
+
+        <div class="website-row">
+          <span>
+            <small>Current website</small>
+            <strong id="siteHost">Detecting...</strong>
+          </span>
+          <button id="openCurrentSite" type="button" aria-label="Open current website"></button>
+        </div>
+
+        <div id="accountStatus" class="account-status">Checking ColorMind account...</div>
+
+        <div class="section-bar">
+          <h3>Recent Colors</h3>
+          <button id="clearColors" type="button">Clear</button>
+        </div>
+        <div id="recentGrid" class="recent-grid"></div>
+
+        <button id="openColorMind" class="primary-wide" type="button">Open ColorMind <span></span></button>
+        <p class="helper-copy">View and manage all your colors & palettes</p>
+      </section>
+
+      <section id="pickingView" class="view-stack centered" hidden>
+        <div class="pick-orb large"><span class="icon-target"></span></div>
+        <h2>Picking Color...</h2>
+        <p>Click anywhere on the page<br />to select a color</p>
+        <div class="info-card">
+          <span class="icon-info"></span>
+          <strong>Click on any element to capture its color</strong>
+        </div>
+        <button id="cancelPicking" class="secondary-wide" type="button">Cancel</button>
+      </section>
+
+      <section id="pickedView" class="view-stack" hidden>
+        <div class="picked-hero">
+          <span id="pickedSwatch" class="picked-swatch"></span>
+          <div>
+            <h2 id="pickedColorLabel">#6F7C5E</h2>
+            <p>Copied to clipboard</p>
+          </div>
+          <button id="copyColor" class="copy-button" type="button" aria-label="Copy color"></button>
+        </div>
+        <div class="success-card">
+          <span></span>
+          <strong id="pickedSaveStatus">Color saved to local history</strong>
+        </div>
+        <button id="favoriteColor" class="action-row compact-action" type="button">
+          <span class="row-icon star"></span>
+          <span><strong>Save Favorite Color</strong></span>
+        </button>
+        <button id="pickAnother" class="action-row" type="button">
+          <span class="row-icon pipette"></span>
+          <span><strong>Pick Another Color</strong></span>
+        </button>
+        <button id="goPaletteFromPicked" class="action-row" type="button">
+          <span class="row-icon globe"></span>
+          <span><strong>Save This Website Palette</strong></span>
+          <i></i>
+        </button>
+        <div class="section-bar">
+          <h3>Recent Colors</h3>
+          <button id="clearColorsPicked" type="button">Clear</button>
+        </div>
+        <div id="pickedRecentGrid" class="recent-grid"></div>
+        <button id="openColorMindPicked" class="primary-wide" type="button">Open ColorMind <span></span></button>
+        <p class="helper-copy">View and manage all your colors & palettes</p>
+      </section>
+
+      <section id="analyzingView" class="view-stack centered" hidden>
+        <div class="pick-orb large"><span class="icon-globe"></span></div>
+        <h2>Analyzing this website...</h2>
+        <p>We're detecting the most prominent<br />colors from this page.</p>
+        <div class="progress-bar"><span id="analysisProgress"></span></div>
+        <p class="scan-copy">Scanning elements, styles and images...</p>
+        <div class="info-card">
+          <span class="icon-info"></span>
+          <strong>This may take a few seconds.</strong>
+        </div>
+        <button id="cancelAnalyze" class="secondary-wide" type="button">Cancel</button>
+      </section>
+
+      <section id="paletteView" class="view-stack" hidden>
+        <h2 class="page-title">Website Palette</h2>
+        <p id="paletteSummary" class="page-copy">Detected prominent colors from this page</p>
+        <div id="detectedPalette" class="detected-palette"></div>
+        <label class="field-label">
+          Palette Name
+          <input id="paletteName" type="text" />
+        </label>
+        <label class="field-label">
+          Save to
+          <select id="paletteFolder">
+            <option>My Palettes</option>
+            <option>Client Palettes</option>
+            <option>Inspiration</option>
+          </select>
+        </label>
+        <div class="split-actions">
+          <button id="cancelPalette" type="button">Cancel</button>
+          <button id="saveDetectedPalette" type="button">Save Palette</button>
+        </div>
+        <div class="export-row">
+          <button id="copyPaletteCss" type="button">Copy CSS</button>
+          <button id="copyPaletteJson" type="button">Copy JSON</button>
+        </div>
+      </section>
+
+      <section id="settingsView" class="view-stack" hidden>
+        <h2 class="page-title">Picker Settings</h2>
+        <p class="page-copy">Manage local guest data and account sync for this browser.</p>
+        <div class="settings-panel">
+          <div>
+            <small>Local colors</small>
+            <strong id="localColorCount">0</strong>
+          </div>
+          <div>
+            <small>Local palettes</small>
+            <strong id="localPaletteCount">0</strong>
+          </div>
+          <div>
+            <small>Sync target</small>
+            <strong id="syncTarget">Localhost</strong>
+          </div>
+        </div>
+        <button id="syncLocalData" class="primary-wide" type="button">Sync Local Data <span></span></button>
+        <button id="clearLocalData" class="secondary-wide danger-soft" type="button">Clear Local Data</button>
+      </section>
+
+      <p id="toast" aria-live="polite"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

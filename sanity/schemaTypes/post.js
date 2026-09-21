@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { LIVE_TOOLS } from "../../data/tools";
 
 const bodyStyles = [
   { title: "Normal", value: "normal" },
@@ -6,6 +7,11 @@ const bodyStyles = [
   { title: "Heading 3", value: "h3" },
   { title: "Quote", value: "blockquote" },
 ];
+
+const toolOptions = LIVE_TOOLS.map((tool) => ({
+  title: tool.name,
+  value: tool.slug,
+}));
 
 export default defineType({
   name: "post",
@@ -81,66 +87,176 @@ export default defineType({
       initialValue: 5,
     }),
     defineField({
-      name: "toolPromo",
-      title: "Tool Promo Card",
+      name: "selectedTool",
+      title: "Selected Tool",
+      type: "string",
+      description: "Choose one live tool. The site will auto-use its name, summary, and link.",
+      options: {
+        list: toolOptions,
+        layout: "dropdown",
+      },
+      initialValue: "image-optimizer",
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO",
       type: "object",
+      options: { collapsible: true, collapsed: false },
       fields: [
         defineField({
-          name: "title",
-          title: "Promo Title",
+          name: "canonicalUrl",
+          title: "Canonical URL",
           type: "string",
-          validation: (Rule) => Rule.max(60),
+          description: "Use a relative path like /blog/my-post or a full https URL.",
+          validation: (Rule) =>
+            Rule.custom((value) => {
+              if (!value) return true;
+              return value.startsWith("/") || value.startsWith("https://") || value.startsWith("http://")
+                ? true
+                : "Use a relative path starting with / or a full URL.";
+            }),
         }),
         defineField({
-          name: "description",
-          title: "Promo Description",
+          name: "tags",
+          title: "Tags",
+          type: "array",
+          of: [{ type: "string" }],
+          options: { layout: "tags" },
+        }),
+        defineField({
+          name: "focusKeyword",
+          title: "Focus Keyword",
+          type: "string",
+          validation: (Rule) => Rule.max(80),
+        }),
+        defineField({
+          name: "metaDescription",
+          title: "Meta Description",
           type: "text",
-          rows: 2,
-          validation: (Rule) => Rule.max(180),
+          rows: 3,
+          validation: (Rule) => Rule.max(220),
         }),
         defineField({
-          name: "image",
-          title: "Promo Image",
-          type: "image",
-          options: { hotspot: true },
+          name: "openGraph",
+          title: "Open Graph",
+          type: "object",
+          options: { collapsible: true, collapsed: true },
           fields: [
             defineField({
-              name: "alt",
-              title: "Alt text",
+              name: "title",
+              title: "OG Title",
               type: "string",
+              validation: (Rule) => Rule.max(120),
+            }),
+            defineField({
+              name: "description",
+              title: "OG Description",
+              type: "text",
+              rows: 3,
+              validation: (Rule) => Rule.max(220),
+            }),
+            defineField({
+              name: "image",
+              title: "OG Image",
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alt text",
+                  type: "string",
+                }),
+              ],
             }),
           ],
-          validation: (Rule) =>
-            Rule.custom((value) => {
-              if (!value) return true;
-              const ref = value?.asset?._ref || value?.asset?._id;
-              return ref ? true : "Promo image must be an uploaded Sanity image";
-            }),
         }),
         defineField({
-          name: "buttonText",
-          title: "Button Text",
-          type: "string",
-          validation: (Rule) => Rule.max(30),
-        }),
-        defineField({
-          name: "buttonHref",
-          title: "Button Link",
-          type: "string",
-          validation: (Rule) =>
-            Rule.custom((value) => {
-              if (!value) return true;
-              return value.startsWith("/") || value.startsWith("http")
-                ? true
-                : "Use a relative path (/tools/image-optimizer) or full URL";
+          name: "twitter",
+          title: "Twitter / X",
+          type: "object",
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            defineField({
+              name: "title",
+              title: "Twitter Title",
+              type: "string",
+              validation: (Rule) => Rule.max(120),
             }),
+            defineField({
+              name: "description",
+              title: "Twitter Description",
+              type: "text",
+              rows: 3,
+              validation: (Rule) => Rule.max(220),
+            }),
+            defineField({
+              name: "image",
+              title: "Twitter Image",
+              type: "image",
+              options: { hotspot: true },
+              fields: [
+                defineField({
+                  name: "alt",
+                  title: "Alt text",
+                  type: "string",
+                }),
+              ],
+            }),
+          ],
         }),
       ],
+    }),
+    defineField({
+      name: "faqs",
+      title: "FAQ Schema",
+      type: "array",
+      description: "Optional FAQ entries used for FAQPage JSON-LD on the blog post.",
+      of: [
+        defineArrayMember({
+          type: "object",
+          fields: [
+            defineField({
+              name: "question",
+              title: "Question",
+              type: "string",
+              validation: (Rule) => Rule.required().max(160),
+            }),
+            defineField({
+              name: "answer",
+              title: "Answer",
+              type: "text",
+              rows: 4,
+              validation: (Rule) => Rule.required().max(800),
+            }),
+          ],
+          preview: {
+            select: {
+              title: "question",
+              subtitle: "answer",
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: "contentSource",
+      title: "Article Content Source",
+      type: "string",
+      initialValue: "sanity",
+      options: {
+        layout: "radio",
+        list: [
+          { title: "Sanity editor", value: "sanity" },
+          { title: "Code component", value: "code" },
+        ],
+      },
+      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: "body",
       title: "Body Content",
       type: "array",
+      hidden: ({ document }) => document?.contentSource === "code",
       of: [
         defineArrayMember({
           type: "block",
@@ -212,7 +328,13 @@ export default defineType({
           },
         }),
       ],
-      validation: (Rule) => Rule.required().min(1),
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (context.document?.contentSource === "code") return true;
+          return Array.isArray(value) && value.length > 0
+            ? true
+            : "Add article content or select Code component as the content source.";
+        }),
     }),
   ],
   preview: {

@@ -1,0 +1,189 @@
+.cm-vault-anchor {
+  position: relative !important;
+}
+
+.cm-vault-field-button,
+.cm-vault-reveal-button {
+  position: absolute;
+  z-index: 2147483647;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgba(108, 121, 88, 0.22);
+  border-radius: 999px;
+  background: #fbfaf7;
+  color: #6c7958;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  font: 700 14px/1 ui-sans-serif, system-ui, sans-serif;
+}
+
+.cm-vault-field-button {
+  overflow: hidden;
+  padding: 3px;
+}
+
+.cm-vault-field-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.cm-vault-reveal-button {
+  background: #ffffff;
+  color: #070b1d;
+}
+
+.cm-vault-reveal-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.cm-vault-field-button:hover,
+.cm-vault-reveal-button:hover {
+  border-color: rgba(108, 121, 88, 0.44);
+  background: #eef3ea;
+}
+
+.cm-vault-save-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 2147483647;
+  width: min(360px, calc(100vw - 32px));
+  border: 1px solid #dfe5df;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 0 0, rgba(108, 121, 88, 0.14), transparent 11rem),
+    #fbfaf7;
+  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.18);
+  color: #070b1d;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+.cm-vault-save-panel header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 18px 10px;
+}
+
+.cm-vault-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 14px;
+  background: #070b1d;
+  color: white;
+  font: 700 20px/1 Georgia, serif;
+  overflow: hidden;
+}
+
+.cm-vault-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cm-vault-save-panel h2 {
+  margin: 0;
+  font: 400 24px/1 Georgia, "Times New Roman", serif;
+}
+
+.cm-vault-save-panel p {
+  margin: 4px 0 0;
+  color: #65738a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cm-vault-save-panel form {
+  padding: 8px 18px 18px;
+}
+
+.cm-vault-save-panel label {
+  display: block;
+  margin-top: 10px;
+  color: #65738a;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.cm-vault-save-panel input {
+  width: 100%;
+  height: 42px;
+  margin-top: 6px;
+  border: 1px solid #dfe5df;
+  border-radius: 13px;
+  background: white;
+  color: #070b1d;
+  padding: 0 12px;
+}
+
+.cm-vault-save-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cm-vault-signin-action {
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: #6c7958;
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cm-vault-save-actions button {
+  height: 42px;
+  border: 1px solid #dfe5df;
+  border-radius: 14px;
+  background: white;
+  color: #070b1d;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cm-vault-save-actions button:last-child {
+  border-color: #070b1d;
+  background: #070b1d;
+  color: white;
+}
+
+.cm-vault-save-actions button:disabled {
+  cursor: wait;
+  opacity: 0.68;
+}
+
+.cm-vault-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2147483647;
+  max-width: min(360px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  border: 1px solid rgba(108, 121, 88, 0.22);
+  border-radius: 999px;
+  background: #070b1d;
+  color: white;
+  box-shadow: 0 18px 52px rgba(15, 23, 42, 0.24);
+  padding: 12px 16px;
+  font: 800 13px/1.25 Inter, ui-sans-serif, system-ui, sans-serif;
+  text-align: center;
+}

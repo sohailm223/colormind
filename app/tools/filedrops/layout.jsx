@@ -1,8 +1,8 @@
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
-const title = `Share Files With Expiring Links - FileDrops Beta | ${SITE_NAME}`;
+const title = `Free 5GB File Transfer With Expiring Links - No Login | ${SITE_NAME}`;
 const description =
-  "Share files with expiring links. Use FileDrops Beta for temporary file sharing with no signup, private uploads, previews, ZIP downloads, and five-day links.";
+  "Send files up to 5GB for free with no login needed. FileDrops creates private expiring download links, previews, ZIP downloads, owner cleanup, and 5-day temporary file sharing.";
 
 export const metadata = {
   title,
@@ -12,15 +12,25 @@ export const metadata = {
   },
   keywords: [
     "share files with expiring link",
+    "free 5gb file transfer",
+    "send large files free no login",
+    "file transfer no login",
+    "5gb file sharing free",
+    "free temporary file sharing",
     "temporary file sharing no signup",
+    "temporary file sharing no login",
     "secure file sharing",
     "secure file sharing for developers",
     "temporary file upload for clients",
     "expiring file links for teams",
+    "5 day expiring file link",
     "temporary file upload",
     "expiring file link",
     "private file transfer",
     "online file sharing",
+    "send files without account",
+    "share large files online",
+    "free file drop link",
     "file drop tool",
   ],
   openGraph: {

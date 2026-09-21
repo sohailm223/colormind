@@ -2,12 +2,16 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { copyText } from "@/lib/clipboard";
 
 export default function CopyCode({ code }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(code);
+    await copyText(code, "Code copied", {
+      source: "pro_tips",
+      copy_type: "code_snippet",
+    });
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   };
