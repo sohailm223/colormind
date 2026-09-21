@@ -10,7 +10,7 @@ export const revalidate = 15;
 const POSTS_PER_PAGE = 10;
 
 export const metadata = {
-  title: "Dispatch",
+  title: "Guides & Articles for Web Developers",
   description:
     "Read actionable articles on image optimization, SEO performance, free developer tools online, CSS gradient generator planning, and creative workflow systems by ColorMind.",
   keywords: [
@@ -26,7 +26,7 @@ export const metadata = {
     canonical: "/blog",
   },
   openGraph: {
-    title: "Dispatch | ColorMind.space",
+    title: "Guides & Articles for Web Developers | ColorMind.space",
     description:
       "Guides and tutorials on website performance, image optimization, and digital growth workflows.",
     url: "/blog",

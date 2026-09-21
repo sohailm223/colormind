@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Free Palette Studio - Color Palette Generator With Contrast Export";
+const title = "Palette Studio: WCAG Color Palette Generator";
 const description =
   "Generate shareable color palettes with lock and reroll controls, WCAG contrast checks, CSS variables, Tailwind config, SCSS export, and URL palette sharing.";
 
