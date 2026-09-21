@@ -1656,10 +1656,21 @@ export default function ImageOptimizer() {
         {/* Right Sidebar - File Progress & Stats */}
         <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
           <div className="mb-7">
-            <h3 className="flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
-              <FileImage className="h-4 w-4 text-primary" />
-              Files & progress
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+                <FileImage className="h-4 w-4 text-primary" />
+                Files & progress
+              </h3>
+              <button
+                type="button"
+                onClick={clearAllFiles}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-black text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                aria-label="Remove all files"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Remove all
+              </button>
+            </div>
             <p className="mt-2 text-xs text-slate-500">
               {optimizedCount} optimized, {processingCount} processing, {failedCount} failed
             </p>
@@ -1673,9 +1684,8 @@ export default function ImageOptimizer() {
               const isActive = i === currentIndex;
 
               return (
-                <button
+                <div
                   key={f.id}
-                  type="button"
                   onClick={() => setCurrentIndex(i)}
                   className={`w-full rounded-2xl border p-3 text-left transition ${
                     isActive
@@ -1697,10 +1707,26 @@ export default function ImageOptimizer() {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-slate-950">{f.name}</span>
-                        {f.status === "done" && <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-primary" />}
-                        {f.status === "optimizing" && <Loader2 className="h-4 w-4 flex-shrink-0 animate-spin text-primary" />}
-                        {f.status === "error" && <AlertCircle className="h-4 w-4 flex-shrink-0 text-red-500" />}
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-950">
+                          {f.name}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          {f.status === "done" && <CheckCircle2 className="h-4 w-4 text-primary" />}
+                          {f.status === "optimizing" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                          {f.status === "error" && <AlertCircle className="h-4 w-4 text-red-500" />}
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              removeFile(f.id);
+                            }}
+                            className="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                            aria-label={`Remove ${f.name}`}
+                            title="Remove file"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </span>
                       </div>
 
                       <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
@@ -1724,7 +1750,7 @@ export default function ImageOptimizer() {
                       )}
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
