@@ -447,27 +447,6 @@ export default async function Home({ searchParams }) {
       },
     })),
   };
-  const homeArticleSchema = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "@id": `${SITE_URL}/#homepage-article`,
-    headline: "ColorMind.space free browser tools for images, colors, passwords, files, code, and web workflows",
-    description:
-      "ColorMind.space provides free browser tools for designers, developers, creators, and website owners, including image optimizer, image resizer, image converter, ColorLens, Palette Studio, password generator, FileDrops, and code diff checker.",
-    image: `${SITE_URL}/og-main.png`,
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/`,
-    },
-    author: { "@id": `${SITE_URL}/#organization` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    about: LIVE_TOOLS.map((tool) => ({
-      "@type": "Thing",
-      name: tool.name,
-      url: `${SITE_URL}${tool.href}`,
-    })),
-  };
-
   return (
     <main className="homepage-borderless relative overflow-hidden text-slate-950">
       <script
@@ -482,11 +461,6 @@ export default async function Home({ searchParams }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeArticleSchema) }}
-      />
-
       <HomeAnimatedHero liveToolCount={LIVE_TOOLS.length} />
 
       <HomeToolsCoverflow tools={LIVE_TOOLS} />

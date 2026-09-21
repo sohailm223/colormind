@@ -37,6 +37,12 @@ const websiteJsonLd = {
   description: SITE_DESCRIPTION,
   publisher: { "@id": organizationId },
   inLanguage: "en-US",
+  about: [
+    "Browser-based creative tools",
+    "Image optimization",
+    "Color palette design",
+    "Developer workflow tools",
+  ].map((name) => ({ "@type": "Thing", name })),
   potentialAction: {
     "@type": "SearchAction",
     target: `${SITE_URL}/search?q={search_term_string}`,
@@ -61,6 +67,14 @@ const organizationJsonLd = {
     contactType: "customer support",
     availableLanguage: ["English"],
   },
+  knowsAbout: [
+    "Image optimization",
+    "Image resizing",
+    "Image conversion",
+    "Color palette generation",
+    "Web accessibility contrast",
+    "Browser-based developer tools",
+  ],
   makesOffer: LIVE_TOOLS.map((tool) => ({
     "@type": "Offer",
     itemOffered: {
@@ -84,6 +98,15 @@ const softwareJsonLd = {
   description: SITE_DESCRIPTION,
   author: { "@id": organizationId },
   publisher: { "@id": organizationId },
+  browserRequirements: "Requires a modern web browser with JavaScript enabled",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: SITE_URL,
+  },
   featureList: LIVE_TOOLS.map((tool) => tool.name),
 };
 
@@ -98,6 +121,13 @@ const serviceJsonLd = {
   url: `${SITE_URL}/tools`,
   description:
     "Free browser tools for image optimization, image resizing, image conversion, image downloading, secure password generation, and temporary file sharing.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: `${SITE_URL}/tools`,
+  },
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
@@ -112,26 +142,6 @@ const serviceJsonLd = {
       },
     })),
   },
-};
-
-const localBusinessJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": `${SITE_URL}/#local-business`,
-  name: SITE_NAME,
-  url: SITE_URL,
-  email: SITE_EMAIL,
-  image: `${SITE_URL}/og-main.png`,
-  logo: `${SITE_URL}/logo.png`,
-  priceRange: "Free",
-  areaServed: "Worldwide",
-  contactPoint: {
-    "@type": "ContactPoint",
-    email: SITE_EMAIL,
-    contactType: "customer support",
-    availableLanguage: ["English"],
-  },
-  sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
 
 const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
@@ -167,7 +177,6 @@ const jsonLdGraph = {
     organizationJsonLd,
     softwareJsonLd,
     serviceJsonLd,
-    localBusinessJsonLd,
     ...serviceEntitiesJsonLd,
     homeBreadcrumbJsonLd,
   ],
