@@ -15,7 +15,7 @@ const HomeAccountWorkspace = dynamic(() => import("@/components/HomeAccountWorks
 });
 
 export const metadata = {
-  title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
+  title: "Free Image, Color, Password and Developer Tools",
   description:
     "Use ColorMind.space for free browser tools: image optimizer, image resizer, palette studio, ColorLens, password generator, FileDrops, code diff checker, and practical web guides.",
   keywords: [

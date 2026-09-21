@@ -9,6 +9,10 @@ export const metadata = {
   description: "Save colour palettes locally, organise them by project tag, and reuse palettes for websites, branding and social media.",
   keywords: ["saved colour palettes", "palette folders", "project colour palette", "brand palette organiser"],
   alternates: { canonical: "/tools/colorlens/saved-palettes" },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ColorLensSavedPage() {

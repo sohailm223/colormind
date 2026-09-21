@@ -1,7 +1,6 @@
 export const metadata = {
   title: {
-    default: "Convert Image Online Free | ColorMind.space",
-    template: "%s | ColorMind.space",
+    default: "Convert Image Online Free",
   },
 
   description:

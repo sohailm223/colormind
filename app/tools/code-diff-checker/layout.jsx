@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Free Code Diff Checker & Code Reviewer | ColorMind",
+  title: "Free Code Diff Checker & Code Reviewer",
   description:
     "Compare original and changed code, inspect added, removed, and modified lines, and save your last two comparisons locally.",
   keywords: [

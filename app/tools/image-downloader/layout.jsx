@@ -1,6 +1,6 @@
 export const metadata = {
   title:
-    "Download Images from Webpage - Bulk Image Downloader | ColorMind.space",
+    "Download Images from Webpage - Bulk Image Downloader",
 
   description:
     "Download images from webpage URLs. Use a bulk image downloader from URL to find, preview, select, and save public JPG, PNG, JPEG, and WebP images.",

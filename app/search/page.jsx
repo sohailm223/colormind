@@ -16,6 +16,10 @@ export const metadata = {
   alternates: {
     canonical: "/search",
   },
+  robots: {
+    index: false,
+    follow: false,
+  },
   openGraph: {
     title: "Search ColorMind Tools and Guides",
     description: "Search ColorMind.space tools, blog guides, quick tips, and workflow helpers.",

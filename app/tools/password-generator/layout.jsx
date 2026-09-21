@@ -1,6 +1,6 @@
 export const metadata = {
   title:
-    "Secure Random Password Generator With Custom Rules | ColorMind.space",
+    "Secure Random Password Generator With Custom Rules",
 
   description:
     "Use a secure random password generator with custom rules. Create strong passwords online free, copy instantly, and save passwords locally with project names and optional usernames.",

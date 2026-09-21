@@ -1,6 +1,6 @@
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
-const title = `ColorLens - Colour Name Finder | ${SITE_NAME}`;
+const title = "ColorLens - Colour Name Finder";
 const description =
   "ColorLens helps you pick any colour, identify its closest recognised real colour name, inspect HEX, RGB, HSL and CMYK values, extract image palettes, and check accessibility contrast.";
 

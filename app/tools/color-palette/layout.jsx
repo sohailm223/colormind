@@ -1,6 +1,6 @@
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
-const title = `Color Palette Collections for Websites and Branding | ${SITE_NAME}`;
+const title = "Color Palette Collections for Websites and Branding";
 const description =
   "Browse curated color palettes by category including pastel, vintage, retro, neon, warm, cold, seasonal, branding, website and social media palettes.";
 

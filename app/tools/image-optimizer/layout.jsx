@@ -1,5 +1,5 @@
 export const metadata = {
-   title: "Free Image Compressor Online – JPG, PNG & WebP | ColorMind.space",
+   title: "Free Image Compressor Online – JPG, PNG & WebP",
 
   description:
     "Free online image compressor for JPG, PNG, JPEG, and WebP files. Reduce image size, control quality, and download optimized images in seconds.",

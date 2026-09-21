@@ -1,6 +1,6 @@
 export const metadata = {
   title:
-    "Resize Image Online - Crop and Bulk Resize Images | ColorMind.space",
+    "Resize Image Online - Crop and Bulk Resize Images",
 
   description:
     "Resize image online for Instagram, websites, ecommerce, and apps. Bulk upload JPG, PNG, JPEG, and WebP, use presets or custom sizes, fit or fill, rename files, export JPG, PNG, or WebP, and optimize resized images.",

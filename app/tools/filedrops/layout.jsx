@@ -1,6 +1,6 @@
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
-const title = `Free 5GB File Transfer With Expiring Links - No Login | ${SITE_NAME}`;
+const title = "Free 5GB File Transfer With Expiring Links - No Login";
 const description =
   "Send files up to 5GB for free with no login needed. FileDrops creates private expiring download links, previews, ZIP downloads, owner cleanup, and 5-day temporary file sharing.";
 

@@ -1,6 +1,6 @@
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 
-const title = `Free Palette Studio - Color Palette Generator With Contrast Export | ${SITE_NAME}`;
+const title = "Free Palette Studio - Color Palette Generator With Contrast Export";
 const description =
   "Generate shareable color palettes with lock and reroll controls, WCAG contrast checks, CSS variables, Tailwind config, SCSS export, and URL palette sharing.";
 

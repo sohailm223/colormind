@@ -2,6 +2,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_URL } from "@/lib/site";
 import { getBlogPosts } from "@/lib/blog/service";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
 
 export default async function sitemap() {
   const now = new Date();
@@ -56,6 +57,12 @@ export default async function sitemap() {
     changeFrequency: "weekly",
   }));
 
+  const toolCategoryRoutes = TOOL_CATEGORY_ORDER.map((category) => ({
+    url: `${SITE_URL}${categoryHref(category)}`,
+    priority: 0.78,
+    changeFrequency: "weekly",
+  }));
+
   const blogRoutes = blogPosts.map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     priority: 0.8,
@@ -80,6 +87,7 @@ export default async function sitemap() {
   return [
     ...staticRoutes,
     ...liveToolRoutes,
+    ...toolCategoryRoutes,
     ...blogRoutes,
     ...proTipCategoryRoutes,
     ...proTipDetailRoutes,
