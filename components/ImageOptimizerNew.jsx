@@ -8,7 +8,7 @@ import {
   ReactCompareSlider,
   ReactCompareSliderImage,
 } from "react-compare-slider";
-import { Upload, Download, FileImage, Settings, Trash2, ChevronRight, Zap, BarChart3, Package, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { Upload, Download, FileImage, Settings, Trash2, Pencil, ChevronRight, Zap, BarChart3, Package, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import OptimizerHero from "@/components/OptimizerHero";
@@ -203,6 +203,8 @@ export default function ImageOptimizer() {
   const [isPageDragging, setIsPageDragging] = useState(false);
   const [isReadingFiles, setIsReadingFiles] = useState(false);
   const [isImportingUrl, setIsImportingUrl] = useState(false);
+  const [editingFileId, setEditingFileId] = useState(null);
+  const [editingFileName, setEditingFileName] = useState("");
 
   // toasts
   const [toasts, setToasts] = useState([]);
@@ -1014,6 +1016,23 @@ export default function ImageOptimizer() {
     });
   };
 
+  const startRenameFile = (file) => {
+    setEditingFileId(file.id);
+    setEditingFileName(file.name);
+  };
+
+  const saveRenameFile = (id) => {
+    const nextName = editingFileName.trim();
+    if (!nextName) {
+      addToast("File name cannot be empty", "error");
+      return;
+    }
+
+    setFiles((prev) => prev.map((file) => (file.id === id ? { ...file, name: nextName } : file)));
+    setEditingFileId(null);
+    setEditingFileName("");
+  };
+
   const clearAllFiles = () => {
     setFiles((prev) => {
       prev.forEach((f) => {
@@ -1707,13 +1726,45 @@ export default function ImageOptimizer() {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-950">
-                          {f.name}
-                        </span>
+                        {editingFileId === f.id ? (
+                          <input
+                            autoFocus
+                            value={editingFileName}
+                            onClick={(event) => event.stopPropagation()}
+                            onChange={(event) => setEditingFileName(event.target.value)}
+                            onBlur={() => saveRenameFile(f.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter") saveRenameFile(f.id);
+                              if (event.key === "Escape") {
+                                setEditingFileId(null);
+                                setEditingFileName("");
+                              }
+                            }}
+                            className="min-w-0 flex-1 rounded-md border border-primary/35 bg-white px-2 py-1 text-sm font-semibold text-slate-950 outline-none focus:ring-2 focus:ring-primary/20"
+                            aria-label={`Rename ${f.name}`}
+                          />
+                        ) : (
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-950">
+                            {f.name}
+                          </span>
+                        )}
                         <span className="flex shrink-0 items-center gap-1.5">
                           {f.status === "done" && <CheckCircle2 className="h-4 w-4 text-primary" />}
                           {f.status === "optimizing" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                           {f.status === "error" && <AlertCircle className="h-4 w-4 text-red-500" />}
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              if (editingFileId === f.id) saveRenameFile(f.id);
+                              else startRenameFile(f);
+                            }}
+                            className="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-primary/10 hover:text-primary"
+                            aria-label={editingFileId === f.id ? `Save ${f.name}` : `Rename ${f.name}`}
+                            title={editingFileId === f.id ? "Save file name" : "Rename file"}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={(event) => {
