@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T15:38:04.275Z",
+  "generatedAt": "2026-09-22T16:07:15.069Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 219,
-    "lines": 45566,
+    "lines": 45497,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -75,7 +75,7 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13893,
+      "lines": 13824,
       "client": 9
     },
     {
@@ -127,13 +127,13 @@
       "client": true
     },
     {
-      "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1623,
+      "path": "components/home-v2/EditorialCover.jsx",
+      "lines": 1575,
       "client": true
     },
     {
-      "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1575,
+      "path": "app/tools/image-resizer/page.jsx",
+      "lines": 1554,
       "client": true
     },
     {
