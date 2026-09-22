@@ -1071,7 +1071,11 @@ export default function AnalysisDashboard({ report }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] pb-20 text-slate-200">
+    // The site header is absolutely positioned and transparent until you scroll,
+    // so the first 76px stays light and the console starts underneath it.
+    <div className="min-h-screen bg-[#f6f3ee]">
+      <div className="h-[76px]" aria-hidden="true" />
+      <div className="bg-[#070b14] pb-20 text-slate-200">
       <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-indigo-950 via-slate-950 to-[#070b14]">
         <div className="absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:44px_44px]" />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 lg:flex-row lg:items-center lg:justify-between lg:px-8">
@@ -1120,7 +1124,7 @@ export default function AnalysisDashboard({ report }) {
         </div>
       </div>
 
-      <div className="sticky top-0 z-20 border-b border-white/10 bg-[#070b14]/90 backdrop-blur">
+      <div className="sticky top-[76px] z-20 border-b border-white/10 bg-[#070b14]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 lg:px-8">
           {TABS.map((t) => {
             const active = tab === t.id;
@@ -1164,7 +1168,8 @@ export default function AnalysisDashboard({ report }) {
           the dependency list, every API route and the env files, then rewrites{" "}
           <code className="rounded bg-white/5 px-1.5 py-0.5 font-mono text-slate-300">data/analysis/repo-analysis.json</code>.
         </p>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

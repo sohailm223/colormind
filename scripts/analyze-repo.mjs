@@ -405,7 +405,7 @@ const findings = [
     effort: "L",
     impact: "Uploaded files vanish on redeploy, multi-instance traffic breaks, and the 5 GB promise is untestable.",
     evidence: [
-      "lib/filedropsStorage.js:6 — on Vercel it falls back to `path.join(os.tmpdir(), '.filedrops-storage')`",
+      "lib/filedropsStorage.js:10 — on Vercel it falls back to `path.join(os.tmpdir(), '.filedrops-storage')`",
       "app/api/filedrops/upload/route.js:15 — `MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024`",
       "lib/filedropsSanity.js:1 — a Sanity-backed drop mirror exists but is imported by nothing",
     ],
@@ -452,7 +452,7 @@ const findings = [
     impact: "Image conversion, remote URL scraping and ZIP generation are CPU/bandwidth heavy and completely unthrottled.",
     evidence: [
       "grep for `rateLimit|upstash|throttle` across app/ and lib/ returns zero source matches",
-      "app/api/image-downloader/route.js:9 — accepts any public URL and fetches up to 120 images per request",
+      "app/api/image-downloader/route.js:12 — `MAX_IMAGES = 120`, accepts any public URL and fetches up to 120 images per request",
       "app/api/image-from-url/route.js:9 — server-side fetch of attacker-supplied URLs (10 MB cap)",
     ],
     fix: "Add a token-bucket limiter keyed by IP + Clerk user (Upstash Redis, or an in-memory LRU for single-instance deploys) in middleware.js so every `/api/*` route is covered by default.",
@@ -480,7 +480,7 @@ const findings = [
     effort: "L",
     impact: "The audit set includes DoS with Server Components, SSRF in WebSocket upgrades (8.6) and an RCE on Windows-hosted servers (9.0).",
     evidence: [
-      "package.json:41 — `\"next\": \"14.2.33\"`",
+      "package.json:39 — `\"next\": \"14.2.33\"`",
       "`npm audit` (2026-09-22): 59 advisories total — 4 critical, 30 high, 22 moderate",
       "Advisories: GHSA-p293-qw3h-jr36 (RCE, CVSS 9.0), GHSA-c4j6-fc7j-m34r (SSRF, CVSS 8.6), GHSA-mwv6-3258-q52c (DoS, CVSS 7.5)",
     ],
@@ -587,7 +587,7 @@ const findings = [
     effort: "M",
     impact: "Regressions ship unseen: the only automated check is a manual 16-route smoke script, and lint is explicitly disabled during builds.",
     evidence: [
-      "next.config.js:6 — `eslint: { ignoreDuringBuilds: true }`",
+      "next.config.js:7 — `eslint: { ignoreDuringBuilds: true }`",
       "No .github/ directory, so `npm run smoke:routes` never runs automatically",
       "No jest/vitest/playwright config or test dependency (only a transitive @playwright/test entry in package-lock.json)",
     ],
@@ -602,7 +602,7 @@ const findings = [
     effort: "S",
     impact: "Google is told those tool pages are duplicates of the homepage, which suppresses or misattributes their rankings.",
     evidence: [
-      "app/layout.js:196 — root metadata sets `alternates: { canonical: \"/\" }`",
+      "app/layout.js:207 — root metadata sets `alternates: { canonical: \"/\" }`",
       "28 of 38 page files declare their own `alternates`; the remaining 10 (tools/code-diff-checker, tools/color-palette, tools/colorlens, tools/filedrops, tools/image-downloader, tools/image-optimizer, tools/image-resizer, tools/palette-studio, tools/password-generator, studio) do not",
     ],
     fix: "Move the canonical out of the root layout and set it per page (or derive it from a shared `buildMetadata({ path })` helper).",
@@ -688,8 +688,8 @@ const findings = [
     effort: "S",
     impact: "AES-256-GCM usage itself is correct, but a short human-chosen PASSWORD_VAULT_SECRET becomes a fast-to-brute-force key, and there is no key versioning for rotation.",
     evidence: [
-      "lib/vault/crypto.js:21 — `crypto.createHash('sha256').update(secret).digest()` fallback",
-      "lib/vault/crypto.js:6 — accepts 64-char hex, 32-byte base64, or anything else",
+      "lib/vault/crypto.js:22 — `crypto.createHash('sha256').update(secret).digest()` fallback",
+      "lib/vault/crypto.js:11 — accepts 64-char hex, 32-byte base64, or anything else",
       "no `keyVersion` field on stored items, so rotating the secret orphans every encrypted password",
     ],
     fix: "Require the 64-hex/32-byte-base64 form (fail fast otherwise), record a key version per item, and document a re-encrypt-on-read migration path.",
