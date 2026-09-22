@@ -171,21 +171,23 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     const columnClass = SHARE_COLUMNS[Math.min(colors.length, 8)] || "sm:grid-cols-5";
 
     return (
-      <main className="bg-[#f6f3ee] text-slate-950">
-        <div className="mx-auto w-full max-w-[1540px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-primary">
-                <Shuffle className="h-3.5 w-3.5" />
-                Shared palette
-              </p>
-              <h1 className="mt-2 text-2xl text-slate-950 sm:text-3xl">
-                {colors.length} colours, ready to use
-              </h1>
-              <p className="mt-1 text-xs font-semibold text-slate-500">
-                Tap a swatch to copy its HEX. Every swatch already carries its own WCAG-safe text colour.
-              </p>
+      <main className="flex min-h-[100svh] flex-col bg-[#f6f3ee] text-slate-950">
+        <header className="border-b border-slate-200/80 px-4 py-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-[1540px] flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Shuffle className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-base text-slate-950">
+                  Shared palette · {colors.length} colours
+                </h1>
+                <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                  Every swatch is filled to the screen edge. Tap one to copy its HEX.
+                </p>
+              </div>
             </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -201,7 +203,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
               >
                 <Download className="h-4 w-4" />
-                Download JSON
+                JSON
               </button>
               <button
                 type="button"
@@ -209,36 +211,47 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                 className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
               >
                 <Shuffle className="h-4 w-4" />
-                Open in Palette Studio
+                Open in Studio
               </button>
             </div>
           </div>
+        </header>
 
-          <div className={`mt-5 grid grid-cols-1 gap-2 rounded-[1.75rem] ${columnClass}`}>
-            {colors.map((color, index) => {
-              const text = bestTextColour(color);
-              return (
-                <button
-                  key={`${color}-shared-${index}`}
-                  type="button"
-                  onClick={() => copy(color.toUpperCase(), color)}
-                  title={`Copy ${color.toUpperCase()}`}
-                  className="flex min-h-[132px] flex-col justify-between rounded-2xl p-4 text-left transition hover:-translate-y-0.5 sm:min-h-[44vh]"
-                  style={{ background: color, color: text }}
-                >
-                  <span className="w-fit rounded-full bg-white/20 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] backdrop-blur">
+        {/* The palette is the page: full-height columns on desktop, stacked
+            viewport-filling bands on phones. */}
+        <div className={`grid flex-1 grid-cols-1 ${columnClass}`}>
+          {colors.map((color, index) => {
+            const text = bestTextColour(color);
+            return (
+              <button
+                key={`${color}-shared-${index}`}
+                type="button"
+                onClick={() => copy(color.toUpperCase(), color)}
+                title={`Copy ${color.toUpperCase()}`}
+                aria-label={`Copy ${color.toUpperCase()}`}
+                className="group relative flex min-h-[17svh] flex-col justify-between gap-4 overflow-hidden p-4 text-left transition sm:min-h-0 sm:p-5"
+                style={{ background: color, color: text }}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] backdrop-blur">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-black uppercase tracking-wide">{color.toUpperCase()}</span>
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur">
-                      {copied === color ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                    </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-black/10 opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {copied === color ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </span>
-                </button>
-              );
-            })}
-          </div>
+                </span>
+
+                <span className="flex flex-wrap items-end justify-between gap-2">
+                  <span className="text-sm font-black uppercase tracking-[0.08em] sm:text-base">
+                    {color.toUpperCase()}
+                  </span>
+                  <span className="text-[11px] font-semibold opacity-70">
+                    {copied === color ? "Copied" : "Tap to copy"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
         </div>
       </main>
     );

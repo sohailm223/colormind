@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T17:33:36.904Z",
+  "generatedAt": "2026-09-22T17:47:44.775Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 220,
-    "lines": 45760,
+    "lines": 45815,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -75,19 +75,19 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13884,
+      "lines": 13911,
       "client": 9
     },
     {
       "area": "components",
       "files": 73,
-      "lines": 23430,
+      "lines": 23443,
       "client": 54
     },
     {
       "area": "lib",
       "files": 26,
-      "lines": 1885,
+      "lines": 1900,
       "client": 0
     },
     {
@@ -198,7 +198,7 @@
     },
     {
       "path": "app/blog/[slug]/page.jsx",
-      "lines": 636,
+      "lines": 634,
       "client": false
     },
     {

@@ -402,99 +402,97 @@ export default async function BlogPostPage({ params }) {
         />
       )}
 
-      <section className="relative px-4 pb-16 pt-32 md:px-6 md:pb-24 md:pt-40">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] opacity-70">
-          <div
-            className="h-full w-full"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(108,121,96,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(108,121,96,0.08) 1px, transparent 1px)",
-              backgroundSize: "34px 34px",
-            }}
-          />
-        </div>
-        <div className="pointer-events-none absolute right-0 top-0 h-[560px] w-[560px] rounded-full bg-primary/10 blur-3xl" />
-
-        <div className="relative mx-auto max-w-7xl">
-          <Link href="/blog" className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-primary transition hover:-translate-y-0.5">
+      {/* ---------------------------------------------------------- hero */}
+      <section className="px-4 pb-12 pt-28 md:px-6 md:pb-16 md:pt-36">
+        <div className="mx-auto w-full max-w-6xl">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-primary transition hover:border-primary/40"
+          >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Dispatch
           </Link>
 
-          <div className="mt-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">
-                {post.category?.title || "Field Note"} / {post.readingTime} min read
-              </p>
-              <h1 className="mt-5 max-w-5xl font-heading text-5xl font-medium leading-[0.9] md:text-7xl">
-                {post.title}
-              </h1>
-              <p className="mt-7 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
-                {post.excerpt}
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-5 text-sm text-slate-500">
-                <span>{post.author?.name || "ColorMind Team"}</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-4 w-4 text-primary" />
-                  {formatDate(post.publishedAt)}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock3 className="h-4 w-4 text-primary" />
-                  {post.readingTime} min read
-                </span>
-              </div>
-              {keywords.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {keywords.map((keyword) => (
-                    <span
-                      key={keyword}
-                      className="rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-[11px] font-bold text-slate-600"
-                    >
-                      {keyword}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
+          <p className="mt-8 flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-primary">
+            {post.category?.title || "Field Note"}
+            <span className="h-1 w-1 rounded-full bg-slate-300" />
+            {post.readingTime} min read
+          </p>
 
-            <div className="relative min-h-[420px]">
-              <div className="absolute left-0 top-10 h-56 w-44 rounded-[2rem] bg-primary/15" />
-              <div className="absolute right-0 top-0 h-[420px] w-[84%] overflow-hidden rounded-[2.25rem] bg-[#f6f3ee]">
-                <Image
-                  src={resolveImage(post.featuredImage, 1400, 900)}
-                  alt={post.featuredImage?.alt || post.title}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 90vw, 46vw"
-                  priority
-                />
-              </div>
-              <div className="absolute bottom-0 left-10 max-w-xs rounded-[1.5rem] bg-white p-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">
-                  Use this with
-                </p>
-                <h2 className="mt-3 font-heading text-3xl leading-none text-slate-950">
-                  {selectedTool.name}
-                </h2>
-                <Link
-                  href={selectedTool.href || "/tools"}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-white transition hover:-translate-y-0.5"
+          <h1 className="mt-4 max-w-4xl font-heading text-4xl leading-[0.98] md:text-6xl">
+            {post.title}
+          </h1>
+
+          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
+            {post.excerpt}
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
+              {post.author?.name || "ColorMind Team"}
+            </span>
+            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
+              <CalendarDays className="h-3.5 w-3.5 text-primary" />
+              {formatDate(post.publishedAt)}
+            </span>
+            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
+              <Clock3 className="h-3.5 w-3.5 text-primary" />
+              {post.readingTime} min read
+            </span>
+          </div>
+
+          {keywords.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {keywords.map((keyword) => (
+                <span
+                  key={keyword}
+                  className="rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-[11px] font-bold text-slate-600"
                 >
-                  Open tool
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+                  {keyword}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-[1.55fr_1fr] lg:items-start">
+            <figure className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] border border-slate-200 bg-[#f6f3ee]">
+              <Image
+                src={resolveImage(post.featuredImage, 1400, 900)}
+                alt={post.featuredImage?.alt || post.title}
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 92vw, 56vw"
+                priority
+              />
+            </figure>
+
+            <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6">
+              <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-primary">
+                <Wrench className="h-3.5 w-3.5" />
+                Use this with
+              </p>
+              <h2 className="mt-3 font-heading text-3xl leading-tight text-slate-950">
+                {selectedTool.name}
+              </h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{selectedTool.summary}</p>
+              <Link
+                href={selectedTool.href || "/tools"}
+                className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+              >
+                Open {selectedTool.name}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-white px-4 py-16 md:px-6 md:py-24">
+      <section className="bg-white px-4 py-14 md:px-6 md:py-20">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[260px_minmax(0,760px)_260px]">
           <aside className="hidden self-start lg:sticky lg:top-[104px] lg:block">
             <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
-              <div className="rounded-[1.25rem] border border-slate-200 bg-[#fbfaf7] p-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+              <div className="rounded-[1.5rem] border border-slate-200 bg-[#fbfaf7] p-5">
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
                   Article map
                 </p>
                 {tableOfContents.length > 0 ? (
@@ -516,8 +514,8 @@ export default async function BlogPostPage({ params }) {
                 )}
               </div>
 
-              <div className="rounded-[1.25rem] border border-slate-200 bg-white p-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
                   Article details
                 </p>
                 <dl className="mt-5 space-y-4 text-sm">
@@ -544,8 +542,8 @@ export default async function BlogPostPage({ params }) {
                 </dl>
               </div>
 
-              <div className="rounded-[1.25rem] border border-slate-200 bg-white p-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
+                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
                   Share
                 </p>
                 <div className="mt-4 grid grid-cols-4 gap-2">
@@ -557,7 +555,7 @@ export default async function BlogPostPage({ params }) {
                       rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
                       aria-label={label}
                       title={label}
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-[#fbfaf7] text-slate-600 transition hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary hover:text-white"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-[#fbfaf7] text-slate-600 transition hover:border-primary/40 hover:bg-primary hover:text-white"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -575,7 +573,7 @@ export default async function BlogPostPage({ params }) {
             <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
               <Link
                 href={selectedTool.href || "/tools"}
-                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:-translate-y-0.5"
+                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:bg-primary/90"
               >
                 <Wrench className="h-6 w-6 text-white/75" />
                 <h3 className="mt-5 font-heading text-3xl leading-none">
@@ -587,7 +585,7 @@ export default async function BlogPostPage({ params }) {
               </Link>
               {related.length > 0 && (
                 <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
-                  <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-500">
+                  <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
                     Related
                   </p>
                   <div className="mt-4 space-y-4">
@@ -606,7 +604,7 @@ export default async function BlogPostPage({ params }) {
               )}
               <Link
                 href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
-                className="group block rounded-[1.5rem] bg-[#f6f3ee] p-5 transition hover:-translate-y-0.5 hover:bg-primary hover:text-white"
+                className="group block rounded-[1.5rem] border border-slate-200 bg-[#fbfaf7] p-5 transition hover:border-primary/40"
               >
                 <Sparkles className="h-6 w-6 text-primary group-hover:text-white/75" />
                 <h2 className="mt-5 font-heading text-3xl leading-none text-slate-950 group-hover:text-white">
