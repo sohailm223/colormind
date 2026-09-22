@@ -1,33 +1,15 @@
 /* ------------------------------------------------------------------ *
  * Editorial primitives
  *
- * Shared typographic furniture for the second-edition homepage
- * (/home-v2): paper tones, hairline rules, small-caps kickers and the
- * numbered section marks that give the page its print rhythm.
+ * Shared typographic furniture for the second-edition homepage (/home-v2):
+ * small-caps kickers, tabular numerals and swatch strips. Hairline rules were
+ * removed on request — section rhythm is carried by whitespace instead.
  *
  * Colour-bound furniture deliberately lives in the page's own CSS so the
  * whole cover can be re-inked at runtime (see components/home-v2/EditorialCover.jsx).
  * ------------------------------------------------------------------ */
 
 export const SHELL = "mx-auto w-full max-w-[1180px] px-5 sm:px-8";
-
-export function Rule({ className = "", tone = "soft" }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`h-px w-full ${tone === "strong" ? "bg-[#151310]/35" : "bg-[#151310]/12"} ${className}`}
-    />
-  );
-}
-
-export function DoubleRule({ className = "" }) {
-  return (
-    <div aria-hidden="true" className={`w-full space-y-[3px] ${className}`}>
-      <div className="h-px w-full bg-[#151310]/35" />
-      <div className="h-px w-full bg-[#151310]/12" />
-    </div>
-  );
-}
 
 export function Kicker({ children, className = "", tone = "quiet" }) {
   const tones = {
@@ -62,7 +44,7 @@ export function SwatchStrip({
       {colors.map((color) => (
         <span
           key={color}
-          className="block h-3 w-3 rounded-[2px] ring-1 ring-inset ring-black/10"
+          className="block h-3 w-3 rounded-[2px]"
           style={{ backgroundColor: color }}
         />
       ))}

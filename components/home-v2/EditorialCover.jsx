@@ -3,26 +3,26 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { copyText } from "@/lib/clipboard";
-import { DoubleRule, Kicker, Numeral, Rule, SHELL, SwatchStrip } from "./EditorialPrimitives";
+import { Kicker, Numeral, SHELL, SwatchStrip } from "./EditorialPrimitives";
+import FaqColumn from "./FaqColumn";
+import InkSpecimens from "./InkSpecimens";
 import Reveal from "./Reveal";
+import ToolIndex from "./ToolIndex";
+import { homeFaqs } from "@/data/homeFaqs";
+import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
 
 /* ------------------------------------------------------------------ *
- * Third edition of the /home-v2 cover.
+ * The Second Edition cover (/home-v2).
  *
- * Same editorial DNA as the second edition (paper stock, hairline rules,
- * mono kickers, PP Editorial New) but the copy has been cut to a minimum and
- * the page itself became the artefact: the reader sets the ink.
- *
- * One control, two surfaces: the swatch row in the nameplate and the ink
- * specimen cards both drive `theme`, which re-tints every surface, rule and
- * button on the page through CSS variables.
+ * Print grammar, minimal copy: paper stock, mono kickers, hairlines replaced
+ * by whitespace, and one runtime control — the reader sets the ink and the
+ * whole page re-typesets through CSS variables.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
   {
     id: "sage",
     name: "Sage Press",
-    note: "The house pair",
     paper: "#F6F3EE",
     ink: "#151310",
     accent: "#5D6A4A",
@@ -31,7 +31,6 @@ const THEMES = [
   {
     id: "saffron",
     name: "Saffron Dispatch",
-    note: "Warm newsprint",
     paper: "#F7F0E4",
     ink: "#1A1410",
     accent: "#A04817",
@@ -40,7 +39,6 @@ const THEMES = [
   {
     id: "cobalt",
     name: "Cobalt Quarterly",
-    note: "Cool technical",
     paper: "#EFF2F8",
     ink: "#0F1420",
     accent: "#2438A8",
@@ -49,7 +47,6 @@ const THEMES = [
   {
     id: "clay",
     name: "Clay & Rose",
-    note: "Studio terracotta",
     paper: "#F8EFEA",
     ink: "#1C1310",
     accent: "#9C3D24",
@@ -58,7 +55,6 @@ const THEMES = [
   {
     id: "absinthe",
     name: "Absinthe",
-    note: "Loud on purpose",
     paper: "#F2F3E6",
     ink: "#14160C",
     accent: "#546E13",
@@ -83,9 +79,48 @@ const TOOL_INK = {
 
 const FALLBACK_INK = { bg: "#1A1A1A", fg: "#EDEAE3" };
 
+/* Only figures that are true of the shipped code, nothing aspirational. */
+const STATS = [
+  ["10", "Live tools, all free"],
+  ["4", "Disciplines: image, colour, security, code"],
+  ["0", "Accounts needed to start"],
+  ["3", "Downloads allowed per FileDrop"],
+  ["7", "Days, the longest FileDrop expiry"],
+  ["256", "Bit key behind the password vault"],
+];
+
+const REASONS = [
+  {
+    index: "01",
+    title: "Local by default",
+    body:
+      "Image and colour work runs in the tab, across a worker pool. Nothing waits in an upload queue for a server to notice it.",
+  },
+  {
+    index: "02",
+    title: "No account, no tiers",
+    body:
+      "Every live tool opens straight away. Signing in is only ever for keeping things: palettes, passwords, comparisons.",
+  },
+  {
+    index: "03",
+    title: "One job per page",
+    body:
+      "Each tool does a single thing well, so there is nothing to configure before the work starts and nothing to clean up after.",
+  },
+  {
+    index: "04",
+    title: "Numbers on the label",
+    body:
+      "Contrast ratios, download limits and expiry windows are measured and printed, rather than implied in the small print.",
+  },
+];
+
+const QUOTES = TOOL_TESTIMONIALS.tools.slice(0, 3);
+
 const pad = (n) => String(n).padStart(2, "0");
 
-/* WCAG 2.1 relative luminance — same maths as the toolbox ships. */
+/* WCAG 2.1 relative luminance. */
 const channel = (value) => {
   const normalized = value / 255;
   return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
@@ -105,6 +140,23 @@ const contrastRatio = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
+function SectionHead({ index, title, aside, lede }) {
+  return (
+    <div className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+      <div>
+        <div className="flex items-center gap-4">
+          <Numeral className="text-[color:var(--v2-accent)]">{index}</Numeral>
+          <Kicker>{aside}</Kicker>
+        </div>
+        <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+          {title}
+        </h2>
+      </div>
+      {lede ? <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">{lede}</p> : null}
+    </div>
+  );
+}
+
 export default function EditorialCover({ tools = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
@@ -122,8 +174,7 @@ export default function EditorialCover({ tools = [] }) {
   }, [tools]);
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
-  const activeInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
-  const activeIndex = Math.max(0, ordered.findIndex((tool) => tool.slug === active?.slug));
+  const plateInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
 
   const copyBand = useCallback(async (hex) => {
     const ok = await copyText(hex, `${hex} copied`);
@@ -155,22 +206,22 @@ export default function EditorialCover({ tools = [] }) {
   };
 
   return (
-    <div className="v2-root homepage-borderless relative isolate overflow-x-clip pb-4" style={rootStyle}>
+    <div className="v2-root homepage-borderless relative isolate overflow-x-clip" style={rootStyle}>
       <style>{CSS}</style>
       <span className="v2-grain" aria-hidden="true" />
 
       {/* ------------------------------------------------ nameplate + cover */}
       <section className="relative z-[1] pt-[76px]">
         <div className={SHELL}>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-8">
             <Kicker tone="ink">ColorMind.space</Kicker>
             <span className="hidden items-center gap-3 sm:flex">
               <SwatchStrip colors={theme.bands} />
               <Kicker>The Browser Edition · No. 03</Kicker>
             </span>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-5">
               <Kicker className="tabular-nums">{clock || "--:--"}</Kicker>
-              <div className="flex items-center gap-1.5" role="group" aria-label="Set the ink">
+              <div className="flex items-center gap-2" role="group" aria-label="Set the ink">
                 {THEMES.map((item, index) => (
                   <button
                     key={item.id}
@@ -191,22 +242,20 @@ export default function EditorialCover({ tools = [] }) {
             </div>
           </div>
 
-          <DoubleRule className="mt-5" />
-
-          <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-end lg:gap-16 lg:pt-14">
+          <div className="grid gap-14 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-end lg:gap-20 lg:pt-28">
             <div>
               <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
-              <h1 className="mt-6 font-heading text-[clamp(2.9rem,8.2vw,6.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+              <h1 className="mt-7 font-heading text-[clamp(2.9rem,8.2vw,6.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
                 Ten tools.
                 <br />
                 No account.
                 <br />
                 <em className="font-normal italic text-[color:var(--v2-accent)]">No noise.</em>
               </h1>
-              <p className="v2-muted mt-8 max-w-[46ch] text-[16.5px] leading-[1.8]">
+              <p className="v2-muted mt-9 max-w-[48ch] text-[16.5px] leading-[1.9]">
                 Image, colour, password and code utilities that run in the tab you already have open.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
+              <div className="mt-11 flex flex-wrap items-center gap-4">
                 <Link href="/tools/image-optimizer" className="v2-btn">
                   Open the Image Optimizer
                 </Link>
@@ -226,30 +275,10 @@ export default function EditorialCover({ tools = [] }) {
               ))}
             </div>
           </div>
-
-          <Reveal className="mt-12">
-            <Rule />
-            <dl className="grid grid-cols-2 gap-y-5 py-6 lg:grid-cols-4">
-              {[
-                [`${ordered.length}`, "live tools, all free"],
-                ["0", "accounts required"],
-                ["0 KB", "uploaded for image work"],
-                ["1", "browser tab, no installs"],
-              ].map(([value, label], index) => (
-                <div key={label} className={index > 0 ? "lg:border-l lg:border-[#151310]/12 lg:pl-7" : ""}>
-                  <dt className="font-heading text-[2.4rem] leading-none text-[color:var(--v2-ink)]">{value}</dt>
-                  <dd className="v2-muted mt-2 max-w-[22ch] font-highlight text-[11px] uppercase leading-5 tracking-[0.16em]">
-                    {label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <Rule />
-          </Reveal>
         </div>
       </section>
 
-      {/* ------------------------------------------------ marquee rule */}
+      {/* ------------------------------------------------ marquee */}
       <div className="v2-marquee" aria-hidden="true">
         <div className="v2-marquee-track">
           {[0, 1].map((pass) => (
@@ -265,171 +294,160 @@ export default function EditorialCover({ tools = [] }) {
         </div>
       </div>
 
-      {/* ------------------------------------------------ the index */}
-      <section id="index" className="relative z-[1] scroll-mt-28">
+      {/* ------------------------------------------------ by the numbers */}
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
-          <Rule tone="strong" />
-          <div className="flex flex-wrap items-baseline justify-between gap-3 pt-5">
-            <div className="flex items-center gap-4">
-              <Numeral className="text-[color:var(--v2-accent)]">01</Numeral>
-              <span aria-hidden="true" className="v2-rule-strong h-px w-8" />
-              <h2 className="font-heading text-[clamp(1.9rem,4.4vw,3.2rem)] font-normal leading-[1.02] tracking-[-0.02em] text-[color:var(--v2-ink)]">
-                The Index
-              </h2>
-            </div>
-            <Kicker>Hover a line to set the plate</Kicker>
-          </div>
+          <SectionHead
+            index="01"
+            title="By the numbers"
+            aside="What the tools are, counted"
+            lede="No growth graph, no vanity metric — just the shape of the toolbox as it ships today."
+          />
+          <Reveal>
+            <dl className="grid grid-cols-2 gap-x-10 gap-y-14 sm:grid-cols-3 lg:grid-cols-6">
+              {STATS.map(([value, label]) => (
+                <div key={label}>
+                  <dt className="font-heading text-[clamp(2.5rem,4.6vw,3.5rem)] leading-none text-[color:var(--v2-ink)]">
+                    {value}
+                  </dt>
+                  <dd className="v2-muted mt-4 font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em]">
+                    {label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
 
-          <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
-            <ol className="m-0 list-none p-0">
-              {ordered.map((tool, index) => {
-                const isActive = tool.slug === active?.slug;
-                return (
-                  <li key={tool.slug}>
-                    <Link
-                      href={tool.href}
-                      onMouseEnter={() => setActiveSlug(tool.slug)}
-                      onFocus={() => setActiveSlug(tool.slug)}
-                      className={`v2-row${isActive ? " is-active" : ""}`}
-                    >
-                      <Numeral className={isActive ? "text-[color:var(--v2-accent)]" : "text-[#6b6459]"}>
-                        {pad(index + 1)}
-                      </Numeral>
-                      <span className="v2-row-name">{tool.name}</span>
-                      <Numeral className="hidden text-[#6b6459] sm:block">{tool.category}</Numeral>
-                      <span aria-hidden="true" className="v2-row-arrow">
-                        ↗
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-
-            {active ? (
-              <Reveal className="lg:sticky lg:top-[108px] lg:self-start">
-                <article
-                  className="v2-plate"
-                  style={{ backgroundColor: activeInk.bg, color: activeInk.fg }}
-                  aria-live="polite"
-                >
-                  <span className="v2-plate-num" aria-hidden="true">
-                    {pad(activeIndex + 1)}
-                  </span>
-                  <Numeral className="v2-plate-kicker">{active.category}</Numeral>
-                  <h3 className="v2-plate-name">{active.name}</h3>
-                  <p className="v2-plate-summary">{active.summary}</p>
-                  <Link href={active.href} className="v2-plate-link">
-                    Open tool <span aria-hidden="true">↗</span>
-                  </Link>
+      {/* ------------------------------------------------ why colormind */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            index="02"
+            title="Why ColorMind.space"
+            aside="Four reasons the desk looks like this"
+            lede="The toolbox is shaped by four decisions — and each one shows up in how the tools behave rather than in what they promise."
+          />
+          <div className="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
+            {REASONS.map((reason, index) => (
+              <Reveal key={reason.index} delay={index * 70}>
+                <article>
+                  <Numeral className="text-[color:var(--v2-accent)]">{reason.index}</Numeral>
+                  <h3 className="mt-5 font-heading text-[clamp(1.4rem,2.4vw,1.85rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[color:var(--v2-ink)]">
+                    {reason.title}
+                  </h3>
+                  <p className="v2-muted mt-4 text-[14.5px] leading-[1.9]">{reason.body}</p>
                 </article>
               </Reveal>
-            ) : null}
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ the index */}
+      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
+        <div className={SHELL}>
+          <SectionHead
+            index="03"
+            title="The Index"
+            aside="Hover a line to set the plate"
+            lede="Ten tools, grouped by discipline. The plate follows whatever your pointer or keyboard lands on."
+          />
+          <ToolIndex tools={ordered} active={active} onActivate={setActiveSlug} plateInk={plateInk} />
         </div>
       </section>
 
       {/* ------------------------------------------------ set the ink */}
-      <section className="relative z-[1]">
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
-          <Rule tone="strong" />
-          <div className="flex flex-wrap items-baseline justify-between gap-3 pt-5">
-            <div className="flex items-center gap-4">
-              <Numeral className="text-[color:var(--v2-accent)]">02</Numeral>
-              <span aria-hidden="true" className="v2-rule-strong h-px w-8" />
-              <h2 className="font-heading text-[clamp(1.9rem,4.4vw,3.2rem)] font-normal leading-[1.02] tracking-[-0.02em] text-[color:var(--v2-ink)]">
-                Set the ink
-              </h2>
-            </div>
-            <Kicker>Live WCAG ratio, computed here in your browser</Kicker>
-          </div>
+          <SectionHead
+            index="04"
+            title="Set the ink"
+            aside="Live WCAG ratio, computed in your browser"
+            lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
+          />
+          <InkSpecimens
+            themes={THEMES}
+            themeIndex={themeIndex}
+            activeTheme={theme}
+            contrastRatio={contrastRatio}
+            onSelectTheme={setThemeIndex}
+            copied={copied}
+            onCopyBand={copyBand}
+          />
+        </div>
+      </section>
 
-          <p className="v2-muted mt-6 max-w-[54ch] text-[15px] leading-[1.8]">
-            Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink.
-          </p>
-
-          <div className="grid gap-3 pb-12 pt-8 sm:grid-cols-2 lg:grid-cols-5">
-            {THEMES.map((item, index) => {
-              const bodyRatio = contrastRatio(item.ink, item.paper);
-              const accentRatio = contrastRatio(item.accent, item.paper);
-              const grade = accentRatio >= 7 ? "AAA" : accentRatio >= 4.5 ? "AA" : "AA Large";
-              const isActive = index === themeIndex;
-              return (
-                <button
-                  key={`specimen-${item.id}`}
-                  type="button"
-                  onClick={() => setThemeIndex(index)}
-                  aria-pressed={isActive}
-                  className="v2-specimen"
-                  style={{
-                    backgroundColor: item.paper,
-                    color: item.ink,
-                    boxShadow: isActive ? `inset 0 0 0 2px ${item.accent}` : "inset 0 0 0 1px rgba(0,0,0,0.08)",
-                  }}
-                >
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-heading text-[3.4rem] leading-none">Aa</span>
-                    <span className="font-heading text-[3.4rem] italic leading-none" style={{ color: item.accent }}>
-                      Aa
+      {/* ------------------------------------------------ testimonials */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            index="05"
+            title="Notes from the desk"
+            aside="What people say after a few weeks"
+            lede="Short notes from the people who use these tools on real work — reproduced as written."
+          />
+          <div className="grid gap-x-14 gap-y-16 lg:grid-cols-[1.35fr_1fr_1fr]">
+            {QUOTES.map((quote, index) => (
+              <Reveal key={quote.name} delay={index * 80}>
+                <figure className="flex h-full flex-col">
+                  <span aria-hidden="true" className="v2-quote-mark">
+                    &ldquo;
+                  </span>
+                  <blockquote
+                    className={`mt-6 font-heading leading-[1.25] tracking-[-0.015em] text-[color:var(--v2-ink)] ${
+                      index === 0 ? "text-[clamp(1.5rem,2.9vw,2.1rem)]" : "text-[clamp(1.2rem,2vw,1.5rem)]"
+                    }`}
+                  >
+                    {quote.quote}
+                  </blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4 pt-2">
+                    <span className="v2-monogram" aria-hidden="true">
+                      {quote.initials}
                     </span>
-                  </span>
-                  <span className="mt-4 block font-highlight text-[10px] uppercase leading-4 tracking-[0.22em] opacity-70">
-                    {item.name}
-                  </span>
-                  <span className="mt-1 block font-highlight text-[10px] uppercase tracking-[0.18em] opacity-55">
-                    accent {accentRatio.toFixed(2)}:1 · {grade}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="mt-4 block h-[3px] w-10 rounded-full"
-                    style={{ backgroundColor: item.accent }}
-                  />
-                  <span className="mt-3 block font-highlight text-[9.5px] uppercase leading-4 tracking-[0.16em] opacity-45">
-                    paper {item.paper} · ink {item.ink}
-                  </span>
-                  <span className="sr-only">
-                    {item.note}. Paper {item.paper}, ink {item.ink}: body text {bodyRatio.toFixed(1)} to 1, accent{" "}
-                    {accentRatio.toFixed(2)} to 1.
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <Rule />
-          <div className="flex flex-wrap items-center justify-between gap-3 py-5">
-            <Kicker>
-              {theme.name} is set · ink {contrastRatio(theme.ink, theme.paper).toFixed(1)}:1 · accent{" "}
-              {contrastRatio(theme.accent, theme.paper).toFixed(2)}:1 on {theme.paper}
-            </Kicker>
-            <Kicker>Click any band to copy its hex</Kicker>
+                    <span>
+                      <span className="block font-heading text-[1.05rem] leading-tight text-[color:var(--v2-ink)]">
+                        {quote.name}
+                      </span>
+                      <span className="v2-muted mt-1 block font-highlight text-[10px] uppercase tracking-[0.2em]">
+                        {quote.role}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
           </div>
         </div>
+      </section>
 
-        <div className="v2-bands" role="group" aria-label="Copy a colour band">
-          {theme.bands.map((band) => (
-            <button
-              key={`band-${theme.id}-${band}`}
-              type="button"
-              className="v2-band"
-              style={{ backgroundColor: band }}
-              onClick={() => copyBand(band)}
-              aria-label={`Copy ${band}`}
-            >
-              <span className="v2-band-hex">{copied === band ? "Copied" : band}</span>
-            </button>
-          ))}
+      {/* ------------------------------------------------ questions */}
+      <section className="v2-section relative z-[1]">
+        <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
+          <div className="lg:sticky lg:top-[110px] lg:self-start">
+            <div className="flex items-center gap-4">
+              <Numeral className="text-[color:var(--v2-accent)]">06</Numeral>
+              <Kicker>The short answers</Kicker>
+            </div>
+            <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+              Questions
+            </h2>
+            <p className="v2-muted mt-6 max-w-[38ch] text-[15px] leading-[1.9]">
+              Still curious after these? The contact page reaches a person, not a ticket queue.
+            </p>
+          </div>
+          <FaqColumn faqs={homeFaqs} />
         </div>
       </section>
 
       {/* ------------------------------------------------ colophon */}
-      <section className="relative z-[1] pt-14">
+      <section className="v2-section relative z-[1] pb-16">
         <div className={SHELL}>
-          <Rule tone="strong" />
-          <p className="mt-8 max-w-[20ch] font-heading text-[clamp(2.2rem,6.4vw,4.6rem)] leading-[0.98] tracking-[-0.03em] text-[color:var(--v2-ink)]">
+          <p className="max-w-[20ch] font-heading text-[clamp(2.2rem,6.4vw,4.6rem)] leading-[0.98] tracking-[-0.03em] text-[color:var(--v2-ink)]">
             Built in the browser, <em className="italic text-[color:var(--v2-accent)]">for</em> the browser.
           </p>
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t pt-5 v2-hairline">
+          <div className="mt-14 flex flex-wrap gap-x-8 gap-y-4">
             <Link href="/" className="v2-foot-link">
               The original front page
             </Link>
@@ -449,7 +467,7 @@ export default function EditorialCover({ tools = [] }) {
               Contact
             </Link>
           </div>
-          <p className="v2-muted mt-5 pb-10 text-[12px] tracking-[0.02em]">
+          <p className="v2-muted mt-10 text-[12px] tracking-[0.02em]">
             No account required · no ads · files dropped into FileDrops expire on their own.
           </p>
         </div>
@@ -459,8 +477,9 @@ export default function EditorialCover({ tools = [] }) {
 }
 
 /* ------------------------------------------------------------------ *
- * Only the pieces Tailwind can't express: inkable surfaces, the marquee,
- * print-grain and the flex-grow band transition.
+ * Only what Tailwind can't express: inkable surfaces, the marquee,
+ * print grain, the plate and prose. Shared with the child sections above,
+ * which live in the same client tree.
  * ------------------------------------------------------------------ */
 
 const CSS = `
@@ -473,18 +492,15 @@ const CSS = `
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.45;
-  background-image: radial-gradient(color-mix(in srgb, var(--v2-ink) 18%, transparent) 0.5px, transparent 0.5px);
+  opacity: 0.4;
+  background-image: radial-gradient(color-mix(in srgb, var(--v2-ink) 16%, transparent) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
+}
+.v2-section {
+  padding-block: clamp(4.5rem, 9vw, 8rem);
 }
 .v2-muted {
   color: color-mix(in srgb, var(--v2-ink) 64%, transparent);
-}
-.v2-rule-strong {
-  background: color-mix(in srgb, var(--v2-ink) 34%, transparent);
-}
-.v2-hairline {
-  border-color: color-mix(in srgb, var(--v2-ink) 16%, transparent);
 }
 
 .v2-ink-dot {
@@ -521,13 +537,21 @@ const CSS = `
   transform: translateY(-2px);
 }
 .v2-btn-ghost {
+  height: auto;
+  padding: 0.35rem 0;
   background: transparent;
+  border-radius: 0;
   color: var(--v2-ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-ink) 28%, transparent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+  text-decoration-color: color-mix(in srgb, var(--v2-ink) 35%, transparent);
 }
 .v2-btn-ghost:hover {
-  background: color-mix(in srgb, var(--v2-ink) 6%, transparent);
-  color: var(--v2-ink);
+  background: transparent;
+  color: var(--v2-accent);
+  transform: none;
+  text-decoration-color: currentColor;
 }
 
 .v2-bars {
@@ -547,10 +571,8 @@ const CSS = `
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin-block: clamp(1.5rem, 4vw, 2.5rem);
-  padding-block: 0.75rem;
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 20%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 20%, transparent);
+  margin-block: clamp(2.5rem, 6vw, 4.5rem);
+  padding-block: 0.85rem;
   transform: rotate(-1.15deg) scaleX(1.04);
 }
 .v2-marquee-track {
@@ -582,9 +604,8 @@ const CSS = `
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr) auto 1.1rem;
   align-items: baseline;
-  gap: 0.75rem;
-  padding-block: clamp(0.65rem, 1.3vw, 0.95rem);
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 14%, transparent);
+  gap: 0.85rem;
+  padding-block: clamp(0.95rem, 1.9vw, 1.4rem);
   color: var(--v2-ink);
   transition: color 220ms ease, padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -593,6 +614,9 @@ const CSS = `
   font-size: clamp(1.2rem, 2.2vw, 1.8rem);
   line-height: 1.15;
   letter-spacing: -0.012em;
+}
+.v2-row-cat {
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
 }
 .v2-row-arrow {
   font-size: 0.95rem;
@@ -604,7 +628,7 @@ const CSS = `
 .v2-row:hover,
 .v2-row:focus-visible,
 .v2-row.is-active {
-  padding-inline: 0.6rem 0;
+  padding-inline: 0.7rem 0;
   color: var(--v2-accent);
 }
 .v2-row:hover .v2-row-name,
@@ -620,7 +644,7 @@ const CSS = `
 }
 .v2-row:focus-visible {
   outline: 2px solid var(--v2-accent);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 .v2-plate {
@@ -628,9 +652,9 @@ const CSS = `
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 21rem;
-  padding: clamp(1.5rem, 3vw, 2.4rem);
-  border-radius: 3px;
+  min-height: 22rem;
+  padding: clamp(1.75rem, 3.4vw, 2.75rem);
+  border-radius: 4px;
   transition: background-color 420ms ease, color 420ms ease;
 }
 .v2-plate-num {
@@ -655,41 +679,56 @@ const CSS = `
   letter-spacing: -0.02em;
 }
 .v2-plate-summary {
-  margin: 0.75rem 0 0;
+  margin: 0.9rem 0 0;
   max-width: 32ch;
   font-size: 0.9375rem;
-  line-height: 1.65;
+  line-height: 1.7;
   opacity: 0.88;
 }
 .v2-plate-link {
   align-self: flex-start;
-  margin-top: 1.25rem;
-  padding-bottom: 2px;
+  margin-top: 1.5rem;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  border-bottom: 1px solid currentColor;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: opacity 200ms ease, text-decoration-color 200ms ease;
 }
 .v2-plate-link:hover {
-  opacity: 0.75;
+  opacity: 0.85;
+  text-decoration-color: currentColor;
 }
 
 .v2-specimen {
   display: block;
-  padding: 1.25rem;
+  padding: 1.4rem;
   border: 0;
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   text-align: left;
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
 }
 .v2-specimen:hover {
   transform: translateY(-4px);
 }
+.v2-specimen-bar {
+  width: 2.5rem;
+  transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-specimen.is-set {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -32px rgba(0, 0, 0, 0.5);
+}
+.v2-specimen.is-set .v2-specimen-bar {
+  width: 5rem;
+}
 .v2-specimen:focus-visible {
   outline: 2px solid var(--v2-accent);
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
 .v2-bands {
@@ -713,8 +752,8 @@ const CSS = `
 }
 .v2-band-hex {
   position: absolute;
-  left: 0.7rem;
-  bottom: 0.7rem;
+  left: 0.75rem;
+  bottom: 0.75rem;
   font-family: var(--font-highlight);
   font-size: 0.625rem;
   letter-spacing: 0.18em;
@@ -726,6 +765,90 @@ const CSS = `
 .v2-band:focus-visible .v2-band-hex {
   color: var(--v2-ink);
   mix-blend-mode: normal;
+}
+
+.v2-quote-mark {
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 6vw, 5rem);
+  line-height: 0.6;
+  color: var(--v2-accent);
+  opacity: 0.32;
+}
+.v2-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--v2-accent);
+  color: var(--v2-paper);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  transition: background-color 640ms ease, color 640ms ease;
+}
+
+.v2-faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+.v2-faq summary::-webkit-details-marker {
+  display: none;
+}
+.v2-faq-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: clamp(1.1rem, 2vw, 1.6rem);
+}
+.v2-faq-question {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--v2-ink);
+  transition: color 200ms ease;
+}
+.v2-faq-marker {
+  position: relative;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.35rem;
+}
+.v2-faq-marker::before,
+.v2-faq-marker::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--v2-accent);
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+.v2-faq-marker::after {
+  transform: rotate(90deg);
+}
+.v2-faq[open] .v2-faq-marker::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+.v2-faq[open] .v2-faq-question,
+.v2-faq summary:hover .v2-faq-question {
+  color: var(--v2-accent);
+}
+.v2-faq-answer {
+  margin: 0 0 0.5rem;
+  padding-right: 3rem;
+  max-width: 62ch;
+  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
+  font-size: 15px;
+  line-height: 1.9;
+}
+.v2-faq summary:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 4px;
 }
 
 .v2-foot-link {
@@ -752,6 +875,9 @@ const CSS = `
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
+  }
+  .v2-faq-answer {
+    padding-right: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
