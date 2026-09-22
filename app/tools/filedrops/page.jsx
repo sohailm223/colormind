@@ -590,7 +590,7 @@ export default function FileDropsToolPage() {
                 <Shield className="h-3.5 w-3.5" />
                 Private file sharing
               </span>
-              <h1 className="mt-5 text-4xl font-black leading-[1.05] text-slate-950 sm:text-5xl">
+              <h1 className="mt-5 text-4xl leading-[1.05] text-slate-950 sm:text-5xl">
                 Share files with a private expiring link.
               </h1>
               <p className="mt-4 max-w-xl text-base leading-7 text-slate-500">
@@ -1263,7 +1263,7 @@ export default function FileDropsToolPage() {
                     <>
                       <div className="mt-4 flex items-center gap-3">
                         <FileArchive className="h-9 w-9 shrink-0 text-primary" />
-                        <h3 className="min-w-0 truncate text-lg font-black text-slate-950">{detailDrop.displayName}</h3>
+                        <h3 className="min-w-0 truncate text-lg text-slate-950">{detailDrop.displayName}</h3>
                       </div>
 
                       <div className="mt-5 grid grid-cols-2 gap-3">
@@ -1367,7 +1367,7 @@ export default function FileDropsToolPage() {
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-600">
               <AlertTriangle className="h-7 w-7" />
             </div>
-            <h2 className="mt-5 text-xl font-black text-slate-950">{confirmDelete.title}</h2>
+            <h2 className="mt-5 text-xl text-slate-950">{confirmDelete.title}</h2>
             <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-slate-500">{confirmDelete.description}</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button
