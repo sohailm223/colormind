@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
@@ -149,11 +150,6 @@ const QUOTES = TOOL_TESTIMONIALS.tools.slice(0, 3);
 
 const pad = (n) => String(n).padStart(2, "0");
 
-/* Every section sits on its own ink-tinted band, mixed from the active theme so
-   the whole page re-tints when the reader sets a new ink. */
-const band = (source, strength) => ({
-  "--v2-band": `color-mix(in srgb, var(--v2-${source}) ${strength}%, var(--v2-paper))`,
-});
 
 /* WCAG 2.1 relative luminance. */
 const channel = (value) => {
@@ -351,8 +347,8 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
             </div>
           </div>
 
-          {/* ---------------------------------------- colour field */}
-          <div className="v2-field relative z-[1] mt-12 lg:mt-16">
+          {/* ---------------------------------------- cover: headline + slab */}
+          <div className="relative z-[1] mt-10 lg:mt-14">
             <div className={`${SHELL} relative`}>
               <span className="v2-stamp hidden sm:block" aria-hidden="true">
                 <svg viewBox="0 0 120 120" focusable="false">
@@ -367,11 +363,11 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                 </svg>
               </span>
 
-              <div className="grid gap-14 py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-16 lg:py-24">
+              <div className="grid gap-14 pt-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-16 lg:pt-14">
                 <div>
-                  <Kicker className="v2-field-kicker">Free utilities · no account · nothing to install</Kicker>
+                  <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
 
-                  <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,9.4vw,7.6rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-headline,var(--v2-ink))]">
+                  <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,9.4vw,7.6rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
                     <span className="v2-mask">
                       <span className="v2-mask-inner">Ten tools.</span>
                     </span>
@@ -398,15 +394,15 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                     </span>
                   </h1>
 
-                  <p className="v2-field-lede mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
+                  <p className="v2-muted mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
                     Image, colour, password and code utilities that run in the tab you already have open.
                   </p>
 
                   <div className="mt-10 flex flex-wrap items-center gap-4">
-                    <Link href="/tools/image-optimizer" className="v2-btn v2-btn-invert">
+                    <Link href="/tools/image-optimizer" className="v2-btn">
                       Open the Image Optimizer
                     </Link>
-                    <Link href="#index" className="v2-btn v2-btn-ghost v2-btn-ondark">
+                    <Link href="#index" className="v2-btn v2-btn-ghost">
                       Read the index
                     </Link>
                   </div>
@@ -455,10 +451,10 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                       ))}
                     </div>
 
-                    <div key={`${rotCategory.slug}-${rotTip.slug}`} className="v2-tiprot-body">
-                      <Kicker tone="sage">{rotTip.level}</Kicker>
+                    <div key={`${rotCategory.slug}-${rotIndex}`} className="v2-tiprot-body">
+                      <Kicker>{rotTip.level}</Kicker>
                       <h2 className="v2-tiprot-title">{rotTip.title}</h2>
-                      <p className="v2-tiprot-summary">{rotTip.summary}</p>
+                      <p className="v2-tiprot-summary">{rotTip.description}</p>
 
                       {rotTip.code ? (
                         <pre className="v2-code v2-code-hero">
@@ -467,11 +463,11 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                       ) : null}
 
                       <div className="v2-tiprot-foot">
-                        <Link href={`/pro-tips/${rotCategory.slug}/${rotTip.slug}`} className="v2-tiprot-open">
-                          Read the full tip ↗
+                        <Link href={rotCategory.href} className="v2-tiprot-open">
+                          Read the {rotCategory.name} guide ↗
                         </Link>
-                        <Link href={`/pro-tips/${rotCategory.slug}`} className="v2-tiprot-all">
-                          All {rotCategory.name} tips
+                        <Link href="/pro-tips" className="v2-tiprot-all">
+                          All disciplines
                         </Link>
                       </div>
                     </div>
@@ -479,7 +475,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                     <div className="v2-tiprot-dots" aria-hidden="true">
                       {rotTips.map((tip, index) => (
                         <button
-                          key={tip.slug}
+                          key={`${tip.title}-${index}`}
                           type="button"
                           tabIndex={-1}
                           onClick={() => setRotIndex(index)}
@@ -545,7 +541,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </div>
 
       {/* ------------------------------------------------ by the numbers */}
-      <section className="v2-section v2-band relative z-[1]" style={band("accent", 8)}>
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
             index="01"
@@ -571,7 +567,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ why colormind */}
-      <section className="v2-section v2-band relative z-[1]" style={band("ink", 7)}>
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
             index="02"
@@ -596,7 +592,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ the index */}
-      <section id="index" className="v2-section v2-band relative z-[1] scroll-mt-28" style={band("accent", 12)}>
+      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
           <SectionHead
             index="03"
@@ -609,7 +605,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ set the ink */}
-      <section className="v2-section v2-band relative z-[1]" style={band("ink", 10)}>
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
             index="04"
@@ -630,7 +626,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ testimonials */}
-      <section className="v2-section v2-band relative z-[1]" style={band("accent", 7)}>
+      <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
             index="05"
@@ -674,16 +670,16 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
 
       {/* ------------------------------------------------ pro tips */}
       {activeTip ? (
-        <section id="tips" className="v2-section v2-band relative z-[1] scroll-mt-28" style={band("ink", 9)}>
+        <section id="tips" className="v2-section relative z-[1] scroll-mt-28">
           <div className={SHELL}>
             <SectionHead
               index="06"
               title="Pro tips, by discipline"
               aside={`${tipCount} tips · ${tipCategories.length} disciplines`}
-              lede="Each tip runs where you work, and the ones with code show it. Pick a discipline — the shelf on the right changes."
+              lede="The same hand-written notes the front page keeps: four per discipline, code included where it was written."
             />
 
-            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-20">
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start lg:gap-20">
               <div className="lg:sticky lg:top-[110px] lg:self-start">
                 <div className="flex flex-wrap gap-x-7 gap-y-3" aria-label="Pro tip disciplines">
                   {tipCategories.map((category) => {
@@ -703,45 +699,76 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                   })}
                 </div>
 
-                <div key={activeTip.slug} className="v2-tiprail">
-                  <span className="v2-tiprail-name">{activeTip.name}</span>
-                  <span className="v2-tiprail-count">
-                    {pad(activeTip.count)} <i>tips</i>
+                {/* ---------------- the discipline plate */}
+                <figure key={activeTip.slug} className="v2-plate2 mt-9">
+                  <span className="v2-plate2-img" aria-hidden="true">
+                    <Image
+                      src={activeTip.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 420px, 100vw"
+                      className="object-cover"
+                    />
                   </span>
-                  <p className="v2-muted v2-tiprail-summary">{activeTip.summary}</p>
-                  <Link href={`/pro-tips/${activeTip.slug}`} className="v2-tiprail-link">
-                    All {activeTip.name} tips ↗
-                  </Link>
-                </div>
+                  <figcaption className="v2-plate2-cap">
+                    <Numeral className="v2-plate2-index">{pad(tipCategories.findIndex((c) => c.slug === activeTip.slug) + 1)}</Numeral>
+                    <span className="v2-plate2-name">{activeTip.name}</span>
+                    <span className="v2-plate2-count">
+                      {pad(activeTip.count)} <i>tips</i>
+                    </span>
+                  </figcaption>
+                </figure>
+
+                <p className="v2-muted mt-7 max-w-[40ch] text-[14px] leading-[1.9]">{activeTip.summary}</p>
+
+                <Link href={activeTip.href} className="v2-tiprail-link">
+                  {activeTip.name} knowledge base ↗
+                </Link>
               </div>
 
               <div>
-                <ol key={activeTip.slug} className="grid gap-6">
-                  {activeTip.tips.map((tip, index) => (
-                    <li key={tip.slug} className="v2-tipcard">
-                      <div className="v2-tipcard-head">
-                        <Numeral className="text-[color:var(--v2-accent)]">{pad(index + 1)}</Numeral>
+                {/* ---------------- featured note, then the rest */}
+                <article key={`${activeTip.slug}-lead`} className="v2-note v2-note-lead">
+                  <div className="v2-note-head">
+                    <Numeral className="text-[color:var(--v2-accent)]">01</Numeral>
+                    <Kicker tone="sage">{activeTip.tips[0]?.level}</Kicker>
+                    <span className="v2-note-rule" aria-hidden="true" />
+                    <Link href={activeTip.href} className="v2-note-open">
+                      Read the guide
+                      <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
+
+                  <h3 className="v2-note-title">
+                    <Link href={activeTip.href}>{activeTip.tips[0]?.title}</Link>
+                  </h3>
+                  <p className="v2-muted v2-note-summary">{activeTip.tips[0]?.description}</p>
+                  {activeTip.tips[0]?.code ? (
+                    <pre className="v2-code v2-code-feature">
+                      <code>{activeTip.tips[0].code}</code>
+                    </pre>
+                  ) : null}
+                </article>
+
+                <div key={`${activeTip.slug}-rest`} className="mt-6 grid gap-6 sm:grid-cols-3">
+                  {activeTip.tips.slice(1, 4).map((tip, index) => (
+                    <article key={tip.title} className="v2-note v2-note-mini" style={{ animationDelay: `${index * 90}ms` }}>
+                      <div className="v2-note-head">
+                        <Numeral>{pad(index + 2)}</Numeral>
                         <Kicker tone="sage">{tip.level}</Kicker>
-                        <span className="v2-tipcard-rule" aria-hidden="true" />
-                        <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`} className="v2-tipcard-open">
-                          Open
-                          <span aria-hidden="true">↗</span>
-                        </Link>
                       </div>
-
-                      <h3 className="v2-tipcard-title">
-                        <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`}>{tip.title}</Link>
+                      <h3 className="v2-note-title">
+                        <Link href={activeTip.href}>{tip.title}</Link>
                       </h3>
-                      <p className="v2-muted v2-tipcard-summary">{tip.summary}</p>
-
+                      <p className="v2-muted v2-note-summary">{tip.description}</p>
                       {tip.code ? (
                         <pre className="v2-code">
                           <code>{tip.code}</code>
                         </pre>
                       ) : null}
-                    </li>
+                    </article>
                   ))}
-                </ol>
+                </div>
 
                 <Link href="/pro-tips" className="v2-btn v2-btn-ghost mt-10 inline-flex">
                   Browse all {tipCount} pro tips
@@ -753,7 +780,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       ) : null}
 
       {/* ------------------------------------------------ questions */}
-      <section className="v2-section v2-band relative z-[1]" style={band("accent", 9)}>
+      <section className="v2-section relative z-[1]">
         <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
           <div className="lg:sticky lg:top-[110px] lg:self-start">
             <div className="flex items-center gap-4">
@@ -772,7 +799,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ colophon */}
-      <section className="v2-section v2-band relative z-[1] pb-16" style={band("ink", 15)}>
+      <section className="v2-section relative z-[1] pb-16">
         <div className={SHELL}>
           <p className="max-w-[20ch] font-heading text-[clamp(2.2rem,6.4vw,4.6rem)] leading-[0.98] tracking-[-0.03em] text-[color:var(--v2-ink)]">
             Built in the browser, <em className="italic text-[color:var(--v2-accent)]">for</em> the browser.
@@ -1043,77 +1070,25 @@ const CSS = `
 }
 
 
-/* ---------------------------------------------- section bands */
-.v2-band {
-  background-color: var(--v2-band, transparent);
-  transition: background-color 640ms ease;
-}
-
-/* ---------------------------------------------- colour field */
-.v2-field {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--v2-accent);
-  color: var(--v2-paper);
-  --v2-headline: var(--v2-paper);
-  transition: background-color 640ms ease;
-}
-.v2-field::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(
-    118deg,
-    color-mix(in srgb, var(--v2-paper) 16%, transparent) 0%,
-    transparent 44%,
-    color-mix(in srgb, var(--v2-ink) 34%, transparent) 100%
-  );
-}
-.v2-field .v2-field-kicker {
-  color: color-mix(in srgb, var(--v2-paper) 94%, transparent);
-}
-.v2-field-lede {
-  color: var(--v2-paper);
-}
-.v2-field .v2-swash {
-  color: color-mix(in srgb, var(--v2-ink) 78%, transparent);
-}
-.v2-field .v2-swap-word {
-  color: var(--v2-ink);
-}
-.v2-field .v2-stamp {
-  color: color-mix(in srgb, var(--v2-paper) 74%, transparent);
-  top: 1.5rem;
-}
-.v2-btn-invert {
-  background: var(--v2-paper);
-  color: var(--v2-ink);
-}
-.v2-btn-invert:hover {
-  background: var(--v2-ink);
-  color: var(--v2-paper);
-}
-.v2-btn-ondark {
-  color: var(--v2-paper);
-  text-decoration-color: color-mix(in srgb, var(--v2-paper) 55%, transparent);
-}
-.v2-btn-ondark:hover {
-  color: var(--v2-ink);
-  text-decoration-color: currentColor;
-}
-
+/* ---------------------------------------------- tip of the discipline
+   the one dark slab on an otherwise paper cover */
 /* ---------------------------------------------- tip of the discipline */
 .v2-tiprot {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  padding: clamp(1.25rem, 2.4vw, 1.9rem);
+  padding: clamp(1.35rem, 2.6vw, 2rem);
   border-radius: 6px;
-  background: var(--v2-paper);
-  color: var(--v2-ink);
-  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.55);
+  background: var(--v2-ink);
+  color: var(--v2-paper);
+  box-shadow: 0 50px 90px -60px rgba(0, 0, 0, 0.6);
+}
+.v2-tiprot .font-highlight {
+  color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
+}
+.v2-tiprot .v2-tiprot-count {
+  color: color-mix(in srgb, var(--v2-paper) 55%, transparent);
 }
 .v2-tiprot-top {
   display: flex;
@@ -1140,12 +1115,12 @@ const CSS = `
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  background: color-mix(in srgb, var(--v2-ink) 6%, transparent);
+  background: color-mix(in srgb, var(--v2-paper) 10%, transparent);
   font-family: var(--font-highlight);
   font-size: 9.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
+  color: color-mix(in srgb, var(--v2-paper) 70%, transparent);
   transition: background-color 200ms ease, color 200ms ease;
 }
 .v2-tiprot-chip i {
@@ -1153,8 +1128,8 @@ const CSS = `
   opacity: 0.6;
 }
 .v2-tiprot-chip:hover {
-  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-paper) 18%, transparent);
+  color: var(--v2-paper);
 }
 .v2-tiprot-chip.is-on {
   background: var(--v2-accent);
@@ -1164,7 +1139,7 @@ const CSS = `
   opacity: 0.75;
 }
 .v2-tiprot-chip:focus-visible {
-  outline: 2px solid var(--v2-accent);
+  outline: 2px solid var(--v2-paper);
   outline-offset: 2px;
 }
 .v2-tiprot-body {
@@ -1182,7 +1157,7 @@ const CSS = `
   margin: 0.8rem 0 0;
   font-size: 14px;
   line-height: 1.8;
-  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
+  color: color-mix(in srgb, var(--v2-paper) 72%, transparent);
 }
 .v2-tiprot-foot {
   display: flex;
@@ -1197,7 +1172,7 @@ const CSS = `
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--v2-accent);
+  color: color-mix(in srgb, var(--v2-paper) 88%, transparent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 6px;
@@ -1207,11 +1182,11 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 58%, transparent);
+  color: color-mix(in srgb, var(--v2-paper) 45%, transparent);
   transition: color 200ms ease;
 }
 .v2-tiprot-all:hover {
-  color: var(--v2-ink);
+  color: var(--v2-paper);
 }
 .v2-tiprot-dots {
   display: flex;
@@ -1223,7 +1198,7 @@ const CSS = `
   border: 0;
   padding: 0;
   cursor: pointer;
-  background: color-mix(in srgb, var(--v2-ink) 20%, transparent);
+  background: color-mix(in srgb, var(--v2-paper) 22%, transparent);
   transition: background-color 200ms ease;
 }
 .v2-tiprot-dots button.is-on {
@@ -1231,12 +1206,14 @@ const CSS = `
 }
 
 /* ---------------------------------------------- code blocks */
+/* code carries no fill: a rule on the left does the containing */
 .v2-code {
-  margin: 1.1rem 0 0;
-  padding: 0.95rem 1.05rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--v2-ink) 94%, transparent);
-  color: color-mix(in srgb, var(--v2-paper) 92%, transparent);
+  margin: 1.15rem 0 0;
+  padding: 0.15rem 0 0.15rem 1.05rem;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--v2-accent) 55%, transparent);
+  background: none;
+  color: color-mix(in srgb, var(--v2-ink) 82%, transparent);
   font-family: var(--font-highlight);
   font-size: 11.5px;
   line-height: 1.75;
@@ -1249,45 +1226,67 @@ const CSS = `
 .v2-code-hero {
   max-height: 9.5rem;
   overflow-y: auto;
+  color: color-mix(in srgb, var(--v2-paper) 78%, transparent);
+  border-left-color: color-mix(in srgb, var(--v2-paper) 35%, transparent);
 }
 
 /* ---------------------------------------------- pro tips section */
-.v2-tiprail {
-  margin-top: 2.5rem;
+.v2-plate2 {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--v2-accent);
+  color: var(--v2-paper);
   animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.v2-tiprail-name {
-  display: block;
+.v2-plate2-img {
+  position: absolute;
+  inset: 0;
+}
+.v2-plate2-img img {
+  filter: grayscale(1) contrast(1.05);
+  mix-blend-mode: multiply;
+  opacity: 0.75;
+}
+.v2-plate2-cap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(15rem, 26vw, 19rem);
+  padding: clamp(1.15rem, 2.2vw, 1.6rem);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--v2-ink) 12%, transparent) 0%,
+    color-mix(in srgb, var(--v2-ink) 62%, transparent) 100%
+  );
+}
+.v2-plate2-index {
+  color: color-mix(in srgb, var(--v2-paper) 72%, transparent);
+}
+.v2-plate2-name {
+  margin-top: 0.5rem;
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 5.4vw, 3.6rem);
+  font-size: clamp(2rem, 4.6vw, 3rem);
   line-height: 0.98;
   letter-spacing: -0.03em;
-  color: var(--v2-ink);
 }
-.v2-tiprail-count {
-  display: block;
-  margin-top: 0.6rem;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  color: var(--v2-accent);
-}
-.v2-tiprail-count i {
+.v2-plate2-count {
+  margin-top: 0.5rem;
   font-family: var(--font-highlight);
-  font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 50%, transparent);
+  color: color-mix(in srgb, var(--v2-paper) 80%, transparent);
 }
-.v2-tiprail-summary {
-  margin-top: 1.1rem;
-  max-width: 38ch;
-  font-size: 14px;
-  line-height: 1.9;
+.v2-plate2-count i {
+  font-style: normal;
+  opacity: 0.7;
 }
 .v2-tiprail-link {
   display: inline-block;
-  margin-top: 1.2rem;
+  margin-top: 1.1rem;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -1302,62 +1301,74 @@ const CSS = `
   color: var(--v2-accent);
   text-decoration-color: currentColor;
 }
-.v2-tipcard {
-  padding: clamp(1.15rem, 2.2vw, 1.7rem);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--v2-paper) 76%, transparent);
-  animation: v2-tip-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: background-color 300ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+
+.v2-note {
+  position: relative;
+  padding-top: clamp(1.1rem, 2vw, 1.5rem);
+  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.v2-tipcard:hover {
-  transform: translateY(-3px);
-  background: var(--v2-paper);
+.v2-note::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--v2-ink) 16%, transparent);
 }
-.v2-tipcard-head {
+.v2-note-head {
   display: flex;
   align-items: center;
   gap: 0.9rem;
 }
-.v2-tipcard-rule {
+.v2-note-rule {
   flex: 1 1 auto;
   height: 1px;
-  background: color-mix(in srgb, var(--v2-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
 }
-.v2-tipcard-open {
+.v2-note-open {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   font-family: var(--font-highlight);
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 60%, transparent);
+  color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
   transition: color 200ms ease;
 }
-.v2-tipcard-open:hover {
+.v2-note-open:hover {
   color: var(--v2-accent);
 }
-.v2-tipcard-title {
+.v2-note-title {
   margin: 1.05rem 0 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.018em;
   transition: color 200ms ease;
 }
-.v2-tipcard-title a:hover {
+.v2-note-title a:hover {
   color: var(--v2-accent);
   font-style: italic;
 }
-.v2-tipcard-summary {
+.v2-note-lead .v2-note-title {
+  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+}
+.v2-note-mini .v2-note-title {
+  font-size: clamp(1.1rem, 1.9vw, 1.35rem);
+}
+.v2-note-summary {
   margin-top: 0.7rem;
   max-width: 66ch;
   font-size: 14.5px;
   line-height: 1.85;
 }
+.v2-note-mini .v2-note-summary {
+  font-size: 13.5px;
+  line-height: 1.75;
+}
 
-/* ---------------------------------------------- cover hero (motion) */
+/* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
   overflow: hidden;
 }
@@ -1799,8 +1810,8 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
   .v2-bill-item,
-  .v2-tipcard,
-  .v2-tiprail,
+  .v2-note,
+  .v2-plate2,
   .v2-tiprot-body,
   .v2-stamp,
   .v2-swash,

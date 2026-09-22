@@ -1,5 +1,6 @@
 import { LIVE_TOOLS } from "@/data/tools";
-import { getProTipsForCategory, proTipCategories, proTipHasCode } from "@/data/proTips";
+import { getTipCategoryHref, proTipsByCategory } from "@/data/homeProTips";
+import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 
 /* ------------------------------------------------------------------ *
@@ -46,21 +47,33 @@ export const metadata = {
   },
 };
 
-const TIPS_PER_DISCIPLINE = 3;
+/* The pro-tips block reprints the front page's own notes (data/homeProTips.js)
+   under a discipline plate. Counts come from the full pro-tips library so the
+   numbers on the label match the knowledge base they link to. */
+const DISCIPLINE_IMAGES = {
+  "Next.js": "/7.webp",
+  React: "/4.webp",
+  CSS: "/2.webp",
+  WordPress: "/6.webp",
+  Performance: "/1.webp",
+  HTML: "/3.webp",
+};
 
-const tipCategories = proTipCategories.map((category) => {
-  const tips = getProTipsForCategory(category.slug);
+const tipCategories = Object.entries(proTipsByCategory).map(([name, tips]) => {
+  const href = getTipCategoryHref(name);
+  const slug = href.replace("/pro-tips/", "");
   return {
-    name: category.name,
-    slug: category.slug,
-    summary: category.summary,
-    count: tips.length,
-    tips: tips.slice(0, TIPS_PER_DISCIPLINE).map(({ slug, title, level, summary, code }) => ({
-      slug,
+    name,
+    slug,
+    href,
+    count: getProTipsForCategory(slug).length,
+    summary: proTipCategories.find((category) => category.slug === slug)?.summary || "",
+    image: DISCIPLINE_IMAGES[name] || "/1.webp",
+    tips: tips.map(({ title, level, description, code }) => ({
       title,
       level,
-      summary,
-      code: proTipHasCode(slug) ? code : null,
+      description,
+      code: code || null,
     })),
   };
 });
