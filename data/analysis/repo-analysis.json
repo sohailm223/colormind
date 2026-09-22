@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T14:35:21.166Z",
+  "generatedAt": "2026-09-22T15:16:50.968Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,9 +56,9 @@
     "low": 6
   },
   "totals": {
-    "files": 220,
-    "lines": 45535,
-    "pages": 40,
+    "files": 219,
+    "lines": 45580,
+    "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
     "unreachableFiles": 36,
@@ -74,8 +74,8 @@
   "areaStats": [
     {
       "area": "app",
-      "files": 86,
-      "lines": 13861,
+      "files": 85,
+      "lines": 13902,
       "client": 9
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1598,
+      "lines": 1628,
       "client": true
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "path": "app/tools/filedrops/page.jsx",
-      "lines": 1400,
+      "lines": 1411,
       "client": true
     },
     {
@@ -1435,7 +1435,7 @@
     "nextImageImports": 20,
     "dangerousHtml": 25,
     "useClientFiles": 63,
-    "totalFiles": 220,
+    "totalFiles": 219,
     "evalUsage": 0
   },
   "boundaryFiles": [],
