@@ -492,8 +492,8 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           </span>
           <span className={`${!imageUrl ? "mt-4 max-w-sm" : "mt-1 max-w-md"} text-sm leading-6 text-slate-500`}>
             {isExtractor
-              ? "Upload JPG, PNG or WebP. We'll extract the most useful colours."
-              : "Upload JPG, PNG or WebP, then click any pixel to discover its real colour name."}
+              ? "Upload JPG, PNG, WebP or AVIF. We'll extract the most useful colours."
+              : "Upload JPG, PNG, WebP or AVIF, then click any pixel to discover its real colour name."}
           </span>
           {!imageUrl && (
             <>
@@ -524,7 +524,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
               </span>
             </>
           )}
-          <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(event) => onUpload(event.target.files)} />
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" onChange={(event) => onUpload(event.target.files)} />
         </label>
         <div className={`relative overflow-auto rounded-[1.35rem] bg-[radial-gradient(circle_at_top_left,rgba(135,174,115,0.20),transparent_32%),#eef1ec] p-3 dark:bg-black ${!imageUrl ? "hidden" : ""}`}>
           {imageUrl && (
@@ -727,7 +727,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
               <h3 className="dark:text-white">How image picking works</h3>
               <div className="mt-5 space-y-5">
                 {[
-                  ["1", "Upload image", "Upload your image in JPG, PNG or WebP format."],
+                  ["1", "Upload image", "Upload your image in JPG, PNG, WebP or AVIF format."],
                   ["2", "Click a pixel", "Click anywhere on the image to pick that exact colour."],
                   ["3", "Save your colour", "Save colours to your palette for later use."],
                 ].map(([step, title, copy]) => (
@@ -807,7 +807,7 @@ function CompactImagePicker({ setHex }) {
       <input
         ref={inputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp"
+        accept="image/png,image/jpeg,image/webp,image/avif"
         className="hidden"
         onChange={(event) => loadFile(event.target.files?.[0])}
       />

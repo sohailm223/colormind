@@ -12,6 +12,7 @@ import { Upload, Download, FileImage, Settings, Trash2, Pencil, ChevronRight, Za
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import OptimizerHero from "@/components/OptimizerHero";
+import { AVIF_MIME, AVIF_FALLBACK_MIME } from "@/lib/imageFormats";
 import { toast } from "sonner";
 import { TOOL_SEO } from "@/data/toolSeo";
 import { loadImageHandoff } from "@/lib/browserImageHandoff";
@@ -19,7 +20,7 @@ import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
-const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/avif"];
 const ADV_KEY = "colormind_advanced_v1";
 const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
 const DEFAULT_QUALITY = 0.82;
@@ -31,6 +32,7 @@ const normalizeMime = (type) => {
   if (type === "image/jpeg") return "image/jpeg";
   if (type === "image/png") return "image/png";
   if (type === "image/webp") return "image/webp";
+  if (type === "image/avif") return "image/avif";
   return type;
 };
 
@@ -38,6 +40,7 @@ const outputToMime = (output, fallbackType = "image/jpeg") => {
   if (output === "jpg") return "image/jpeg";
   if (output === "png") return "image/png";
   if (output === "webp") return "image/webp";
+  if (output === "avif") return "image/avif";
   return normalizeMime(fallbackType);
 };
 
@@ -45,12 +48,14 @@ const mimeToOutput = (mime) => {
   const safe = normalizeMime(String(mime || "").toLowerCase());
   if (safe === "image/png") return "png";
   if (safe === "image/webp") return "webp";
+  if (safe === "image/avif") return "avif";
   return "jpg";
 };
 
 const outputToExtension = (output, fallbackExt = "jpg") => {
   if (output === "png") return "png";
   if (output === "webp") return "webp";
+  if (output === "avif") return "avif";
   if (output === "jpg") return "jpg";
   return fallbackExt;
 };
@@ -640,6 +645,14 @@ export default function ImageOptimizer() {
     const primaryBlob = await new Promise((res) =>
       cnv.toBlob((b) => res(b), outMime || normalizeMime(fileLike.type), quality)
     );
+    // A browser without an AVIF encoder answers an AVIF request with a PNG
+    // blob, so re-encode as WebP instead of mislabelling it.
+    if (primaryBlob && outMime === AVIF_MIME && primaryBlob.type !== AVIF_MIME) {
+      const fallbackBlob = await new Promise((res) =>
+        cnv.toBlob((b) => res(b), AVIF_FALLBACK_MIME, quality)
+      );
+      if (fallbackBlob) return fallbackBlob;
+    }
     if (primaryBlob) return primaryBlob;
 
     return await new Promise((res) =>
@@ -1184,7 +1197,7 @@ export default function ImageOptimizer() {
                 {/* Presets */}
                 <div>
                   <label className="mb-3 block text-xs font-black uppercase tracking-wide text-slate-500">Optimization Preset</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-4 gap-2">
                     <button
                       onClick={() => {
                         setQuality(0.75);
@@ -1405,6 +1418,32 @@ export default function ImageOptimizer() {
                       }`}
                     >
                       WebP
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("avif");
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "avif",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "avif"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      AVIF
                     </button>
                   </div>
                 </div>

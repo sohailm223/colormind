@@ -572,10 +572,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               Convert images without export chaos.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
-              Turn PNG, JPG and WebP files into the format you need-without losing control of quality.
+              Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              {["PNG <-> JPG", "WebP output", "Batch convert", "Quality control"].map((item) => (
+              {["PNG <-> JPG", "WebP + AVIF output", "Batch convert", "Quality control"].map((item) => (
                 <span key={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/75 px-4 py-2 text-sm font-semibold text-slate-800 backdrop-blur">
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                   {item}
@@ -638,7 +638,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       </span>
                       <span className="mt-6 text-2xl font-semibold text-slate-950">Drop images to convert</span>
                       <span className="mt-3 text-base leading-7 text-slate-500">or choose files from your device</span>
-                      <span className="mt-2 text-sm font-medium text-slate-500">PNG, JPG and WebP · up to 10 MB each</span>
+                      <span className="mt-2 text-sm font-medium text-slate-500">PNG, JPG, WebP and AVIF · up to 10 MB each</span>
                       <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-semibold text-white shadow-[0_14px_35px_rgba(86,105,72,0.25)]">
                         <Upload className="h-5 w-5" />
                         Choose images
@@ -653,8 +653,8 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       2
                     </span>
                     <p className="text-lg font-semibold text-slate-950">Output format</p>
-                    <div className="grid overflow-hidden rounded-2xl border border-primary/30 bg-white sm:grid-cols-3">
-                      {["jpg", "png", "webp"].map((format) => (
+                    <div className="grid overflow-hidden rounded-2xl border border-primary/30 bg-white sm:grid-cols-4">
+                      {["jpg", "png", "webp", "avif"].map((format) => (
                         <button
                           key={format}
                           type="button"

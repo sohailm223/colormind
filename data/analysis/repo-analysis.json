@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T14:13:19.435Z",
+  "generatedAt": "2026-09-22T14:23:47.243Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,11 +56,11 @@
     "low": 6
   },
   "totals": {
-    "files": 218,
-    "lines": 45642,
+    "files": 219,
+    "lines": 45621,
     "pages": 40,
     "apiRoutes": 22,
-    "clientComponents": 62,
+    "clientComponents": 63,
     "unreachableFiles": 30,
     "unreachableLines": 8257,
     "unusedDeps": 10,
@@ -68,21 +68,21 @@
     "duplicatedHelperCopies": 39,
     "boundaries": 0,
     "pagesWithCanonical": 29,
-    "rawImgTags": 27,
+    "rawImgTags": 22,
     "nextImageImports": 20
   },
   "areaStats": [
     {
       "area": "app",
       "files": 86,
-      "lines": 14105,
+      "lines": 14012,
       "client": 9
     },
     {
       "area": "components",
-      "files": 72,
-      "lines": 23257,
-      "client": 53
+      "files": 73,
+      "lines": 23329,
+      "client": 54
     },
     {
       "area": "lib",
@@ -118,7 +118,7 @@
   "largestFiles": [
     {
       "path": "components/ImageOptimizerNew.jsx",
-      "lines": 1998,
+      "lines": 2037,
       "client": true
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1707,
+      "lines": 1598,
       "client": true
     },
     {
@@ -207,13 +207,13 @@
       "client": true
     },
     {
-      "path": "components/ImageDownloader.jsx",
-      "lines": 606,
+      "path": "app/tools/password-generator/page.jsx",
+      "lines": 605,
       "client": true
     },
     {
-      "path": "app/tools/password-generator/page.jsx",
-      "lines": 605,
+      "path": "components/header/Header.jsx",
+      "lines": 594,
       "client": true
     }
   ],
@@ -530,7 +530,7 @@
     {
       "path": "app/api/optimize-sharp/route.js",
       "route": "/api/optimize-sharp",
-      "lines": 179,
+      "lines": 195,
       "methods": [
         "POST"
       ],
@@ -1031,7 +1031,7 @@
     {
       "name": "sonner",
       "kind": "runtime",
-      "importedIn": 9,
+      "importedIn": 10,
       "weightKb": 170,
       "installed": true,
       "unused": false,
@@ -1401,11 +1401,11 @@
     "eslintDisableComments": 21,
     "consoleLogs": 6,
     "todos": 3,
-    "rawImgTags": 27,
+    "rawImgTags": 22,
     "nextImageImports": 20,
     "dangerousHtml": 27,
-    "useClientFiles": 62,
-    "totalFiles": 218,
+    "useClientFiles": 63,
+    "totalFiles": 219,
     "evalUsage": 0
   },
   "boundaryFiles": [],

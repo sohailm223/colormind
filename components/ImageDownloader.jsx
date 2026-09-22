@@ -320,30 +320,16 @@ export default function ImageDownloader() {
                 </div>
               </div>
 
-              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[620px] rounded-[1.35rem] bg-white/88 p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80 backdrop-blur md:block">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-                  <div className="flex-1">
-                    <div className="mb-4 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-rose-400" />
-                      <span className="h-2 w-2 rounded-full bg-amber-400" />
-                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    </div>
-                    <img src="/1.webp" alt="" className="h-24 w-full rounded-xl object-cover" />
-                    <div className="mt-4 h-2 w-4/5 rounded-full bg-slate-200" />
-                    <div className="mt-3 flex gap-3">
-                      <img src="/2.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                      <img src="/3.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                      <img src="/4.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                    </div>
-                  </div>
-                  <div className="w-full border-primary/15 lg:w-56 lg:border-l lg:pl-7">
+              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[560px] rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] md:block">
+                <div className="flex flex-wrap items-center justify-between gap-5">
+                  <div>
                     <p className="font-heading text-3xl text-slate-950">12 images found</p>
-                    <p className="mt-3 text-base font-semibold text-slate-500">Preview before downloading</p>
-                    <span className="mt-9 inline-flex h-14 items-center gap-3 rounded-xl bg-white px-5 text-sm font-black text-primary ring-1 ring-primary/25">
-                      View results
-                      <ChevronDown className="h-4 w-4 -rotate-90" />
-                    </span>
+                    <p className="mt-2 text-sm font-semibold text-slate-500">Preview before downloading</p>
                   </div>
+                  <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary/10 px-5 text-xs font-black uppercase tracking-[0.14em] text-primary">
+                    View results
+                    <ChevronDown className="h-4 w-4 -rotate-90" />
+                  </span>
                 </div>
               </div>
             </div>

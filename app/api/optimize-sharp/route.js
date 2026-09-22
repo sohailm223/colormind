@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SUPPORTED_FORMATS = new Set(["jpeg", "jpg", "png", "webp"]);
+const SUPPORTED_FORMATS = new Set(["jpeg", "jpg", "png", "webp", "avif"]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -24,6 +24,11 @@ const parsePreset = (rawPreset) => {
 };
 
 const qualitySteps = (base, format) => {
+  if (format === "avif") {
+    // AVIF holds up at much lower quality numbers than the other encoders.
+    const withBase = [base, 55, 45, 38, 32];
+    return [...new Set(withBase.map((q) => clamp(q, 25, 70)))];
+  }
   if (format === "png") {
     const fallback = [80, 72, 64, 56, 48];
     const withBase = [base, ...fallback];
@@ -40,6 +45,7 @@ const mimeForFormat = (format) => {
   if (format === "jpeg") return "image/jpeg";
   if (format === "png") return "image/png";
   if (format === "webp") return "image/webp";
+  if (format === "avif") return "image/avif";
   return "application/octet-stream";
 };
 
@@ -69,6 +75,16 @@ const encodeCandidate = async (baseImage, format, quality, hasAlpha) => {
         effort: 10,
         palette: true,
         quality,
+      })
+      .toBuffer();
+  }
+
+  if (format === "avif") {
+    return pipeline
+      .avif({
+        quality: clamp(quality, 25, 80),
+        effort: 4,
+        chromaSubsampling: hasAlpha ? "4:4:4" : "4:2:0",
       })
       .toBuffer();
   }

@@ -215,7 +215,7 @@ export default function OptimizerHero({
                   or click to browse, paste, or use an image URL
                 </span>
                 <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/78 px-5 py-3 text-sm font-semibold text-slate-600 ring-1 ring-slate-200/80">
-                  JPG, PNG and WebP - max 10 MB each
+                  JPG, PNG, WebP and AVIF - max 10 MB each
                 </span>
               </label>
 

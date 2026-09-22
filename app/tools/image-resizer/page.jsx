@@ -32,6 +32,7 @@ import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import PageTitleHeader from "@/components/PageTitleHeader";
+import { AVIF_FORMAT, AVIF_FALLBACK_FORMAT, canEncodeAvif } from "@/lib/imageFormats";
 const InternalToolsLinks = dynamic(
   () => import("@/components/InternalToolsLinks"),
   { loading: () => null }
@@ -42,6 +43,7 @@ const SUPPORTED_TYPES = new Set([
   "image/jpg",
   "image/png",
   "image/webp",
+  "image/avif",
 ]);
 
 const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
@@ -49,6 +51,7 @@ const OUTPUT_FORMATS = [
   { value: "jpg", label: "JPG", mime: "image/jpeg", ext: "jpg" },
   { value: "png", label: "PNG", mime: "image/png", ext: "png" },
   { value: "webp", label: "WebP", mime: "image/webp", ext: "webp" },
+  { value: "avif", label: "AVIF", mime: "image/avif", ext: "avif" },
 ];
 
 const clampDimension = (value, fallback) => {
@@ -382,17 +385,31 @@ const ImageCanvas = memo(function ImageCanvas({
     };
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    canEncodeAvif().then((ready) => {
+      if (!cancelled) setAvifReady(ready);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // AVIF only leaves the browser as AVIF when the browser can encode it.
+  const avifUnsupported = outputFormat === AVIF_FORMAT && avifReady === false;
+  const exportFormat = avifUnsupported ? AVIF_FALLBACK_FORMAT : outputFormat;
+
   const displaySize = getDisplaySize();
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    canvasToBlob(canvas, outputFormat).then((blob) => {
+    canvasToBlob(canvas, exportFormat).then((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = getExportName(displayName, outputFormat, index + 1);
+      link.download = getExportName(displayName, exportFormat, index + 1);
       link.href = url;
       link.click();
       URL.revokeObjectURL(url);
@@ -524,6 +541,7 @@ export default function ImageResizer() {
   const [bgColor, setBgColor] = useState("#1a1a1a");
   const [lastSolidBgColor, setLastSolidBgColor] = useState("#1a1a1a");
   const [outputFormat, setOutputFormat] = useState("png");
+  const [avifReady, setAvifReady] = useState(null);
   const [autoFillTrigger, setAutoFillTrigger] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const [isReadingFiles, setIsReadingFiles] = useState(false);
@@ -814,10 +832,10 @@ export default function ImageResizer() {
       const canvas = canvasRefs.current[i];
       if (!canvas) continue;
 
-      const blob = await canvasToBlob(canvas, outputFormat);
+      const blob = await canvasToBlob(canvas, exportFormat);
       if (!blob) continue;
 
-      zip.file(getExportName(fileNames[i] || files[i]?.name, outputFormat, i + 1), blob);
+      zip.file(getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1), blob);
     }
 
     const blob = await zip.generateAsync({ type: "blob" });
@@ -851,12 +869,12 @@ export default function ImageResizer() {
     for (let i = 0; i < canvasRefs.current.length; i += 1) {
       const canvas = canvasRefs.current[i];
       if (!canvas) continue;
-      const blob = await canvasToBlob(canvas, outputFormat);
+      const blob = await canvasToBlob(canvas, exportFormat);
       if (!blob) continue;
-      const name = getExportName(fileNames[i] || files[i]?.name, outputFormat, i + 1);
+      const name = getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1);
       payload.push({
         name,
-        type: blob.type || outputFormatToMime(outputFormat),
+        type: blob.type || outputFormatToMime(exportFormat),
         lastModified: Date.now(),
         blob,
       });
@@ -935,7 +953,7 @@ export default function ImageResizer() {
                 <span className="block text-base font-black text-slate-950">
                   Drag, Drop or Click
                 </span>
-                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, WebP</span>
+                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, WebP or AVIF</span>
                 <span className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm">
                   <FileImage className="h-3.5 w-3.5" />
                   Choose Files
@@ -1088,6 +1106,15 @@ export default function ImageResizer() {
                     </button>
                   ))}
                 </div>
+                {avifUnsupported ? (
+                  <p className="mt-2 text-xs font-semibold text-slate-500">
+                    This browser cannot encode AVIF, so exports will be saved as WebP.
+                  </p>
+                ) : (
+                  <p className="mt-2 text-xs font-semibold text-slate-400">
+                    JPG, PNG and WebP encode everywhere; AVIF needs a Chromium-based browser.
+                  </p>
+                )}
               </div>
 
               <div>
@@ -1152,7 +1179,7 @@ export default function ImageResizer() {
                   <FileImage className="h-4 w-4 text-primary" />
                   <span className="text-sm font-black text-slate-700">Format</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {OUTPUT_FORMATS.map((format) => (
                     <button
                       key={format.value}
@@ -1345,7 +1372,7 @@ export default function ImageResizer() {
                             {fileNames[index] || file.name}
                           </p>
                           <p className="mt-1 text-xs text-slate-500">
-                            {getExportName(fileNames[index] || file.name, outputFormat, index + 1)}
+                            {getExportName(fileNames[index] || file.name, exportFormat, index + 1)}
                           </p>
                         </div>
                         <div className="flex flex-shrink-0 items-center gap-1">
@@ -1506,143 +1533,7 @@ export default function ImageResizer() {
                   </div>
                 </div>
 
-                <div className="hidden" aria-hidden="true">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="font-heading text-xl text-slate-950">Resize settings</h2>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSize({ width: 1080, height: 1080 });
-                        setSizeInputs({ width: "1080", height: "1080" });
-                        setAspectRatio(1);
-                        setStartupFitMode("fill");
-                      }}
-                      className="rounded-full p-2 text-primary transition hover:bg-primary/10"
-                      aria-label="Reset resize settings"
-                      title="Reset settings"
-                    >
-                      <RotateCw className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="flex gap-3">
-                    <label className="flex-1">
-                      <span className="text-sm font-semibold text-slate-500">Width</span>
-                      <span className="mt-2 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-primary/35">
-                        <input
-                          type="number"
-                          min="16"
-                          max="6000"
-                          value={sizeInputs.width}
-                          onChange={(event) => {
-                            const newWidth = event.target.value;
-                            setSizeInputs((prev) => {
-                              const next = { ...prev, width: newWidth };
-                              if (lockAspectRatio && aspectRatio > 0) {
-                                const parsed = Number(newWidth);
-                                if (Number.isFinite(parsed) && parsed > 0) {
-                                  next.height = String(Math.round(parsed / aspectRatio));
-                                }
-                              }
-                              return next;
-                            });
-                          }}
-                          onBlur={applySizeInputs}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") applySizeInputs();
-                          }}
-                          className="min-w-0 flex-1 bg-transparent text-lg font-black text-slate-950 outline-none"
-                        />
-                        <span className="text-sm font-semibold text-slate-400">px</span>
-                      </span>
-                    </label>
-                    <label className="flex-1">
-                      <span className="text-sm font-semibold text-slate-500">Height</span>
-                      <span className="mt-2 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-primary/35">
-                        <input
-                          type="number"
-                          min="16"
-                          max="6000"
-                          value={sizeInputs.height}
-                          onChange={(event) => {
-                            const newHeight = event.target.value;
-                            setSizeInputs((prev) => {
-                              const next = { ...prev, height: newHeight };
-                              if (lockAspectRatio && aspectRatio > 0) {
-                                const parsed = Number(newHeight);
-                                if (Number.isFinite(parsed) && parsed > 0) {
-                                  next.width = String(Math.round(parsed * aspectRatio));
-                                }
-                              }
-                              return next;
-                            });
-                          }}
-                          onBlur={applySizeInputs}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") applySizeInputs();
-                          }}
-                          className="min-w-0 flex-1 bg-transparent text-lg font-black text-slate-950 outline-none"
-                        />
-                        <span className="text-sm font-semibold text-slate-400">px</span>
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={toggleLockAspectRatio}
-                      className={`mt-7 flex h-12 w-14 items-center justify-center rounded-xl transition ${
-                        lockAspectRatio ? "bg-primary text-white" : "bg-primary/10 text-primary"
-                      }`}
-                      aria-pressed={lockAspectRatio}
-                      title={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
-                    >
-                      <Lock className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="mt-5 flex overflow-hidden rounded-xl ring-1 ring-slate-200">
-                    {["fit", "fill"].map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setStartupFitMode(mode)}
-                        className={`flex h-12 flex-1 items-center justify-center gap-2 text-sm font-black capitalize transition ${
-                          startupFitMode === mode ? "bg-primary text-white" : "bg-white text-slate-700 hover:bg-primary/10"
-                        }`}
-                      >
-                        {mode}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="mt-4 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200">
-                    <select
-                      value={`${size.width}x${size.height}`}
-                      onChange={(event) => {
-                        const [width, height] = event.target.value.split("x").map(Number);
-                        const preset = RESIZE_PRESETS.find((item) => item.width === width && item.height === height) || {
-                          label: "Custom",
-                          width,
-                          height,
-                        };
-                        applyPreset(preset);
-                      }}
-                      className="min-w-0 flex-1 appearance-none bg-transparent text-sm font-semibold text-slate-700 outline-none"
-                    >
-                      {RESIZE_PRESETS.map((preset) => (
-                        <option key={`${preset.label}-${preset.width}-${preset.height}`} value={`${preset.width}x${preset.height}`}>
-                          {preset.label} - {preset.width} x {preset.height}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronRight className="h-4 w-4 rotate-90 text-slate-400" />
-                  </label>
-                </div>
 
-                <div className="hidden" aria-hidden="true">
-                  <img src="/2.webp" alt="" className="h-32 w-full rounded-xl object-cover" />
-                  <p className="mt-3 text-xl font-semibold text-slate-950">{size.width} x {size.height}</p>
-                  <p className="mt-3 inline-flex items-center gap-2 text-base font-black text-primary">
-                    <CheckCircle2 className="h-5 w-5" />
-                    Ready to export
-                  </p>
-                </div>
               </aside>
             </div>
           </section>
