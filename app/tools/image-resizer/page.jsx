@@ -18,6 +18,7 @@ import {
   Images,
   Zap,
   ChevronDown,
+  SlidersHorizontal,
   Grid3x3,
   MoveVertical,
   PaintBucket,
@@ -444,6 +445,10 @@ const ImageCanvas = memo(function ImageCanvas({
     };
   }, []);
 
+  /* The canvas does the work; the zoom slider and tools stay folded away
+     until someone asks for them. */
+  const [controlsOpen, setControlsOpen] = useState(false);
+
   // AVIF only leaves the browser as AVIF when the browser can encode it.
   const avifUnsupported = outputFormat === AVIF_FORMAT && avifReady === false;
   const exportFormat = avifUnsupported ? AVIF_FALLBACK_FORMAT : outputFormat;
@@ -483,9 +488,25 @@ const ImageCanvas = memo(function ImageCanvas({
             title="Click to rename output file"
           />
         </div>
-        <span className="ml-2 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
-          {width}x{height}
-        </span>
+        <div className="ml-2 flex flex-shrink-0 items-center gap-1.5">
+          <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
+            {width}x{height}
+          </span>
+          <button
+            type="button"
+            onClick={() => setControlsOpen((open) => !open)}
+            aria-expanded={controlsOpen}
+            aria-label={controlsOpen ? "Hide resize controls" : "Show resize controls"}
+            title={controlsOpen ? "Hide resize controls" : "Show resize controls"}
+            className={`grid h-8 w-8 place-items-center rounded-lg transition ${
+              controlsOpen
+                ? "bg-primary text-white"
+                : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div
@@ -516,6 +537,7 @@ const ImageCanvas = memo(function ImageCanvas({
         />
       </div>
 
+      {controlsOpen ? (
       <div className="mt-auto space-y-2.5">
         <div className="flex items-center gap-3">
           <input
@@ -577,6 +599,7 @@ const ImageCanvas = memo(function ImageCanvas({
           </button>
         </div>
       </div>
+      ) : null}
     </div>
   );
 });
