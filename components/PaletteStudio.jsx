@@ -14,13 +14,24 @@ import {
 
 import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { bestTextColour, cleanHex, contrastRatio } from "@/lib/colorLens";
+import { STARTER_PALETTE, paletteQueryString } from "@/lib/paletteParams";
 import { trackEvent } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
-const STARTER_PALETTE = ["#4f46e5", "#7c3aed", "#f97316", "#fef3c7", "#111827"];
 const HUES = [250, 268, 22, 158, 196, 332, 48, 104, 286, 12, 214, 74];
 const EXPORTS = ["CSS", "Tailwind", "SCSS"];
+
+/* Literal class names so Tailwind emits them for the shared-palette strip. */
+const SHARE_COLUMNS = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  5: "sm:grid-cols-5",
+  6: "sm:grid-cols-6",
+  7: "sm:grid-cols-7",
+  8: "sm:grid-cols-8",
+};
 
 const randomColor = (index = 0) => {
   const hue = HUES[Math.floor(Math.random() * HUES.length)];
@@ -45,19 +56,6 @@ function hslToHex(h, s, l) {
   return `#${[r, g, b].map((value) => Math.round((value + m) * 255).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const parseColorsFromUrl = () => {
-  if (typeof window === "undefined") return STARTER_PALETTE;
-  const params = new URLSearchParams(window.location.search);
-  const value = params.get("colors");
-  if (!value) return STARTER_PALETTE;
-  const colors = value
-    .split(",")
-    .map((item) => cleanHex(item))
-    .filter(Boolean)
-    .slice(0, 8);
-  return colors.length >= 2 ? colors : STARTER_PALETTE;
-};
-
 const formatExport = (colors, mode) => {
   if (mode === "Tailwind") {
     return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n${colors.map((color, index) => `        palette${index + 1}: "${color}",`).join("\n")}\n      }\n    }\n  }\n};`;
@@ -81,22 +79,17 @@ function ContrastBadge({ a, b }) {
   );
 }
 
-export default function PaletteStudio() {
-  const [colors, setColors] = useState(STARTER_PALETTE);
-  const [locks, setLocks] = useState(() => STARTER_PALETTE.map(() => false));
+export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared = false }) {
+  const [colors, setColors] = useState(initialColors);
+  const [locks, setLocks] = useState(() => initialColors.map(() => false));
   const [exportMode, setExportMode] = useState("CSS");
   const [copied, setCopied] = useState("");
-
-  useEffect(() => {
-    const initialColors = parseColorsFromUrl();
-    setColors(initialColors);
-    setLocks(initialColors.map(() => false));
-  }, []);
+  /* A shared link opens the palette on its own; the studio is one click away. */
+  const [sharedView, setSharedView] = useState(shared);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const query = colors.map((color) => color.replace("#", "").toUpperCase()).join(",");
-    const nextUrl = `${window.location.pathname}?colors=${query}`;
+    const nextUrl = `${window.location.pathname}?colors=${paletteQueryString(colors)}`;
     window.history.replaceState(null, "", nextUrl);
   }, [colors]);
 
@@ -123,12 +116,31 @@ export default function PaletteStudio() {
   });
 
   const copy = async (value, label) => {
-    await copyText(value, label === "link" ? "Palette link copied" : label === "export" ? `${exportMode} copied` : "Palette colour copied", {
+    const message =
+      label === "link"
+        ? "Palette link copied"
+        : label === "export"
+          ? `${exportMode} copied`
+          : label === "all"
+            ? "All HEX values copied"
+            : "Palette colour copied";
+    const copyType =
+      label === "link" ? "share_url" : label === "export" ? exportMode.toLowerCase() : label === "all" ? "all_hex" : "hex";
+
+    await copyText(value, message, {
       tool_slug: "palette-studio",
-      copy_type: label === "link" ? "share_url" : label === "export" ? exportMode.toLowerCase() : "hex",
+      copy_type: copyType,
     });
     setCopied(label);
     setTimeout(() => setCopied(""), 1300);
+  };
+
+  const openStudio = () => {
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    setSharedView(false);
+    trackEvent("palette_studio_open_studio", { source: "shared_link" });
   };
 
   const updateColor = (index, value) => {
@@ -154,8 +166,86 @@ export default function PaletteStudio() {
     });
   };
 
+  if (sharedView) {
+    const allHex = colors.map((color) => color.toUpperCase()).join(", ");
+    const columnClass = SHARE_COLUMNS[Math.min(colors.length, 8)] || "sm:grid-cols-5";
+
+    return (
+      <main className="bg-[#f6f3ee] text-slate-950">
+        <div className="mx-auto w-full max-w-[1540px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-primary">
+                <Shuffle className="h-3.5 w-3.5" />
+                Shared palette
+              </p>
+              <h1 className="mt-2 text-2xl text-slate-950 sm:text-3xl">
+                {colors.length} colours, ready to use
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-slate-500">
+                Tap a swatch to copy its HEX. Every swatch already carries its own WCAG-safe text colour.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copy(allHex, "all")}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+              >
+                {copied === "all" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied === "all" ? "Copied" : "Copy all HEX"}
+              </button>
+              <button
+                type="button"
+                onClick={downloadJson}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+              >
+                <Download className="h-4 w-4" />
+                Download JSON
+              </button>
+              <button
+                type="button"
+                onClick={openStudio}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
+              >
+                <Shuffle className="h-4 w-4" />
+                Open in Palette Studio
+              </button>
+            </div>
+          </div>
+
+          <div className={`mt-5 grid grid-cols-1 gap-2 rounded-[1.75rem] ${columnClass}`}>
+            {colors.map((color, index) => {
+              const text = bestTextColour(color);
+              return (
+                <button
+                  key={`${color}-shared-${index}`}
+                  type="button"
+                  onClick={() => copy(color.toUpperCase(), color)}
+                  title={`Copy ${color.toUpperCase()}`}
+                  className="flex min-h-[132px] flex-col justify-between rounded-2xl p-4 text-left transition hover:-translate-y-0.5 sm:min-h-[44vh]"
+                  style={{ background: color, color: text }}
+                >
+                  <span className="w-fit rounded-full bg-white/20 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] backdrop-blur">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-black uppercase tracking-wide">{color.toUpperCase()}</span>
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-white/20 backdrop-blur">
+                      {copied === color ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-[#f6f3ee] text-slate-950">
+    <main className="bg-[#f6f3ee] text-slate-950">
       <ToolHeroShell
         eyebrow="Palette Studio"
         title="Generate palettes people can actually use."

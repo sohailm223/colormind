@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T16:42:41.390Z",
+  "generatedAt": "2026-09-22T17:25:30.589Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 219,
-    "lines": 45540,
+    "lines": 45640,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -75,13 +75,13 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13867,
+      "lines": 13877,
       "client": 9
     },
     {
       "area": "components",
       "files": 73,
-      "lines": 23324,
+      "lines": 23414,
       "client": 54
     },
     {
