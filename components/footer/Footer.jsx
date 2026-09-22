@@ -102,7 +102,7 @@ export default function Footer({ recentPosts = [] }) {
 
         {/* ------------------------------------------------ wordmark */}
         <div className="mt-14 flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
-          <Link href="/" aria-label={`${SITE_NAME} home`} className="inline-flex items-center gap-4">
+          <Link href="/home-v2" aria-label={`${SITE_NAME} home`} className="inline-flex items-center gap-4">
             <Image src="/logo.png" alt={SITE_NAME} width={176} height={48} className="h-9 w-auto brightness-0 invert" />
             <span className="hidden font-heading text-[1.15rem] tracking-[-0.02em] text-[#f2efe8] sm:block">
               {SITE_NAME}

@@ -938,7 +938,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
             <Link href="/contact" className="v2-foot-link">
               Contact
             </Link>
-            <Link href="/" className="v2-foot-link">
+            <Link href="/home-v2" className="v2-foot-link">
               The original front page
             </Link>
           </div>

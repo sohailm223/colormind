@@ -70,14 +70,20 @@ duplication on the page, and the reason the middle of the page feels long.
 Cutting the marquee, the stats band, Why-as-its-own-section, one testimonial and the repeated
 "no account" lines removes roughly **two screens** of scrolling without losing a single fact.
 
-## 5 · Cross-page duplication (when /home-v2 replaces `/`)
+## 5 · Cross-page duplication (after the promotion)
 
-- FAQs are the same object on both pages — fine, one source (`data/homeFaqs.js`).
-- Pro tips: `/` has a hub with 4 tips per discipline; /home-v2 reprints 3 of those same tips. On the
-  day this page becomes the front page, the hub section on `/` and this block must become one.
-- Blog: `/` renders a blog block (lead + grid) and the footer renders 3 posts. Two teasers, one
-  blog. Pick one per page.
-- Extensions: now only on `/`. If /home-v2 becomes `/`, keep it on the page, not in the footer.
+**Promoted.** `/` now redirects to `/home-v2` (307, `next.config.js`), the route is indexable and
+self-canonical, `app/sitemap.js` lists `${SITE_URL}/home-v2` first, and the old front-page
+composition (`app/page.js`) is retired — its components are still in the repo but render nowhere.
+The duplication below therefore lives in the footer only, and the questions answered "on the day"
+are now settled:
+
+- FAQs: one source (`data/homeFaqs.js`), rendered once — the retired page's FAQ block is gone.
+- Pro tips: the hub on the old `/` is gone with it; the cover reprints 3 tips per discipline from
+  `data/homeProTips.js`, still against the deeper `/pro-tips` pages.
+- Blog: the cover keeps its Notebook section; the footer still repeats three posts. That is now the
+  only page-level repeat left to consider.
+- Extensions: the section lives on the cover, not in the footer — as decided here.
 
 ## 6 · One-line answer
 

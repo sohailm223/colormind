@@ -10,7 +10,7 @@ export default async function sitemap() {
 
   const staticRoutes = [
     {
-      url: `${SITE_URL}/`,
+      url: `${SITE_URL}/home-v2`,
       priority: 1,
       changeFrequency: "daily",
     },

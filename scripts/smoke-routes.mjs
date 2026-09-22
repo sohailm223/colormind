@@ -2,6 +2,7 @@ const baseUrl = process.env.SMOKE_BASE_URL || "http://127.0.0.1:3000";
 
 const routes = [
   "/",
+  "/home-v2",
   "/tools",
   "/tools/image-optimizer",
   "/tools/image-resizer",
@@ -21,10 +22,14 @@ const routes = [
 
 const okStatuses = new Set([200, 301, 302, 307, 308]);
 
+/* `/` is a redirect onto the homepage, so it has to land on a real page. */
+const mustBe200 = new Set(["/home-v2"]);
+
 async function checkRoute(pathname) {
   const url = new URL(pathname, baseUrl);
   const response = await fetch(url, { redirect: "manual" });
-  if (!okStatuses.has(response.status)) {
+  const expected = mustBe200.has(pathname) ? new Set([200]) : okStatuses;
+  if (!expected.has(response.status)) {
     throw new Error(`${pathname} returned ${response.status}`);
   }
   return { pathname, status: response.status };

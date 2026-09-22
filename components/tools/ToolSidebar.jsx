@@ -200,7 +200,7 @@ export default function ToolSidebar() {
         onMouseLeave={() => setIsOpen(false)}
       >
         <div className="flex h-full flex-col items-center px-3 py-4">
-          <Link href="/" aria-label="ColorMind home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
+          <Link href="/home-v2" aria-label="ColorMind home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
             <Image src="/icon.png" alt="ColorMind Logo" width={42} height={42} className="h-10 w-10 object-contain" />
           </Link>
 
@@ -234,7 +234,7 @@ export default function ToolSidebar() {
         >
           <div className="flex h-full flex-col">
             <div className="border-b border-slate-200 bg-white px-5 pb-5 pt-4">
-              <Link href="/" className="flex items-center gap-3">
+              <Link href="/home-v2" className="flex items-center gap-3">
                 <Image src="/icon.png" alt="ColorMind Logo" width={38} height={38} className="h-10 w-10 object-contain" />
                 <div className="min-w-0">
                   <p className="truncate text-base font-black text-slate-950">ColorMind Space</p>
@@ -347,7 +347,7 @@ export default function ToolSidebar() {
       </aside>
 
       <div className="fixed inset-x-0 top-0 z-[80] flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xl md:hidden">
-        <Link href="/" className="flex items-center gap-2" aria-label="ColorMind home">
+        <Link href="/home-v2" className="flex items-center gap-2" aria-label="ColorMind home">
           <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 object-contain" />
           <span className="text-sm font-semibold text-slate-950">ColorMind</span>
         </Link>

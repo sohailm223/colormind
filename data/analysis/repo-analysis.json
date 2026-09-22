@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T14:23:47.243Z",
+  "generatedAt": "2026-09-22T14:35:21.166Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,18 +56,18 @@
     "low": 6
   },
   "totals": {
-    "files": 219,
-    "lines": 45621,
+    "files": 220,
+    "lines": 45535,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 63,
-    "unreachableFiles": 30,
-    "unreachableLines": 8257,
+    "unreachableFiles": 36,
+    "unreachableLines": 10899,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
     "duplicatedHelperCopies": 39,
     "boundaries": 0,
-    "pagesWithCanonical": 29,
+    "pagesWithCanonical": 28,
     "rawImgTags": 22,
     "nextImageImports": 20
   },
@@ -75,7 +75,7 @@
     {
       "area": "app",
       "files": 86,
-      "lines": 14012,
+      "lines": 13861,
       "client": 9
     },
     {
@@ -86,8 +86,8 @@
     },
     {
       "area": "lib",
-      "files": 24,
-      "lines": 1748,
+      "files": 25,
+      "lines": 1794,
       "client": 0
     },
     {
@@ -111,7 +111,7 @@
     {
       "area": "scripts",
       "files": 3,
-      "lines": 1009,
+      "lines": 1014,
       "client": 0
     }
   ],
@@ -1136,6 +1136,16 @@
       "dir": "data"
     },
     {
+      "path": "components/HomeAnimatedHero.jsx",
+      "lines": 861,
+      "dir": "components"
+    },
+    {
+      "path": "components/HomeEditorialSections.jsx",
+      "lines": 745,
+      "dir": "components"
+    },
+    {
       "path": "components/header/NewHeader.jsx",
       "lines": 608,
       "dir": "components"
@@ -1146,8 +1156,18 @@
       "dir": "components"
     },
     {
+      "path": "components/HomeToolsCoverflow.jsx",
+      "lines": 434,
+      "dir": "components"
+    },
+    {
       "path": "components/MainBanner.jsx",
       "lines": 429,
+      "dir": "components"
+    },
+    {
+      "path": "components/HomeDiscoveryEngine.jsx",
+      "lines": 414,
       "dir": "components"
     },
     {
@@ -1206,6 +1226,11 @@
       "dir": "data"
     },
     {
+      "path": "components/HomeAccountWorkspace.jsx",
+      "lines": 119,
+      "dir": "components"
+    },
+    {
       "path": "components/HomeImpactNumbers.jsx",
       "lines": 117,
       "dir": "components"
@@ -1228,6 +1253,11 @@
     {
       "path": "components/ui/rainbow-button.jsx",
       "lines": 76,
+      "dir": "components"
+    },
+    {
+      "path": "components/HomeExtensions.jsx",
+      "lines": 69,
       "dir": "components"
     },
     {
@@ -1403,9 +1433,9 @@
     "todos": 3,
     "rawImgTags": 22,
     "nextImageImports": 20,
-    "dangerousHtml": 27,
+    "dangerousHtml": 25,
     "useClientFiles": 63,
-    "totalFiles": 219,
+    "totalFiles": 220,
     "evalUsage": 0
   },
   "boundaryFiles": [],

@@ -3,14 +3,14 @@ import { getTipCategoryHref, proTipsByCategory } from "@/data/homeProTips";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
+import { SITE_URL } from "@/lib/site";
 
 /* ------------------------------------------------------------------ *
- * The Second Edition homepage (Home V2).
+ * The Second Edition homepage — the primary front page.
  *
- * Additive by design: the live homepage at `/` is untouched and still the
- * canonical front page. This route is a private preview — self-canonical,
- * noindex, and deliberately absent from sitemap.js. To promote it later:
- * add it to the sitemap, flip `robots` below to index, and repoint `/`.
+ * `/` redirects here (see next.config.js). This route is self-canonical,
+ * indexable, and first in sitemap.js. The previous homepage composition is
+ * retired; its components are still in the repo but render nowhere.
  *
  * Copy is intentionally minimal; the page is the artefact. The only CMS read is
  * the blog strip, which is cached and fails soft to a link out to /blog.
@@ -21,30 +21,67 @@ import EditorialCover from "@/components/home-v2/EditorialCover";
 
 export const metadata = {
   title: {
-    absolute: "ColorMind — The Second Edition (Home V2)",
+    absolute: "ColorMind.space – 10 Free Online Tools for Designers & Developers",
   },
   description:
-    "A preview of the next ColorMind.space home page: ten free browser tools for image, colour, security and developer work, typeset as a printer's proof you can re-ink.",
+    "Use ColorMind.space for free browser tools: image optimizer, image resizer, image converter, palette studio, ColorLens, password generator, FileDrops, code diff checker, and practical web guides.",
+  keywords: [
+    "image optimizer online",
+    "image resizer free",
+    "image converter online",
+    "image downloader online",
+    "color palette generator",
+    "palette studio",
+    "color picker extension",
+    "color name finder",
+    "online file sharing tool",
+    "code compare tool online",
+    "password vault extension",
+    "browser developer tools",
+    "compress image online free",
+    "resize image without signup",
+    "generate color palette from image",
+    "compare code differences online",
+    "free file sharing no signup",
+    "developer tools for creators",
+    "browser-based image compressor",
+    "online diff checker",
+    "code diff tool",
+    "free web tools for designers",
+    "free browser tools for developers",
+    "no signup image resizer",
+    "online palette generator for designers",
+    "fast file sharing web app",
+    "side-by-side code comparison tool",
+  ],
   alternates: {
     canonical: "/home-v2",
   },
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-  },
   openGraph: {
-    title: "ColorMind — The Second Edition",
+    title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
     description:
-      "An editorial cover for ten free browser tools: image optimiser, resizer, converter, palette studio, colorlens, password generator, FileDrops and more.",
+      "Free browser tools for image optimization, resizing, palettes, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
     url: "/home-v2",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind.space second edition" }],
+    images: [
+      {
+        url: "/og-main.png",
+        width: 1200,
+        height: 630,
+        alt: "ColorMind.space homepage",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ColorMind — The Second Edition",
-    description: "A preview of the next ColorMind.space home page.",
+    title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
+    description:
+      "Free browser tools for image optimization, resizing, palettes, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
     images: ["/og-main.png"],
+  },
+  other: {
+    "ai-summary":
+      "ColorMind.space is a free browser-based toolkit for image optimization, image resizing, image conversion, color palettes, ColorLens color naming, password generation, FileDrops file sharing, and code diff checking.",
+    "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
 
@@ -90,5 +127,46 @@ async function latestPosts(limit = 4) {
 
 export default async function HomeV2Page() {
   const posts = await latestPosts();
-  return <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} posts={posts} />;
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": `${SITE_URL}/home-v2#live-tool-list`,
+    name: "ColorMind.space Live Tools",
+    description:
+      "A catalog of free browser-based tools for image optimization, resizing, conversion, color palettes, password generation, file sharing, and code comparison.",
+    numberOfItems: LIVE_TOOLS.length,
+    itemListElement: LIVE_TOOLS.map((tool, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "SoftwareApplication",
+        "@id": `${SITE_URL}${tool.href}#software`,
+        name: tool.name,
+        description: tool.summary,
+        url: `${SITE_URL}${tool.href}`,
+        image: `${SITE_URL}/og-main.png`,
+        applicationCategory: `${tool.category} web tool`,
+        operatingSystem: "Web browser",
+        browserRequirements: "Requires a modern browser",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: `${SITE_URL}${tool.href}`,
+        },
+      },
+    })),
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+      />
+      <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} posts={posts} />
+    </>
+  );
 }

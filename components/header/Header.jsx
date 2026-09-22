@@ -463,7 +463,7 @@ export default function Header() {
           <Magnetic
             as={Link}
             strength={0.15}
-            href="/"
+            href="/home-v2"
             className="justify-self-start lg:col-start-2 lg:justify-self-center"
             aria-label="ColorMind home"
           >

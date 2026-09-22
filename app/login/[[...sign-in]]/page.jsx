@@ -42,7 +42,7 @@ export default function LoginPage() {
     <main className="tool-startup-bg min-h-screen px-5 pb-20 pt-28 text-slate-950 md:px-8">
       <section className="mx-auto grid min-h-[calc(100vh-8rem)] max-w-6xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="max-w-3xl">
-          <Link href="/" className="inline-flex" aria-label="ColorMind home">
+          <Link href="/home-v2" className="inline-flex" aria-label="ColorMind home">
             <Image src="/logo.png" alt="ColorMind" width={184} height={50} className="h-10 w-auto" priority />
           </Link>
 

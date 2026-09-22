@@ -52,14 +52,14 @@ export default function ProfilePage() {
   return (
     <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-6xl">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
+        <Link href="/home-v2" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />
           Back home
         </Link>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
           <aside>
-            <Link href="/" className="inline-flex" aria-label="ColorMind home">
+            <Link href="/home-v2" className="inline-flex" aria-label="ColorMind home">
               <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-10 w-auto" priority />
             </Link>
             <p className="tool-startup-eyebrow mt-10 w-fit">
