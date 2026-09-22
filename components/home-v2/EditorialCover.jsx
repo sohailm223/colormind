@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
@@ -20,8 +19,9 @@ import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
  * whole page re-typesets through CSS variables. The cover itself carries the
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
  * stamp and two ink washes that follow the pointer. The cover leads with the
- * three flagship tools rather than colour swatches, and the tips index near
- * the foot swaps discipline without leaving the page.
+ * three flagship tools rather than colour swatches — set as a full-width
+ * billboard of huge type that floods with ink on hover — and the tips index
+ * near the foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -211,7 +211,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       FLAGSHIP_META.map((meta) => {
         const tool = tools.find((item) => item.slug === meta.slug);
         if (!tool?.href) return null;
-        return { ...meta, href: tool.href, image: tool.image || "/1.webp" };
+        return { ...meta, href: tool.href };
       }).filter(Boolean),
     [tools],
   );
@@ -325,11 +325,23 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
             </div>
           </div>
 
-          <div className="grid gap-16 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-start lg:gap-20 lg:pt-28">
-            <div>
-              <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
+          <div className="relative pt-24 lg:pt-28">
+            <span className="v2-stamp hidden sm:block" aria-hidden="true">
+              <svg viewBox="0 0 120 120" focusable="false">
+                <defs>
+                  <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
+                </defs>
+                <text>
+                  <textPath href="#v2-stamp-ring" startOffset="0">
+                    ten tools · no account · no noise
+                  </textPath>
+                </text>
+              </svg>
+            </span>
 
-              <h1 className="mt-7 font-heading text-[clamp(2.9rem,8.2vw,6.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+            <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
+
+              <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,10vw,8.4rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
                 <span className="v2-mask">
                   <span className="v2-mask-inner">Ten tools.</span>
                 </span>
@@ -356,11 +368,11 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                 </span>
               </h1>
 
-              <p className="v2-muted mt-9 max-w-[48ch] text-[16.5px] leading-[1.9]">
+            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <p className="v2-muted max-w-[52ch] text-[16.5px] leading-[1.9]">
                 Image, colour, password and code utilities that run in the tab you already have open.
               </p>
-
-              <div className="mt-11 flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <Link href="/tools/image-optimizer" className="v2-btn">
                   Open the Image Optimizer
                 </Link>
@@ -368,47 +380,39 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                   Read the index
                 </Link>
               </div>
-
-              <p className="v2-muted mt-12 font-highlight text-[10px] uppercase tracking-[0.24em]">
-                {ordered.length} live tools · image, file share, vault · no account
-              </p>
             </div>
 
-            <div className="relative pt-32">
-              <span className="v2-stamp" aria-hidden="true">
-                <svg viewBox="0 0 120 120" focusable="false">
-                  <defs>
-                    <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
-                  </defs>
-                  <text>
-                    <textPath href="#v2-stamp-ring" startOffset="0">
-                      ten tools · no account · no noise
-                    </textPath>
-                  </text>
-                </svg>
-              </span>
+            {/* ------------------------------ the three we lead with */}
+            <div className="mt-16 lg:mt-24">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                <Kicker className="block">The three we lead with</Kicker>
+                <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.24em]">
+                  {ordered.length} live tools · image, file share, vault · no account
+                </span>
+              </div>
 
-              <Kicker className="block">The three we lead with</Kicker>
-
-              <ul className="v2-flagships mt-6">
+              <ol className="v2-bills mt-8">
                 {flagships.map((tool, index) => (
-                  <li key={tool.slug} className="v2-flagship-item" style={{ animationDelay: `${index * 110}ms` }}>
-                    <Link href={tool.href} className="v2-flagship group">
-                      <span className="v2-flagship-thumb">
-                        <Image src={tool.image} alt="" width={88} height={88} className="h-full w-full object-cover" />
+                  <li key={tool.slug} className="v2-bill-item" style={{ animationDelay: `${index * 130}ms` }}>
+                    <Link href={tool.href} className="v2-bill" style={{ "--v2-indent": `${index * 3}%` }}>
+                      <span className="v2-bill-flood" aria-hidden="true" />
+                      <span className="v2-bill-num" aria-hidden="true">
+                        {pad(index + 1)}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <Kicker tone="sage">{tool.tag}</Kicker>
-                        <span className="v2-flagship-name">{tool.label}</span>
-                        <span className="v2-flagship-role v2-muted">{tool.role}</span>
+                      <span className="v2-bill-main">
+                        <span className="v2-bill-name">{tool.label}</span>
+                        <span className="v2-bill-role">{tool.role}</span>
                       </span>
-                      <span className="v2-flagship-arrow" aria-hidden="true">
-                        ↗
+                      <span className="v2-bill-meta">
+                        <span className="v2-bill-tag">{tool.tag}</span>
+                        <span className="v2-bill-arrow" aria-hidden="true">
+                          ↗
+                        </span>
                       </span>
                     </Link>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </div>
         </div>
@@ -760,67 +764,126 @@ const CSS = `
   text-decoration-color: currentColor;
 }
 
-/* the three flagship tools, in place of the printer's bars */
-.v2-flagships {
+/* the three flagship tools, set as a billboard of huge type:
+   an outlined numeral, a giant serif name in a stair-step, and an accent ink
+   flood that wipes across the row on hover or keyboard focus */
+.v2-bills {
   display: grid;
-  gap: 0.75rem;
+  gap: clamp(0.6rem, 1.4vw, 1rem);
 }
-.v2-flagship-item {
-  animation: v2-card-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.v2-bill-item {
+  animation: v2-bill-in 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.v2-flagship {
+.v2-bill {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.9rem, 2.2vw, 1.8rem);
+  overflow: hidden;
+  padding: clamp(0.95rem, 2.3vw, 1.6rem) clamp(1rem, 2.6vw, 2.1rem);
+  color: var(--v2-ink);
+  transition: color 460ms ease;
+}
+.v2-bill-flood {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--v2-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-bill-num,
+.v2-bill-main,
+.v2-bill-meta {
+  position: relative;
+  z-index: 1;
+}
+.v2-bill-num {
+  font-family: var(--font-heading);
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 0.76;
+  color: color-mix(in srgb, var(--v2-ink) 22%, transparent);
+  transition: color 460ms ease;
+}
+.v2-bill-main {
+  margin-left: var(--v2-indent, 0);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-bill:hover .v2-bill-main,
+.v2-bill:focus-visible .v2-bill-main {
+  transform: translate3d(0.6rem, 0, 0);
+}
+.v2-bill-name {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 5.1vw, 4.1rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.v2-bill-role {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 13.5px;
+  line-height: 1.6;
+  opacity: 0.66;
+}
+.v2-bill-meta {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 0.9rem;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
-  transition: background-color 260ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  justify-content: flex-end;
+  gap: 1.4rem;
 }
-.v2-flagship:hover {
-  transform: translateY(-2px);
-  background: color-mix(in srgb, var(--v2-accent) 11%, transparent);
+.v2-bill-tag {
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.72;
 }
-.v2-flagship-thumb {
-  position: relative;
-  display: block;
-  flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
-  overflow: hidden;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--v2-ink) 8%, transparent);
-}
-.v2-flagship-name {
-  display: block;
-  margin-top: 0.4rem;
-  font-family: var(--font-heading);
-  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
-  line-height: 1.1;
-  letter-spacing: -0.012em;
-  color: var(--v2-ink);
-}
-.v2-flagship-role {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-.v2-flagship-arrow {
-  font-size: 0.9rem;
+.v2-bill-arrow {
+  font-size: 1.15rem;
   color: var(--v2-accent);
-  opacity: 0;
-  transform: translate3d(-4px, 3px, 0);
-  transition: opacity 220ms ease, transform 220ms ease;
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), color 460ms ease;
 }
-.v2-flagship:hover .v2-flagship-arrow,
-.v2-flagship:focus-visible .v2-flagship-arrow {
-  opacity: 1;
-  transform: none;
+.v2-bill:hover .v2-bill-flood,
+.v2-bill:focus-visible .v2-bill-flood {
+  transform: scaleX(1);
 }
-.v2-flagship:focus-visible {
+.v2-bill:hover,
+.v2-bill:focus-visible {
+  color: var(--v2-paper);
+}
+.v2-bill:hover .v2-bill-name,
+.v2-bill:focus-visible .v2-bill-name {
+  font-style: italic;
+}
+.v2-bill:hover .v2-bill-num,
+.v2-bill:focus-visible .v2-bill-num {
+  color: color-mix(in srgb, var(--v2-paper) 45%, transparent);
+}
+.v2-bill:hover .v2-bill-arrow,
+.v2-bill:focus-visible .v2-bill-arrow {
+  color: var(--v2-paper);
+  transform: translate3d(4px, -4px, 0);
+}
+.v2-bill:focus-visible {
   outline: 2px solid var(--v2-accent);
   outline-offset: 3px;
+}
+/* outlined numerals, where the browser can stroke text */
+@supports (-webkit-text-stroke: 1px red) {
+  .v2-bill-num {
+    color: transparent;
+    -webkit-text-stroke: 1.2px color-mix(in srgb, var(--v2-ink) 40%, transparent);
+  }
+  .v2-bill:hover .v2-bill-num,
+  .v2-bill:focus-visible .v2-bill-num {
+    color: transparent;
+    -webkit-text-stroke-color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
+  }
 }
 
 /* pro tips index (06) */
@@ -1315,8 +1378,8 @@ const CSS = `
 @keyframes v2-turn {
   to { transform: rotate(360deg); }
 }
-@keyframes v2-card-in {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+@keyframes v2-bill-in {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
   to { opacity: 1; transform: none; }
 }
 @keyframes v2-tip-in {
@@ -1324,6 +1387,18 @@ const CSS = `
   to { opacity: 1; transform: none; }
 }
 
+@media (max-width: 720px) {
+  .v2-bill {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.9rem;
+  }
+  .v2-bill-main {
+    margin-left: 0;
+  }
+  .v2-bill-meta {
+    grid-column: 2;
+  }
+}
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
@@ -1334,7 +1409,7 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
-  .v2-flagship-item,
+  .v2-bill-item,
   .v2-tip-item,
   .v2-stamp,
   .v2-swash,
@@ -1353,8 +1428,12 @@ const CSS = `
   .v2-row,
   .v2-ink-dot,
   .v2-specimen,
+  .v2-bill,
+  .v2-bill-arrow,
+  .v2-bill-main,
+  .v2-bill-flood,
+  .v2-bill-num,
   .v2-chip,
-  .v2-flagship,
   .v2-tip,
   .v2-wash {
     transition: none;
