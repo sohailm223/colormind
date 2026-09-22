@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL, SwatchStrip } from "./EditorialPrimitives";
 import FaqColumn from "./FaqColumn";
@@ -16,7 +16,9 @@ import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
  *
  * Print grammar, minimal copy: paper stock, mono kickers, hairlines replaced
  * by whitespace, and one runtime control — the reader sets the ink and the
- * whole page re-typesets through CSS variables.
+ * whole page re-typesets through CSS variables. The cover itself carries the
+ * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
+ * stamp and two ink washes that follow the pointer.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -84,10 +86,11 @@ const STATS = [
   ["10", "Live tools, all free"],
   ["4", "Disciplines: image, colour, security, code"],
   ["0", "Accounts needed to start"],
-  ["3", "Downloads allowed per FileDrop"],
-  ["7", "Days, the longest FileDrop expiry"],
   ["256", "Bit key behind the password vault"],
 ];
+
+/* Last line of the masthead cycles through these after "No". */
+const ROTATING = ["noise.", "uploads.", "sign-ups.", "queues."];
 
 const REASONS = [
   {
@@ -162,6 +165,8 @@ export default function EditorialCover({ tools = [] }) {
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [copied, setCopied] = useState("");
   const [clock, setClock] = useState("");
+  const [wordIndex, setWordIndex] = useState(0);
+  const heroRef = useRef(null);
 
   const theme = THEMES[themeIndex];
 
@@ -197,6 +202,41 @@ export default function EditorialCover({ tools = [] }) {
     return () => window.clearInterval(id);
   }, []);
 
+  /* The masthead's last line cycles. Skipped entirely under reduced motion. */
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    const id = window.setInterval(() => setWordIndex((index) => (index + 1) % ROTATING.length), 2900);
+    return () => window.clearInterval(id);
+  }, []);
+
+  /* Two ink washes drift with the pointer. One CSS variable pair per move,
+     eased by a CSS transition; no listener at all on touch or reduced motion. */
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return undefined;
+
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const coarse = window.matchMedia?.("(pointer: coarse)")?.matches;
+    if (reduce || coarse) return undefined;
+
+    const setPull = (x, y) => {
+      hero.style.setProperty("--v2-px", x.toFixed(3));
+      hero.style.setProperty("--v2-py", y.toFixed(3));
+    };
+    const onMove = (event) => {
+      const rect = hero.getBoundingClientRect();
+      setPull((event.clientX - rect.left) / rect.width - 0.5, (event.clientY - rect.top) / rect.height - 0.5);
+    };
+    const onLeave = () => setPull(0, 0);
+
+    hero.addEventListener("pointermove", onMove);
+    hero.addEventListener("pointerleave", onLeave);
+    return () => {
+      hero.removeEventListener("pointermove", onMove);
+      hero.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
   const rootStyle = {
     "--v2-paper": theme.paper,
     "--v2-ink": theme.ink,
@@ -211,7 +251,7 @@ export default function EditorialCover({ tools = [] }) {
       <span className="v2-grain" aria-hidden="true" />
 
       {/* ------------------------------------------------ nameplate + cover */}
-      <section className="relative z-[1] pt-[76px]">
+      <section ref={heroRef} className="v2-hero relative z-[1] pt-[76px]">
         <div className={SHELL}>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-8">
             <Kicker tone="ink">ColorMind.space</Kicker>
@@ -242,19 +282,41 @@ export default function EditorialCover({ tools = [] }) {
             </div>
           </div>
 
-          <div className="grid gap-14 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-end lg:gap-20 lg:pt-28">
+          <div className="grid gap-16 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-end lg:gap-20 lg:pt-28">
             <div>
               <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
+
               <h1 className="mt-7 font-heading text-[clamp(2.9rem,8.2vw,6.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
-                Ten tools.
-                <br />
-                No account.
-                <br />
-                <em className="font-normal italic text-[color:var(--v2-accent)]">No noise.</em>
+                <span className="v2-mask">
+                  <span className="v2-mask-inner">Ten tools.</span>
+                </span>
+                <span className="v2-mask">
+                  <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
+                    <span className="relative inline-block">
+                      No account.
+                      <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path d="M6 14C78 3 154 21 314 6" />
+                      </svg>
+                    </span>
+                  </span>
+                </span>
+                <span className="v2-mask">
+                  <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
+                    No{" "}
+                    <span className="v2-swap" aria-hidden="true">
+                      <span key={wordIndex} className="v2-swap-word">
+                        {ROTATING[wordIndex]}
+                      </span>
+                    </span>
+                    <span className="sr-only">No noise.</span>
+                  </span>
+                </span>
               </h1>
+
               <p className="v2-muted mt-9 max-w-[48ch] text-[16.5px] leading-[1.9]">
                 Image, colour, password and code utilities that run in the tab you already have open.
               </p>
+
               <div className="mt-11 flex flex-wrap items-center gap-4">
                 <Link href="/tools/image-optimizer" className="v2-btn">
                   Open the Image Optimizer
@@ -263,16 +325,35 @@ export default function EditorialCover({ tools = [] }) {
                   Read the index
                 </Link>
               </div>
+
+              <p className="v2-muted mt-12 font-highlight text-[10px] uppercase tracking-[0.24em]">
+                {ordered.length} tools · {THEMES.length} inks · one page
+              </p>
             </div>
 
-            <div className="v2-bars" aria-hidden="true">
-              {theme.bands.map((band, index) => (
-                <span
-                  key={`${theme.id}-${band}`}
-                  className="v2-bar"
-                  style={{ backgroundColor: band, animationDelay: `${index * 90}ms` }}
-                />
-              ))}
+            <div className="relative pt-24 lg:pt-28">
+              <span className="v2-stamp" aria-hidden="true">
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs>
+                    <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
+                  </defs>
+                  <text>
+                    <textPath href="#v2-stamp-ring" startOffset="0">
+                      ten tools · no account · no noise
+                    </textPath>
+                  </text>
+                </svg>
+              </span>
+
+              <div className="v2-bars" aria-hidden="true">
+                {theme.bands.map((band, index) => (
+                  <span
+                    key={`${theme.id}-${band}`}
+                    className="v2-bar"
+                    style={{ backgroundColor: band, animationDelay: `${index * 90}ms` }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -304,7 +385,7 @@ export default function EditorialCover({ tools = [] }) {
             lede="No growth graph, no vanity metric — just the shape of the toolbox as it ships today."
           />
           <Reveal>
-            <dl className="grid grid-cols-2 gap-x-10 gap-y-14 sm:grid-cols-3 lg:grid-cols-6">
+            <dl className="grid grid-cols-2 gap-x-10 gap-y-14 sm:grid-cols-4">
               {STATS.map(([value, label]) => (
                 <div key={label}>
                   <dt className="font-heading text-[clamp(2.5rem,4.6vw,3.5rem)] leading-none text-[color:var(--v2-ink)]">
@@ -565,6 +646,104 @@ const CSS = `
   border-radius: 2px;
   transform-origin: bottom;
   animation: v2-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ---------------------------------------------- cover hero (motion) */
+.v2-hero {
+  overflow: hidden;
+}
+.v2-wash {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  top: 14%;
+  left: 26%;
+  width: clamp(420px, 60vw, 860px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--v2-accent) 26%, transparent), transparent 66%);
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  filter: blur(26px);
+  translate: calc(-50% + var(--v2-px, 0) * 38px) calc(-50% + var(--v2-py, 0) * 30px);
+  transition: translate 1100ms cubic-bezier(0.16, 1, 0.3, 1), opacity 640ms ease;
+}
+.v2-wash-2 {
+  top: 70%;
+  left: 74%;
+  width: clamp(320px, 44vw, 620px);
+  opacity: 0.45;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--v2-ink) 24%, transparent), transparent 64%);
+  translate: calc(-50% - var(--v2-px, 0) * 26px) calc(-50% - var(--v2-py, 0) * 22px);
+  transition-duration: 1500ms;
+}
+
+.v2-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.09em;
+}
+.v2-mask-inner {
+  display: block;
+  transform: translate3d(0, 118%, 0);
+  animation: v2-line 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.v2-swash {
+  position: absolute;
+  left: -0.02em;
+  bottom: 0.04em;
+  width: calc(100% + 0.04em);
+  height: 0.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  color: var(--v2-accent);
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  animation: v2-draw 1150ms 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.v2-swap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.v2-swap-word {
+  display: inline-block;
+  font-style: italic;
+  color: var(--v2-accent);
+  animation: v2-swap-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.v2-stamp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(92px, 14vw, 132px);
+  aspect-ratio: 1 / 1;
+  color: var(--v2-accent);
+  opacity: 0.85;
+  animation: v2-turn 52s linear infinite;
+}
+.v2-stamp svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.v2-stamp text {
+  font-family: var(--font-highlight);
+  font-size: 9.2px;
+  letter-spacing: 0.33em;
+  text-transform: uppercase;
+  fill: currentColor;
+}
+
+.v2-bars {
+  animation: v2-breathe 8s 1200ms ease-in-out infinite;
+  transform-origin: bottom center;
 }
 
 .v2-marquee {
@@ -867,6 +1046,23 @@ const CSS = `
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
 }
+@keyframes v2-line {
+  to { transform: none; }
+}
+@keyframes v2-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes v2-swap-in {
+  from { transform: translate3d(0, 0.6em, 0); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes v2-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes v2-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.962); }
+}
 @keyframes v2-rise {
   from { transform: scaleY(0.08); opacity: 0; }
   to { transform: scaleY(1); opacity: 1; }
@@ -882,14 +1078,26 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
-  .v2-bar {
+  .v2-bar,
+  .v2-bars,
+  .v2-stamp,
+  .v2-swash,
+  .v2-swap-word {
     animation: none;
+  }
+  .v2-mask-inner {
+    transform: none;
+    animation: none;
+  }
+  .v2-swash {
+    stroke-dashoffset: 0;
   }
   .v2-band,
   .v2-btn,
   .v2-row,
   .v2-ink-dot,
-  .v2-specimen {
+  .v2-specimen,
+  .v2-wash {
     transition: none;
   }
 }

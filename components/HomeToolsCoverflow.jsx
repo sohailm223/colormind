@@ -25,18 +25,6 @@ import {
 import "swiper/css";
 import SectionHeading from "@/components/ui/section-heading";
 
-const TOOL_IMAGES = {
-  "image-optimizer": "/1.webp",
-  "image-resizer": "/2.webp",
-  "image-downloader": "/3.webp",
-  "image-converter": "/4.webp",
-  "password-generator": "/5.webp",
-  filedrops: "/6.webp",
-  "code-diff-checker": "/7.webp",
-  "palette-studio": "/1.webp",
-  colorlens: "/2.webp",
-  "color-palette": "/3.webp",
-};
 
 const TOOL_META = {
   "image-optimizer": {
@@ -172,7 +160,7 @@ function GridToolCard({ tool }) {
 }
 
 function CarouselToolCard({ tool }) {
-  const image = TOOL_IMAGES[tool.slug] || "/1.webp";
+  const image = tool.image || "/1.webp";
   const meta = TOOL_META[tool.slug] || {};
   const Icon = meta.icon || Sparkles;
 

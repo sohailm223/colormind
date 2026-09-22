@@ -37,7 +37,6 @@ const TOP_TOOLS = [
 })).filter((tool) => tool.href);
 
 const RESOURCE_LINKS = [
-  { label: "Home V2", href: "/home-v2", badge: "New" },
   { label: "Blog", href: "/blog" },
   { label: "Pro Tips", href: "/pro-tips" },
   { label: "Contact", href: "/contact" },
@@ -72,6 +71,9 @@ const TOOL_GROUPS = LIVE_TOOLS.reduce((groups, tool) => {
 const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer"].filter(
   (category) => TOOL_GROUPS[category]?.length,
 );
+
+const FIRST_CATEGORY = TOOL_CATEGORY_ORDER[0] || "Tools";
+const firstToolSlug = (category) => TOOL_GROUPS[category]?.[0]?.slug || "";
 
 function CategoryIcon({ category, className = "h-4 w-4" }) {
   const Icon = TOOL_CATEGORY_META[category]?.icon || LayoutGrid;
@@ -124,14 +126,11 @@ function Magnetic({ as: Tag = "div", strength = 0.35, className = "", children, 
 }
 
 /* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children, badge }) {
+function NavLink({ href, children }) {
   return (
     <Link href={href} className="group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium text-zinc-600 transition-colors duration-300 hover:text-zinc-900 2xl:px-3.5 2xl:text-sm">
       <span className="relative z-10 inline-flex items-baseline gap-1.5">
         {children}
-        {badge ? (
-          <span className="font-highlight text-[9px] uppercase tracking-[0.16em] text-primary">{badge}</span>
-        ) : null}
       </span>
       <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
@@ -149,6 +148,16 @@ export default function Header() {
   const [height, setHeight] = useState(0);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [searchLaunching, setSearchLaunching] = useState(false);
+  const [shelfCategory, setShelfCategory] = useState(FIRST_CATEGORY);
+  const [previewSlug, setPreviewSlug] = useState(firstToolSlug(FIRST_CATEGORY));
+
+  const openShelf = (category) => {
+    setShelfCategory(category);
+    setPreviewSlug(firstToolSlug(category));
+  };
+
+  const shelfTools = TOOL_GROUPS[shelfCategory] || [];
+  const previewTool = shelfTools.find((tool) => tool.slug === previewSlug) || shelfTools[0];
 
   const openToolsMenu = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -193,6 +202,16 @@ export default function Header() {
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /* Escape closes the mega menu */
+  useEffect(() => {
+    if (!toolsOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setToolsOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [toolsOpen]);
 
   /* close tools menu on outside click */
   useEffect(() => {
@@ -260,61 +279,170 @@ export default function Header() {
 
               {toolsOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(900px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.6rem] border border-zinc-200 bg-white/95 shadow-2xl shadow-zinc-900/[0.12] backdrop-blur-xl"
+                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(1060px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-zinc-200/70 bg-white/95 shadow-[0_40px_90px_-40px_rgba(24,24,27,0.45)] backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-200"
                   role="menu"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <span className="absolute -top-3 left-0 h-3 w-full" aria-hidden="true" />
-                  <div className="grid grid-cols-[250px_minmax(0,1fr)]">
-                    <div className="bg-[#f6f3ee] p-5">
-                      <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">Toolbox</p>
-                      <h2 className="mt-3 text-3xl font-black leading-none text-zinc-950">All tools by workflow</h2>
-                      <p className="mt-4 text-sm leading-6 text-zinc-600">
-                        Jump straight into image, colour, security, and developer utilities.
+
+                  <div className="grid grid-cols-[274px_minmax(0,1fr)]">
+                    {/* -------- rail: disciplines -------- */}
+                    <div className="flex flex-col bg-[#f6f3ee] p-6">
+                      <p className="font-highlight text-[10px] uppercase tracking-[0.28em] text-primary">The toolbox</p>
+                      <h2 className="mt-4 font-heading text-[2.05rem] leading-[0.95] text-zinc-950">
+                        Ten tools,
+                        <br />
+                        no detours.
+                      </h2>
+                      <p className="mt-4 text-[13px] leading-6 text-zinc-600">
+                        Pick a discipline — the shelf on the right changes to match.
                       </p>
-                      <Link
-                        href="/tools"
-                        data-menu-item
-                        role="menuitem"
-                        onClick={() => setToolsOpen(false)}
-                        className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-white transition hover:bg-zinc-950"
-                      >
-                        Browse all {LIVE_TOOLS.length}
-                        <MoveUpRight className="h-4 w-4" />
-                      </Link>
+
+                      <div aria-label="Tool disciplines" className="mt-7 space-y-1">
+                        {TOOL_CATEGORY_ORDER.map((category) => {
+                          const isActive = category === shelfCategory;
+                          return (
+                            <button
+                              key={category}
+                              type="button"
+                              aria-pressed={isActive}
+                              onClick={() => openShelf(category)}
+                              onMouseEnter={() => openShelf(category)}
+                              onFocus={() => openShelf(category)}
+                              className={`flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors duration-200 ${
+                                isActive ? "bg-zinc-950 text-white" : "text-zinc-700 hover:bg-white/80"
+                              }`}
+                            >
+                              <span className="flex items-center gap-2.5">
+                                <span
+                                  className={`grid h-8 w-8 place-items-center rounded-xl transition-colors duration-200 ${
+                                    isActive ? "bg-white/15 text-white" : "bg-white text-primary"
+                                  }`}
+                                >
+                                  <CategoryIcon category={category} />
+                                </span>
+                                <span className="text-[13px] font-semibold">{category}</span>
+                              </span>
+                              <span
+                                className={`font-highlight text-[10px] tabular-nums ${
+                                  isActive ? "text-white/70" : "text-zinc-400"
+                                }`}
+                              >
+                                {TOOL_GROUPS[category].length}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="mt-auto space-y-3 pt-8">
+                        <Link
+                          href="/tools"
+                          data-menu-item
+                          role="menuitem"
+                          onClick={() => setToolsOpen(false)}
+                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-white transition-colors duration-300 hover:bg-zinc-950"
+                        >
+                          Browse all {LIVE_TOOLS.length}
+                          <MoveUpRight className="h-4 w-4" />
+                        </Link>
+                        <Link
+                          href="/search"
+                          role="menuitem"
+                          onClick={() => setToolsOpen(false)}
+                          className="inline-flex items-center gap-2 px-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-zinc-500 transition-colors hover:text-primary"
+                        >
+                          <Search className="h-3.5 w-3.5" />
+                          Search tools
+                        </Link>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 p-4">
-                      {TOOL_CATEGORY_ORDER.map((category) => (
-                        <section key={category} data-menu-item className="rounded-2xl border border-zinc-100 bg-white p-3">
-                          <div className="mb-2 flex items-start gap-3">
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                              <CategoryIcon category={category} />
+                    {/* -------- shelf: tools of the chosen discipline -------- */}
+                    <div className="flex flex-col p-6" aria-label={shelfCategory}>
+                      <div className="flex items-start justify-between gap-6 pb-5">
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+                            <CategoryIcon category={shelfCategory} className="h-5 w-5" />
+                          </span>
+                          <span>
+                            <span className="block font-heading text-[1.45rem] leading-none text-zinc-950">
+                              {shelfCategory}
                             </span>
-                            <span>
-                              <span className="block text-sm font-black text-zinc-950">{category}</span>
-                              <span className="mt-0.5 block text-xs leading-5 text-zinc-500">
-                                {TOOL_CATEGORY_META[category]?.description}
-                              </span>
+                            <span className="mt-1.5 block text-[12px] leading-5 text-zinc-500">
+                              {TOOL_CATEGORY_META[shelfCategory]?.description}
                             </span>
-                          </div>
+                          </span>
+                        </div>
+                        <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+                          {shelfTools.length} {shelfTools.length === 1 ? "tool" : "tools"}
+                        </span>
+                      </div>
 
-                          <div className="space-y-1">
-                            {TOOL_GROUPS[category].map((tool) => (
-                              <Link
-                                key={tool.slug}
-                                href={tool.href}
-                                role="menuitem"
-                                onClick={() => setToolsOpen(false)}
-                                className="group flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-sm font-semibold text-zinc-700 transition hover:bg-primary/10 hover:text-zinc-950"
-                              >
-                                <span className="min-w-0 truncate">{tool.name}</span>
-                                <MoveUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-                              </Link>
-                            ))}
-                          </div>
-                        </section>
-                      ))}
+                      <div key={shelfCategory} className="grid flex-1 grid-cols-[minmax(0,1fr)_196px] gap-5 animate-in fade-in slide-in-from-bottom-1 duration-300">
+                        <div className="grid content-start gap-1">
+                          {shelfTools.map((tool) => (
+                            <Link
+                              key={tool.slug}
+                              href={tool.href}
+                              role="menuitem"
+                              onClick={() => setToolsOpen(false)}
+                              onMouseEnter={() => setPreviewSlug(tool.slug)}
+                              onFocus={() => setPreviewSlug(tool.slug)}
+                              className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-zinc-950/[0.045]"
+                            >
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-zinc-950 group-hover:text-white">
+                                <CategoryIcon category={tool.category} className="h-4 w-4" />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[13.5px] font-semibold text-zinc-900">{tool.name}</span>
+                                <span className="mt-0.5 block truncate text-[11.5px] text-zinc-500">{tool.summary}</span>
+                              </span>
+                              <MoveUpRight className="h-4 w-4 shrink-0 text-zinc-300 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                            </Link>
+                          ))}
+                        </div>
+
+                        {/* live preview of whatever the pointer is on */}
+                        <div className="relative hidden min-h-[212px] overflow-hidden rounded-2xl bg-[#f6f3ee] sm:block">
+                          {previewTool?.image ? (
+                            <Image
+                              key={previewTool.image}
+                              src={previewTool.image}
+                              alt=""
+                              fill
+                              sizes="196px"
+                              className="object-cover animate-in fade-in duration-300"
+                            />
+                          ) : null}
+                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/25 to-transparent p-3.5">
+                            <span className="block text-[11.5px] font-semibold text-white">{previewTool?.name}</span>
+                            <span className="mt-0.5 block font-highlight text-[9px] uppercase tracking-[0.16em] text-white/70">
+                              {previewTool?.category}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* -------- footer strip -------- */}
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
+                        <div className="flex items-center gap-5">
+                          {RESOURCE_LINKS.map((item) => (
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              role="menuitem"
+                              onClick={() => setToolsOpen(false)}
+                              className="text-[12px] font-semibold text-zinc-500 transition-colors hover:text-primary"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
+                        </div>
+                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-zinc-400">
+                          Free · no account · nothing to install
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -345,7 +473,7 @@ export default function Header() {
           <div className="hidden items-center justify-end gap-1 lg:flex">
             <nav className="flex items-center gap-1" aria-label="Resources navigation">
               {RESOURCE_LINKS.map((item) => (
-                <NavLink key={item.label} href={item.href} badge={item.badge}>
+                <NavLink key={item.label} href={item.href}>
                   {item.label}
                 </NavLink>
               ))}
@@ -444,11 +572,7 @@ export default function Header() {
                       <SheetClose asChild key={item.label}>
                     <Link href={item.href} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-primary/10 hover:text-primary">
                           {item.label}
-                          {item.badge ? (
-                            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-highlight text-[9px] uppercase tracking-[0.16em] text-primary">
-                              {item.badge}
-                            </span>
-                          ) : null}
+                          <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
                         </Link>
                       </SheetClose>
                     ))}

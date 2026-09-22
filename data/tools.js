@@ -2,6 +2,7 @@ export const TOOL_CATALOG = [
   {
     name: "Image Optimizer",
     slug: "image-optimizer",
+    image: "/1.webp",
     href: "/tools/image-optimizer",
     summary: "Compress PNG, JPG, JPEG, and WebP files while preserving visual quality.",
     category: "Image",
@@ -10,6 +11,7 @@ export const TOOL_CATALOG = [
   {
     name: "Image Resizer",
     slug: "image-resizer",
+    image: "/2.webp",
     href: "/tools/image-resizer",
     summary: "Resize and crop images for social, ads, ecommerce, and websites.",
     category: "Image",
@@ -18,6 +20,7 @@ export const TOOL_CATALOG = [
   {
     name: "Image Downloader",
     slug: "image-downloader",
+    image: "/3.webp",
     href: "/tools/image-downloader",
     summary: "Find, preview, select, and download original images from a public webpage.",
     category: "Image",
@@ -26,6 +29,7 @@ export const TOOL_CATALOG = [
   {
     name: "Image Converter",
     slug: "image-converter",
+    image: "/4.webp",
     href: "/tools/image-converter/png-to-jpg",
     summary: "Convert images between PNG, JPG, WebP, AVIF, and GIF with web-friendly optimization.",
     category: "Image",
@@ -34,6 +38,7 @@ export const TOOL_CATALOG = [
   {
     name: "Password Generator",
     slug: "password-generator",
+    image: "/5.webp",
     href: "/tools/password-generator",
     summary: "Generate secure passwords with customizable rules and instant copy.",
     category: "Security",
@@ -42,6 +47,7 @@ export const TOOL_CATALOG = [
   {
     name: "FileDrops ",
     slug: "filedrops",
+    image: "/6.webp",
     href: "/tools/filedrops",
     summary: "File sharing with expiring links for temporary handoffs.",
     category: "Security",
@@ -50,6 +56,7 @@ export const TOOL_CATALOG = [
   {
     name: "Code Diff Checker",
     slug: "code-diff-checker",
+    image: "/7.webp",
     href: "/tools/code-diff-checker",
     summary: "Compare code changes locally, review differences, and keep the last two comparisons.",
     category: "Developer",
@@ -58,6 +65,7 @@ export const TOOL_CATALOG = [
   {
     name: "ColorLens",
     slug: "colorlens",
+    image: "/2.webp",
     href: "/tools/colorlens",
     summary: "Find the closest recognised real colour name from a picker, HEX code, or uploaded image.",
     category: "Color",
@@ -66,6 +74,7 @@ export const TOOL_CATALOG = [
   {
     name: "Palette Studio",
     slug: "palette-studio",
+    image: "/1.webp",
     href: "/tools/palette-studio",
     summary: "Generate shareable palettes with lock, reroll, WCAG contrast, and CSS/Tailwind/SCSS export.",
     category: "Color",
@@ -84,6 +93,7 @@ export const TOOL_CATALOG = [
   {
     name: "Color Palette Generator",
     slug: "color-palette",
+    image: "/3.webp",
     href: "/tools/color-palette",
     summary: "Browse curated color palettes by category for websites, branding, social media, and campaigns.",
     category: "Color",
