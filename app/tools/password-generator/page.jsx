@@ -17,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 
-import InternalToolsLinks from "@/components/InternalToolsLinks";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { TOOL_SEO } from "@/data/toolSeo";
@@ -409,7 +408,6 @@ export default function PasswordGenerator() {
 
       <section className="mx-auto mt-16 max-w-7xl px-0">
         <ToolSeoContent {...TOOL_SEO["password-generator"]} />
-        <InternalToolsLinks currentTool="password-generator" />
       </section>
 
       {saveOpen && (

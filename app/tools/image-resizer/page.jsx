@@ -2,7 +2,6 @@
 
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import dynamic from "next/dynamic";
 import JSZip from "jszip";
 import {
   Upload,
@@ -33,10 +32,6 @@ import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import PageTitleHeader from "@/components/PageTitleHeader";
 import { AVIF_FORMAT, AVIF_FALLBACK_FORMAT, canEncodeAvif } from "@/lib/imageFormats";
-const InternalToolsLinks = dynamic(
-  () => import("@/components/InternalToolsLinks"),
-  { loading: () => null }
-);
 
 const SUPPORTED_TYPES = new Set([
   "image/jpeg",

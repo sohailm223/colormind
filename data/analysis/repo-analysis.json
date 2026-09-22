@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T15:16:50.968Z",
+  "generatedAt": "2026-09-22T15:22:33.628Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,12 +57,12 @@
   },
   "totals": {
     "files": 219,
-    "lines": 45580,
+    "lines": 45573,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
-    "unreachableFiles": 36,
-    "unreachableLines": 10899,
+    "unreachableFiles": 37,
+    "unreachableLines": 10946,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
     "duplicatedHelperCopies": 39,
@@ -75,7 +75,7 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13902,
+      "lines": 13895,
       "client": 9
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1628,
+      "lines": 1623,
       "client": true
     },
     {
@@ -208,7 +208,7 @@
     },
     {
       "path": "app/tools/password-generator/page.jsx",
-      "lines": 605,
+      "lines": 603,
       "client": true
     },
     {
@@ -1268,6 +1268,11 @@
     {
       "path": "components/analytics/NewsletterSubscribeForm.jsx",
       "lines": 61,
+      "dir": "components"
+    },
+    {
+      "path": "components/InternalToolsLinks.jsx",
+      "lines": 47,
       "dir": "components"
     },
     {
