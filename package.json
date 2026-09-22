@@ -9,7 +9,8 @@
     "lint": "next lint",
     "smoke:routes": "node scripts/smoke-routes.mjs",
     "sanity": "sanity",
-    "sanity:fix-post-shapes": "node scripts/fix-sanity-post-shapes.mjs"
+    "sanity:fix-post-shapes": "node scripts/fix-sanity-post-shapes.mjs",
+    "analyze:repo": "node scripts/analyze-repo.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.6",
