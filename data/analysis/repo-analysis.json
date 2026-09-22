@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T12:36:43.341Z",
+  "generatedAt": "2026-09-22T12:43:04.737Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,12 +56,12 @@
     "low": 6
   },
   "totals": {
-    "files": 218,
-    "lines": 44761,
+    "files": 216,
+    "lines": 45271,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 60,
-    "unreachableFiles": 32,
+    "unreachableFiles": 30,
     "unreachableLines": 8257,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
@@ -80,8 +80,8 @@
     },
     {
       "area": "components",
-      "files": 72,
-      "lines": 22680,
+      "files": 70,
+      "lines": 23190,
       "client": 51
     },
     {
@@ -132,6 +132,11 @@
       "client": true
     },
     {
+      "path": "components/home-v2/EditorialCover.jsx",
+      "lines": 1586,
+      "client": true
+    },
+    {
       "path": "components/ColorLensTool.jsx",
       "lines": 1329,
       "client": true
@@ -154,11 +159,6 @@
     {
       "path": "app/tools/filedrops/page.jsx",
       "lines": 1092,
-      "client": true
-    },
-    {
-      "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1085,
       "client": true
     },
     {
@@ -1260,16 +1260,6 @@
       "path": "app/tools/image-optimizer/ToolDocumentation.jsx",
       "lines": 0,
       "dir": "app"
-    },
-    {
-      "path": "components/home-v2/InkSpecimens.jsx",
-      "lines": 0,
-      "dir": "components"
-    },
-    {
-      "path": "components/home-v2/Reveal.jsx",
-      "lines": 0,
-      "dir": "components"
     }
   ],
   "duplicatedHelpers": [
@@ -1406,7 +1396,7 @@
     "nextImageImports": 20,
     "dangerousHtml": 27,
     "useClientFiles": 60,
-    "totalFiles": 218,
+    "totalFiles": 216,
     "evalUsage": 0
   },
   "boundaryFiles": [],

@@ -3,14 +3,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
+import InkSpecimens from "./InkSpecimens";
+import Reveal from "./Reveal";
 import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
 import ToolIndex from "./ToolIndex";
 import { homeFaqs } from "@/data/homeFaqs";
+import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition cover (/home-v2).
@@ -25,13 +29,48 @@ import { homeFaqs } from "@/data/homeFaqs";
  * foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
-/* One ink, set at the press: the cover's paper, ink and accent. */
-const INK = {
-  name: "Sage Press",
-  paper: "#F6F3EE",
-  ink: "#151310",
-  accent: "#5D6A4A",
-};
+const THEMES = [
+  {
+    id: "sage",
+    name: "Sage Press",
+    paper: "#F6F3EE",
+    ink: "#151310",
+    accent: "#5D6A4A",
+    bands: ["#E9E4D6", "#C3C9AE", "#8FA07A", "#5D6A4A", "#2C3326"],
+  },
+  {
+    id: "saffron",
+    name: "Saffron Dispatch",
+    paper: "#F7F0E4",
+    ink: "#1A1410",
+    accent: "#A04817",
+    bands: ["#F3E3C9", "#E5BE86", "#D08A3E", "#B4551E", "#5C2A12"],
+  },
+  {
+    id: "cobalt",
+    name: "Cobalt Quarterly",
+    paper: "#EFF2F8",
+    ink: "#0F1420",
+    accent: "#2438A8",
+    bands: ["#DCE3F5", "#A9B8E8", "#6E85DA", "#2F4BC7", "#131C46"],
+  },
+  {
+    id: "clay",
+    name: "Clay & Rose",
+    paper: "#F8EFEA",
+    ink: "#1C1310",
+    accent: "#9C3D24",
+    bands: ["#F1DCD2", "#E0B3A2", "#C67A62", "#A8442A", "#4E1D14"],
+  },
+  {
+    id: "absinthe",
+    name: "Absinthe",
+    paper: "#F2F3E6",
+    ink: "#14160C",
+    accent: "#546E13",
+    bands: ["#E3E7C6", "#C0CC8A", "#93A63F", "#5E7A18", "#26300B"],
+  },
+];
 
 const CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design", "Text", "Tools"];
 
@@ -74,10 +113,67 @@ const FLAGSHIP_META = [
 ];
 
 /* Only figures that are true of the shipped code, nothing aspirational. */
+const STATS = [
+  ["10", "Live tools, all free"],
+  ["4", "Disciplines: image, colour, security, code"],
+  ["0", "Accounts needed to start"],
+  ["256", "Bit key behind the password vault"],
+];
+
+/* Last line of the masthead cycles through these after "No". */
 const ROTATING = ["noise.", "uploads.", "sign-ups.", "queues."];
+
+const REASONS = [
+  {
+    index: "01",
+    title: "Local by default",
+    body:
+      "Image and colour work runs in the tab, across a worker pool. Nothing waits in an upload queue for a server to notice it.",
+  },
+  {
+    index: "02",
+    title: "No account, no tiers",
+    body:
+      "Every live tool opens straight away. Signing in is only ever for keeping things: palettes, passwords, comparisons.",
+  },
+  {
+    index: "03",
+    title: "One job per page",
+    body:
+      "Each tool does a single thing well, so there is nothing to configure before the work starts and nothing to clean up after.",
+  },
+  {
+    index: "04",
+    title: "Numbers on the label",
+    body:
+      "Contrast ratios, download limits and expiry windows are measured and printed, rather than implied in the small print.",
+  },
+];
+
+const QUOTES = TOOL_TESTIMONIALS.tools.slice(0, 3);
 
 const pad = (n) => String(n).padStart(2, "0");
 
+
+/* WCAG 2.1 relative luminance. */
+const channel = (value) => {
+  const normalized = value / 255;
+  return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+};
+
+const luminance = (hex) => {
+  const clean = hex.replace("#", "");
+  return (
+    0.2126 * channel(parseInt(clean.slice(0, 2), 16)) +
+    0.7152 * channel(parseInt(clean.slice(2, 4), 16)) +
+    0.0722 * channel(parseInt(clean.slice(4, 6), 16))
+  );
+};
+
+const contrastRatio = (a, b) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
 
 function SectionHead({ title, aside, lede }) {
   return (
@@ -90,6 +186,15 @@ function SectionHead({ title, aside, lede }) {
       </div>
       {lede ? <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">{lede}</p> : null}
     </div>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5V12l3 2" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -184,12 +289,16 @@ function ToolPreview({ slug }) {
 }
 
 export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
+  const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
+  const [copied, setCopied] = useState("");
   const [clock, setClock] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [previewSlug, setPreviewSlug] = useState(FLAGSHIP_META[0].slug);
   const heroRef = useRef(null);
+
+  const theme = THEMES[themeIndex];
 
   const ordered = useMemo(() => {
     const rank = (tool) => {
@@ -215,6 +324,13 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
   const plateInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
+
+  const copyBand = useCallback(async (hex) => {
+    const ok = await copyText(hex, `${hex} copied`);
+    if (!ok) return;
+    setCopied(hex);
+    window.setTimeout(() => setCopied((current) => (current === hex ? "" : current)), 1600);
+  }, []);
 
   /* Local time in the nameplate — set after mount so SSR output matches. */
   useEffect(() => {
@@ -266,11 +382,11 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
   }, []);
 
   const rootStyle = {
-    "--v2-paper": INK.paper,
-    "--v2-ink": INK.ink,
-    "--v2-accent": INK.accent,
-    backgroundColor: INK.paper,
-    color: INK.ink,
+    "--v2-paper": theme.paper,
+    "--v2-ink": theme.ink,
+    "--v2-accent": theme.accent,
+    backgroundColor: theme.paper,
+    color: theme.ink,
   };
 
   return (
@@ -424,6 +540,47 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         </div>
       </section>
 
+      {/* ------------------------------------------------ marquee */}
+      <div className="v2-marquee" aria-hidden="true">
+        <div className="v2-marquee-track">
+          {[0, 1].map((pass) => (
+            <div className="v2-marquee-group" key={pass}>
+              {ordered.map((tool) => (
+                <span className="v2-marquee-item" key={`${pass}-${tool.slug}`}>
+                  {tool.name}
+                  <i>✳</i>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ------------------------------------------------ by the numbers */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            title="By the numbers"
+            aside="What the tools are, counted"
+            lede="No growth graph, no vanity metric — just the shape of the toolbox as it ships today."
+          />
+          <Reveal>
+            <dl className="grid grid-cols-2 gap-x-10 gap-y-14 sm:grid-cols-4">
+              {STATS.map(([value, label]) => (
+                <div key={label}>
+                  <dt className="font-heading text-[clamp(2.5rem,4.6vw,3.5rem)] leading-none text-[color:var(--v2-ink)]">
+                    {value}
+                  </dt>
+                  <dd className="v2-muted mt-4 font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em]">
+                    {label}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ------------------------------------------------ fast + private */}
       <FastPrivate />
 
@@ -436,6 +593,142 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
             lede="Ten tools, grouped by discipline. The plate follows whatever your pointer or keyboard lands on."
           />
           <ToolIndex tools={ordered} active={active} onActivate={setActiveSlug} plateInk={plateInk} />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ set the ink */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            title="Set the ink"
+            aside="Live WCAG ratio, computed in your browser"
+            lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
+          />
+          <InkSpecimens
+            themes={THEMES}
+            themeIndex={themeIndex}
+            activeTheme={theme}
+            contrastRatio={contrastRatio}
+            onSelectTheme={setThemeIndex}
+            copied={copied}
+            onCopyBand={copyBand}
+          />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ testimonials */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            title="Notes from the desk"
+            aside="What people say after a few weeks"
+            lede="Short notes from the people who use these tools on real work — reproduced as written."
+          />
+          <div className="grid gap-x-14 gap-y-16 lg:grid-cols-[1.35fr_1fr_1fr]">
+            {QUOTES.map((quote, index) => (
+              <Reveal key={quote.name} delay={index * 80}>
+                <figure className="flex h-full flex-col">
+                  <span aria-hidden="true" className="v2-quote-mark">
+                    &ldquo;
+                  </span>
+                  <blockquote
+                    className={`mt-6 font-heading leading-[1.25] tracking-[-0.015em] text-[color:var(--v2-ink)] ${
+                      index === 0 ? "text-[clamp(1.5rem,2.9vw,2.1rem)]" : "text-[clamp(1.2rem,2vw,1.5rem)]"
+                    }`}
+                  >
+                    {quote.quote}
+                  </blockquote>
+                  <figcaption className="mt-8 flex items-center gap-4 pt-2">
+                    <span className="v2-monogram" aria-hidden="true">
+                      {quote.initials}
+                    </span>
+                    <span>
+                      <span className="block font-heading text-[1.05rem] leading-tight text-[color:var(--v2-ink)]">
+                        {quote.name}
+                      </span>
+                      <span className="v2-muted mt-1 block font-highlight text-[10px] uppercase tracking-[0.2em]">
+                        {quote.role}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ upcoming extensions */}
+      <section id="extensions" className="v2-section relative z-[1] scroll-mt-28">
+        <div className={SHELL}>
+          <div className="grid gap-6 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+            <div>
+              <Kicker>On the bench</Kicker>
+              <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+                Two extensions, <em className="italic text-[color:var(--v2-accent)]">in the build</em>
+              </h2>
+            </div>
+            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
+              Being written right now and not published yet — nothing to install today, no waitlist, no email capture.
+            </p>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            {[
+              {
+                mark: "⌘",
+                name: "Vault extension",
+                body: "Generate, save and fill passwords from the toolbar instead of a tab.",
+                note: "Pairs with the Password Generator",
+                href: "/tools/password-generator",
+              },
+              {
+                mark: "◐",
+                name: "Colour picker extension",
+                body: "Pick any colour on any page and send it straight into Palette Studio.",
+                note: "Pairs with Palette Studio",
+                href: "/tools/palette-studio",
+              },
+            ].map((extension, index) => (
+              <article
+                key={extension.name}
+                className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-[color-mix(in_srgb,var(--v2-ink)_5%,transparent)] p-7 animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] sm:p-8"
+                style={{ animationDelay: `${index * 110}ms` }}
+              >
+                <span
+                  className="pointer-events-none absolute -right-10 -top-12 grid h-40 w-40 place-items-center rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_12%,transparent)] font-heading text-[6rem] leading-none text-[color:var(--v2-accent)]"
+                  aria-hidden="true"
+                >
+                  {extension.mark}
+                </span>
+
+                <div className="relative">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_16%,transparent)] px-3 py-1.5 font-highlight text-[9.5px] uppercase tracking-[0.22em] text-[color:var(--v2-accent)]">
+                    <ClockIcon />
+                    In development
+                  </span>
+
+                  <h3 className="mt-6 max-w-[16ch] font-heading text-[clamp(1.5rem,2.6vw,2.1rem)] font-normal leading-[1.06] tracking-[-0.02em] text-[color:var(--v2-ink)]">
+                    {extension.name}
+                  </h3>
+                  <p className="v2-muted mt-3 max-w-[40ch] text-[14.5px] leading-[1.85]">{extension.body}</p>
+                </div>
+
+                <div className="relative mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] pt-4">
+                  <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.2em]">
+                    {extension.note}
+                  </span>
+                  <Link
+                    href={extension.href}
+                    className="inline-flex items-center gap-1.5 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-accent)] transition-colors hover:text-[var(--v2-ink)]"
+                  >
+                    Use the tool today
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -596,18 +889,45 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       ) : null}
 
       {/* ------------------------------------------------ questions */}
-      <section className="v2-section relative z-[1]">
-        <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
-          <div className="lg:sticky lg:top-[110px] lg:self-start">
-            <Kicker>The short answers</Kicker>
-            <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-              Questions
-            </h2>
-            <p className="v2-muted mt-6 max-w-[38ch] text-[15px] leading-[1.9]">
-              Still curious after these? The contact page reaches a person, not a ticket queue.
+      <section id="questions" className="v2-section relative z-[1] scroll-mt-28">
+        <div className={SHELL}>
+          <div className="grid gap-6 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+            <div>
+              <Kicker>The short answers</Kicker>
+              <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+                Questions
+              </h2>
+            </div>
+            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
+              Seven things people ask before they start. Still curious after these? The contact page reaches a person,
+              not a ticket queue.
             </p>
           </div>
-          <FaqColumn faqs={homeFaqs} />
+
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20">
+            <div className="lg:sticky lg:top-[110px] lg:self-start">
+              <dl className="grid gap-5">
+                <div>
+                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-ink)]">07</dt>
+                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
+                    Questions answered here
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-accent)]">0</dt>
+                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
+                    Emails required to read them
+                  </dd>
+                </div>
+              </dl>
+
+              <Link href="/contact" className="v2-btn v2-btn-ghost mt-8 inline-flex">
+                Ask something else
+              </Link>
+            </div>
+
+            <FaqColumn faqs={homeFaqs} columns={2} />
+          </div>
         </div>
       </section>
 
@@ -670,7 +990,7 @@ const CSS = `
   background-size: 4px 4px;
 }
 .v2-section {
-  padding-block: clamp(3.5rem, 7vw, 6rem);
+  padding-block: clamp(4.5rem, 9vw, 8rem);
 }
 .v2-muted {
   color: color-mix(in srgb, var(--v2-ink) 64%, transparent);
@@ -843,6 +1163,39 @@ const CSS = `
   fill: currentColor;
 }
 
+.v2-marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  margin-block: clamp(2.5rem, 6vw, 4.5rem);
+  padding-block: 0.85rem;
+  transform: rotate(-1.15deg) scaleX(1.04);
+}
+.v2-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: v2-marquee 34s linear infinite;
+}
+.v2-marquee-group {
+  display: flex;
+  align-items: center;
+}
+.v2-marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: 1.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2.4vw, 2rem);
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--v2-ink) 88%, transparent);
+}
+.v2-marquee-item i {
+  font-style: normal;
+  font-size: 0.7em;
+  color: var(--v2-accent);
+}
+
 .v2-row {
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr) auto 1.1rem;
@@ -946,16 +1299,143 @@ const CSS = `
   text-decoration-color: currentColor;
 }
 
+.v2-specimen {
+  display: block;
+  padding: 1.4rem;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms ease;
+}
+.v2-specimen:hover {
+  transform: translateY(-4px);
+}
+.v2-specimen-bar {
+  width: 2.5rem;
+  transition: width 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-specimen.is-set {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 50px -32px rgba(0, 0, 0, 0.5);
+}
+.v2-specimen.is-set .v2-specimen-bar {
+  width: 5rem;
+}
+.v2-specimen:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 4px;
+}
+
+.v2-bands {
+  display: flex;
+  height: clamp(200px, 38vh, 380px);
+}
+.v2-band {
+  position: relative;
+  flex: 1 1 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: flex-grow 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-band:hover {
+  flex-grow: 1.7;
+}
+.v2-band:focus-visible {
+  outline: 2px solid var(--v2-ink);
+  outline-offset: -4px;
+}
+.v2-band-hex {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  font-family: var(--font-highlight);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
+  mix-blend-mode: luminosity;
+}
+.v2-band:hover .v2-band-hex,
+.v2-band:focus-visible .v2-band-hex {
+  color: var(--v2-ink);
+  mix-blend-mode: normal;
+}
+
+.v2-quote-mark {
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 6vw, 5rem);
+  line-height: 0.6;
+  color: var(--v2-accent);
+  opacity: 0.32;
+}
+.v2-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: var(--v2-accent);
+  color: var(--v2-paper);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  transition: background-color 640ms ease, color 640ms ease;
+}
+
+.v2-faq {
+  position: relative;
+  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 13%, transparent);
+}
+.v2-faq:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 13%, transparent);
+}
+.v2-faq::before {
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 2px;
+  background: var(--v2-accent);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-faq[open]::before {
+  transform: scaleY(1);
+}
+.v2-faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+.v2-faq summary::-webkit-details-marker {
+  display: none;
+}
 .v2-faq-summary {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding-block: clamp(1.1rem, 2vw, 1.6rem);
+  gap: 1rem;
+  padding-block: clamp(1rem, 1.9vw, 1.45rem);
+}
+.v2-faq-index {
+  flex: none;
+  width: 1.6rem;
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--v2-ink) 38%, transparent);
+  transition: color 240ms ease;
+}
+.v2-faq[open] .v2-faq-index,
+.v2-faq summary:hover .v2-faq-index {
+  color: var(--v2-accent);
 }
 .v2-faq-question {
+  flex: 1 1 auto;
   font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  font-size: clamp(1.15rem, 1.9vw, 1.42rem);
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: var(--v2-ink);
@@ -989,17 +1469,25 @@ const CSS = `
 .v2-faq summary:hover .v2-faq-question {
   color: var(--v2-accent);
 }
+.v2-faq-body {
+  animation: v2-answer-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 .v2-faq-answer {
-  margin: 0 0 0.5rem;
-  padding-right: 3rem;
+  margin: 0 0 1.6rem;
+  padding-left: 2.6rem;
+  padding-right: 2rem;
   max-width: 62ch;
-  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
-  font-size: 15px;
+  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
+  font-size: 14.5px;
   line-height: 1.9;
 }
 .v2-faq summary:focus-visible {
   outline: 2px solid var(--v2-accent);
-  outline-offset: 4px;
+  outline-offset: 3px;
+}
+@keyframes v2-answer-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 .v2-foot-link {
@@ -1014,6 +1502,9 @@ const CSS = `
   color: var(--v2-accent);
 }
 
+@keyframes v2-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 @keyframes v2-line {
   to { transform: none; }
@@ -1058,15 +1549,22 @@ const CSS = `
 }
 
 @media (max-width: 640px) {
+  .v2-marquee {
+    transform: rotate(-1.6deg) scaleX(1.06);
+  }
   .v2-faq-answer {
     padding-right: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v2-stamp,
+  .v2-marquee-track,
+                  .v2-stamp,
   .v2-swash,
   .v2-swap-word {
     animation: none;
+  }
+  .v2-window-screen::after {
+    display: none;
   }
   .v2-mask-inner {
     transform: none;
@@ -1077,7 +1575,10 @@ const CSS = `
   }
   .v2-btn,
   .v2-row,
-  .v2-wash {
+  .v2-specimen,
+  .v2-band,
+    .v2-wash,
+              .v2-window-tab {
     transition: none;
   }
 }

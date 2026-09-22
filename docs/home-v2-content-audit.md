@@ -1,10 +1,14 @@
 # /home-v2 — content audit
 
-> **Executed (this pass).** The page now runs the minimum set from §4: hero →
-> engine (02, with Why folded in as two addenda) → The Index → Pro tips → FAQs →
-> Notebook → colophon. Cut: the marquee, the stats band, Why as its own section,
-> Set the ink, and the testimonials. "No account" went from 7 mentions to 3, the
-> ten tool names from 30 slots to 8, and the page from 166 KB to 148 KB of HTML.
+> **Status.** The minimum cut of §4 was implemented and then partly reversed on
+> request: the marquee, the stats band, the colour section and the testimonials
+> are back, and two sections were added (upcoming extensions, an overhauled FAQ).
+> Only "Why ColorMind.space" stays folded into the engine, where its two unique
+> reasons now sit as an addenda row. The page order is:
+>
+> hero (+ marquee) → By the numbers → Fast in your browser (engine + Why) →
+> The Index → Set the ink → Notes from the desk → Two extensions, in the build →
+> Pro tips → Questions → Notebook → colophon.
 
 Counted from the rendered page (`curl /home-v2`, September 2026) and from the data modules it imports.
 The question this answers: **what does the page actually need, and what is being printed more than once.**
