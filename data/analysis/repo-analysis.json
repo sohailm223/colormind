@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T12:05:40.735Z",
+  "generatedAt": "2026-09-22T12:14:06.165Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,8 +56,8 @@
     "low": 6
   },
   "totals": {
-    "files": 212,
-    "lines": 44830,
+    "files": 213,
+    "lines": 45178,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 61,
@@ -81,7 +81,7 @@
     {
       "area": "components",
       "files": 67,
-      "lines": 23025,
+      "lines": 23141,
       "client": 52
     },
     {
@@ -92,8 +92,8 @@
     },
     {
       "area": "data",
-      "files": 9,
-      "lines": 3713,
+      "files": 10,
+      "lines": 3945,
       "client": 0
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1845,
+      "lines": 1961,
       "client": true
     },
     {
@@ -1396,7 +1396,7 @@
     "nextImageImports": 19,
     "dangerousHtml": 27,
     "useClientFiles": 61,
-    "totalFiles": 212,
+    "totalFiles": 213,
     "evalUsage": 0
   },
   "boundaryFiles": [],

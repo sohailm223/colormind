@@ -6,8 +6,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
 import FaqColumn from "./FaqColumn";
+import FastPrivate from "./FastPrivate";
 import InkSpecimens from "./InkSpecimens";
 import Reveal from "./Reveal";
+import TechMark from "./TechMarks";
+import Terminal from "./Terminal";
 import ToolIndex from "./ToolIndex";
 import { homeFaqs } from "@/data/homeFaqs";
 import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
@@ -20,9 +23,9 @@ import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
  * whole page re-typesets through CSS variables. The cover itself carries the
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
  * stamp and two ink washes that follow the pointer. The cover leads with the
- * three flagship tools rather than colour swatches — set as a full-width
- * billboard of huge type that floods with ink on hover — and the tips index
- * near the foot swaps discipline without leaving the page.
+ * three flagship tools rather than colour swatches — running inside a mock
+ * browser window whose tabs switch between them — and the tips index near the
+ * foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -188,6 +191,74 @@ function SectionHead({ index, title, aside, lede }) {
   );
 }
 
+/* The mock screens inside the hero window — pure type and hairlines, no images. */
+function ToolPreview({ slug }) {
+  if (slug === "filedrops") {
+    return (
+      <div className="v2-mock">
+        <div className="v2-mock-row">
+          <span className="v2-mock-file">brand-guide.pdf</span>
+          <span className="v2-mock-chip">3.2 MB</span>
+        </div>
+        <div className="v2-mock-row v2-mock-row-quiet">
+          <span className="v2-mock-file">cover-shoot.zip</span>
+          <span className="v2-mock-chip">48 MB</span>
+        </div>
+        <div className="v2-mock-field">
+          <span className="v2-mock-url">colormind.space/f/8Kq2Rt</span>
+          <span className="v2-mock-btn">Copy link</span>
+        </div>
+        <div className="v2-mock-foot">
+          <span>Expires in 3 days</span>
+          <span>or after 3 downloads</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (slug === "password-generator") {
+    return (
+      <div className="v2-mock">
+        <div className="v2-mock-field v2-mock-field-pass">
+          <span className="v2-mock-pass">Tf7#kQ2p!Wm9</span>
+          <span className="v2-mock-btn">Copy</span>
+        </div>
+        <div className="v2-mock-meter">
+          <i className="is-on" />
+          <i className="is-on" />
+          <i className="is-on" />
+          <i className="is-on" />
+          <i />
+        </div>
+        <div className="v2-mock-foot">
+          <span>Strong · 12 characters</span>
+          <span>Kept in the Vault</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="v2-mock">
+      <div className="v2-mock-drop">
+        <span className="v2-mock-drop-title">Drop images here</span>
+        <span className="v2-mock-drop-note">PNG · JPG · WebP — nothing leaves the tab</span>
+      </div>
+      <div className="v2-mock-row">
+        <span className="v2-mock-file">hero-shot.png</span>
+        <span className="v2-mock-bar">
+          <i style={{ width: "72%" }} />
+        </span>
+        <span className="v2-mock-chip">−72%</span>
+      </div>
+      <div className="v2-mock-foot">
+        <span>2.4 MB → 486 KB</span>
+        <span>WebP · quality 82</span>
+      </div>
+    </div>
+  );
+}
+
 export default function EditorialCover({ tools = [], tipCategories = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
@@ -195,10 +266,8 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
   const [copied, setCopied] = useState("");
   const [clock, setClock] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
-  const [rotSlug, setRotSlug] = useState(tipCategories[0]?.slug || "");
-  const [rotIndex, setRotIndex] = useState(0);
+  const [previewSlug, setPreviewSlug] = useState(FLAGSHIP_META[0].slug);
   const heroRef = useRef(null);
-  const rotPaused = useRef(false);
 
   const theme = THEMES[themeIndex];
 
@@ -222,16 +291,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
   );
 
   const activeTip = tipCategories.find((category) => category.slug === tipSlug) || tipCategories[0];
-
-  /* The hero panel rotates through the tips of whichever discipline is picked,
-     pausing whenever the pointer or focus is inside it. */
-  const rotCategory = tipCategories.find((category) => category.slug === rotSlug) || tipCategories[0];
-  const rotTips = rotCategory?.tips || [];
-  const rotTip = rotTips.length ? rotTips[rotIndex % rotTips.length] : null;
-  const tipCount = useMemo(
-    () => tipCategories.reduce((total, category) => total + (category.count || 0), 0),
-    [tipCategories],
-  );
+  const previewTool = flagships.find((tool) => tool.slug === previewSlug) || flagships[0];
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
   const plateInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
@@ -263,17 +323,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
     const id = window.setInterval(() => setWordIndex((index) => (index + 1) % ROTATING.length), 2900);
     return () => window.clearInterval(id);
   }, []);
-
-  /* Hero tip rotation. No interval under reduced motion. */
-  useEffect(() => {
-    if (rotTips.length < 2) return undefined;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
-    const id = window.setInterval(() => {
-      if (rotPaused.current) return;
-      setRotIndex((index) => (index + 1) % rotTips.length);
-    }, 6500);
-    return () => window.clearInterval(id);
-  }, [rotTips.length, rotSlug]);
 
   /* Two ink washes drift with the pointer. One CSS variable pair per move,
      eased by a CSS transition; no listener at all on touch or reduced motion. */
@@ -347,179 +396,118 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
             </div>
           </div>
 
-          {/* ---------------------------------------- cover: headline + slab */}
+          {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
-            <div className={`${SHELL} relative`}>
-              <span className="v2-stamp hidden sm:block" aria-hidden="true">
-                <svg viewBox="0 0 120 120" focusable="false">
-                  <defs>
-                    <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
-                  </defs>
-                  <text>
-                    <textPath href="#v2-stamp-ring" startOffset="0">
-                      ten tools · no account · no noise
-                    </textPath>
-                  </text>
-                </svg>
-              </span>
+            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-16 lg:pt-14">
+              <div>
+                <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
 
-              <div className="grid gap-14 pt-10 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-16 lg:pt-14">
-                <div>
-                  <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
-
-                  <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,9.4vw,7.6rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
-                    <span className="v2-mask">
-                      <span className="v2-mask-inner">Ten tools.</span>
-                    </span>
-                    <span className="v2-mask">
-                      <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
-                        <span className="relative inline-block">
-                          No account.
-                          <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                            <path d="M6 14C78 3 154 21 314 6" />
-                          </svg>
-                        </span>
+                <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3rem,8.4vw,6.8rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
+                  <span className="v2-mask">
+                    <span className="v2-mask-inner">Ten tools.</span>
+                  </span>
+                  <span className="v2-mask">
+                    <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
+                      <span className="relative inline-block">
+                        No account.
+                        <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                          <path d="M6 14C78 3 154 21 314 6" />
+                        </svg>
                       </span>
                     </span>
-                    <span className="v2-mask">
-                      <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
-                        No{" "}
-                        <span className="v2-swap" aria-hidden="true">
-                          <span key={wordIndex} className="v2-swap-word">
-                            {ROTATING[wordIndex]}
-                          </span>
+                  </span>
+                  <span className="v2-mask">
+                    <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
+                      No{" "}
+                      <span className="v2-swap" aria-hidden="true">
+                        <span key={wordIndex} className="v2-swap-word">
+                          {ROTATING[wordIndex]}
                         </span>
-                        <span className="sr-only">No noise.</span>
                       </span>
+                      <span className="sr-only">No noise.</span>
                     </span>
-                  </h1>
+                  </span>
+                </h1>
 
-                  <p className="v2-muted mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
-                    Image, colour, password and code utilities that run in the tab you already have open.
-                  </p>
+                <p className="v2-muted mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
+                  Image, colour, password and code utilities that run in the tab you already have open.
+                </p>
 
-                  <div className="mt-10 flex flex-wrap items-center gap-4">
-                    <Link href="/tools/image-optimizer" className="v2-btn">
-                      Open the Image Optimizer
-                    </Link>
-                    <Link href="#index" className="v2-btn v2-btn-ghost">
-                      Read the index
-                    </Link>
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <Link href="/tools/image-optimizer" className="v2-btn">
+                    Open the Image Optimizer
+                  </Link>
+                  <Link href="#index" className="v2-btn v2-btn-ghost">
+                    Read the index
+                  </Link>
+                </div>
+
+                <p className="v2-muted mt-12 font-highlight text-[10px] uppercase tracking-[0.24em]">
+                  {ordered.length} live tools · image, file share, vault · no account
+                </p>
+              </div>
+
+              {/* ---------- the three we lead with, running in a window ---------- */}
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4">
+                  <Kicker className="block">The three we lead with</Kicker>
+                  <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.22em]">
+                    Live preview
+                  </span>
+                </div>
+
+                <div className="v2-window">
+                  <div className="v2-window-bar">
+                    <span className="v2-window-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="v2-window-url">
+                      <span className="v2-window-lock" aria-hidden="true" />
+                      colormind.space<em>{previewTool?.href}</em>
+                    </span>
+                    <span className="v2-window-live" aria-hidden="true">
+                      <i />
+                      live
+                    </span>
+                  </div>
+
+                  <div className="v2-window-screen" key={previewTool?.slug} aria-hidden="true">
+                    <ToolPreview slug={previewTool?.slug} />
+                  </div>
+
+                  <div className="v2-window-tabs" role="tablist" aria-label="Preview a flagship tool">
+                    {flagships.map((tool, index) => {
+                      const isOn = tool.slug === previewTool?.slug;
+                      return (
+                        <button
+                          key={tool.slug}
+                          type="button"
+                          role="tab"
+                          aria-selected={isOn}
+                          onClick={() => setPreviewSlug(tool.slug)}
+                          onMouseEnter={() => setPreviewSlug(tool.slug)}
+                          onFocus={() => setPreviewSlug(tool.slug)}
+                          className={`v2-window-tab ${isOn ? "is-on" : ""}`}
+                        >
+                          <span className="v2-window-tab-num">{pad(index + 1)}</span>
+                          <span className="v2-window-tab-name">{tool.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* ---------- tip of the discipline ---------- */}
-                {rotTip ? (
-                  <aside
-                    className="v2-tiprot"
-                    aria-label="Pro tip of the discipline"
-                    onMouseEnter={() => {
-                      rotPaused.current = true;
-                    }}
-                    onMouseLeave={() => {
-                      rotPaused.current = false;
-                    }}
-                    onFocusCapture={() => {
-                      rotPaused.current = true;
-                    }}
-                    onBlurCapture={() => {
-                      rotPaused.current = false;
-                    }}
-                  >
-                    <div className="v2-tiprot-top">
-                      <Kicker>Tip of the discipline</Kicker>
-                      <span className="v2-tiprot-count tabular-nums">
-                        {pad((rotIndex % rotTips.length) + 1)} / {pad(rotTips.length)}
-                      </span>
-                    </div>
-
-                    <div className="v2-tiprot-chips">
-                      {tipCategories.map((category) => (
-                        <button
-                          key={category.slug}
-                          type="button"
-                          onClick={() => {
-                            setRotSlug(category.slug);
-                            setRotIndex(0);
-                          }}
-                          aria-pressed={category.slug === rotCategory.slug}
-                          className={`v2-tiprot-chip ${category.slug === rotCategory.slug ? "is-on" : ""}`}
-                        >
-                          {category.name}
-                          <i>{category.count}</i>
-                        </button>
-                      ))}
-                    </div>
-
-                    <div key={`${rotCategory.slug}-${rotIndex}`} className="v2-tiprot-body">
-                      <Kicker>{rotTip.level}</Kicker>
-                      <h2 className="v2-tiprot-title">{rotTip.title}</h2>
-                      <p className="v2-tiprot-summary">{rotTip.description}</p>
-
-                      {rotTip.code ? (
-                        <pre className="v2-code v2-code-hero">
-                          <code>{rotTip.code}</code>
-                        </pre>
-                      ) : null}
-
-                      <div className="v2-tiprot-foot">
-                        <Link href={rotCategory.href} className="v2-tiprot-open">
-                          Read the {rotCategory.name} guide ↗
-                        </Link>
-                        <Link href="/pro-tips" className="v2-tiprot-all">
-                          All disciplines
-                        </Link>
-                      </div>
-                    </div>
-
-                    <div className="v2-tiprot-dots" aria-hidden="true">
-                      {rotTips.map((tip, index) => (
-                        <button
-                          key={`${tip.title}-${index}`}
-                          type="button"
-                          tabIndex={-1}
-                          onClick={() => setRotIndex(index)}
-                          className={index === rotIndex % rotTips.length ? "is-on" : ""}
-                        />
-                      ))}
-                    </div>
-                  </aside>
-                ) : null}
+                <div className="v2-window-foot">
+                  <span className="v2-muted">{previewTool?.role}</span>
+                  <Link href={previewTool?.href || "/tools"} className="v2-window-open">
+                    Open {previewTool?.label}
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* ---------------------------------------- the three we lead with */}
-          <div className={`${SHELL} relative z-[1] pt-16 lg:pt-24`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-              <Kicker className="block">The three we lead with</Kicker>
-              <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.24em]">
-                {ordered.length} live tools · image, file share, vault · no account
-              </span>
-            </div>
-
-            <ol className="v2-bills mt-8">
-              {flagships.map((tool, index) => (
-                <li key={tool.slug} className="v2-bill-item" style={{ animationDelay: `${index * 130}ms` }}>
-                  <Link href={tool.href} className="v2-bill" style={{ "--v2-indent": `${index * 3}%` }}>
-                    <span className="v2-bill-flood" aria-hidden="true" />
-                    <span className="v2-bill-num" aria-hidden="true">
-                      {pad(index + 1)}
-                    </span>
-                    <span className="v2-bill-main">
-                      <span className="v2-bill-name">{tool.label}</span>
-                      <span className="v2-bill-role">{tool.role}</span>
-                    </span>
-                    <span className="v2-bill-meta">
-                      <span className="v2-bill-tag">{tool.tag}</span>
-                      <span className="v2-bill-arrow" aria-hidden="true">
-                        ↗
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
           </div>
         </div>
       </section>
@@ -566,11 +554,14 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
         </div>
       </section>
 
+      {/* ------------------------------------------------ fast + private */}
+      <FastPrivate />
+
       {/* ------------------------------------------------ why colormind */}
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="02"
+            index="03"
             title="Why ColorMind.space"
             aside="Four reasons the desk looks like this"
             lede="The toolbox is shaped by four decisions — and each one shows up in how the tools behave rather than in what they promise."
@@ -595,7 +586,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section id="index" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
           <SectionHead
-            index="03"
+            index="04"
             title="The Index"
             aside="Hover a line to set the plate"
             lede="Ten tools, grouped by discipline. The plate follows whatever your pointer or keyboard lands on."
@@ -608,7 +599,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="04"
+            index="05"
             title="Set the ink"
             aside="Live WCAG ratio, computed in your browser"
             lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
@@ -629,7 +620,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="05"
+            index="06"
             title="Notes from the desk"
             aside="What people say after a few weeks"
             lede="Short notes from the people who use these tools on real work — reproduced as written."
@@ -673,16 +664,16 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
         <section id="tips" className="v2-section relative z-[1] scroll-mt-28">
           <div className={SHELL}>
             <SectionHead
-              index="06"
+              index="07"
               title="Pro tips, by discipline"
-              aside={`${tipCount} tips · ${tipCategories.length} disciplines`}
-              lede="The same hand-written notes the front page keeps: four per discipline, code included where it was written."
+              aside="Notes from the knowledge base"
+              lede="Hand-written notes on the disciplines behind the tools — three per shelf, with the code as a terminal where there is code."
             />
 
-            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:items-start lg:gap-20">
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-16">
               <div className="lg:sticky lg:top-[110px] lg:self-start">
-                <div className="flex flex-wrap gap-x-7 gap-y-3" aria-label="Pro tip disciplines">
-                  {tipCategories.map((category) => {
+                <nav className="v2-disciplines" aria-label="Pro tip disciplines">
+                  {tipCategories.map((category, index) => {
                     const isOn = category.slug === activeTip.slug;
                     return (
                       <button
@@ -690,88 +681,64 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                         type="button"
                         onClick={() => setTipSlug(category.slug)}
                         aria-pressed={isOn}
-                        className={`v2-chip ${isOn ? "is-on" : ""}`}
+                        className={`v2-disc ${isOn ? "is-on" : ""}`}
                       >
-                        <span>{category.name}</span>
-                        <span className="v2-chip-count tabular-nums">{category.count}</span>
+                        <span className="v2-disc-mark">
+                          <TechMark name={category.slug} className="h-6 w-6" />
+                        </span>
+                        <span className="v2-disc-main">
+                          <span className="v2-disc-name">{category.name}</span>
+                          <span className="v2-disc-meta">
+                            <span className="tabular-nums">{pad(index + 1)}</span>
+                            <i aria-hidden="true">·</i>
+                            <span className="tabular-nums">{category.count}</span>
+                          </span>
+                        </span>
+                        <span className="v2-disc-arrow" aria-hidden="true">
+                          ↗
+                        </span>
                       </button>
                     );
                   })}
-                </div>
+                </nav>
 
-                {/* ---------------- the discipline plate */}
-                <figure key={activeTip.slug} className="v2-plate2 mt-9">
-                  <span className="v2-plate2-img" aria-hidden="true">
-                    <Image
-                      src={activeTip.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 420px, 100vw"
-                      className="object-cover"
-                    />
-                  </span>
-                  <figcaption className="v2-plate2-cap">
-                    <Numeral className="v2-plate2-index">{pad(tipCategories.findIndex((c) => c.slug === activeTip.slug) + 1)}</Numeral>
-                    <span className="v2-plate2-name">{activeTip.name}</span>
-                    <span className="v2-plate2-count">
-                      {pad(activeTip.count)} <i>tips</i>
-                    </span>
-                  </figcaption>
-                </figure>
-
-                <p className="v2-muted mt-7 max-w-[40ch] text-[14px] leading-[1.9]">{activeTip.summary}</p>
+                <p className="v2-muted mt-8 max-w-[38ch] text-[14px] leading-[1.9]">{activeTip.summary}</p>
 
                 <Link href={activeTip.href} className="v2-tiprail-link">
                   {activeTip.name} knowledge base ↗
                 </Link>
               </div>
 
-              <div>
-                {/* ---------------- featured note, then the rest */}
-                <article key={`${activeTip.slug}-lead`} className="v2-note v2-note-lead">
-                  <div className="v2-note-head">
-                    <Numeral className="text-[color:var(--v2-accent)]">01</Numeral>
-                    <Kicker tone="sage">{activeTip.tips[0]?.level}</Kicker>
-                    <span className="v2-note-rule" aria-hidden="true" />
-                    <Link href={activeTip.href} className="v2-note-open">
-                      Read the guide
-                      <span aria-hidden="true">↗</span>
-                    </Link>
-                  </div>
+              <div key={activeTip.slug} className="v2-notes">
+                {activeTip.tips.slice(0, 3).map((tip, index) => (
+                  <article
+                    key={tip.title}
+                    className={`v2-note ${index === 0 ? "v2-note-lead" : ""}`}
+                    style={{ animationDelay: `${index * 90}ms` }}
+                  >
+                    <div className="v2-note-head">
+                      <Numeral className="text-[color:var(--v2-accent)]">{pad(index + 1)}</Numeral>
+                      <Kicker tone="sage">{tip.level}</Kicker>
+                      <span className="v2-note-rule" aria-hidden="true" />
+                      <Link href={activeTip.href} className="v2-note-open">
+                        Read the guide
+                        <span aria-hidden="true">↗</span>
+                      </Link>
+                    </div>
 
-                  <h3 className="v2-note-title">
-                    <Link href={activeTip.href}>{activeTip.tips[0]?.title}</Link>
-                  </h3>
-                  <p className="v2-muted v2-note-summary">{activeTip.tips[0]?.description}</p>
-                  {activeTip.tips[0]?.code ? (
-                    <pre className="v2-code v2-code-feature">
-                      <code>{activeTip.tips[0].code}</code>
-                    </pre>
-                  ) : null}
-                </article>
+                    <h3 className="v2-note-title">
+                      <Link href={activeTip.href}>{tip.title}</Link>
+                    </h3>
+                    <p className="v2-muted v2-note-summary">{tip.description}</p>
 
-                <div key={`${activeTip.slug}-rest`} className="mt-6 grid gap-6 sm:grid-cols-3">
-                  {activeTip.tips.slice(1, 4).map((tip, index) => (
-                    <article key={tip.title} className="v2-note v2-note-mini" style={{ animationDelay: `${index * 90}ms` }}>
-                      <div className="v2-note-head">
-                        <Numeral>{pad(index + 2)}</Numeral>
-                        <Kicker tone="sage">{tip.level}</Kicker>
-                      </div>
-                      <h3 className="v2-note-title">
-                        <Link href={activeTip.href}>{tip.title}</Link>
-                      </h3>
-                      <p className="v2-muted v2-note-summary">{tip.description}</p>
-                      {tip.code ? (
-                        <pre className="v2-code">
-                          <code>{tip.code}</code>
-                        </pre>
-                      ) : null}
-                    </article>
-                  ))}
-                </div>
+                    {tip.code ? (
+                      <Terminal code={tip.code} label={`${activeTip.slug} · snippet`} />
+                    ) : null}
+                  </article>
+                ))}
 
                 <Link href="/pro-tips" className="v2-btn v2-btn-ghost mt-10 inline-flex">
-                  Browse all {tipCount} pro tips
+                  Browse the knowledge base
                 </Link>
               </div>
             </div>
@@ -784,7 +751,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
         <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
           <div className="lg:sticky lg:top-[110px] lg:self-start">
             <div className="flex items-center gap-4">
-              <Numeral className="text-[color:var(--v2-accent)]">07</Numeral>
+              <Numeral className="text-[color:var(--v2-accent)]">08</Numeral>
               <Kicker>The short answers</Kicker>
             </div>
             <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
@@ -911,128 +878,6 @@ const CSS = `
   text-decoration-color: currentColor;
 }
 
-/* the three flagship tools, set as a billboard of huge type:
-   an outlined numeral, a giant serif name in a stair-step, and an accent ink
-   flood that wipes across the row on hover or keyboard focus */
-.v2-bills {
-  display: grid;
-  gap: clamp(0.6rem, 1.4vw, 1rem);
-}
-.v2-bill-item {
-  animation: v2-bill-in 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-bill {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(0.9rem, 2.2vw, 1.8rem);
-  overflow: hidden;
-  padding: clamp(0.95rem, 2.3vw, 1.6rem) clamp(1rem, 2.6vw, 2.1rem);
-  color: var(--v2-ink);
-  transition: color 460ms ease;
-}
-.v2-bill-flood {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--v2-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.v2-bill-num,
-.v2-bill-main,
-.v2-bill-meta {
-  position: relative;
-  z-index: 1;
-}
-.v2-bill-num {
-  font-family: var(--font-heading);
-  font-size: clamp(2.4rem, 6vw, 5rem);
-  line-height: 0.76;
-  color: color-mix(in srgb, var(--v2-ink) 22%, transparent);
-  transition: color 460ms ease;
-}
-.v2-bill-main {
-  margin-left: var(--v2-indent, 0);
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.v2-bill:hover .v2-bill-main,
-.v2-bill:focus-visible .v2-bill-main {
-  transform: translate3d(0.6rem, 0, 0);
-}
-.v2-bill-name {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 5.1vw, 4.1rem);
-  font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-}
-.v2-bill-role {
-  display: block;
-  margin-top: 0.7rem;
-  font-size: 13.5px;
-  line-height: 1.6;
-  opacity: 0.66;
-}
-.v2-bill-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1.4rem;
-}
-.v2-bill-tag {
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  opacity: 0.72;
-}
-.v2-bill-arrow {
-  font-size: 1.15rem;
-  color: var(--v2-accent);
-  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), color 460ms ease;
-}
-.v2-bill:hover .v2-bill-flood,
-.v2-bill:focus-visible .v2-bill-flood {
-  transform: scaleX(1);
-}
-.v2-bill:hover,
-.v2-bill:focus-visible {
-  color: var(--v2-paper);
-}
-.v2-bill:hover .v2-bill-name,
-.v2-bill:focus-visible .v2-bill-name {
-  font-style: italic;
-}
-.v2-bill:hover .v2-bill-num,
-.v2-bill:focus-visible .v2-bill-num {
-  color: color-mix(in srgb, var(--v2-paper) 45%, transparent);
-}
-.v2-bill:hover .v2-bill-arrow,
-.v2-bill:focus-visible .v2-bill-arrow {
-  color: var(--v2-paper);
-  transform: translate3d(4px, -4px, 0);
-}
-.v2-bill:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 3px;
-}
-/* outlined numerals, where the browser can stroke text */
-@supports (-webkit-text-stroke: 1px red) {
-  .v2-bill-num {
-    color: transparent;
-    -webkit-text-stroke: 1.2px color-mix(in srgb, var(--v2-ink) 40%, transparent);
-  }
-  .v2-bill:hover .v2-bill-num,
-  .v2-bill:focus-visible .v2-bill-num {
-    color: transparent;
-    -webkit-text-stroke-color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
-  }
-}
-
 /* pro tips index (06) */
 .v2-chip {
   display: inline-flex;
@@ -1070,305 +915,564 @@ const CSS = `
 }
 
 
-/* ---------------------------------------------- tip of the discipline
-   the one dark slab on an otherwise paper cover */
-/* ---------------------------------------------- tip of the discipline */
-.v2-tiprot {
-  position: relative;
+/* ---------------------------------------------- the hero window */
+.v2-window {
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--v2-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--v2-ink) 3%, var(--v2-paper));
+  overflow: hidden;
+  box-shadow: 0 44px 80px -56px color-mix(in srgb, var(--v2-ink) 55%, transparent);
+}
+.v2-window-bar {
   display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  padding: clamp(1.35rem, 2.6vw, 2rem);
-  border-radius: 6px;
-  background: var(--v2-ink);
-  color: var(--v2-paper);
-  box-shadow: 0 50px 90px -60px rgba(0, 0, 0, 0.6);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
 }
-.v2-tiprot .font-highlight {
-  color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
+.v2-window-dots {
+  display: inline-flex;
+  gap: 0.3rem;
 }
-.v2-tiprot .v2-tiprot-count {
-  color: color-mix(in srgb, var(--v2-paper) 55%, transparent);
+.v2-window-dots i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v2-ink) 22%, transparent);
 }
-.v2-tiprot-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.v2-tiprot-count {
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
-}
-.v2-tiprot-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-.v2-tiprot-chip {
+.v2-window-url {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.3rem 0.6rem;
-  border: 0;
+  min-width: 0;
+  padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  cursor: pointer;
-  background: color-mix(in srgb, var(--v2-paper) 10%, transparent);
+  background: color-mix(in srgb, var(--v2-ink) 6%, transparent);
+  font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
+}
+.v2-window-url em {
+  font-style: normal;
+  color: var(--v2-ink);
+}
+.v2-window-lock {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--v2-accent);
+}
+.v2-window-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
   font-family: var(--font-highlight);
   font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-paper) 70%, transparent);
-  transition: background-color 200ms ease, color 200ms ease;
-}
-.v2-tiprot-chip i {
-  font-style: normal;
-  opacity: 0.6;
-}
-.v2-tiprot-chip:hover {
-  background: color-mix(in srgb, var(--v2-paper) 18%, transparent);
-  color: var(--v2-paper);
-}
-.v2-tiprot-chip.is-on {
-  background: var(--v2-accent);
-  color: var(--v2-paper);
-}
-.v2-tiprot-chip.is-on i {
-  opacity: 0.75;
-}
-.v2-tiprot-chip:focus-visible {
-  outline: 2px solid var(--v2-paper);
-  outline-offset: 2px;
-}
-.v2-tiprot-body {
-  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-tiprot-title {
-  margin: 0.85rem 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.4rem, 2.4vw, 1.95rem);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-}
-.v2-tiprot-summary {
-  margin: 0.8rem 0 0;
-  font-size: 14px;
-  line-height: 1.8;
-  color: color-mix(in srgb, var(--v2-paper) 72%, transparent);
-}
-.v2-tiprot-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  margin-top: 1.3rem;
-}
-.v2-tiprot-open {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-paper) 88%, transparent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-}
-.v2-tiprot-all {
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-paper) 45%, transparent);
-  transition: color 200ms ease;
-}
-.v2-tiprot-all:hover {
-  color: var(--v2-paper);
-}
-.v2-tiprot-dots {
-  display: flex;
-  gap: 0.3rem;
-}
-.v2-tiprot-dots button {
-  width: 1.35rem;
-  height: 2px;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  background: color-mix(in srgb, var(--v2-paper) 22%, transparent);
-  transition: background-color 200ms ease;
-}
-.v2-tiprot-dots button.is-on {
-  background: var(--v2-accent);
-}
-
-/* ---------------------------------------------- code blocks */
-/* code carries no fill: a rule on the left does the containing */
-.v2-code {
-  margin: 1.15rem 0 0;
-  padding: 0.15rem 0 0.15rem 1.05rem;
-  border: 0;
-  border-left: 2px solid color-mix(in srgb, var(--v2-accent) 55%, transparent);
-  background: none;
-  color: color-mix(in srgb, var(--v2-ink) 82%, transparent);
-  font-family: var(--font-highlight);
-  font-size: 11.5px;
-  line-height: 1.75;
-  overflow-x: auto;
-}
-.v2-code code {
-  font-family: inherit;
-  white-space: pre;
-}
-.v2-code-hero {
-  max-height: 9.5rem;
-  overflow-y: auto;
-  color: color-mix(in srgb, var(--v2-paper) 78%, transparent);
-  border-left-color: color-mix(in srgb, var(--v2-paper) 35%, transparent);
-}
-
-/* ---------------------------------------------- pro tips section */
-.v2-plate2 {
-  position: relative;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--v2-accent);
-  color: var(--v2-paper);
-  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-plate2-img {
-  position: absolute;
-  inset: 0;
-}
-.v2-plate2-img img {
-  filter: grayscale(1) contrast(1.05);
-  mix-blend-mode: multiply;
-  opacity: 0.75;
-}
-.v2-plate2-cap {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: clamp(15rem, 26vw, 19rem);
-  padding: clamp(1.15rem, 2.2vw, 1.6rem);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--v2-ink) 12%, transparent) 0%,
-    color-mix(in srgb, var(--v2-ink) 62%, transparent) 100%
-  );
-}
-.v2-plate2-index {
-  color: color-mix(in srgb, var(--v2-paper) 72%, transparent);
-}
-.v2-plate2-name {
-  margin-top: 0.5rem;
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 4.6vw, 3rem);
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-}
-.v2-plate2-count {
-  margin-top: 0.5rem;
-  font-family: var(--font-highlight);
-  font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-paper) 80%, transparent);
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
 }
-.v2-plate2-count i {
-  font-style: normal;
-  opacity: 0.7;
+.v2-window-live i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--v2-accent);
+  animation: v2-pulse 2.4s ease-in-out infinite;
 }
-.v2-tiprail-link {
-  display: inline-block;
-  margin-top: 1.1rem;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--v2-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-  text-decoration-color: color-mix(in srgb, var(--v2-ink) 30%, transparent);
-  transition: color 200ms ease, text-decoration-color 200ms ease;
-}
-.v2-tiprail-link:hover {
-  color: var(--v2-accent);
-  text-decoration-color: currentColor;
-}
-
-.v2-note {
+.v2-window-screen {
   position: relative;
-  padding-top: clamp(1.1rem, 2vw, 1.5rem);
-  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  min-height: 12.5rem;
+  padding: 1.1rem;
+  animation: v2-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.v2-note::before {
+.v2-window-screen::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   top: 0;
-  height: 1px;
-  background: color-mix(in srgb, var(--v2-ink) 16%, transparent);
+  height: 34%;
+  pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--v2-accent) 12%, transparent), transparent);
+  animation: v2-scan 5.5s linear infinite;
 }
-.v2-note-head {
+.v2-window-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+}
+.v2-window-tab {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.85rem 0.9rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--v2-ink) 10%, transparent);
+  transition: color 220ms ease, background-color 220ms ease;
 }
-.v2-note-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
+.v2-window-tab:first-child {
+  border-left: 0;
 }
-.v2-note-open {
+.v2-window-tab:hover {
+  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
+}
+.v2-window-tab.is-on {
+  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-accent) 12%, transparent);
+  box-shadow: inset 0 2px 0 var(--v2-accent);
+}
+.v2-window-tab-num {
+  font-family: var(--font-highlight);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+}
+.v2-window-tab-name {
+  font-family: var(--font-heading);
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  line-height: 1.1;
+}
+.v2-window-tab.is-on .v2-window-tab-name {
+  font-style: italic;
+}
+.v2-window-tab:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: -2px;
+}
+.v2-window-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.9rem;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.v2-window-open {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   font-family: var(--font-highlight);
   font-size: 10px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
+  color: var(--v2-accent);
   transition: color 200ms ease;
 }
-.v2-note-open:hover {
-  color: var(--v2-accent);
-}
-.v2-note-title {
-  margin: 1.05rem 0 0;
-  font-family: var(--font-heading);
-  font-weight: 400;
-  line-height: 1.12;
-  letter-spacing: -0.018em;
-  transition: color 200ms ease;
-}
-.v2-note-title a:hover {
-  color: var(--v2-accent);
-  font-style: italic;
-}
-.v2-note-lead .v2-note-title {
-  font-size: clamp(1.6rem, 3.2vw, 2.4rem);
-}
-.v2-note-mini .v2-note-title {
-  font-size: clamp(1.1rem, 1.9vw, 1.35rem);
-}
-.v2-note-summary {
-  margin-top: 0.7rem;
-  max-width: 66ch;
-  font-size: 14.5px;
-  line-height: 1.85;
-}
-.v2-note-mini .v2-note-summary {
-  font-size: 13.5px;
-  line-height: 1.75;
+.v2-window-open:hover {
+  color: var(--v2-ink);
 }
 
-/* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) */
+/* the mock screens */
+.v2-mock {
+  display: grid;
+  gap: 0.7rem;
+  font-family: var(--font-highlight);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--v2-ink) 78%, transparent);
+}
+.v2-mock-drop {
+  display: grid;
+  gap: 0.35rem;
+  place-items: center;
+  padding: 1.35rem 1rem;
+  border: 1px dashed color-mix(in srgb, var(--v2-ink) 26%, transparent);
+  border-radius: 5px;
+  text-align: center;
+}
+.v2-mock-drop-title {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--v2-ink);
+}
+.v2-mock-drop-note {
+  font-size: 10.5px;
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+}
+.v2-mock-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.v2-mock-row-quiet {
+  opacity: 0.55;
+}
+.v2-mock-file {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--v2-ink);
+}
+.v2-mock-bar {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
+  overflow: hidden;
+}
+.v2-mock-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--v2-accent);
+  transform-origin: left center;
+  animation: v2-grow 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.v2-mock-chip {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v2-accent) 14%, transparent);
+  color: var(--v2-accent);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.v2-mock-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--v2-ink) 14%, transparent);
+  background: color-mix(in srgb, var(--v2-paper) 70%, transparent);
+}
+.v2-mock-url {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--v2-ink) 72%, transparent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-mock-btn {
+  flex: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--v2-ink);
+  color: var(--v2-paper);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.v2-mock-field-pass .v2-mock-btn {
+  background: var(--v2-accent);
+}
+.v2-mock-pass {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--v2-ink);
+}
+.v2-mock-meter {
+  display: flex;
+  gap: 0.3rem;
+}
+.v2-mock-meter i {
+  flex: 1 1 0;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
+}
+.v2-mock-meter i.is-on {
+  background: var(--v2-accent);
+}
+.v2-mock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  font-size: 10.5px;
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+}
+
+/* ---------------------------------------------- terminal */
+.v2-term {
+  margin: 1.2rem 0 0;
+}
+.v2-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--v2-ink) 92%, transparent);
+}
+.v2-term-dots {
+  display: inline-flex;
+  gap: 0.28rem;
+}
+.v2-term-dots i {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--v2-paper) 32%, transparent);
+}
+.v2-term-dots i:first-child {
+  background: var(--v2-accent);
+}
+.v2-term-label {
+  font-family: var(--font-highlight);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
+}
+.v2-term-body {
+  margin: 0;
+  padding: 0.85rem 0 0.85rem 0;
+  border-left: 2px solid color-mix(in srgb, var(--v2-accent) 45%, transparent);
+  background: none;
+  overflow-x: auto;
+  font-family: var(--font-highlight);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--v2-ink) 84%, transparent);
+}
+.v2-term-body code {
+  font-family: inherit;
+  white-space: pre;
+  display: block;
+}
+.v2-term-line {
+  display: block;
+  animation: v2-type 320ms ease both;
+  animation-delay: calc(var(--v2-i, 0) * 70ms + 120ms);
+}
+.v2-term-num {
+  display: inline-block;
+  width: 2.4rem;
+  padding-left: 0.7rem;
+  color: color-mix(in srgb, var(--v2-ink) 34%, transparent);
+  user-select: none;
+}
+.v2-term-text {
+  white-space: pre;
+}
+.v2-term-caret {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.9rem;
+  margin-left: 2.4rem;
+  vertical-align: -0.1rem;
+  background: var(--v2-accent);
+  animation: v2-blink 1.1s steps(1, end) infinite;
+}
+
+/* ---------------------------------------------- discipline index */
+.v2-disciplines {
+  display: grid;
+}
+.v2-disc {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: clamp(0.7rem, 1.4vw, 0.95rem) 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: color-mix(in srgb, var(--v2-ink) 50%, transparent);
+  transition: color 220ms ease;
+}
+.v2-disc:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+}
+.v2-disc:hover {
+  color: var(--v2-ink);
+}
+.v2-disc.is-on {
+  color: var(--v2-ink);
+}
+.v2-disc-mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--v2-ink) 14%, transparent);
+  color: color-mix(in srgb, var(--v2-ink) 42%, transparent);
+  transition: color 220ms ease, border-color 220ms ease;
+}
+.v2-disc.is-on .v2-disc-mark {
+  color: var(--v2-accent);
+  border-color: color-mix(in srgb, var(--v2-accent) 45%, transparent);
+}
+.v2-disc-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.v2-disc-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.v2-disc.is-on .v2-disc-name {
+  font-style: italic;
+}
+.v2-disc-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-highlight);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--v2-ink) 38%, transparent);
+}
+.v2-disc-meta i {
+  font-style: normal;
+}
+.v2-disc-arrow {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--v2-accent);
+  opacity: 0;
+  transform: translate3d(-4px, 3px, 0);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.v2-disc:hover .v2-disc-arrow,
+.v2-disc:focus-visible .v2-disc-arrow,
+.v2-disc.is-on .v2-disc-arrow {
+  opacity: 1;
+  transform: none;
+}
+.v2-disc:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------- fast + private */
+.v2-pillar {
+  display: block;
+  width: 100%;
+  padding: clamp(0.9rem, 1.8vw, 1.2rem) 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  transition: padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-pillar:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+}
+.v2-pillar-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+}
+.v2-pillar-title {
+  display: block;
+  margin-top: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 2.6vw, 1.95rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--v2-ink) 52%, transparent);
+  transition: color 300ms ease;
+}
+.v2-pillar:hover .v2-pillar-title,
+.v2-pillar[aria-current="true"] .v2-pillar-title {
+  color: var(--v2-ink);
+}
+.v2-pillar[aria-current="true"] .v2-pillar-title {
+  font-style: italic;
+}
+.v2-pillar:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 3px;
+}
+.v2-panel {
+  position: relative;
+  min-height: 20rem;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.v2-panel-rule {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--v2-ink) 14%, transparent) 18%,
+    color-mix(in srgb, var(--v2-ink) 14%, transparent) 82%,
+    transparent
+  );
+}
+.v2-panel-rule-x {
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+}
+.v2-panel-rule-y {
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--v2-ink) 14%, transparent) 18%,
+    color-mix(in srgb, var(--v2-ink) 14%, transparent) 82%,
+    transparent
+  );
+}
+.v2-panel-field {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(12rem, 26vw, 18rem);
+  aspect-ratio: 1 / 1;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--v2-accent) 16%, transparent), transparent 74%);
+  animation: v2-card-in 600ms ease both;
+}
+.v2-panel-body {
+  position: relative;
+  z-index: 1;
+  max-width: 42ch;
+  text-align: center;
+  animation: v2-card-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.v2-panel-title {
+  margin: 1rem 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--v2-ink);
+}
+.v2-panel-copy {
+  margin: 1.1rem 0 0;
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+.v2-panel-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-top: 1.6rem;
+}
+.v2-panel-dots span {
+  width: 1.4rem;
+  height: 2px;
+  background: color-mix(in srgb, var(--v2-ink) 18%, transparent);
+}
+.v2-panel-dots span.is-on {
+  background: var(--v2-accent);
+}
+
+/* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
   overflow: hidden;
 }
@@ -1774,12 +1878,28 @@ const CSS = `
 @keyframes v2-turn {
   to { transform: rotate(360deg); }
 }
-@keyframes v2-card-in {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+@keyframes v2-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+@keyframes v2-scan {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(300%); }
+}
+@keyframes v2-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes v2-type {
+  from { opacity: 0; transform: translate3d(0, 3px, 0); }
   to { opacity: 1; transform: none; }
 }
-@keyframes v2-bill-in {
-  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+@keyframes v2-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes v2-card-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
   to { opacity: 1; transform: none; }
 }
 @keyframes v2-tip-in {
@@ -1787,18 +1907,6 @@ const CSS = `
   to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 720px) {
-  .v2-bill {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 0.9rem;
-  }
-  .v2-bill-main {
-    margin-left: 0;
-  }
-  .v2-bill-meta {
-    grid-column: 2;
-  }
-}
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
@@ -1809,14 +1917,21 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
-  .v2-bill-item,
   .v2-note,
-  .v2-plate2,
-  .v2-tiprot-body,
+  .v2-window-screen,
+  .v2-window-live i,
+  .v2-mock-bar i,
+  .v2-term-line,
+  .v2-term-caret,
+  .v2-panel-body,
+  .v2-panel-field,
   .v2-stamp,
   .v2-swash,
   .v2-swap-word {
     animation: none;
+  }
+  .v2-window-screen::after {
+    display: none;
   }
   .v2-mask-inner {
     transform: none;
@@ -1825,19 +1940,20 @@ const CSS = `
   .v2-swash {
     stroke-dashoffset: 0;
   }
-  .v2-band,
   .v2-btn,
   .v2-row,
   .v2-ink-dot,
   .v2-specimen,
-  .v2-bill,
-  .v2-bill-arrow,
-  .v2-bill-main,
-  .v2-bill-flood,
-  .v2-bill-num,
+  .v2-band,
   .v2-chip,
-  .v2-tip,
-  .v2-wash {
+  .v2-wash,
+  .v2-note-title,
+  .v2-note-open,
+  .v2-disc,
+  .v2-disc-mark,
+  .v2-pillar,
+  .v2-pillar-title,
+  .v2-window-tab {
     transition: none;
   }
 }
