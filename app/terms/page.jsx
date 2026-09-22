@@ -1,7 +1,7 @@
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: `Terms of Use | ${SITE_NAME}`,
+  title: "Terms of Use",
   description:
     "Terms for using ColorMind.space tools, guides, image utilities, password generation, and FileDrops Beta.",
   keywords: [

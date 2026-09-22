@@ -1,7 +1,7 @@
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: `Privacy Policy | ${SITE_NAME}`,
+  title: "Privacy Policy",
   description:
     "Privacy information for ColorMind.space tools, analytics, file uploads, and contact workflows.",
   keywords: [

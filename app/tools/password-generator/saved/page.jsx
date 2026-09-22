@@ -1,7 +1,7 @@
 import SavedPasswordsClient from "./SavedPasswordsClient";
 
 export const metadata = {
-  title: "ColorMind Vault - Store and Manage Passwords Securely | ColorMind.space",
+  title: "Password Vault - Store and Manage Passwords Securely",
   description:
     "Use ColorMind Vault to save encrypted website passwords to your account, copy usernames, reveal passwords securely, edit records, and manage favourites.",
   alternates: {
