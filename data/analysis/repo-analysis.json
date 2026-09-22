@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T09:50:07.564Z",
+  "generatedAt": "2026-09-22T10:34:05.312Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,33 +56,33 @@
     "low": 6
   },
   "totals": {
-    "files": 204,
-    "lines": 42536,
-    "pages": 39,
+    "files": 207,
+    "lines": 42727,
+    "pages": 40,
     "apiRoutes": 22,
-    "clientComponents": 58,
-    "unreachableFiles": 30,
-    "unreachableLines": 8257,
+    "clientComponents": 59,
+    "unreachableFiles": 32,
+    "unreachableLines": 8389,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
     "duplicatedHelperCopies": 39,
     "boundaries": 0,
-    "pagesWithCanonical": 28,
+    "pagesWithCanonical": 29,
     "rawImgTags": 27,
     "nextImageImports": 18
   },
   "areaStats": [
     {
       "area": "app",
-      "files": 85,
-      "lines": 13943,
+      "files": 86,
+      "lines": 13991,
       "client": 9
     },
     {
       "area": "components",
-      "files": 61,
-      "lines": 20630,
-      "client": 49
+      "files": 63,
+      "lines": 20773,
+      "client": 50
     },
     {
       "area": "lib",
@@ -968,7 +968,7 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 57,
+      "importedIn": 58,
       "weightKb": 311,
       "installed": true,
       "unused": false,
@@ -1222,6 +1222,11 @@
       "dir": "components"
     },
     {
+      "path": "components/home-v2/EditorialPrimitives.jsx",
+      "lines": 72,
+      "dir": "components"
+    },
+    {
       "path": "data/menu.js",
       "lines": 63,
       "dir": "data"
@@ -1229,6 +1234,11 @@
     {
       "path": "components/analytics/NewsletterSubscribeForm.jsx",
       "lines": 61,
+      "dir": "components"
+    },
+    {
+      "path": "components/home-v2/Reveal.jsx",
+      "lines": 60,
       "dir": "components"
     },
     {
@@ -1395,8 +1405,8 @@
     "rawImgTags": 27,
     "nextImageImports": 18,
     "dangerousHtml": 27,
-    "useClientFiles": 58,
-    "totalFiles": 204,
+    "useClientFiles": 59,
+    "totalFiles": 207,
     "evalUsage": 0
   },
   "boundaryFiles": [],
