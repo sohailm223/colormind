@@ -1,18 +1,16 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
   BarChart3,
   CalendarDays,
   Clock3,
-  Cloud,
   Copy,
   Download,
   ExternalLink,
   FileArchive,
-  FileImage,
   FileText,
   HardDrive,
   Link as LinkIcon,
@@ -89,6 +87,34 @@ function getRecentUrl(item) {
     : `/tools/filedrops/${item.token}`;
 }
 
+function Panel({ children, className = "" }) {
+  return (
+    <section
+      className={`rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 ${className}`}
+    >
+      {children}
+    </section>
+  );
+}
+
+function PanelLabel({ icon: Icon, children }) {
+  return (
+    <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-slate-500">
+      {Icon ? <Icon className="h-4 w-4 text-primary" /> : null}
+      {children}
+    </p>
+  );
+}
+
+function MiniStat({ label, value }) {
+  return (
+    <div className="border-t border-slate-300/80 pt-4">
+      <p className="text-xs font-semibold text-slate-500">{label}</p>
+      <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+    </div>
+  );
+}
+
 export default function FileDropsToolPage() {
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -115,9 +141,21 @@ export default function FileDropsToolPage() {
     expiredFiles: 0,
     recentUploads: [],
   });
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("newest");
+  const searchMountedRef = useRef(false);
 
   const selectedBytes = useMemo(() => files.reduce((sum, item) => sum + item.size, 0), [files]);
   const hasFiles = files.length > 0;
+  const expiryPreview = useMemo(
+    () =>
+      new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000).toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+    [expiryDays],
+  );
   const uploadProgress = useMemo(() => {
     const values = Object.values(progressByIndex).map((item) => item?.pct).filter((value) => Number.isFinite(value));
     if (!uploading && drop?.publicUrl) return 100;
@@ -127,6 +165,22 @@ export default function FileDropsToolPage() {
   const shareUrls = useMemo(() => (drop?.publicUrl ? buildShareUrls(drop.publicUrl) : null), [drop?.publicUrl]);
   const detailDrop = selectedDrop || dashboard.recentUploads?.[0] || null;
   const pageDragActive = dragDepth > 0 && !uploading;
+  const visibleDrops = useMemo(() => {
+    const list = Array.isArray(dashboard.recentUploads) ? dashboard.recentUploads : [];
+    const graded = list.map((item) => ({
+      ...item,
+      isActive: !item.expiresAt || Date.parse(item.expiresAt) > now,
+    }));
+    const filtered =
+      statusFilter === "all"
+        ? graded
+        : graded.filter((item) => (statusFilter === "active" ? item.isActive : !item.isActive));
+    return filtered.sort((a, b) => {
+      const aTime = Date.parse(a.createdAt || a.expiresAt || 0) || 0;
+      const bTime = Date.parse(b.createdAt || b.expiresAt || 0) || 0;
+      return sortOrder === "newest" ? bTime - aTime : aTime - bTime;
+    });
+  }, [dashboard.recentUploads, now, sortOrder, statusFilter]);
   const receiveUrl = useMemo(() => {
     if (!drop?.publicUrl) return "";
     if (FILEDROPS_API_BASE || !drop?.receiveCode) return drop.publicUrl;
@@ -170,17 +224,6 @@ export default function FileDropsToolPage() {
       const next = { ...prev };
       delete next[index];
       return next;
-    });
-  };
-
-  const requestRemoveFile = (index) => {
-    const item = files[index];
-    if (!item) return;
-    setConfirmDelete({
-      title: "Remove this file?",
-      description: `${item.name} will be removed from the selected queue.`,
-      actionLabel: "Remove file",
-      onConfirm: () => removeAt(index),
     });
   };
 
@@ -457,10 +500,9 @@ export default function FileDropsToolPage() {
     });
   };
 
-  const handleSearchChange = async (value) => {
-    const term = value || "";
-    setDashboard((prev) => ({ ...prev, search: term }));
-    if (!term.trim()) {
+  const runDashboardSearch = async (rawTerm) => {
+    const term = (rawTerm || "").trim();
+    if (!term) {
       await refreshDashboard();
       return;
     }
@@ -481,9 +523,35 @@ export default function FileDropsToolPage() {
     }
   };
 
+  // The field updates instantly; the request waits until typing settles.
+  useEffect(() => {
+    if (!searchMountedRef.current) {
+      searchMountedRef.current = true;
+      return undefined;
+    }
+    const term = dashboard.search.trim();
+    const timer = window.setTimeout(() => runDashboardSearch(term), term ? 320 : 0);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dashboard.search]);
+
+  const handleSearchChange = (value) => {
+    setDashboard((prev) => ({ ...prev, search: value || "" }));
+  };
+
+  const submitReceiveCode = () => {
+    const normalized = String(receiveCode || "").replace(/\D+/g, "").slice(0, RECEIVE_CODE_LENGTH);
+    if (normalized.length !== RECEIVE_CODE_LENGTH) {
+      setReceiveStatus("");
+      setReceiveError(`Enter all ${RECEIVE_CODE_LENGTH} digits of the key.`);
+      return;
+    }
+    downloadByCode(normalized);
+  };
+
   return (
     <div
-      className="relative min-h-screen overflow-hidden bg-white text-slate-950"
+      className="min-h-screen bg-[#f6f3ee] text-slate-950"
       onDragEnter={(event) => {
         event.preventDefault();
         if (uploading) return;
@@ -512,542 +580,782 @@ export default function FileDropsToolPage() {
         uploadTitle="Creating secure link"
         uploadSubtitle="Keep this tab open while FileDrops uploads your files."
       />
-      <div className="relative z-10 mx-auto max-w-[1540px] pb-12 md:pb-16 lg:pb-20">
-        {!showHistory && (
-        <section className="relative min-h-[760px] overflow-hidden px-4 py-8 md:px-8 lg:px-14 xl:px-16 xl:py-14">
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(112,128,96,0.055)_1px,transparent_1px),linear-gradient(90deg,rgba(112,128,96,0.055)_1px,transparent_1px)] bg-[size:34px_34px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_24%_12%,rgba(112,128,96,0.10),transparent_34%),linear-gradient(180deg,rgba(255,255,255,0.72),#fff_72%)]" />
-          <FileText className="pointer-events-none absolute left-[50%] top-40 hidden h-14 w-14 -rotate-12 text-primary/20 lg:block" />
-          <FileArchive className="pointer-events-none absolute bottom-28 right-20 hidden h-16 w-16 rotate-12 text-primary/20 lg:block" />
-          <FileImage className="pointer-events-none absolute right-8 top-[46%] hidden h-14 w-14 -rotate-12 text-primary/20 xl:block" />
 
-          <div className="relative z-10 flex flex-col items-stretch gap-14 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-3xl lg:w-[52%]">
-              <div className="inline-flex items-center gap-3 rounded-full bg-primary/10 px-5 py-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary">
-                <Shield className="h-4 w-4" />
+      {/* ------------------------------------------------ masthead */}
+      <header className="bg-[#fbfaf7] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <div className="mx-auto w-full max-w-[1540px]">
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-7">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+                <Shield className="h-3.5 w-3.5" />
                 Private file sharing
-              </div>
-              <h1 className="tool-startup-title mt-8 max-w-3xl text-slate-950">
+              </span>
+              <h1 className="mt-5 text-4xl font-black leading-[1.05] text-slate-950 sm:text-5xl">
                 Share files with a private expiring link.
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 md:text-lg md:leading-8">
-                Upload files, set an expiry, and create one secure link for clients, teams, or collaborators.
+              <p className="mt-4 max-w-xl text-base leading-7 text-slate-500">
+                Add files, choose how long the link should live, and send one address. Neither side needs an account.
               </p>
-              <div className="mt-9 flex flex-wrap gap-3 text-sm font-black text-slate-900">
+              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                 {[
                   [UserRound, "No signup"],
                   [HardDrive, "Up to 5 GB"],
                   [BarChart3, "Download tracking"],
+                  [Clock3, "1-7 day expiry"],
                 ].map(([Icon, label]) => (
-                  <span key={label} className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/78 px-4 ring-1 ring-slate-200/80">
+                  <span key={label} className="inline-flex items-center gap-2 text-xs font-bold text-slate-500">
                     <Icon className="h-4 w-4 text-primary" />
                     {label}
                   </span>
                 ))}
               </div>
+            </div>
+
+            <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
               <button
                 type="button"
+                aria-pressed={!showHistory}
+                onClick={() => setShowHistory(false)}
+                className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-black uppercase tracking-[0.14em] transition ${
+                  showHistory ? "text-slate-500 hover:text-slate-950" : "bg-slate-950 text-white"
+                }`}
+              >
+                <Upload className="h-4 w-4" />
+                New drop
+              </button>
+              <button
+                type="button"
+                aria-pressed={showHistory}
                 onClick={() => {
                   setShowHistory(true);
-                  trackEvent("filedrop_history_opened", { source: "hero" });
+                  trackEvent("filedrop_history_opened", { source: "tab" });
                   refreshDashboard();
                 }}
-                className="mt-8 inline-flex h-12 items-center gap-3 rounded-lg bg-white/80 px-5 text-sm font-black text-slate-950 ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:bg-white"
+                className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-black uppercase tracking-[0.14em] transition ${
+                  showHistory ? "bg-slate-950 text-white" : "text-slate-500 hover:text-slate-950"
+                }`}
               >
-                <BarChart3 className="h-4 w-4 text-primary" />
-                View drop history
+                <BarChart3 className="h-4 w-4" />
+                Your drops
               </button>
+            </div>
+          </div>
+        </div>
+      </header>
 
-              {(uploading || drop?.publicUrl) && (
-                <div className="mt-10 max-w-2xl">
-                  <div className="flex items-end justify-between gap-4">
-                    <div>
-                      <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">Upload progress</p>
-                      <div className="mt-2 text-5xl font-black text-slate-950">{uploadProgress}%</div>
-                    </div>
-                    <p className="max-w-xs text-sm font-semibold leading-6 text-slate-500">
-                      {drop?.publicUrl ? "Your secure link is ready." : "Uploading to FileDrops storage..."}
-                    </p>
+      {/* ------------------------------------------------ workspace */}
+      <main className="bg-[#fbfaf7] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mx-auto grid w-full max-w-[1540px] gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+          {!showHistory && (
+            <>
+              {/* ---------------- left: files, queue, link */}
+              <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+                <Panel className={pageDragActive ? "border-primary/50" : ""}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <PanelLabel icon={Upload}>Add files</PanelLabel>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {hasFiles
+                        ? `${files.length} file${files.length > 1 ? "s" : ""} · ${formatBytes(selectedBytes)}`
+                        : "Nothing queued yet"}
+                    </span>
                   </div>
-                  <div className="mt-5 h-2 overflow-hidden rounded-full bg-white">
-                    <div
-                      className={`h-full rounded-full bg-gradient-to-r from-primary via-lime-400 to-amber-400 transition-[width] duration-700 ${uploading ? "animate-pulse" : ""}`}
-                      style={{ width: `${uploadProgress}%` }}
+
+                  <label
+                    className={`mt-4 block cursor-pointer rounded-[1.35rem] border-2 border-dashed px-6 py-9 text-center transition ${
+                      pageDragActive
+                        ? "border-primary bg-primary/10"
+                        : "border-primary/25 bg-primary/5 hover:border-primary/60 hover:bg-primary/10"
+                    } ${uploading ? "pointer-events-none opacity-60" : ""}`}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      disabled={uploading}
+                      className="hidden"
+                      onChange={(event) => {
+                        onPickFiles(event.target.files);
+                        event.target.value = "";
+                      }}
                     />
-                  </div>
-                </div>
-              )}
+                    <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
+                      <Upload className="h-8 w-8 text-primary" />
+                    </span>
+                    <span className="mt-5 block text-lg font-black text-slate-950">
+                      {hasFiles ? "Add more files" : "Drop files here or click to browse"}
+                    </span>
+                    <span className="mt-2 block text-sm font-semibold text-slate-500">
+                      Documents, images, videos and ZIPs · up to 5 GB per drop
+                    </span>
+                    <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-black text-white">
+                      <FileText className="h-4 w-4" />
+                      Choose files
+                    </span>
+                  </label>
+                </Panel>
 
-              {drop?.publicUrl && (
-                <div className="mt-8 max-w-2xl">
-                  <div className="rounded-xl bg-white/80 p-5 shadow-[0_18px_60px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/80">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
+                {hasFiles && !drop?.publicUrl && (
+                  <Panel>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <PanelLabel icon={FileArchive}>Queue</PanelLabel>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFiles([]);
+                          setDrop(null);
+                          setProgressByIndex({});
+                        }}
+                        disabled={uploading}
+                        className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-black text-slate-500 transition hover:bg-slate-100 hover:text-slate-950 disabled:opacity-40"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        Clear queue
+                      </button>
+                    </div>
+
+                    <div className="mt-4 max-h-[260px] space-y-2 overflow-y-auto pr-1 thin-scroll">
+                      {files.map((item, index) => (
+                        <div key={`${item.name}-${index}`} className="rounded-xl border border-slate-200 bg-[#fbfaf7] p-3">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <FileArchive className="h-5 w-5 shrink-0 text-primary" />
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-black text-slate-950">{item.name}</div>
+                                <div className="mt-0.5 text-xs font-semibold text-slate-500">
+                                  {formatBytes(item.size)} · {item.type || "unknown"}
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeAt(index)}
+                              disabled={uploading}
+                              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-red-500 disabled:opacity-40"
+                              aria-label={`Remove ${item.name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                          {uploading && (
+                            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                              <span
+                                className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                                style={{ width: `${progressByIndex[index]?.pct || 0}%` }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </Panel>
+                )}
+
+                {(uploading || drop?.publicUrl) && (
+                  <Panel>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
                       <div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setDrop(null);
-                            setFiles([]);
-                            setProgressByIndex({});
-                          }}
-                          className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
-                          aria-label="Create another FileDrop"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">Waiting</p>
-                        <h2 className="mt-1 text-3xl font-black text-slate-950">Enter this key on the receiving device</h2>
-                        <p className="mt-2 text-sm font-semibold text-slate-500">
-                          Expires in <span className="font-black text-red-500">{codeMinutes}:{codeSeconds}</span>
-                        </p>
+                        <PanelLabel icon={Send}>{drop?.publicUrl ? "Upload complete" : "Uploading"}</PanelLabel>
+                        <p className="mt-3 text-5xl font-black text-slate-950">{uploadProgress}%</p>
                       </div>
-                      <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-xs font-black text-primary">
-                        <Clock3 className="h-4 w-4" />
-                        10 min key
+                      <p className="max-w-xs text-sm font-semibold leading-6 text-slate-500">
+                        {drop?.publicUrl
+                          ? "Your secure link is ready — copy it below."
+                          : `Sending ${files.length} file${files.length > 1 ? "s" : ""} to FileDrops storage.`}
+                      </p>
+                    </div>
+                    <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full bg-primary transition-[width] duration-700 ${uploading ? "animate-pulse" : ""}`}
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                  </Panel>
+                )}
+
+                {drop?.publicUrl && (
+                  <Panel>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <PanelLabel icon={LinkIcon}>Your private link</PanelLabel>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-600">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Live
                       </span>
                     </div>
 
-                    {drop.receiveCode && codeActive ? (
-                      <>
-                        <div className="mt-6 grid grid-cols-6 gap-2">
-                          {receiveCodeDigits.map((digit, index) => (
-                            <div key={`${digit}-${index}`} className="grid h-16 place-items-center bg-slate-50 text-3xl font-black text-slate-900 sm:h-20 sm:text-4xl">
-                              {digit}
+                    <p className="mt-4 break-all rounded-xl border border-slate-200 bg-[#fbfaf7] px-4 py-3 text-sm font-semibold text-slate-600">
+                      {drop.publicUrl}
+                    </p>
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={copyLink}
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary"
+                      >
+                        <Copy className="h-4 w-4" />
+                        {copied ? "Copied" : "Copy link"}
+                      </button>
+                      <a
+                        href={FILEDROPS_API_BASE ? drop.publicUrl : `/tools/filedrops/${drop.token}`}
+                        target={FILEDROPS_API_BASE ? "_blank" : undefined}
+                        rel={FILEDROPS_API_BASE ? "noreferrer" : undefined}
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-black text-primary transition hover:border-primary hover:bg-primary hover:text-white"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        Open link
+                      </a>
+                      {shareUrls &&
+                        [
+                          ["WhatsApp", shareUrls.whatsapp],
+                          ["Telegram", shareUrls.telegram],
+                          ["Email", shareUrls.email],
+                          ["X", shareUrls.x],
+                        ].map(([label, href]) => (
+                          <a
+                            key={label}
+                            href={href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-500 transition hover:border-primary/40 hover:text-primary"
+                          >
+                            {label}
+                          </a>
+                        ))}
+                    </div>
+
+                    {drop.expiresAt && (
+                      <div className="mt-5 border-t border-slate-200 pt-5">
+                        <ExpiryCountdown expiresAt={drop.expiresAt} createdAt={Date.now()} compact />
+                      </div>
+                    )}
+
+                    {Array.isArray(drop.files) && drop.files.length > 0 && (
+                      <div className="mt-5 border-t border-slate-200 pt-5">
+                        <PanelLabel icon={FileArchive}>Included</PanelLabel>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {drop.files.map((item, index) => (
+                            <div
+                              key={`${item.name}-${index}`}
+                              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5"
+                            >
+                              <span className="min-w-0 truncate text-sm font-semibold text-slate-700">{item.name}</span>
+                              <span className="shrink-0 text-xs font-black text-slate-400">{formatBytes(item.size)}</span>
                             </div>
                           ))}
                         </div>
-                        {qrDataUrl && (
-                          <div className="mt-8 flex justify-center">
-                            <img
-                              src={qrDataUrl}
-                              alt="FileDrop download QR code"
-                              className="h-[180px] w-[180px] bg-white p-2"
-                            />
-                          </div>
-                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-5 border-t border-slate-200 pt-5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDrop(null);
+                          setFiles([]);
+                          setProgressByIndex({});
+                        }}
+                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
+                      >
+                        <Upload className="h-4 w-4" />
+                        Create another drop
+                      </button>
+                    </div>
+                  </Panel>
+                )}
+
+                {error && (
+                  <p aria-live="polite" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+                    {error}
+                  </p>
+                )}
+              </div>
+
+              {/* ---------------- right: settings, receive, notes */}
+              <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+                {!drop?.publicUrl ? (
+                  <>
+                    <Panel>
+                      <PanelLabel icon={Clock3}>Link settings</PanelLabel>
+
+                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                        {[1, 5, 7].map((day) => (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => setExpiryDays(day)}
+                            disabled={uploading}
+                            aria-pressed={expiryDays === day}
+                            className={`h-11 rounded-lg text-xs font-black transition ${
+                              expiryDays === day
+                                ? "bg-white text-slate-950 shadow-[0_6px_18px_rgba(15,23,42,0.08)]"
+                                : "text-slate-500 hover:text-slate-950"
+                            }`}
+                          >
+                            {day} {day === 1 ? "day" : "days"}
+                          </button>
+                        ))}
+                      </div>
+
+                      <p className="mt-3 text-xs font-semibold text-slate-500">
+                        Expires <span className="font-black text-slate-950">{expiryPreview}</span> · links stop after 3 downloads
+                      </p>
+
+                      <div className="mt-5 grid grid-cols-2 gap-3">
+                        <MiniStat label="Files" value={files.length} />
+                        <MiniStat label="Total size" value={formatBytes(selectedBytes)} />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={generateUpload}
+                        disabled={uploading || !hasFiles}
+                        className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[1rem] bg-slate-950 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                      >
+                        <Send className={`h-4 w-4 ${uploading ? "animate-pulse" : ""}`} />
+                        {uploading ? "Generating secure link..." : "Generate secure link"}
+                      </button>
+                      <p className="mt-3 text-xs font-semibold text-slate-400">
+                        {hasFiles ? "The link appears here the moment the upload finishes." : "Add at least one file to continue."}
+                      </p>
+                    </Panel>
+
+                    <Panel>
+                      <PanelLabel icon={KeyRound}>Receive a drop</PanelLabel>
+                      <p className="mt-3 text-sm font-semibold leading-6 text-slate-500">
+                        Got a six-digit key? Type it here to pull the files down without a link.
+                      </p>
+
+                      <label htmlFor="filedrops-receive-key" className="mt-4 block text-xs font-black uppercase tracking-wide text-slate-500">
+                        Receive key
+                      </label>
+                      <div
+                        className={`mt-2 flex items-center gap-2 rounded-xl border px-3 transition ${
+                          receiveError
+                            ? "border-red-300 bg-red-50"
+                            : "border-slate-200 bg-slate-50 focus-within:border-primary focus-within:bg-white"
+                        }`}
+                      >
+                        <KeyRound className="h-4 w-4 shrink-0 text-slate-400" />
+                        <input
+                          id="filedrops-receive-key"
+                          value={receiveCode}
+                          onChange={(event) => {
+                            const digits = event.target.value.replace(/\D+/g, "").slice(0, RECEIVE_CODE_LENGTH);
+                            setReceiveCode(digits);
+                            setReceiveError("");
+                            setReceiveStatus("");
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              submitReceiveCode();
+                            }
+                          }}
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={RECEIVE_CODE_LENGTH}
+                          placeholder="000000"
+                          aria-describedby="filedrops-receive-help"
+                          className="h-12 min-w-0 flex-1 bg-transparent text-lg font-black tracking-[0.32em] text-slate-950 placeholder:text-slate-300 focus:outline-none"
+                        />
                         <button
                           type="button"
-                          onClick={regenerateReceiveCode}
-                          disabled={regeneratingCode}
-                          className="mx-auto mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-xs font-black text-slate-600 transition hover:bg-slate-950 hover:text-white disabled:cursor-wait disabled:opacity-70"
+                          onClick={submitReceiveCode}
+                          disabled={receiveCode.length !== RECEIVE_CODE_LENGTH}
+                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-[11px] font-black uppercase tracking-[0.14em] text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                         >
-                          <Clock3 className="h-4 w-4" />
-                          {regeneratingCode ? "Regenerating..." : "Regenerate key"}
+                          <Download className="h-3.5 w-3.5" />
+                          Get
                         </button>
-                      </>
+                      </div>
+                      <p id="filedrops-receive-help" className="mt-2 text-xs font-semibold text-slate-400">
+                        Six digits, no dashes. Enter starts the download.
+                      </p>
+                      <p aria-live="polite" className={`mt-2 text-xs font-black ${receiveError ? "text-red-600" : "text-primary"}`}>
+                        {receiveError || receiveStatus}
+                      </p>
+                    </Panel>
+
+                    {dashboard.recentUploads?.[0] && (
+                      <Panel>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <PanelLabel icon={LinkIcon}>Last drop</PanelLabel>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowHistory(true);
+                              refreshDashboard();
+                            }}
+                            className="text-xs font-black text-primary transition hover:text-slate-950"
+                          >
+                            View all
+                          </button>
+                        </div>
+                        <p className="mt-3 truncate text-sm font-black text-slate-950">{dashboard.recentUploads[0].displayName}</p>
+                        <p className="mt-1 text-xs font-semibold text-slate-500">
+                          {formatBytes(dashboard.recentUploads[0].totalBytes)} · expires {formatDate(dashboard.recentUploads[0].expiresAt)}
+                        </p>
+                        <p className="mt-3 break-all rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-xs font-semibold text-slate-500">
+                          {getRecentUrl(dashboard.recentUploads[0])}
+                        </p>
+                      </Panel>
+                    )}
+
+                    <Panel className="bg-transparent shadow-none">
+                      <PanelLabel icon={ShieldCheck}>How it works</PanelLabel>
+                      <ol className="mt-4 space-y-4">
+                        {[
+                          ["Add files", "Everything is queued in this browser tab first, so you can drop or remove files before anything is sent."],
+                          ["Set the expiry", "Choose one, five, or seven days. The link stops working after the last allowed download, whichever comes first."],
+                          ["Send the link", "Copy it, open the share buttons, or read the six-digit key aloud to the person receiving the files."],
+                        ].map(([title, body], index) => (
+                          <li key={title} className="flex gap-3">
+                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-black text-primary">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <span>
+                              <span className="block text-sm font-black text-slate-950">{title}</span>
+                              <span className="mt-1 block text-xs font-semibold leading-5 text-slate-500">{body}</span>
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    </Panel>
+                  </>
+                ) : (
+                  <>
+                    <Panel>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <PanelLabel icon={KeyRound}>Receive key</PanelLabel>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-primary">
+                          <Clock3 className="h-3.5 w-3.5" />
+                          10 min key
+                        </span>
+                      </div>
+
+                      {drop.receiveCode && codeActive ? (
+                        <>
+                          <p className="mt-4 text-sm font-semibold text-slate-500">
+                            Enter this on the receiving device. Expires in{" "}
+                            <span className="font-black text-red-500">
+                              {codeMinutes}:{codeSeconds}
+                            </span>
+                            .
+                          </p>
+                          <div className="mt-4 grid grid-cols-6 gap-2">
+                            {receiveCodeDigits.map((digit, index) => (
+                              <div
+                                key={`${digit}-${index}`}
+                                className="grid h-16 place-items-center rounded-xl border border-slate-200 bg-[#fbfaf7] text-3xl font-black text-slate-950"
+                              >
+                                {digit}
+                              </div>
+                            ))}
+                          </div>
+                          {qrDataUrl && (
+                            <div className="mt-5">
+                              <PanelLabel icon={QrCode}>Scan to download</PanelLabel>
+                              <img
+                                src={qrDataUrl}
+                                alt="FileDrop download QR code"
+                                className="mt-3 h-[168px] w-[168px] rounded-xl border border-slate-200 bg-white p-2"
+                              />
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={regenerateReceiveCode}
+                            disabled={regeneratingCode}
+                            className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary disabled:cursor-wait disabled:opacity-70"
+                          >
+                            <Clock3 className="h-4 w-4" />
+                            {regeneratingCode ? "Regenerating..." : "Regenerate key"}
+                          </button>
+                        </>
+                      ) : (
+                        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                          <p className="flex items-center gap-2 text-sm font-black text-amber-800">
+                            <AlertTriangle className="h-4 w-4" />
+                            The six-digit key expired.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={regenerateReceiveCode}
+                            disabled={regeneratingCode}
+                            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary disabled:cursor-wait disabled:opacity-70"
+                          >
+                            <Clock3 className="h-4 w-4" />
+                            {regeneratingCode ? "Regenerating..." : "Generate a new key"}
+                          </button>
+                        </div>
+                      )}
+                    </Panel>
+
+                    <Panel>
+                      <PanelLabel icon={ShieldCheck}>Privacy</PanelLabel>
+                      <ul className="mt-4 space-y-3 text-xs font-semibold leading-5 text-slate-500">
+                        <li className="flex gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                          Files are stored only to serve this one link.
+                        </li>
+                        <li className="flex gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                          The link dies when it expires or reaches three downloads.
+                        </li>
+                        <li className="flex gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                          No account ties the upload to a name or email.
+                        </li>
+                      </ul>
+                    </Panel>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          {showHistory && (
+            <>
+              {/* ---------------- left: stats, filters, table */}
+              <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+                <Panel>
+                  <PanelLabel icon={BarChart3}>Overview</PanelLabel>
+                  <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
+                    <MiniStat label="Active" value={dashboard.activeUploads} />
+                    <MiniStat label="Storage" value={formatBytes(dashboard.storageUsed)} />
+                    <MiniStat label="Expires soon" value={dashboard.expiredFiles} />
+                    <MiniStat
+                      label="Downloads"
+                      value={dashboard.recentUploads.reduce((sum, item) => sum + (Number(item.totalDownloads) || 0), 0)}
+                    />
+                  </div>
+                </Panel>
+
+                <Panel>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <PanelLabel icon={FileArchive}>Recent drops</PanelLabel>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {visibleDrops.length} of {dashboard.recentUploads.length} shown
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px_150px]">
+                    <label className="flex h-12 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 transition focus-within:border-primary focus-within:bg-white">
+                      <Search className="h-4 w-4 shrink-0 text-slate-400" />
+                      <input
+                        value={dashboard.search}
+                        onChange={(event) => handleSearchChange(event.target.value)}
+                        placeholder="Search drops by name..."
+                        aria-label="Search drops"
+                        className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-950 placeholder:text-slate-400 focus:outline-none"
+                      />
+                      {dashboard.search ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSearchChange("")}
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-slate-400 transition hover:bg-white hover:text-slate-950"
+                          aria-label="Clear search"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      ) : null}
+                    </label>
+                    <select
+                      value={statusFilter}
+                      onChange={(event) => setStatusFilter(event.target.value)}
+                      aria-label="Filter by status"
+                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-black text-slate-700 outline-none transition focus:border-primary focus:bg-white"
+                    >
+                      <option value="all">All drops</option>
+                      <option value="active">Active</option>
+                      <option value="expired">Expired</option>
+                    </select>
+                    <select
+                      value={sortOrder}
+                      onChange={(event) => setSortOrder(event.target.value)}
+                      aria-label="Sort drops"
+                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-black text-slate-700 outline-none transition focus:border-primary focus:bg-white"
+                    >
+                      <option value="newest">Sort: newest</option>
+                      <option value="oldest">Sort: oldest</option>
+                    </select>
+                  </div>
+
+                  <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
+                    <div className="hidden grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] bg-[#fbfaf7] px-5 py-3 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400 md:grid">
+                      <span>Name</span>
+                      <span>Status</span>
+                      <span>Size</span>
+                      <span>Expires</span>
+                      <span>Downloads</span>
+                    </div>
+                    {visibleDrops.length ? (
+                      visibleDrops.map((item) => {
+                        const active = detailDrop?.token === item.token;
+                        return (
+                          <button
+                            type="button"
+                            key={item.token}
+                            onClick={() => setSelectedDrop(item)}
+                            className={`grid w-full gap-3 border-t border-slate-200 px-5 py-4 text-left transition hover:bg-[#fbfaf7] md:grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] ${
+                              active ? "bg-[#fbfaf7] shadow-[inset_3px_0_0_#708060]" : ""
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-3">
+                              <FileArchive className="h-5 w-5 shrink-0 text-primary" />
+                              <span className="truncate text-sm font-black text-slate-950">{item.displayName}</span>
+                            </span>
+                            <span
+                              className={`w-fit rounded-full px-3 py-1 text-xs font-black ${
+                                item.isActive ? "bg-primary/10 text-primary" : "bg-slate-100 text-slate-500"
+                              }`}
+                            >
+                              {item.isActive ? "Active" : "Expired"}
+                            </span>
+                            <span className="text-sm font-semibold text-slate-700">{formatBytes(item.totalBytes)}</span>
+                            <span className="text-sm font-semibold text-slate-700">{formatDate(item.expiresAt)}</span>
+                            <span className="text-sm font-black text-slate-950">{item.totalDownloads || 0} / 3</span>
+                          </button>
+                        );
+                      })
                     ) : (
-                      <div className="mt-6 rounded-2xl bg-red-50 p-4">
-                        <p className="text-sm font-black text-red-700">
-                          The 6-digit receive key expired.
+                      <div className="border-t border-slate-200 px-5 py-12 text-center">
+                        <p className="text-sm font-black text-slate-950">
+                          {dashboard.recentUploads.length ? "No drops match these filters." : "No drops yet."}
+                        </p>
+                        <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-6 text-slate-500">
+                          {dashboard.recentUploads.length
+                            ? "Try a different status, or clear the search field."
+                            : "Upload a file and it will appear here with its link, expiry and download count."}
                         </p>
                         <button
                           type="button"
-                          onClick={regenerateReceiveCode}
-                          disabled={regeneratingCode}
-                          className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-red-600 px-5 text-xs font-black text-white transition hover:bg-red-700 disabled:cursor-wait disabled:opacity-70"
+                          onClick={() => setShowHistory(false)}
+                          className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary"
                         >
-                          <Clock3 className="h-4 w-4" />
-                          {regeneratingCode ? "Regenerating..." : "Regenerate code"}
+                          <Upload className="h-4 w-4" />
+                          Create a drop
                         </button>
                       </div>
                     )}
                   </div>
-
-                  <p className="mt-6 text-[11px] font-black uppercase tracking-[0.22em] text-primary">Secure link</p>
-                  <p className="mt-3 break-all rounded-2xl bg-white/70 p-4 text-sm font-semibold text-slate-700">{drop.publicUrl}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <button onClick={copyLink} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary">
-                      <Copy className="h-4 w-4" />
-                      {copied ? "Copied" : "Copy"}
-                    </button>
-                    <a
-                      href={FILEDROPS_API_BASE ? drop.publicUrl : `/tools/filedrops/${drop.token}`}
-                      target={FILEDROPS_API_BASE ? "_blank" : undefined}
-                      rel={FILEDROPS_API_BASE ? "noreferrer" : undefined}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-xs font-black text-primary transition hover:bg-primary hover:text-white"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      Open
-                    </a>
-                    {shareUrls &&
-                      [
-                        ["WA", shareUrls.whatsapp],
-                        ["TG", shareUrls.telegram],
-                        ["Mail", shareUrls.email],
-                        ["X", shareUrls.x],
-                      ].map(([label, href]) => (
-                        <a key={label} href={href} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-full bg-white/60 px-4 text-xs font-black text-slate-500 transition hover:text-primary">
-                          {label}
-                        </a>
-                      ))}
-                  </div>
-                </div>
-              )}
-
-              {drop?.expiresAt && (
-                <div className="mt-6 max-w-2xl">
-                  <ExpiryCountdown expiresAt={drop.expiresAt} createdAt={Date.now()} compact />
-                </div>
-              )}
-
-              <div className="mt-12 h-px max-w-xl bg-primary/20" />
-            </div>
-
-            <aside className="relative lg:w-[47%]">
-              <div className="mb-6 flex flex-wrap items-center justify-center gap-5">
-                <span className="inline-flex items-center gap-3 text-2xl font-black text-slate-950">
-                  <Cloud className="h-8 w-8 text-primary" />
-                  FileDrops
-                </span>
-                <span className="hidden h-8 w-px bg-primary/25 sm:block" />
-                <span className="inline-flex h-11 items-center gap-2 rounded-full bg-primary/10 px-4 text-sm font-black text-primary">
-                  <ShieldCheck className="h-4 w-4" />
-                  Secure sharing
-                </span>
+                </Panel>
               </div>
 
-              <div
-                className={`relative flex min-h-[360px] items-center justify-center rounded-xl border-2 border-dashed border-primary/55 bg-white px-4 py-10 text-center shadow-[0_24px_80px_rgba(15,23,42,0.06)] transition md:min-h-[420px] md:px-6 md:py-12 ${
-                  pageDragActive ? "scale-[1.01] bg-primary/10" : ""
-                }`}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setDragDepth(0);
-                  if (!uploading) onPickFiles(event.dataTransfer?.files);
-                }}
-              >
-                <span className="absolute -right-5 -bottom-5 flex h-20 w-20 items-center justify-center rounded-full bg-white text-primary shadow-[0_18px_45px_rgba(15,23,42,0.14)]">
-                  <LinkIcon className="h-6 w-6" />
-                </span>
-                <div>
-                  <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-[1.6rem] bg-white text-primary shadow-[0_18px_55px_rgba(15,23,42,0.08)]">
-                    <Upload className="h-12 w-12" />
-                  </span>
-                  <h2 className="mt-7 text-3xl font-black text-slate-950 md:text-4xl">{hasFiles ? "Add another file" : "Drop files here"}</h2>
-                  <p className="mt-3 text-base font-semibold text-slate-500">
-                    {hasFiles ? "Drag more files in or click to browse from your device." : "or click to browse from your device"}
-                  </p>
-                  <div className="mx-auto mt-7 inline-flex max-w-full items-center gap-2 rounded-full bg-white/76 px-4 py-3 text-sm font-semibold text-slate-600 ring-1 ring-slate-200/80">
-                    <FileText className="h-4 w-4 text-primary" />
-                    Documents, images, videos, ZIPs and more - max 5 GB
-                  </div>
-                  {!drop?.publicUrl && (
-                    <label className={`mt-7 inline-flex cursor-pointer items-center gap-3 rounded-lg bg-slate-950 px-8 py-4 text-base font-black text-white transition hover:-translate-y-0.5 hover:bg-primary ${uploading ? "cursor-not-allowed opacity-60" : ""}`}>
-                      <input
-                        type="file"
-                        multiple
-                        disabled={uploading}
-                        className="hidden"
-                        onChange={(event) => {
-                          onPickFiles(event.target.files);
-                          event.target.value = "";
-                        }}
-                      />
-                      <Upload className="h-5 w-5" />
-                      {hasFiles ? "Add more files" : "Choose files"}
-                    </label>
-                  )}
-                </div>
-              </div>
-
-              {!drop?.publicUrl && (
-                <div className="relative mx-auto -mt-3 max-w-md rounded-[1.25rem] bg-white/90 p-5 shadow-[0_18px_60px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80">
-                  <div className="mb-3 flex items-center gap-2 text-sm font-black text-slate-950">
-                    <Shield className="h-4 w-4 text-primary" />
-                    Set link expiry
-                  </div>
-                  <div className="flex overflow-hidden rounded-xl ring-1 ring-slate-200">
-                    {[1, 5, 7].map((day) => (
-                      <button
-                        key={day}
-                        type="button"
-                        onClick={() => setExpiryDays(day)}
-                        disabled={uploading}
-                        className={`h-12 flex-1 text-sm font-black transition ${
-                          expiryDays === day
-                            ? "bg-primary text-white"
-                            : "bg-white text-slate-700 hover:bg-primary/10"
+              {/* ---------------- right: drop details */}
+              <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+                <Panel>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <PanelLabel icon={LinkIcon}>Drop details</PanelLabel>
+                    {detailDrop && (
+                      <span
+                        className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] ${
+                          !detailDrop.expiresAt || Date.parse(detailDrop.expiresAt) > now
+                            ? "bg-primary/10 text-primary"
+                            : "bg-slate-100 text-slate-500"
                         }`}
                       >
-                        {day} {day === 1 ? "day" : "days"}
-                      </button>
-                    ))}
+                        {!detailDrop.expiresAt || Date.parse(detailDrop.expiresAt) > now ? "Active" : "Expired"}
+                      </span>
+                    )}
                   </div>
-                </div>
-              )}
 
-              <div className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-white/60 px-4 py-3 text-sm font-semibold text-slate-500">
-                <FileArchive className="h-4 w-4 text-primary" />
-                {hasFiles ? `${files.length} file${files.length > 1 ? "s" : ""} ready / ${formatBytes(selectedBytes)}` : "Your queue is empty"}
-              </div>
+                  {detailDrop ? (
+                    <>
+                      <div className="mt-4 flex items-center gap-3">
+                        <FileArchive className="h-9 w-9 shrink-0 text-primary" />
+                        <h3 className="min-w-0 truncate text-lg font-black text-slate-950">{detailDrop.displayName}</h3>
+                      </div>
 
-              <div className="mt-4 rounded-[1.25rem] bg-white/90 p-5 shadow-[0_18px_60px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-sm font-black text-slate-950">
-                    <KeyRound className="h-4 w-4 text-primary" />
-                    Receive
-                  </div>
-                  <QrCode className="h-4 w-4 text-slate-400" />
-                </div>
-                <label className="mt-4 flex h-14 items-center gap-3 rounded-xl bg-slate-100 px-4">
-                  <input
-                    value={receiveCode}
-                    onChange={(event) => downloadByCode(event.target.value)}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={RECEIVE_CODE_LENGTH}
-                    placeholder="Input key"
-                    className="min-w-0 flex-1 bg-transparent text-lg font-black tracking-[0.28em] text-slate-950 placeholder:text-base placeholder:font-semibold placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none"
-                    aria-label="Enter FileDrop receive key"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => downloadByCode(receiveCode)}
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-white hover:text-primary"
-                    aria-label="Download FileDrop by key"
-                  >
-                    <Download className="h-5 w-5" />
-                  </button>
-                </label>
-                {(receiveStatus || receiveError) && (
-                  <p className={`mt-3 text-xs font-black ${receiveError ? "text-red-600" : "text-primary"}`}>
-                    {receiveError || receiveStatus}
-                  </p>
-                )}
-              </div>
+                      <div className="mt-5 grid grid-cols-2 gap-3">
+                        <MiniStat label="Files" value={detailDrop.fileCount || 1} />
+                        <MiniStat label="Size" value={formatBytes(detailDrop.totalBytes)} />
+                        <MiniStat label="Downloads" value={`${detailDrop.totalDownloads || 0} / 3`} />
+                        <MiniStat label="Expires" value={formatDate(detailDrop.expiresAt)} />
+                      </div>
 
-              {!drop?.publicUrl && files.length > 0 && (
-                <div className="mt-4 max-h-[220px] space-y-2 overflow-y-auto pr-1 thin-scroll">
-                  {files.map((item, index) => (
-                    <div key={`${item.name}-${index}`} className="rounded-xl bg-white/70 p-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-black text-slate-950">{item.name}</div>
-                          <div className="mt-1 text-xs font-semibold text-slate-500">{formatBytes(item.size)} / {item.type || "unknown"}</div>
-                        </div>
-                        <button type="button" onClick={() => requestRemoveFile(index)} disabled={uploading} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-400 transition hover:text-red-500 disabled:opacity-40" aria-label={`Remove ${item.name}`}>
-                          <Trash2 className="h-4 w-4" />
+                      <p className="mt-5 text-xs font-black uppercase tracking-wide text-slate-500">Share link</p>
+                      <p className="mt-2 break-all rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-xs font-semibold text-slate-600">
+                        {getRecentUrl(detailDrop)}
+                      </p>
+                      <div className="mt-3 grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => copyRecentLink(detailDrop)}
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 text-xs font-black text-white transition hover:bg-primary"
+                        >
+                          <Copy className="h-4 w-4" />
+                          Copy link
                         </button>
+                        <a
+                          href={getRecentUrl(detailDrop)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-black text-primary transition hover:border-primary hover:bg-primary hover:text-white"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          Open
+                        </a>
                       </div>
-                      {uploading && (
-                        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                          <span className="block h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${progressByIndex[index]?.pct || 0}%` }} />
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {error && <div className="mt-4 rounded-2xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</div>}
-              {hasFiles && !drop?.publicUrl && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFiles([]);
-                    setDrop(null);
-                    setProgressByIndex({});
-                  }}
-                  disabled={uploading}
-                  className="mt-3 w-full rounded-xl bg-white/60 px-4 py-3 text-xs font-black text-slate-500 transition hover:text-slate-950 disabled:opacity-40"
-                >
-                  Clear queue
-                </button>
-              )}
-              {hasFiles && !drop?.publicUrl && (
-                <div className="mt-6 rounded-[1.25rem] bg-primary/10 p-2">
-                  <button
-                    type="button"
-                    onClick={generateUpload}
-                    disabled={uploading}
-                    className="group relative inline-flex h-16 w-full items-center justify-center gap-3 overflow-hidden rounded-[1rem] bg-slate-950 px-6 text-base font-black text-white transition hover:-translate-y-0.5 hover:bg-primary disabled:cursor-wait disabled:opacity-75"
-                  >
-                    <span className="absolute inset-0 translate-x-[-120%] bg-gradient-to-r from-transparent via-white/20 to-transparent transition duration-700 group-hover:translate-x-[120%]" />
-                    <Send className={`relative h-5 w-5 ${uploading ? "animate-pulse" : ""}`} />
-                    <span className="relative">
-                      {uploading ? "Generating secure link..." : "Generate secure link"}
-                    </span>
-                  </button>
-                  <p className="mt-3 text-center text-xs font-semibold text-primary">
-                    Your private link will be ready after upload completes.
-                  </p>
-                </div>
-              )}
-            </aside>
-          </div>
-        </section>
-        )}
-
-        {showHistory && (
-        <section className="rounded-[2rem] bg-[#fbf7ef] px-5 py-8 md:px-8 lg:px-10">
-          <div className="mb-7 flex flex-wrap items-start justify-between gap-5">
-            <div>
-              <h1 className="font-heading text-5xl leading-none text-slate-950 md:text-6xl">Your drops</h1>
-              <p className="mt-3 text-base font-semibold text-slate-500">Manage, monitor, and share your uploaded files.</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowHistory(false)}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-primary"
-            >
-              <Upload className="h-4 w-4" />
-              Create new drop
-            </button>
-          </div>
-
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_420px]">
-            <div>
-              <div className="grid overflow-hidden rounded-[1.2rem] border border-primary/15 bg-white/55 md:grid-cols-4">
-                {[
-                  [UserRound, "Active", dashboard.activeUploads],
-                  [HardDrive, "Storage", formatBytes(dashboard.storageUsed)],
-                  [Clock3, "Expires soon", dashboard.expiredFiles],
-                  [Download, "Downloads", dashboard.recentUploads.reduce((sum, item) => sum + (Number(item.totalDownloads) || 0), 0)],
-                ].map(([Icon, label, value], index) => (
-                  <div key={label} className={`flex items-center gap-4 px-5 py-5 ${index > 0 ? "border-t border-primary/10 md:border-l md:border-t-0" : ""}`}>
-                    <Icon className="h-8 w-8 text-primary" />
-                    <div>
-                      <p className="text-xs font-semibold text-slate-500">{label}</p>
-                      <p className="mt-1 text-2xl font-black text-slate-950">{value}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <h2 className="font-heading text-3xl text-slate-950">Recent drops</h2>
-                <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_160px_160px]">
-                  <label className="flex h-12 items-center gap-2 rounded-xl border border-primary/15 bg-white/70 px-3">
-                    <Search className="h-4 w-4 text-slate-400" />
-                    <input
-                      value={dashboard.search}
-                      onChange={(event) => handleSearchChange(event.target.value)}
-                      placeholder="Search drops..."
-                      className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-950 placeholder:text-slate-400 focus:outline-none"
-                    />
-                  </label>
-                  <select className="h-12 rounded-xl border border-primary/15 bg-white/70 px-3 text-sm font-black text-slate-700 outline-none">
-                    <option>Active</option>
-                    <option>Expired</option>
-                  </select>
-                  <select className="h-12 rounded-xl border border-primary/15 bg-white/70 px-3 text-sm font-black text-slate-700 outline-none">
-                    <option>Sort: newest</option>
-                    <option>Sort: oldest</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="mt-5 overflow-hidden rounded-[1.2rem] border border-primary/15 bg-white/65">
-                <div className="hidden grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] px-6 py-4 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400 md:grid">
-                  <span>Name</span>
-                  <span>Status</span>
-                  <span>Size</span>
-                  <span>Expires</span>
-                  <span>Downloads</span>
-                </div>
-                {dashboard.recentUploads?.length ? (
-                  dashboard.recentUploads.map((item) => {
-                    const active = detailDrop?.token === item.token;
-                    return (
                       <button
                         type="button"
-                        key={item.token}
-                        onClick={() => setSelectedDrop(item)}
-                        className={`grid w-full gap-3 border-t border-primary/10 px-6 py-4 text-left transition hover:bg-primary/5 md:grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] ${
-                          active ? "bg-primary/8 shadow-[inset_3px_0_0_rgba(112,128,96,1)]" : ""
-                        }`}
+                        onClick={() => requestDeleteDrop(detailDrop)}
+                        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-50 text-xs font-black text-red-600 transition hover:bg-red-100"
                       >
-                        <span className="flex min-w-0 items-center gap-3">
-                          <FileArchive className="h-8 w-8 shrink-0 text-primary" />
-                          <span className="truncate text-sm font-black text-slate-950">{item.displayName}</span>
-                        </span>
-                        <span className="w-fit rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary">Active</span>
-                        <span className="text-sm font-semibold text-slate-700">{formatBytes(item.totalBytes)}</span>
-                        <span className="text-sm font-semibold text-slate-700">{formatDate(item.expiresAt)}</span>
-                        <span className="text-sm font-black text-slate-950">{item.totalDownloads || 0} / 3</span>
+                        <Trash2 className="h-4 w-4" />
+                        Delete drop
                       </button>
-                    );
-                  })
-                ) : (
-                  <div className="border-t border-primary/10 p-10 text-center text-sm font-semibold text-slate-500">
-                    Upload a drop to see recent files here.
-                  </div>
-                )}
-              </div>
-            </div>
 
-            <aside className="rounded-[1.35rem] border border-primary/15 bg-white/70 p-6">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-heading text-3xl text-slate-950">Drop details</h2>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary">Active</span>
-              </div>
-              {detailDrop ? (
-                <>
-                  <div className="mt-8 flex items-center gap-4">
-                    <FileArchive className="h-14 w-14 shrink-0 text-primary" />
-                    <h3 className="min-w-0 truncate font-heading text-2xl text-slate-950">{detailDrop.displayName}</h3>
-                  </div>
-                  <div className="mt-6 grid overflow-hidden rounded-xl border border-primary/15 sm:grid-cols-2">
-                    {[
-                      [FileText, "Files", detailDrop.fileCount || 1],
-                      [HardDrive, "Size", formatBytes(detailDrop.totalBytes)],
-                      [Download, "Downloads", `${detailDrop.totalDownloads || 0} / 3`],
-                      [CalendarDays, "Expires", formatDate(detailDrop.expiresAt)],
-                    ].map(([Icon, label, value], index) => (
-                      <div key={label} className={`flex items-center gap-3 p-4 ${index > 1 ? "border-t border-primary/10" : ""} ${index % 2 ? "sm:border-l sm:border-primary/10" : ""}`}>
-                        <Icon className="h-6 w-6 text-primary" />
-                        <div>
-                          <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</p>
-                          <p className="mt-1 text-sm font-black text-slate-950">{value}</p>
+                      <div className="mt-6 border-t border-slate-200 pt-5">
+                        <p className="text-xs font-black uppercase tracking-wide text-slate-500">Download activity</p>
+                        <div className="mt-4 flex h-20 items-end gap-2">
+                          {[18, 32, 24, 22, 58, 52, 57].map((height, index) => (
+                            <span key={index} className="flex-1 rounded-t-full bg-primary/30" style={{ height: `${height}%` }} />
+                          ))}
                         </div>
+                        <p className="mt-3 text-xs font-semibold text-slate-500">
+                          {detailDrop.totalDownloads || 0} total downloads · links stop after 3.
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                  <p className="mt-6 text-sm font-black text-slate-950">Share link</p>
-                  <div className="mt-3 flex gap-2">
-                    <p className="min-w-0 flex-1 break-all rounded-xl border border-primary/15 bg-white px-4 py-3 text-sm font-semibold text-slate-600">{getRecentUrl(detailDrop)}</p>
-                    <button onClick={() => copyRecentLink(detailDrop)} className="inline-flex w-32 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-xs font-black text-white transition hover:bg-primary">
-                      <Copy className="h-4 w-4" />
-                      Copy link
-                    </button>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <a href={getRecentUrl(detailDrop)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/15 bg-white text-xs font-black text-primary transition hover:bg-primary hover:text-white">
-                      <ExternalLink className="h-4 w-4" />
-                      Open link
-                    </a>
-                    <button onClick={() => requestDeleteDrop(detailDrop)} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-red-50 text-xs font-black text-red-600 transition hover:bg-red-100">
-                      <Trash2 className="h-4 w-4" />
-                      Delete drop
-                    </button>
-                  </div>
-                  <div className="mt-8 border-t border-primary/10 pt-5">
-                    <p className="text-sm font-black text-slate-950">Download activity</p>
-                    <div className="mt-4 flex h-24 items-end gap-2">
-                      {[18, 32, 24, 22, 58, 52, 57].map((height, index) => (
-                        <span key={index} className="flex-1 rounded-t-full bg-primary/30" style={{ height: `${height}%` }} />
-                      ))}
+                    </>
+                  ) : (
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-[#fbfaf7] p-5">
+                      <p className="text-sm font-semibold leading-6 text-slate-500">
+                        Pick a drop from the list to inspect its share link, expiry, size and download activity.
+                      </p>
                     </div>
-                    <p className="mt-2 text-xs font-semibold text-slate-500">{detailDrop.totalDownloads || 0} total downloads. Links stop after 3 downloads.</p>
-                  </div>
-                </>
-              ) : (
-                <p className="mt-6 rounded-xl bg-primary/5 p-5 text-sm font-semibold leading-6 text-slate-500">
-                  Select or upload a drop to inspect its share link, expiry, size, and download activity.
-                </p>
-              )}
-            </aside>
-          </div>
-        </section>
-        )}
-      </div>
-      <div className="relative z-10 bg-white">
+                  )}
+                </Panel>
+
+                <Panel className="bg-transparent shadow-none">
+                  <PanelLabel icon={CalendarDays}>Retention</PanelLabel>
+                  <ul className="mt-4 space-y-3 text-xs font-semibold leading-5 text-slate-500">
+                    <li className="flex gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      Links stop after their expiry date or three downloads, whichever lands first.
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      Deleting a drop removes the shared link and its files together.
+                    </li>
+                    <li className="flex gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      This dashboard is scoped to the owner token stored in this browser.
+                    </li>
+                  </ul>
+                </Panel>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+
+      <div className="bg-[#f6f3ee]">
         <ToolSeoContent {...TOOL_SEO["filedrops"]} />
       </div>
+
       {confirmDelete && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/45 px-4 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-[2rem] bg-white p-6 text-center">
+          <div className="relative w-full max-w-md rounded-[1.5rem] border border-slate-200 bg-white p-6 text-center">
             <button
               type="button"
               onClick={() => setConfirmDelete(null)}
@@ -1056,18 +1364,16 @@ export default function FileDropsToolPage() {
             >
               <X className="h-4 w-4" />
             </button>
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-red-50 text-red-600">
-              <AlertTriangle className="h-8 w-8" />
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-600">
+              <AlertTriangle className="h-7 w-7" />
             </div>
-            <h2 className="mt-5 font-heading text-3xl text-slate-950">{confirmDelete.title}</h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-slate-500">
-              {confirmDelete.description}
-            </p>
+            <h2 className="mt-5 text-xl font-black text-slate-950">{confirmDelete.title}</h2>
+            <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-6 text-slate-500">{confirmDelete.description}</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="h-12 rounded-2xl bg-slate-50 text-sm font-black text-slate-600 transition hover:bg-slate-100"
+                className="h-12 rounded-xl bg-slate-100 text-sm font-black text-slate-600 transition hover:bg-slate-200"
               >
                 Cancel
               </button>
@@ -1078,7 +1384,7 @@ export default function FileDropsToolPage() {
                   setConfirmDelete(null);
                   await action?.();
                 }}
-                className="h-12 rounded-2xl bg-red-600 text-sm font-black text-white transition hover:bg-red-700"
+                className="h-12 rounded-xl bg-red-600 text-sm font-black text-white transition hover:bg-red-700"
               >
                 {confirmDelete.actionLabel}
               </button>
