@@ -156,13 +156,13 @@ export default function PasswordGenerator() {
 
   const copyPassword = async (value = password) => {
     if (!value) return;
+    /* copyText() reports itself through the global copy toast - one notice. */
     await copyText(value, "Password copied", {
       tool_slug: "password-generator",
       copy_type: "generated_password",
       strength_bits: entropy,
     });
     setCopied(true);
-    showToast("Password copied");
     window.setTimeout(() => setCopied(false), 1500);
   };
 

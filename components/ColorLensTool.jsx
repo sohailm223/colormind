@@ -220,11 +220,6 @@ function SavedPaletteCard({ palette }) {
         <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
           {palette.tag || "saved"}
         </span>
-        {copied && (
-          <span className="absolute right-4 top-4 rounded-full bg-slate-950/90 px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-white shadow-xl">
-            Copied
-          </span>
-        )}
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3">

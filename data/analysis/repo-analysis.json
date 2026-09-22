@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T15:22:33.628Z",
+  "generatedAt": "2026-09-22T15:38:04.275Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 219,
-    "lines": 45573,
+    "lines": 45566,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -75,13 +75,13 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13895,
+      "lines": 13893,
       "client": 9
     },
     {
       "area": "components",
       "files": 73,
-      "lines": 23329,
+      "lines": 23324,
       "client": 54
     },
     {
@@ -143,7 +143,7 @@
     },
     {
       "path": "components/ColorLensTool.jsx",
-      "lines": 1329,
+      "lines": 1324,
       "client": true
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "path": "app/tools/password-generator/saved/SavedPasswordsClient.jsx",
-      "lines": 958,
+      "lines": 956,
       "client": true
     },
     {

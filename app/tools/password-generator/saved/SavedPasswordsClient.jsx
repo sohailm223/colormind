@@ -637,8 +637,7 @@ function VaultApp() {
   const copyUsername = async (item) => {
     if (!unlocked) return notify("Unlock Vault first");
     if (!item.username) return notify("No username saved");
-    await copyText(item.username, "Copied!");
-    notify("Username copied");
+    await copyText(item.username, "Username copied");
   };
 
   const copyPassword = async (item) => {
@@ -658,8 +657,7 @@ function VaultApp() {
         ),
       );
     }
-    await copyText(password, "Copied!");
-    notify("Password copied");
+    await copyText(password, "Password copied");
   };
 
   const confirmDelete = async () => {
