@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T10:51:18.330Z",
+  "generatedAt": "2026-09-22T11:07:07.173Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 212,
-    "lines": 44133,
+    "lines": 44558,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 61,
@@ -69,19 +69,19 @@
     "boundaries": 0,
     "pagesWithCanonical": 29,
     "rawImgTags": 27,
-    "nextImageImports": 18
+    "nextImageImports": 19
   },
   "areaStats": [
     {
       "area": "app",
       "files": 86,
-      "lines": 13955,
+      "lines": 13996,
       "client": 9
     },
     {
       "area": "components",
       "files": 67,
-      "lines": 22160,
+      "lines": 22544,
       "client": 52
     },
     {
@@ -132,6 +132,11 @@
       "client": true
     },
     {
+      "path": "components/home-v2/EditorialCover.jsx",
+      "lines": 1364,
+      "client": true
+    },
+    {
       "path": "components/ColorLensTool.jsx",
       "lines": 1329,
       "client": true
@@ -150,11 +155,6 @@
       "path": "data/proTips.js",
       "lines": 1157,
       "client": false
-    },
-    {
-      "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1105,
-      "client": true
     },
     {
       "path": "app/tools/filedrops/page.jsx",
@@ -1393,7 +1393,7 @@
     "consoleLogs": 6,
     "todos": 3,
     "rawImgTags": 27,
-    "nextImageImports": 18,
+    "nextImageImports": 19,
     "dangerousHtml": 27,
     "useClientFiles": 61,
     "totalFiles": 212,

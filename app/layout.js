@@ -5,6 +5,7 @@ import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import SiteChrome from "@/components/SiteChrome";
 import Footer from "@/components/footer/Footer";
+import { getBlogPosts } from "@/lib/blog/service";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
@@ -251,11 +252,29 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+/* Latest posts for the footer's blog column. Sanity reads are cached and fail
+   soft, so this never blocks a route — the footer falls back to its index link. */
+async function footerPosts() {
+  try {
+    const posts = await getBlogPosts(3);
+    return posts.map(({ slug, title, category, readingTime }) => ({
+      slug,
+      title,
+      category: category?.title || "Blog",
+      readingTime: readingTime || 5,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export default async function RootLayout({ children }) {
+  const recentPosts = await footerPosts();
+
   const page = (
     <>
       <SpeedInsights />
-      <SiteChrome footer={<Footer />}>{children}</SiteChrome>
+      <SiteChrome footer={<Footer recentPosts={recentPosts} />}>{children}</SiteChrome>
       <Analytics />
     </>
   );

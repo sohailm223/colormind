@@ -1,9 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
-import { Kicker, Numeral, SHELL, SwatchStrip } from "./EditorialPrimitives";
+import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
 import FaqColumn from "./FaqColumn";
 import InkSpecimens from "./InkSpecimens";
 import Reveal from "./Reveal";
@@ -18,7 +19,9 @@ import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
  * by whitespace, and one runtime control — the reader sets the ink and the
  * whole page re-typesets through CSS variables. The cover itself carries the
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
- * stamp and two ink washes that follow the pointer.
+ * stamp and two ink washes that follow the pointer. The cover leads with the
+ * three flagship tools rather than colour swatches, and the tips index near
+ * the foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -80,6 +83,29 @@ const TOOL_INK = {
 };
 
 const FALLBACK_INK = { bg: "#1A1A1A", fg: "#EDEAE3" };
+
+/* The three tools the desk leads with, in order. Copy stays close to what the
+   tool records say the tools actually do. */
+const FLAGSHIP_META = [
+  {
+    slug: "image-optimizer",
+    label: "Image Optimizer",
+    tag: "Start here · Image",
+    role: "Compress, resize or convert an image without uploading it.",
+  },
+  {
+    slug: "filedrops",
+    label: "FileDrops",
+    tag: "File sharing",
+    role: "Send a file as a link that expires on its own.",
+  },
+  {
+    slug: "password-generator",
+    label: "Password Generator",
+    tag: "Vault",
+    role: "Generate strong passwords and keep them in the Vault.",
+  },
+];
 
 /* Only figures that are true of the shipped code, nothing aspirational. */
 const STATS = [
@@ -160,8 +186,9 @@ function SectionHead({ index, title, aside, lede }) {
   );
 }
 
-export default function EditorialCover({ tools = [] }) {
+export default function EditorialCover({ tools = [], tipCategories = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
+  const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [copied, setCopied] = useState("");
   const [clock, setClock] = useState("");
@@ -177,6 +204,23 @@ export default function EditorialCover({ tools = [] }) {
     };
     return [...tools].filter((tool) => tool.href).sort((a, b) => rank(a) - rank(b));
   }, [tools]);
+
+  /* Flagships borrow name, href and preview image from the tool records. */
+  const flagships = useMemo(
+    () =>
+      FLAGSHIP_META.map((meta) => {
+        const tool = tools.find((item) => item.slug === meta.slug);
+        if (!tool?.href) return null;
+        return { ...meta, href: tool.href, image: tool.image || "/1.webp" };
+      }).filter(Boolean),
+    [tools],
+  );
+
+  const activeTip = tipCategories.find((category) => category.slug === tipSlug) || tipCategories[0];
+  const tipCount = useMemo(
+    () => tipCategories.reduce((total, category) => total + (category.count || 0), 0),
+    [tipCategories],
+  );
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
   const plateInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
@@ -256,7 +300,6 @@ export default function EditorialCover({ tools = [] }) {
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-8">
             <Kicker tone="ink">ColorMind.space</Kicker>
             <span className="hidden items-center gap-3 sm:flex">
-              <SwatchStrip colors={theme.bands} />
               <Kicker>The Browser Edition · No. 03</Kicker>
             </span>
             <div className="flex items-center gap-5">
@@ -282,7 +325,7 @@ export default function EditorialCover({ tools = [] }) {
             </div>
           </div>
 
-          <div className="grid gap-16 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-end lg:gap-20 lg:pt-28">
+          <div className="grid gap-16 pt-24 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.5fr)] lg:items-start lg:gap-20 lg:pt-28">
             <div>
               <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
 
@@ -327,11 +370,11 @@ export default function EditorialCover({ tools = [] }) {
               </div>
 
               <p className="v2-muted mt-12 font-highlight text-[10px] uppercase tracking-[0.24em]">
-                {ordered.length} tools · {THEMES.length} inks · one page
+                {ordered.length} live tools · image, file share, vault · no account
               </p>
             </div>
 
-            <div className="relative pt-24 lg:pt-28">
+            <div className="relative pt-32">
               <span className="v2-stamp" aria-hidden="true">
                 <svg viewBox="0 0 120 120" focusable="false">
                   <defs>
@@ -345,15 +388,27 @@ export default function EditorialCover({ tools = [] }) {
                 </svg>
               </span>
 
-              <div className="v2-bars" aria-hidden="true">
-                {theme.bands.map((band, index) => (
-                  <span
-                    key={`${theme.id}-${band}`}
-                    className="v2-bar"
-                    style={{ backgroundColor: band, animationDelay: `${index * 90}ms` }}
-                  />
+              <Kicker className="block">The three we lead with</Kicker>
+
+              <ul className="v2-flagships mt-6">
+                {flagships.map((tool, index) => (
+                  <li key={tool.slug} className="v2-flagship-item" style={{ animationDelay: `${index * 110}ms` }}>
+                    <Link href={tool.href} className="v2-flagship group">
+                      <span className="v2-flagship-thumb">
+                        <Image src={tool.image} alt="" width={88} height={88} className="h-full w-full object-cover" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <Kicker tone="sage">{tool.tag}</Kicker>
+                        <span className="v2-flagship-name">{tool.label}</span>
+                        <span className="v2-flagship-role v2-muted">{tool.role}</span>
+                      </span>
+                      <span className="v2-flagship-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </div>
@@ -503,12 +558,82 @@ export default function EditorialCover({ tools = [] }) {
         </div>
       </section>
 
+      {/* ------------------------------------------------ pro tips */}
+      {activeTip ? (
+        <section className="v2-section relative z-[1]">
+          <div className={SHELL}>
+            <SectionHead
+              index="06"
+              title="Pro tips, by discipline"
+              aside={`${tipCount} tips · ${tipCategories.length} disciplines`}
+              lede="Short, practical notes from the same desk — pick a discipline, read three, then take the rest."
+            />
+
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-20">
+              <div>
+                <div
+                  role="group"
+                  aria-label="Pro tip disciplines"
+                  className="flex flex-wrap gap-x-7 gap-y-3 lg:flex-col lg:items-start"
+                >
+                  {tipCategories.map((category) => {
+                    const isOn = category.slug === activeTip.slug;
+                    return (
+                      <button
+                        key={category.slug}
+                        type="button"
+                        onClick={() => setTipSlug(category.slug)}
+                        aria-pressed={isOn}
+                        className={`v2-chip ${isOn ? "is-on" : ""}`}
+                      >
+                        <span>{category.name}</span>
+                        <span className="v2-chip-count tabular-nums">{category.count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <p className="v2-muted mt-8 max-w-[36ch] text-[13.5px] leading-[1.9]">{activeTip.summary}</p>
+
+                <Link href={`/pro-tips/${activeTip.slug}`} className="v2-btn v2-btn-ghost mt-6 inline-flex">
+                  All {activeTip.name} tips
+                </Link>
+              </div>
+
+              <div>
+                <ol key={activeTip.slug} className="grid gap-9">
+                  {activeTip.tips.map((tip, index) => (
+                    <li key={tip.slug} className="v2-tip-item">
+                      <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`} className="v2-tip">
+                        <Numeral className="v2-tip-index">{pad(index + 1)}</Numeral>
+                        <span className="min-w-0">
+                          <Kicker tone="sage">{tip.level}</Kicker>
+                          <span className="v2-tip-title">{tip.title}</span>
+                          <span className="v2-tip-summary v2-muted">{tip.summary}</span>
+                        </span>
+                        <span className="v2-tip-arrow" aria-hidden="true">
+                          ↗
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+
+                <Link href="/pro-tips" className="v2-btn v2-btn-ghost mt-10 inline-flex">
+                  Browse all {tipCount} pro tips
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* ------------------------------------------------ questions */}
       <section className="v2-section relative z-[1]">
         <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
           <div className="lg:sticky lg:top-[110px] lg:self-start">
             <div className="flex items-center gap-4">
-              <Numeral className="text-[color:var(--v2-accent)]">06</Numeral>
+              <Numeral className="text-[color:var(--v2-accent)]">07</Numeral>
               <Kicker>The short answers</Kicker>
             </div>
             <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
@@ -635,17 +760,153 @@ const CSS = `
   text-decoration-color: currentColor;
 }
 
-.v2-bars {
+/* the three flagship tools, in place of the printer's bars */
+.v2-flagships {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: clamp(4px, 0.6vw, 8px);
-  height: clamp(120px, 20vw, 240px);
-  align-self: end;
+  gap: 0.75rem;
 }
-.v2-bar {
-  border-radius: 2px;
-  transform-origin: bottom;
-  animation: v2-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.v2-flagship-item {
+  animation: v2-card-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.v2-flagship {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
+  transition: background-color 260ms ease, transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-flagship:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--v2-accent) 11%, transparent);
+}
+.v2-flagship-thumb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--v2-ink) 8%, transparent);
+}
+.v2-flagship-name {
+  display: block;
+  margin-top: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  color: var(--v2-ink);
+}
+.v2-flagship-role {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.v2-flagship-arrow {
+  font-size: 0.9rem;
+  color: var(--v2-accent);
+  opacity: 0;
+  transform: translate3d(-4px, 3px, 0);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.v2-flagship:hover .v2-flagship-arrow,
+.v2-flagship:focus-visible .v2-flagship-arrow {
+  opacity: 1;
+  transform: none;
+}
+.v2-flagship:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 3px;
+}
+
+/* pro tips index (06) */
+.v2-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.1rem 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  line-height: 1.15;
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+  transition: color 200ms ease;
+}
+.v2-chip:hover {
+  color: var(--v2-ink);
+}
+.v2-chip.is-on {
+  color: var(--v2-accent);
+  font-style: italic;
+}
+.v2-chip-count {
+  font-family: var(--font-highlight);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--v2-ink) 40%, transparent);
+}
+.v2-chip.is-on .v2-chip-count {
+  color: var(--v2-accent);
+}
+.v2-chip:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 4px;
+}
+.v2-tip {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
+  align-items: baseline;
+  gap: 0.85rem;
+  color: var(--v2-ink);
+}
+.v2-tip-index {
+  color: color-mix(in srgb, var(--v2-ink) 45%, transparent);
+}
+.v2-tip-title {
+  display: block;
+  margin-top: 0.55rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  line-height: 1.16;
+  letter-spacing: -0.012em;
+  transition: color 200ms ease;
+}
+.v2-tip-summary {
+  display: block;
+  margin-top: 0.7rem;
+  max-width: 62ch;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.v2-tip-arrow {
+  font-size: 0.9rem;
+  color: var(--v2-accent);
+  opacity: 0;
+  transform: translate3d(-5px, 3px, 0);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.v2-tip:hover .v2-tip-title,
+.v2-tip:focus-visible .v2-tip-title {
+  color: var(--v2-accent);
+  font-style: italic;
+}
+.v2-tip:hover .v2-tip-arrow,
+.v2-tip:focus-visible .v2-tip-arrow {
+  opacity: 1;
+  transform: none;
+}
+.v2-tip:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 4px;
+}
+.v2-tip-item {
+  animation: v2-tip-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ---------------------------------------------- cover hero (motion) */
@@ -722,7 +983,7 @@ const CSS = `
   position: absolute;
   top: 0;
   right: 0;
-  width: clamp(92px, 14vw, 132px);
+  width: clamp(88px, 12vw, 120px);
   aspect-ratio: 1 / 1;
   color: var(--v2-accent);
   opacity: 0.85;
@@ -739,11 +1000,6 @@ const CSS = `
   letter-spacing: 0.33em;
   text-transform: uppercase;
   fill: currentColor;
-}
-
-.v2-bars {
-  animation: v2-breathe 8s 1200ms ease-in-out infinite;
-  transform-origin: bottom center;
 }
 
 .v2-marquee {
@@ -1059,13 +1315,13 @@ const CSS = `
 @keyframes v2-turn {
   to { transform: rotate(360deg); }
 }
-@keyframes v2-breathe {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(0.962); }
+@keyframes v2-card-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes v2-rise {
-  from { transform: scaleY(0.08); opacity: 0; }
-  to { transform: scaleY(1); opacity: 1; }
+@keyframes v2-tip-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (max-width: 640px) {
@@ -1078,8 +1334,8 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
-  .v2-bar,
-  .v2-bars,
+  .v2-flagship-item,
+  .v2-tip-item,
   .v2-stamp,
   .v2-swash,
   .v2-swap-word {
@@ -1097,6 +1353,9 @@ const CSS = `
   .v2-row,
   .v2-ink-dot,
   .v2-specimen,
+  .v2-chip,
+  .v2-flagship,
+  .v2-tip,
   .v2-wash {
     transition: none;
   }

@@ -1,4 +1,5 @@
 import { LIVE_TOOLS } from "@/data/tools";
+import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 
 /* ------------------------------------------------------------------ *
@@ -11,6 +12,9 @@ import EditorialCover from "@/components/home-v2/EditorialCover";
  *
  * Deliberately static: no CMS reads, so the cover can never be blocked by a
  * Sanity outage. Copy is intentionally minimal; the page is the artefact.
+ *
+ * The pro-tips index is derived here, on the server, so only three tips per
+ * discipline reach the client bundle (the full set is 80 tips long).
  * ------------------------------------------------------------------ */
 
 export const metadata = {
@@ -42,6 +46,24 @@ export const metadata = {
   },
 };
 
+const TIPS_PER_DISCIPLINE = 3;
+
+const tipCategories = proTipCategories.map((category) => {
+  const tips = getProTipsForCategory(category.slug);
+  return {
+    name: category.name,
+    slug: category.slug,
+    summary: category.summary,
+    count: tips.length,
+    tips: tips.slice(0, TIPS_PER_DISCIPLINE).map(({ slug, title, level, summary }) => ({
+      slug,
+      title,
+      level,
+      summary,
+    })),
+  };
+});
+
 export default function HomeV2Page() {
-  return <EditorialCover tools={LIVE_TOOLS} />;
+  return <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} />;
 }
