@@ -73,6 +73,36 @@ module.exports = {
 			heading: ["var(--font-heading)", "sans-serif"],
 			highlight: ["var(--font-highlight)", "monospace"],
 		},
+		keyframes: {
+			'scan': {
+				'0%': { transform: 'translateY(-120%)' },
+				'60%, 100%': { transform: 'translateY(320%)' },
+			},
+			'type-in': {
+				from: { opacity: '0', transform: 'translateY(3px)' },
+				to: { opacity: '1', transform: 'none' },
+			},
+			'caret': {
+				'0%, 49%': { opacity: '1' },
+				'50%, 100%': { opacity: '0' },
+			},
+			'grow-x': {
+				from: { transform: 'scaleX(0)' },
+				to: { transform: 'scaleX(1)' },
+			},
+			'drift': {
+				'0%': { transform: 'translate3d(0,0,0)' },
+				'50%': { transform: 'translate3d(0,-6px,0)' },
+				'100%': { transform: 'translate3d(0,0,0)' },
+			},
+		},
+		animation: {
+			'scan': 'scan 5.5s linear infinite',
+			'type-in': 'type-in 320ms ease both',
+			'caret': 'caret 1.1s steps(1, end) infinite',
+			'grow-x': 'grow-x 1200ms cubic-bezier(0.16, 1, 0.3, 1) both',
+			'drift': 'drift 7s ease-in-out infinite',
+		},
   	}
   },
   plugins: [require("tailwindcss-animate")],

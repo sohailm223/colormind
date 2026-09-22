@@ -3,6 +3,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 import HomeAnimatedHero from "@/components/HomeAnimatedHero";
 import HomeDiscoveryEngine from "@/components/HomeDiscoveryEngine";
 import HomeEditorialSections from "@/components/HomeEditorialSections";
+import HomeExtensions from "@/components/HomeExtensions";
 import HomeToolsCoverflow from "@/components/HomeToolsCoverflow";
 import { SITE_URL } from "@/lib/site";
 import { getBlogPosts } from "@/lib/blog/service";
@@ -211,6 +212,8 @@ export default async function Home({ searchParams }) {
       <HomeDiscoveryEngine liveToolCount={LIVE_TOOLS.length} />
 
       <HomeAccountWorkspace />
+
+      <HomeExtensions />
 
       <HomeEditorialSections
         recentPosts={recentPosts}

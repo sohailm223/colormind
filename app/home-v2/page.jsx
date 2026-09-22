@@ -1,6 +1,7 @@
 import { LIVE_TOOLS } from "@/data/tools";
 import { getTipCategoryHref, proTipsByCategory } from "@/data/homeProTips";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 
 /* ------------------------------------------------------------------ *
@@ -11,8 +12,8 @@ import EditorialCover from "@/components/home-v2/EditorialCover";
  * noindex, and deliberately absent from sitemap.js. To promote it later:
  * add it to the sitemap, flip `robots` below to index, and repoint `/`.
  *
- * Deliberately static: no CMS reads, so the cover can never be blocked by a
- * Sanity outage. Copy is intentionally minimal; the page is the artefact.
+ * Copy is intentionally minimal; the page is the artefact. The only CMS read is
+ * the blog strip, which is cached and fails soft to a link out to /blog.
  *
  * The pro-tips index is derived here, on the server, so only three tips per
  * discipline reach the client bundle (the full set is 80 tips long).
@@ -78,6 +79,16 @@ const tipCategories = Object.entries(proTipsByCategory).map(([name, tips]) => {
   };
 });
 
-export default function HomeV2Page() {
-  return <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} />;
+/* Latest posts for the notebook strip. Sanity is cached and fails soft. */
+async function latestPosts(limit = 4) {
+  try {
+    return await getBlogPosts(limit);
+  } catch {
+    return [];
+  }
+}
+
+export default async function HomeV2Page() {
+  const posts = await latestPosts();
+  return <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} posts={posts} />;
 }

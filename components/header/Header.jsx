@@ -29,8 +29,8 @@ import {
 const STICKY_OFFSET = 90;
 const TOP_TOOLS = [
   { slug: "image-optimizer", label: "Image Optimizer" },
-  { slug: "image-resizer", label: "Image Resizer" },
   { slug: "filedrops", label: "FileDrops" },
+  { slug: "password-generator", label: "Password Generator" },
 ].map(({ slug, label }) => ({
   ...LIVE_TOOLS.find((tool) => tool.slug === slug),
   label,

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
+import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
 import InkSpecimens from "./InkSpecimens";
@@ -174,15 +175,12 @@ const contrastRatio = (a, b) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-function SectionHead({ index, title, aside, lede }) {
+function SectionHead({ title, aside, lede }) {
   return (
     <div className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
       <div>
-        <div className="flex items-center gap-4">
-          <Numeral className="text-[color:var(--v2-accent)]">{index}</Numeral>
-          <Kicker>{aside}</Kicker>
-        </div>
-        <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+        <Kicker>{aside}</Kicker>
+        <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
           {title}
         </h2>
       </div>
@@ -193,22 +191,32 @@ function SectionHead({ index, title, aside, lede }) {
 
 /* The mock screens inside the hero window — pure type and hairlines, no images. */
 function ToolPreview({ slug }) {
+  const file = "font-body text-[13.5px] text-[var(--v2-ink)]";
+
   if (slug === "filedrops") {
     return (
-      <div className="v2-mock">
-        <div className="v2-mock-row">
-          <span className="v2-mock-file">brand-guide.pdf</span>
-          <span className="v2-mock-chip">3.2 MB</span>
+      <div className="grid gap-2.5 font-highlight text-[12px] text-[color-mix(in_srgb,var(--v2-ink)_78%,transparent)]">
+        <div className="flex items-center gap-3">
+          <span className={file}>brand-guide.pdf</span>
+          <span className="ml-auto rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] px-2 py-0.5 text-[10px] tracking-[0.1em] text-[var(--v2-accent)]">
+            3.2 MB
+          </span>
         </div>
-        <div className="v2-mock-row v2-mock-row-quiet">
-          <span className="v2-mock-file">cover-shoot.zip</span>
-          <span className="v2-mock-chip">48 MB</span>
+        <div className="flex items-center gap-3 opacity-55">
+          <span className={file}>cover-shoot.zip</span>
+          <span className="ml-auto rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_10%,transparent)] px-2 py-0.5 text-[10px] tracking-[0.1em] text-[var(--v2-accent)]">
+            48 MB
+          </span>
         </div>
-        <div className="v2-mock-field">
-          <span className="v2-mock-url">colormind.space/f/8Kq2Rt</span>
-          <span className="v2-mock-btn">Copy link</span>
+        <div className="mt-1 flex items-center justify-between gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--v2-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_75%,transparent)] px-3.5 py-3">
+          <span className="truncate text-[12px] text-[color-mix(in_srgb,var(--v2-ink)_72%,transparent)]">
+            colormind.space/f/8Kq2Rt
+          </span>
+          <span className="flex-none rounded-full bg-[var(--v2-ink)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[var(--v2-paper)]">
+            Copy link
+          </span>
         </div>
-        <div className="v2-mock-foot">
+        <div className="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[10.5px] text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)]">
           <span>Expires in 3 days</span>
           <span>or after 3 downloads</span>
         </div>
@@ -218,19 +226,27 @@ function ToolPreview({ slug }) {
 
   if (slug === "password-generator") {
     return (
-      <div className="v2-mock">
-        <div className="v2-mock-field v2-mock-field-pass">
-          <span className="v2-mock-pass">Tf7#kQ2p!Wm9</span>
-          <span className="v2-mock-btn">Copy</span>
+      <div className="grid gap-3 font-highlight text-[12px]">
+        <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--v2-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_75%,transparent)] px-3.5 py-3">
+          <span className="text-[15px] tracking-[0.06em] text-[var(--v2-ink)]">Tf7#kQ2p!Wm9</span>
+          <span className="flex-none rounded-full bg-[var(--v2-accent)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[var(--v2-paper)]">
+            Copy
+          </span>
         </div>
-        <div className="v2-mock-meter">
-          <i className="is-on" />
-          <i className="is-on" />
-          <i className="is-on" />
-          <i className="is-on" />
-          <i />
+        <div className="flex gap-1.5">
+          {[0, 1, 2, 3, 4].map((index) => (
+            <span
+              key={index}
+              className={`h-1 flex-1 origin-left motion-safe:animate-grow-x rounded-full ${
+                index < 4
+                  ? "bg-[var(--v2-accent)]"
+                  : "bg-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]"
+              }`}
+              style={{ animationDelay: `${index * 90}ms` }}
+            />
+          ))}
         </div>
-        <div className="v2-mock-foot">
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[10.5px] text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)]">
           <span>Strong · 12 characters</span>
           <span>Kept in the Vault</span>
         </div>
@@ -239,19 +255,23 @@ function ToolPreview({ slug }) {
   }
 
   return (
-    <div className="v2-mock">
-      <div className="v2-mock-drop">
-        <span className="v2-mock-drop-title">Drop images here</span>
-        <span className="v2-mock-drop-note">PNG · JPG · WebP — nothing leaves the tab</span>
-      </div>
-      <div className="v2-mock-row">
-        <span className="v2-mock-file">hero-shot.png</span>
-        <span className="v2-mock-bar">
-          <i style={{ width: "72%" }} />
+    <div className="grid gap-3 font-highlight text-[12px] text-[color-mix(in_srgb,var(--v2-ink)_78%,transparent)]">
+      <div className="grid place-items-center gap-1.5 rounded-[6px] border border-dashed border-[color-mix(in_srgb,var(--v2-ink)_26%,transparent)] px-4 py-6 text-center">
+        <span className="font-heading text-[1.2rem] text-[var(--v2-ink)]">Drop images here</span>
+        <span className="text-[10.5px] text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)]">
+          PNG · JPG · WebP — nothing leaves the tab
         </span>
-        <span className="v2-mock-chip">−72%</span>
       </div>
-      <div className="v2-mock-foot">
+      <div className="flex items-center gap-3">
+        <span className={file}>hero-shot.png</span>
+        <span className="h-[3px] flex-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]">
+          <span className="block h-full w-[72%] origin-left motion-safe:animate-grow-x rounded-full bg-[var(--v2-accent)]" />
+        </span>
+        <span className="flex-none rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] px-2 py-0.5 text-[10px] tracking-[0.1em] text-[var(--v2-accent)]">
+          −72%
+        </span>
+      </div>
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[10.5px] text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)]">
         <span>2.4 MB → 486 KB</span>
         <span>WebP · quality 82</span>
       </div>
@@ -259,7 +279,7 @@ function ToolPreview({ slug }) {
   );
 }
 
-export default function EditorialCover({ tools = [], tipCategories = [] }) {
+export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
@@ -368,37 +388,13 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       {/* ------------------------------------------------ nameplate + cover */}
       <section ref={heroRef} className="v2-hero relative z-[1] pt-[76px]">
         <div className={SHELL}>
-          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-8">
-            <Kicker tone="ink">ColorMind.space</Kicker>
-            <span className="hidden items-center gap-3 sm:flex">
-              <Kicker>The Browser Edition · No. 03</Kicker>
-            </span>
-            <div className="flex items-center gap-5">
-              <Kicker className="tabular-nums">{clock || "--:--"}</Kicker>
-              <div className="flex items-center gap-2" role="group" aria-label="Set the ink">
-                {THEMES.map((item, index) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setThemeIndex(index)}
-                    aria-pressed={themeIndex === index}
-                    title={item.name}
-                    className="v2-ink-dot"
-                    style={{
-                      backgroundColor: item.accent,
-                      outlineColor: themeIndex === index ? theme.ink : "transparent",
-                    }}
-                  >
-                    <span className="sr-only">{item.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="flex items-center justify-end pt-8">
+            <Kicker className="tabular-nums">{clock || "--:--"}</Kicker>
           </div>
 
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
-            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-16 lg:pt-14">
+            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-16 lg:pt-14">
               <div>
                 <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
 
@@ -448,36 +444,52 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
               </div>
 
               {/* ---------- the three we lead with, running in a window ---------- */}
-              <div>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4">
+              <div className="relative">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-5">
                   <Kicker className="block">The three we lead with</Kicker>
-                  <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.22em]">
+                  <span className="v2-muted inline-flex items-center gap-2 font-highlight text-[10px] uppercase tracking-[0.22em]">
+                    <span className="h-1.5 w-1.5 motion-safe:animate-ping rounded-full bg-[var(--v2-accent)]" />
                     Live preview
                   </span>
                 </div>
 
-                <div className="v2-window">
-                  <div className="v2-window-bar">
-                    <span className="v2-window-dots" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
+                {/* two frames stacked behind the real one */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-6 -bottom-4 top-24 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_4%,var(--v2-paper))] lg:rotate-[1.1deg]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 -bottom-2 top-20 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_10%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_2%,var(--v2-paper))] lg:-rotate-[0.7deg]"
+                />
+
+                <div className="relative overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_18%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_3%,var(--v2-paper))] shadow-[0_60px_100px_-60px_color-mix(in_srgb,var(--v2-ink)_60%,transparent)] lg:rotate-[-0.35deg]">
+                  <div className="flex items-center gap-3 border-b border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] px-3.5 py-2.5">
+                    <span className="inline-flex gap-1.5" aria-hidden="true">
+                      <i className="h-2 w-2 rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_70%,transparent)]" />
+                      <i className="h-2 w-2 rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_20%,transparent)]" />
+                      <i className="h-2 w-2 rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_20%,transparent)]" />
                     </span>
-                    <span className="v2-window-url">
-                      <span className="v2-window-lock" aria-hidden="true" />
-                      colormind.space<em>{previewTool?.href}</em>
+                    <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_6%,transparent)] px-2.5 py-1 font-highlight text-[10.5px] tracking-[0.04em] text-[color-mix(in_srgb,var(--v2-ink)_70%,transparent)]">
+                      <span className="h-1.5 w-1.5 flex-none rounded-full bg-[var(--v2-accent)]" />
+                      colormind.space
+                      <em className="truncate font-normal not-italic text-[color:var(--v2-ink)]">{previewTool?.href}</em>
                     </span>
-                    <span className="v2-window-live" aria-hidden="true">
-                      <i />
-                      live
+                    <span className="ml-auto font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
+                      {previewTool?.tag}
                     </span>
                   </div>
 
-                  <div className="v2-window-screen" key={previewTool?.slug} aria-hidden="true">
+                  <div
+                    key={previewTool?.slug}
+                    aria-hidden="true"
+                    className="relative min-h-[15rem] motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[18rem]"
+                  >
+                    <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 motion-safe:animate-scan bg-gradient-to-b from-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] to-transparent" />
                     <ToolPreview slug={previewTool?.slug} />
                   </div>
 
-                  <div className="v2-window-tabs" role="tablist" aria-label="Preview a flagship tool">
+                  <div className="grid grid-cols-3 border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]">
                     {flagships.map((tool, index) => {
                       const isOn = tool.slug === previewTool?.slug;
                       return (
@@ -489,19 +501,28 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                           onClick={() => setPreviewSlug(tool.slug)}
                           onMouseEnter={() => setPreviewSlug(tool.slug)}
                           onFocus={() => setPreviewSlug(tool.slug)}
-                          className={`v2-window-tab ${isOn ? "is-on" : ""}`}
+                          className={`flex items-baseline gap-2 border-l border-[color-mix(in_srgb,var(--v2-ink)_10%,transparent)] px-3.5 py-3 text-left transition-colors duration-200 first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--v2-accent)] ${
+                            isOn
+                              ? "bg-[color-mix(in_srgb,var(--v2-accent)_12%,transparent)] text-[var(--v2-ink)] shadow-[inset_0_2px_0_var(--v2-accent)]"
+                              : "text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--v2-ink)_4%,transparent)] hover:text-[var(--v2-ink)]"
+                          }`}
                         >
-                          <span className="v2-window-tab-num">{pad(index + 1)}</span>
-                          <span className="v2-window-tab-name">{tool.label}</span>
+                          <span className="font-highlight text-[9.5px] tracking-[0.16em]">{pad(index + 1)}</span>
+                          <span className={`font-heading text-[clamp(0.95rem,1.4vw,1.15rem)] leading-[1.1] ${isOn ? "italic" : ""}`}>
+                            {tool.label}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div className="v2-window-foot">
+                <div className="relative mt-4 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-[1.7]">
                   <span className="v2-muted">{previewTool?.role}</span>
-                  <Link href={previewTool?.href || "/tools"} className="v2-window-open">
+                  <Link
+                    href={previewTool?.href || "/tools"}
+                    className="inline-flex items-center gap-1.5 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-accent)] transition-colors hover:text-[var(--v2-ink)]"
+                  >
                     Open {previewTool?.label}
                     <span aria-hidden="true">↗</span>
                   </Link>
@@ -532,7 +553,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="01"
             title="By the numbers"
             aside="What the tools are, counted"
             lede="No growth graph, no vanity metric — just the shape of the toolbox as it ships today."
@@ -561,7 +581,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="03"
             title="Why ColorMind.space"
             aside="Four reasons the desk looks like this"
             lede="The toolbox is shaped by four decisions — and each one shows up in how the tools behave rather than in what they promise."
@@ -586,7 +605,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section id="index" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
           <SectionHead
-            index="04"
             title="The Index"
             aside="Hover a line to set the plate"
             lede="Ten tools, grouped by discipline. The plate follows whatever your pointer or keyboard lands on."
@@ -599,7 +617,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="05"
             title="Set the ink"
             aside="Live WCAG ratio, computed in your browser"
             lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
@@ -620,7 +637,6 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            index="06"
             title="Notes from the desk"
             aside="What people say after a few weeks"
             lede="Short notes from the people who use these tools on real work — reproduced as written."
@@ -661,85 +677,154 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
 
       {/* ------------------------------------------------ pro tips */}
       {activeTip ? (
-        <section id="tips" className="v2-section relative z-[1] scroll-mt-28">
+        <section
+          id="tips"
+          className="relative z-[1] scroll-mt-28 bg-[var(--v2-ink)] py-[clamp(3rem,7vw,6rem)] text-[var(--v2-paper)]"
+          style={{ "--v2-term-ink": "var(--v2-paper)" }}
+        >
           <div className={SHELL}>
-            <SectionHead
-              index="07"
-              title="Pro tips, by discipline"
-              aside="Notes from the knowledge base"
-              lede="Hand-written notes on the disciplines behind the tools — three per shelf, with the code as a terminal where there is code."
-            />
-
-            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-16">
-              <div className="lg:sticky lg:top-[110px] lg:self-start">
-                <nav className="v2-disciplines" aria-label="Pro tip disciplines">
-                  {tipCategories.map((category, index) => {
-                    const isOn = category.slug === activeTip.slug;
-                    return (
-                      <button
-                        key={category.slug}
-                        type="button"
-                        onClick={() => setTipSlug(category.slug)}
-                        aria-pressed={isOn}
-                        className={`v2-disc ${isOn ? "is-on" : ""}`}
-                      >
-                        <span className="v2-disc-mark">
-                          <TechMark name={category.slug} className="h-6 w-6" />
-                        </span>
-                        <span className="v2-disc-main">
-                          <span className="v2-disc-name">{category.name}</span>
-                          <span className="v2-disc-meta">
-                            <span className="tabular-nums">{pad(index + 1)}</span>
-                            <i aria-hidden="true">·</i>
-                            <span className="tabular-nums">{category.count}</span>
-                          </span>
-                        </span>
-                        <span className="v2-disc-arrow" aria-hidden="true">
-                          ↗
-                        </span>
-                      </button>
-                    );
-                  })}
-                </nav>
-
-                <p className="v2-muted mt-8 max-w-[38ch] text-[14px] leading-[1.9]">{activeTip.summary}</p>
-
-                <Link href={activeTip.href} className="v2-tiprail-link">
-                  {activeTip.name} knowledge base ↗
-                </Link>
+            <div className="grid gap-6 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+              <div>
+                <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                  Notes from the knowledge base
+                </span>
+                <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
+                  Pro tips, by discipline
+                </h2>
               </div>
+              <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
+                Hand-written notes on the disciplines behind the tools — one long read and two short ones per shelf,
+                with the code printed as a terminal.
+              </p>
+            </div>
 
-              <div key={activeTip.slug} className="v2-notes">
-                {activeTip.tips.slice(0, 3).map((tip, index) => (
-                  <article
-                    key={tip.title}
-                    className={`v2-note ${index === 0 ? "v2-note-lead" : ""}`}
-                    style={{ animationDelay: `${index * 90}ms` }}
-                  >
-                    <div className="v2-note-head">
-                      <Numeral className="text-[color:var(--v2-accent)]">{pad(index + 1)}</Numeral>
-                      <Kicker tone="sage">{tip.level}</Kicker>
-                      <span className="v2-note-rule" aria-hidden="true" />
-                      <Link href={activeTip.href} className="v2-note-open">
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14">
+              <nav className="lg:sticky lg:top-[110px] lg:self-start" aria-label="Pro tip disciplines">
+                {tipCategories.map((category) => {
+                  const isOn = category.slug === activeTip.slug;
+                  return (
+                    <button
+                      key={category.slug}
+                      type="button"
+                      onClick={() => setTipSlug(category.slug)}
+                      aria-pressed={isOn}
+                      className={`group flex w-full items-center gap-3.5 border-t border-white/10 py-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v2-accent)] ${
+                        isOn
+                          ? "text-[var(--v2-paper)]"
+                          : "text-[color-mix(in_srgb,var(--v2-paper)_45%,transparent)] hover:text-[var(--v2-paper)]"
+                      }`}
+                    >
+                      <span
+                        className={`grid h-10 w-10 flex-none place-items-center rounded-full border transition-colors duration-200 ${
+                          isOn
+                            ? "border-[color-mix(in_srgb,var(--v2-accent)_60%,transparent)] text-[var(--v2-accent)]"
+                            : "border-white/10 text-[color-mix(in_srgb,var(--v2-paper)_45%,transparent)]"
+                        }`}
+                      >
+                        <TechMark name={category.slug} className="h-6 w-6" />
+                      </span>
+                      <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                        <span className={`font-heading text-[clamp(1.15rem,2vw,1.5rem)] leading-[1.1] tracking-[-0.015em] ${isOn ? "italic" : ""}`}>
+                          {category.name}
+                        </span>
+                        <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
+                          {category.count}
+                        </span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`flex-none text-[0.85rem] text-[var(--v2-accent)] transition ${
+                          isOn ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                        }`}
+                      >
+                        ↗
+                      </span>
+                    </button>
+                  );
+                })}
+                <div className="border-t border-white/10" />
+
+                <p className="mt-6 max-w-[36ch] text-[14px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                  {activeTip.summary}
+                </p>
+                <a
+                  href={activeTip.href}
+                  className="mt-4 inline-block text-[12px] font-semibold tracking-[0.1em] text-[var(--v2-paper)] underline decoration-white/30 underline-offset-[7px] transition-colors hover:text-[var(--v2-accent)] hover:decoration-current"
+                >
+                  {activeTip.name} knowledge base ↗
+                </a>
+              </nav>
+
+              <div key={activeTip.slug} className="grid gap-5">
+                {/* ---------------- one long read */}
+                {activeTip.tips[0] ? (
+                  <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+                    <div className="flex flex-wrap items-center gap-3.5">
+                      <span className="font-highlight text-[12px] tracking-[0.12em] text-[var(--v2-accent)]">01</span>
+                      <span className="rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_22%,transparent)] px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-paper)]">
+                        {activeTip.tips[0].level}
+                      </span>
+                      <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+                      <a
+                        href={activeTip.href}
+                        className="inline-flex items-center gap-1.5 font-highlight text-[10px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_60%,transparent)] transition-colors hover:text-[var(--v2-accent)]"
+                      >
                         Read the guide
                         <span aria-hidden="true">↗</span>
-                      </Link>
+                      </a>
                     </div>
 
-                    <h3 className="v2-note-title">
-                      <Link href={activeTip.href}>{tip.title}</Link>
+                    <h3 className="mt-5 font-heading text-[clamp(1.7rem,3.4vw,2.6rem)] font-normal leading-[1.08] tracking-[-0.02em] text-[var(--v2-paper)]">
+                      <a href={activeTip.href} className="transition-colors hover:text-[var(--v2-accent)]">
+                        {activeTip.tips[0].title}
+                      </a>
                     </h3>
-                    <p className="v2-muted v2-note-summary">{tip.description}</p>
+                    <p className="mt-4 max-w-[68ch] text-[15px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)]">
+                      {activeTip.tips[0].description}
+                    </p>
 
-                    {tip.code ? (
-                      <Terminal code={tip.code} label={`${activeTip.slug} · snippet`} />
+                    {activeTip.tips[0].code ? (
+                      <Terminal code={activeTip.tips[0].code} label={`${activeTip.slug} · snippet`} />
                     ) : null}
                   </article>
-                ))}
+                ) : null}
 
-                <Link href="/pro-tips" className="v2-btn v2-btn-ghost mt-10 inline-flex">
+                {/* ---------------- two short ones */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {activeTip.tips.slice(1, 3).map((tip, index) => (
+                    <article
+                      key={tip.title}
+                      className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/[0.07] p-5 transition-colors duration-200 hover:border-[color-mix(in_srgb,var(--v2-accent)_45%,transparent)]"
+                      style={{ animationDelay: `${(index + 1) * 110}ms` }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="font-highlight text-[11px] tracking-[0.12em] text-[color-mix(in_srgb,var(--v2-paper)_45%,transparent)]">
+                          {String(index + 2).padStart(2, "0")}
+                        </span>
+                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[var(--v2-accent)]">
+                          {tip.level}
+                        </span>
+                        <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
+                      </div>
+                      <h3 className="mt-3.5 font-heading text-[clamp(1.15rem,2vw,1.45rem)] font-normal leading-[1.14] tracking-[-0.015em] text-[var(--v2-paper)]">
+                        <a href={activeTip.href} className="transition-colors hover:text-[var(--v2-accent)]">
+                          {tip.title}
+                        </a>
+                      </h3>
+                      <p className="mt-3 text-[13.5px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                        {tip.description}
+                      </p>
+                      {tip.code ? <Terminal code={tip.code} label={activeTip.slug} /> : null}
+                    </article>
+                  ))}
+                </div>
+
+                <a
+                  href="/pro-tips"
+                  className="mt-2 inline-flex w-fit items-center border-b border-white/25 pb-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-[var(--v2-paper)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+                >
                   Browse the knowledge base
-                </Link>
+                </a>
               </div>
             </div>
           </div>
@@ -750,11 +835,8 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       <section className="v2-section relative z-[1]">
         <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
           <div className="lg:sticky lg:top-[110px] lg:self-start">
-            <div className="flex items-center gap-4">
-              <Numeral className="text-[color:var(--v2-accent)]">08</Numeral>
-              <Kicker>The short answers</Kicker>
-            </div>
-            <h2 className="mt-6 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+            <Kicker>The short answers</Kicker>
+            <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
               Questions
             </h2>
             <p className="v2-muted mt-6 max-w-[38ch] text-[15px] leading-[1.9]">
@@ -764,6 +846,9 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
           <FaqColumn faqs={homeFaqs} />
         </div>
       </section>
+
+      {/* ------------------------------------------------ the blog */}
+      <BlogSection posts={posts} />
 
       {/* ------------------------------------------------ colophon */}
       <section className="v2-section relative z-[1] pb-16">
@@ -825,20 +910,6 @@ const CSS = `
 }
 .v2-muted {
   color: color-mix(in srgb, var(--v2-ink) 64%, transparent);
-}
-
-.v2-ink-dot {
-  width: 18px;
-  height: 18px;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  outline: 1.5px solid transparent;
-  outline-offset: 3px;
-  transition: transform 200ms ease, outline-color 200ms ease;
-}
-.v2-ink-dot:hover {
-  transform: translateY(-1px) scale(1.12);
 }
 
 .v2-btn {
@@ -915,564 +986,7 @@ const CSS = `
 }
 
 
-/* ---------------------------------------------- the hero window */
-.v2-window {
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 16%, transparent);
-  background: color-mix(in srgb, var(--v2-ink) 3%, var(--v2-paper));
-  overflow: hidden;
-  box-shadow: 0 44px 80px -56px color-mix(in srgb, var(--v2-ink) 55%, transparent);
-}
-.v2-window-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-}
-.v2-window-dots {
-  display: inline-flex;
-  gap: 0.3rem;
-}
-.v2-window-dots i {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-ink) 22%, transparent);
-}
-.v2-window-url {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-width: 0;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-ink) 6%, transparent);
-  font-family: var(--font-highlight);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
-}
-.v2-window-url em {
-  font-style: normal;
-  color: var(--v2-ink);
-}
-.v2-window-lock {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 999px;
-  background: var(--v2-accent);
-}
-.v2-window-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: auto;
-  font-family: var(--font-highlight);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
-}
-.v2-window-live i {
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 999px;
-  background: var(--v2-accent);
-  animation: v2-pulse 2.4s ease-in-out infinite;
-}
-.v2-window-screen {
-  position: relative;
-  min-height: 12.5rem;
-  padding: 1.1rem;
-  animation: v2-card-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-window-screen::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 34%;
-  pointer-events: none;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--v2-accent) 12%, transparent), transparent);
-  animation: v2-scan 5.5s linear infinite;
-}
-.v2-window-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-}
-.v2-window-tab {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.85rem 0.9rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
-  border-left: 1px solid color-mix(in srgb, var(--v2-ink) 10%, transparent);
-  transition: color 220ms ease, background-color 220ms ease;
-}
-.v2-window-tab:first-child {
-  border-left: 0;
-}
-.v2-window-tab:hover {
-  color: var(--v2-ink);
-  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
-}
-.v2-window-tab.is-on {
-  color: var(--v2-ink);
-  background: color-mix(in srgb, var(--v2-accent) 12%, transparent);
-  box-shadow: inset 0 2px 0 var(--v2-accent);
-}
-.v2-window-tab-num {
-  font-family: var(--font-highlight);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-}
-.v2-window-tab-name {
-  font-family: var(--font-heading);
-  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
-  line-height: 1.1;
-}
-.v2-window-tab.is-on .v2-window-tab-name {
-  font-style: italic;
-}
-.v2-window-tab:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: -2px;
-}
-.v2-window-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-  margin-top: 0.9rem;
-  font-size: 13.5px;
-  line-height: 1.7;
-}
-.v2-window-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--v2-accent);
-  transition: color 200ms ease;
-}
-.v2-window-open:hover {
-  color: var(--v2-ink);
-}
-
-/* the mock screens */
-.v2-mock {
-  display: grid;
-  gap: 0.7rem;
-  font-family: var(--font-highlight);
-  font-size: 11.5px;
-  color: color-mix(in srgb, var(--v2-ink) 78%, transparent);
-}
-.v2-mock-drop {
-  display: grid;
-  gap: 0.35rem;
-  place-items: center;
-  padding: 1.35rem 1rem;
-  border: 1px dashed color-mix(in srgb, var(--v2-ink) 26%, transparent);
-  border-radius: 5px;
-  text-align: center;
-}
-.v2-mock-drop-title {
-  font-family: var(--font-heading);
-  font-size: 1.1rem;
-  color: var(--v2-ink);
-}
-.v2-mock-drop-note {
-  font-size: 10.5px;
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
-}
-.v2-mock-row {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-}
-.v2-mock-row-quiet {
-  opacity: 0.55;
-}
-.v2-mock-file {
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  color: var(--v2-ink);
-}
-.v2-mock-bar {
-  flex: 1 1 auto;
-  height: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  overflow: hidden;
-}
-.v2-mock-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--v2-accent);
-  transform-origin: left center;
-  animation: v2-grow 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-mock-chip {
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-accent) 14%, transparent);
-  color: var(--v2-accent);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-.v2-mock-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 5px;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 14%, transparent);
-  background: color-mix(in srgb, var(--v2-paper) 70%, transparent);
-}
-.v2-mock-url {
-  font-size: 11.5px;
-  color: color-mix(in srgb, var(--v2-ink) 72%, transparent);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.v2-mock-btn {
-  flex: none;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: var(--v2-ink);
-  color: var(--v2-paper);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.v2-mock-field-pass .v2-mock-btn {
-  background: var(--v2-accent);
-}
-.v2-mock-pass {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  color: var(--v2-ink);
-}
-.v2-mock-meter {
-  display: flex;
-  gap: 0.3rem;
-}
-.v2-mock-meter i {
-  flex: 1 1 0;
-  height: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
-}
-.v2-mock-meter i.is-on {
-  background: var(--v2-accent);
-}
-.v2-mock-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  font-size: 10.5px;
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
-}
-
-/* ---------------------------------------------- terminal */
-.v2-term {
-  margin: 1.2rem 0 0;
-}
-.v2-term-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.7rem;
-  border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--v2-ink) 92%, transparent);
-}
-.v2-term-dots {
-  display: inline-flex;
-  gap: 0.28rem;
-}
-.v2-term-dots i {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--v2-paper) 32%, transparent);
-}
-.v2-term-dots i:first-child {
-  background: var(--v2-accent);
-}
-.v2-term-label {
-  font-family: var(--font-highlight);
-  font-size: 9.5px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-paper) 62%, transparent);
-}
-.v2-term-body {
-  margin: 0;
-  padding: 0.85rem 0 0.85rem 0;
-  border-left: 2px solid color-mix(in srgb, var(--v2-accent) 45%, transparent);
-  background: none;
-  overflow-x: auto;
-  font-family: var(--font-highlight);
-  font-size: 11.5px;
-  line-height: 1.7;
-  color: color-mix(in srgb, var(--v2-ink) 84%, transparent);
-}
-.v2-term-body code {
-  font-family: inherit;
-  white-space: pre;
-  display: block;
-}
-.v2-term-line {
-  display: block;
-  animation: v2-type 320ms ease both;
-  animation-delay: calc(var(--v2-i, 0) * 70ms + 120ms);
-}
-.v2-term-num {
-  display: inline-block;
-  width: 2.4rem;
-  padding-left: 0.7rem;
-  color: color-mix(in srgb, var(--v2-ink) 34%, transparent);
-  user-select: none;
-}
-.v2-term-text {
-  white-space: pre;
-}
-.v2-term-caret {
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.9rem;
-  margin-left: 2.4rem;
-  vertical-align: -0.1rem;
-  background: var(--v2-accent);
-  animation: v2-blink 1.1s steps(1, end) infinite;
-}
-
-/* ---------------------------------------------- discipline index */
-.v2-disciplines {
-  display: grid;
-}
-.v2-disc {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: clamp(0.7rem, 1.4vw, 0.95rem) 0;
-  border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  color: color-mix(in srgb, var(--v2-ink) 50%, transparent);
-  transition: color 220ms ease;
-}
-.v2-disc:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-}
-.v2-disc:hover {
-  color: var(--v2-ink);
-}
-.v2-disc.is-on {
-  color: var(--v2-ink);
-}
-.v2-disc-mark {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 14%, transparent);
-  color: color-mix(in srgb, var(--v2-ink) 42%, transparent);
-  transition: color 220ms ease, border-color 220ms ease;
-}
-.v2-disc.is-on .v2-disc-mark {
-  color: var(--v2-accent);
-  border-color: color-mix(in srgb, var(--v2-accent) 45%, transparent);
-}
-.v2-disc-main {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.v2-disc-name {
-  font-family: var(--font-heading);
-  font-size: clamp(1.15rem, 2vw, 1.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
-.v2-disc.is-on .v2-disc-name {
-  font-style: italic;
-}
-.v2-disc-meta {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  font-family: var(--font-highlight);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
-  color: color-mix(in srgb, var(--v2-ink) 38%, transparent);
-}
-.v2-disc-meta i {
-  font-style: normal;
-}
-.v2-disc-arrow {
-  flex: none;
-  font-size: 0.85rem;
-  color: var(--v2-accent);
-  opacity: 0;
-  transform: translate3d(-4px, 3px, 0);
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-.v2-disc:hover .v2-disc-arrow,
-.v2-disc:focus-visible .v2-disc-arrow,
-.v2-disc.is-on .v2-disc-arrow {
-  opacity: 1;
-  transform: none;
-}
-.v2-disc:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 3px;
-}
-
-/* ---------------------------------------------- fast + private */
-.v2-pillar {
-  display: block;
-  width: 100%;
-  padding: clamp(0.9rem, 1.8vw, 1.2rem) 0;
-  border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  background: none;
-  cursor: pointer;
-  text-align: left;
-  transition: padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.v2-pillar:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-}
-.v2-pillar-top {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-}
-.v2-pillar-title {
-  display: block;
-  margin-top: 0.5rem;
-  font-family: var(--font-heading);
-  font-size: clamp(1.3rem, 2.6vw, 1.95rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--v2-ink) 52%, transparent);
-  transition: color 300ms ease;
-}
-.v2-pillar:hover .v2-pillar-title,
-.v2-pillar[aria-current="true"] .v2-pillar-title {
-  color: var(--v2-ink);
-}
-.v2-pillar[aria-current="true"] .v2-pillar-title {
-  font-style: italic;
-}
-.v2-pillar:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 3px;
-}
-.v2-panel {
-  position: relative;
-  min-height: 20rem;
-  display: grid;
-  place-items: center;
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-}
-.v2-panel-rule {
-  position: absolute;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--v2-ink) 14%, transparent) 18%,
-    color-mix(in srgb, var(--v2-ink) 14%, transparent) 82%,
-    transparent
-  );
-}
-.v2-panel-rule-x {
-  inset-inline: 0;
-  top: 50%;
-  height: 1px;
-}
-.v2-panel-rule-y {
-  inset-block: 0;
-  left: 50%;
-  width: 1px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--v2-ink) 14%, transparent) 18%,
-    color-mix(in srgb, var(--v2-ink) 14%, transparent) 82%,
-    transparent
-  );
-}
-.v2-panel-field {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(12rem, 26vw, 18rem);
-  aspect-ratio: 1 / 1;
-  translate: -50% -50%;
-  border-radius: 999px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--v2-accent) 16%, transparent), transparent 74%);
-  animation: v2-card-in 600ms ease both;
-}
-.v2-panel-body {
-  position: relative;
-  z-index: 1;
-  max-width: 42ch;
-  text-align: center;
-  animation: v2-card-in 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.v2-panel-title {
-  margin: 1rem 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.6rem, 3.4vw, 2.5rem);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.025em;
-  color: var(--v2-ink);
-}
-.v2-panel-copy {
-  margin: 1.1rem 0 0;
-  font-size: 14.5px;
-  line-height: 1.9;
-}
-.v2-panel-dots {
-  display: inline-flex;
-  gap: 0.35rem;
-  margin-top: 1.6rem;
-}
-.v2-panel-dots span {
-  width: 1.4rem;
-  height: 2px;
-  background: color-mix(in srgb, var(--v2-ink) 18%, transparent);
-}
-.v2-panel-dots span.is-on {
-  background: var(--v2-accent);
-}
-
-/* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) *//* ---------------------------------------------- cover hero (motion) */
+/* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
   overflow: hidden;
 }
@@ -1917,15 +1431,7 @@ const CSS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
-  .v2-note,
-  .v2-window-screen,
-  .v2-window-live i,
-  .v2-mock-bar i,
-  .v2-term-line,
-  .v2-term-caret,
-  .v2-panel-body,
-  .v2-panel-field,
-  .v2-stamp,
+                  .v2-stamp,
   .v2-swash,
   .v2-swap-word {
     animation: none;
@@ -1942,18 +1448,10 @@ const CSS = `
   }
   .v2-btn,
   .v2-row,
-  .v2-ink-dot,
   .v2-specimen,
   .v2-band,
-  .v2-chip,
-  .v2-wash,
-  .v2-note-title,
-  .v2-note-open,
-  .v2-disc,
-  .v2-disc-mark,
-  .v2-pillar,
-  .v2-pillar-title,
-  .v2-window-tab {
+    .v2-wash,
+              .v2-window-tab {
     transition: none;
   }
 }
