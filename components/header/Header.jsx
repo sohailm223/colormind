@@ -37,6 +37,7 @@ const TOP_TOOLS = [
 })).filter((tool) => tool.href);
 
 const RESOURCE_LINKS = [
+  { label: "Home V2", href: "/home-v2", badge: "New" },
   { label: "Blog", href: "/blog" },
   { label: "Pro Tips", href: "/pro-tips" },
   { label: "Contact", href: "/contact" },
@@ -123,10 +124,15 @@ function Magnetic({ as: Tag = "div", strength = 0.35, className = "", children, 
 }
 
 /* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children }) {
+function NavLink({ href, children, badge }) {
   return (
     <Link href={href} className="group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium text-zinc-600 transition-colors duration-300 hover:text-zinc-900 2xl:px-3.5 2xl:text-sm">
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 inline-flex items-baseline gap-1.5">
+        {children}
+        {badge ? (
+          <span className="font-highlight text-[9px] uppercase tracking-[0.16em] text-primary">{badge}</span>
+        ) : null}
+      </span>
       <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
     </Link>
@@ -339,7 +345,7 @@ export default function Header() {
           <div className="hidden items-center justify-end gap-1 lg:flex">
             <nav className="flex items-center gap-1" aria-label="Resources navigation">
               {RESOURCE_LINKS.map((item) => (
-                <NavLink key={item.label} href={item.href}>
+                <NavLink key={item.label} href={item.href} badge={item.badge}>
                   {item.label}
                 </NavLink>
               ))}
@@ -436,8 +442,13 @@ export default function Header() {
                   <div className="grid gap-2">
                     {RESOURCE_LINKS.map((item) => (
                       <SheetClose asChild key={item.label}>
-                    <Link href={item.href} className="rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-primary/10 hover:text-primary">
+                    <Link href={item.href} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-primary/10 hover:text-primary">
                           {item.label}
+                          {item.badge ? (
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-highlight text-[9px] uppercase tracking-[0.16em] text-primary">
+                              {item.badge}
+                            </span>
+                          ) : null}
                         </Link>
                       </SheetClose>
                     ))}
