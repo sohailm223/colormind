@@ -1146,6 +1146,18 @@ const beforeShipping = [
   ],
 });
 
+/* Tips whose code block was authored by hand (the rest get a generated
+   placeholder from enrichTip, which is useful on the tip page but not worth
+   printing elsewhere). */
+const tipsWithAuthoredCode = new Set([
+  ...Object.values(proTips).flatMap((list) => list.filter((tip) => tip.code).map((tip) => tip.slug)),
+  ...Object.entries(proTipDetails)
+    .filter(([, detail]) => detail.code)
+    .map(([slug]) => slug),
+]);
+
+export const proTipHasCode = (slug) => tipsWithAuthoredCode.has(slug);
+
 export const getProTipCategory = (slug = "next-js") =>
   proTipCategories.find((category) => category.slug === slug) || proTipCategories[0];
 

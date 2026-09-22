@@ -1,5 +1,5 @@
 import { LIVE_TOOLS } from "@/data/tools";
-import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { getProTipsForCategory, proTipCategories, proTipHasCode } from "@/data/proTips";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 
 /* ------------------------------------------------------------------ *
@@ -55,11 +55,12 @@ const tipCategories = proTipCategories.map((category) => {
     slug: category.slug,
     summary: category.summary,
     count: tips.length,
-    tips: tips.slice(0, TIPS_PER_DISCIPLINE).map(({ slug, title, level, summary }) => ({
+    tips: tips.slice(0, TIPS_PER_DISCIPLINE).map(({ slug, title, level, summary, code }) => ({
       slug,
       title,
       level,
       summary,
+      code: proTipHasCode(slug) ? code : null,
     })),
   };
 });

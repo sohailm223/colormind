@@ -149,6 +149,12 @@ const QUOTES = TOOL_TESTIMONIALS.tools.slice(0, 3);
 
 const pad = (n) => String(n).padStart(2, "0");
 
+/* Every section sits on its own ink-tinted band, mixed from the active theme so
+   the whole page re-tints when the reader sets a new ink. */
+const band = (source, strength) => ({
+  "--v2-band": `color-mix(in srgb, var(--v2-${source}) ${strength}%, var(--v2-paper))`,
+});
+
 /* WCAG 2.1 relative luminance. */
 const channel = (value) => {
   const normalized = value / 255;
@@ -193,7 +199,10 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
   const [copied, setCopied] = useState("");
   const [clock, setClock] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
+  const [rotSlug, setRotSlug] = useState(tipCategories[0]?.slug || "");
+  const [rotIndex, setRotIndex] = useState(0);
   const heroRef = useRef(null);
+  const rotPaused = useRef(false);
 
   const theme = THEMES[themeIndex];
 
@@ -217,6 +226,12 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
   );
 
   const activeTip = tipCategories.find((category) => category.slug === tipSlug) || tipCategories[0];
+
+  /* The hero panel rotates through the tips of whichever discipline is picked,
+     pausing whenever the pointer or focus is inside it. */
+  const rotCategory = tipCategories.find((category) => category.slug === rotSlug) || tipCategories[0];
+  const rotTips = rotCategory?.tips || [];
+  const rotTip = rotTips.length ? rotTips[rotIndex % rotTips.length] : null;
   const tipCount = useMemo(
     () => tipCategories.reduce((total, category) => total + (category.count || 0), 0),
     [tipCategories],
@@ -252,6 +267,17 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
     const id = window.setInterval(() => setWordIndex((index) => (index + 1) % ROTATING.length), 2900);
     return () => window.clearInterval(id);
   }, []);
+
+  /* Hero tip rotation. No interval under reduced motion. */
+  useEffect(() => {
+    if (rotTips.length < 2) return undefined;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return undefined;
+    const id = window.setInterval(() => {
+      if (rotPaused.current) return;
+      setRotIndex((index) => (index + 1) % rotTips.length);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, [rotTips.length, rotSlug]);
 
   /* Two ink washes drift with the pointer. One CSS variable pair per move,
      eased by a CSS transition; no listener at all on touch or reduced motion. */
@@ -325,95 +351,179 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
             </div>
           </div>
 
-          <div className="relative pt-24 lg:pt-28">
-            <span className="v2-stamp hidden sm:block" aria-hidden="true">
-              <svg viewBox="0 0 120 120" focusable="false">
-                <defs>
-                  <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
-                </defs>
-                <text>
-                  <textPath href="#v2-stamp-ring" startOffset="0">
-                    ten tools · no account · no noise
-                  </textPath>
-                </text>
-              </svg>
-            </span>
+          {/* ---------------------------------------- colour field */}
+          <div className="v2-field relative z-[1] mt-12 lg:mt-16">
+            <div className={`${SHELL} relative`}>
+              <span className="v2-stamp hidden sm:block" aria-hidden="true">
+                <svg viewBox="0 0 120 120" focusable="false">
+                  <defs>
+                    <path id="v2-stamp-ring" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" fill="none" />
+                  </defs>
+                  <text>
+                    <textPath href="#v2-stamp-ring" startOffset="0">
+                      ten tools · no account · no noise
+                    </textPath>
+                  </text>
+                </svg>
+              </span>
 
-            <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
+              <div className="grid gap-14 py-16 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-16 lg:py-24">
+                <div>
+                  <Kicker className="v2-field-kicker">Free utilities · no account · nothing to install</Kicker>
 
-              <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,10vw,8.4rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
-                <span className="v2-mask">
-                  <span className="v2-mask-inner">Ten tools.</span>
-                </span>
-                <span className="v2-mask">
-                  <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
-                    <span className="relative inline-block">
-                      No account.
-                      <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                        <path d="M6 14C78 3 154 21 314 6" />
-                      </svg>
+                  <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3.1rem,9.4vw,7.6rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-headline,var(--v2-ink))]">
+                    <span className="v2-mask">
+                      <span className="v2-mask-inner">Ten tools.</span>
                     </span>
-                  </span>
-                </span>
-                <span className="v2-mask">
-                  <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
-                    No{" "}
-                    <span className="v2-swap" aria-hidden="true">
-                      <span key={wordIndex} className="v2-swap-word">
-                        {ROTATING[wordIndex]}
-                      </span>
-                    </span>
-                    <span className="sr-only">No noise.</span>
-                  </span>
-                </span>
-              </h1>
-
-            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-              <p className="v2-muted max-w-[52ch] text-[16.5px] leading-[1.9]">
-                Image, colour, password and code utilities that run in the tab you already have open.
-              </p>
-              <div className="flex flex-wrap items-center gap-4">
-                <Link href="/tools/image-optimizer" className="v2-btn">
-                  Open the Image Optimizer
-                </Link>
-                <Link href="#index" className="v2-btn v2-btn-ghost">
-                  Read the index
-                </Link>
-              </div>
-            </div>
-
-            {/* ------------------------------ the three we lead with */}
-            <div className="mt-16 lg:mt-24">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                <Kicker className="block">The three we lead with</Kicker>
-                <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.24em]">
-                  {ordered.length} live tools · image, file share, vault · no account
-                </span>
-              </div>
-
-              <ol className="v2-bills mt-8">
-                {flagships.map((tool, index) => (
-                  <li key={tool.slug} className="v2-bill-item" style={{ animationDelay: `${index * 130}ms` }}>
-                    <Link href={tool.href} className="v2-bill" style={{ "--v2-indent": `${index * 3}%` }}>
-                      <span className="v2-bill-flood" aria-hidden="true" />
-                      <span className="v2-bill-num" aria-hidden="true">
-                        {pad(index + 1)}
-                      </span>
-                      <span className="v2-bill-main">
-                        <span className="v2-bill-name">{tool.label}</span>
-                        <span className="v2-bill-role">{tool.role}</span>
-                      </span>
-                      <span className="v2-bill-meta">
-                        <span className="v2-bill-tag">{tool.tag}</span>
-                        <span className="v2-bill-arrow" aria-hidden="true">
-                          ↗
+                    <span className="v2-mask">
+                      <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
+                        <span className="relative inline-block">
+                          No account.
+                          <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <path d="M6 14C78 3 154 21 314 6" />
+                          </svg>
                         </span>
                       </span>
+                    </span>
+                    <span className="v2-mask">
+                      <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
+                        No{" "}
+                        <span className="v2-swap" aria-hidden="true">
+                          <span key={wordIndex} className="v2-swap-word">
+                            {ROTATING[wordIndex]}
+                          </span>
+                        </span>
+                        <span className="sr-only">No noise.</span>
+                      </span>
+                    </span>
+                  </h1>
+
+                  <p className="v2-field-lede mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
+                    Image, colour, password and code utilities that run in the tab you already have open.
+                  </p>
+
+                  <div className="mt-10 flex flex-wrap items-center gap-4">
+                    <Link href="/tools/image-optimizer" className="v2-btn v2-btn-invert">
+                      Open the Image Optimizer
                     </Link>
-                  </li>
-                ))}
-              </ol>
+                    <Link href="#index" className="v2-btn v2-btn-ghost v2-btn-ondark">
+                      Read the index
+                    </Link>
+                  </div>
+                </div>
+
+                {/* ---------- tip of the discipline ---------- */}
+                {rotTip ? (
+                  <aside
+                    className="v2-tiprot"
+                    aria-label="Pro tip of the discipline"
+                    onMouseEnter={() => {
+                      rotPaused.current = true;
+                    }}
+                    onMouseLeave={() => {
+                      rotPaused.current = false;
+                    }}
+                    onFocusCapture={() => {
+                      rotPaused.current = true;
+                    }}
+                    onBlurCapture={() => {
+                      rotPaused.current = false;
+                    }}
+                  >
+                    <div className="v2-tiprot-top">
+                      <Kicker>Tip of the discipline</Kicker>
+                      <span className="v2-tiprot-count tabular-nums">
+                        {pad((rotIndex % rotTips.length) + 1)} / {pad(rotTips.length)}
+                      </span>
+                    </div>
+
+                    <div className="v2-tiprot-chips">
+                      {tipCategories.map((category) => (
+                        <button
+                          key={category.slug}
+                          type="button"
+                          onClick={() => {
+                            setRotSlug(category.slug);
+                            setRotIndex(0);
+                          }}
+                          aria-pressed={category.slug === rotCategory.slug}
+                          className={`v2-tiprot-chip ${category.slug === rotCategory.slug ? "is-on" : ""}`}
+                        >
+                          {category.name}
+                          <i>{category.count}</i>
+                        </button>
+                      ))}
+                    </div>
+
+                    <div key={`${rotCategory.slug}-${rotTip.slug}`} className="v2-tiprot-body">
+                      <Kicker tone="sage">{rotTip.level}</Kicker>
+                      <h2 className="v2-tiprot-title">{rotTip.title}</h2>
+                      <p className="v2-tiprot-summary">{rotTip.summary}</p>
+
+                      {rotTip.code ? (
+                        <pre className="v2-code v2-code-hero">
+                          <code>{rotTip.code}</code>
+                        </pre>
+                      ) : null}
+
+                      <div className="v2-tiprot-foot">
+                        <Link href={`/pro-tips/${rotCategory.slug}/${rotTip.slug}`} className="v2-tiprot-open">
+                          Read the full tip ↗
+                        </Link>
+                        <Link href={`/pro-tips/${rotCategory.slug}`} className="v2-tiprot-all">
+                          All {rotCategory.name} tips
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="v2-tiprot-dots" aria-hidden="true">
+                      {rotTips.map((tip, index) => (
+                        <button
+                          key={tip.slug}
+                          type="button"
+                          tabIndex={-1}
+                          onClick={() => setRotIndex(index)}
+                          className={index === rotIndex % rotTips.length ? "is-on" : ""}
+                        />
+                      ))}
+                    </div>
+                  </aside>
+                ) : null}
+              </div>
             </div>
+          </div>
+
+          {/* ---------------------------------------- the three we lead with */}
+          <div className={`${SHELL} relative z-[1] pt-16 lg:pt-24`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+              <Kicker className="block">The three we lead with</Kicker>
+              <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.24em]">
+                {ordered.length} live tools · image, file share, vault · no account
+              </span>
+            </div>
+
+            <ol className="v2-bills mt-8">
+              {flagships.map((tool, index) => (
+                <li key={tool.slug} className="v2-bill-item" style={{ animationDelay: `${index * 130}ms` }}>
+                  <Link href={tool.href} className="v2-bill" style={{ "--v2-indent": `${index * 3}%` }}>
+                    <span className="v2-bill-flood" aria-hidden="true" />
+                    <span className="v2-bill-num" aria-hidden="true">
+                      {pad(index + 1)}
+                    </span>
+                    <span className="v2-bill-main">
+                      <span className="v2-bill-name">{tool.label}</span>
+                      <span className="v2-bill-role">{tool.role}</span>
+                    </span>
+                    <span className="v2-bill-meta">
+                      <span className="v2-bill-tag">{tool.tag}</span>
+                      <span className="v2-bill-arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
@@ -435,7 +545,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </div>
 
       {/* ------------------------------------------------ by the numbers */}
-      <section className="v2-section relative z-[1]">
+      <section className="v2-section v2-band relative z-[1]" style={band("accent", 8)}>
         <div className={SHELL}>
           <SectionHead
             index="01"
@@ -461,7 +571,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ why colormind */}
-      <section className="v2-section relative z-[1]">
+      <section className="v2-section v2-band relative z-[1]" style={band("ink", 7)}>
         <div className={SHELL}>
           <SectionHead
             index="02"
@@ -486,7 +596,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ the index */}
-      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
+      <section id="index" className="v2-section v2-band relative z-[1] scroll-mt-28" style={band("accent", 12)}>
         <div className={SHELL}>
           <SectionHead
             index="03"
@@ -499,7 +609,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ set the ink */}
-      <section className="v2-section relative z-[1]">
+      <section className="v2-section v2-band relative z-[1]" style={band("ink", 10)}>
         <div className={SHELL}>
           <SectionHead
             index="04"
@@ -520,7 +630,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ testimonials */}
-      <section className="v2-section relative z-[1]">
+      <section className="v2-section v2-band relative z-[1]" style={band("accent", 7)}>
         <div className={SHELL}>
           <SectionHead
             index="05"
@@ -564,22 +674,18 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
 
       {/* ------------------------------------------------ pro tips */}
       {activeTip ? (
-        <section className="v2-section relative z-[1]">
+        <section id="tips" className="v2-section v2-band relative z-[1] scroll-mt-28" style={band("ink", 9)}>
           <div className={SHELL}>
             <SectionHead
               index="06"
               title="Pro tips, by discipline"
               aside={`${tipCount} tips · ${tipCategories.length} disciplines`}
-              lede="Short, practical notes from the same desk — pick a discipline, read three, then take the rest."
+              lede="Each tip runs where you work, and the ones with code show it. Pick a discipline — the shelf on the right changes."
             />
 
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] lg:gap-20">
-              <div>
-                <div
-                  role="group"
-                  aria-label="Pro tip disciplines"
-                  className="flex flex-wrap gap-x-7 gap-y-3 lg:flex-col lg:items-start"
-                >
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-start lg:gap-20">
+              <div className="lg:sticky lg:top-[110px] lg:self-start">
+                <div className="flex flex-wrap gap-x-7 gap-y-3" aria-label="Pro tip disciplines">
                   {tipCategories.map((category) => {
                     const isOn = category.slug === activeTip.slug;
                     return (
@@ -597,28 +703,42 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
                   })}
                 </div>
 
-                <p className="v2-muted mt-8 max-w-[36ch] text-[13.5px] leading-[1.9]">{activeTip.summary}</p>
-
-                <Link href={`/pro-tips/${activeTip.slug}`} className="v2-btn v2-btn-ghost mt-6 inline-flex">
-                  All {activeTip.name} tips
-                </Link>
+                <div key={activeTip.slug} className="v2-tiprail">
+                  <span className="v2-tiprail-name">{activeTip.name}</span>
+                  <span className="v2-tiprail-count">
+                    {pad(activeTip.count)} <i>tips</i>
+                  </span>
+                  <p className="v2-muted v2-tiprail-summary">{activeTip.summary}</p>
+                  <Link href={`/pro-tips/${activeTip.slug}`} className="v2-tiprail-link">
+                    All {activeTip.name} tips ↗
+                  </Link>
+                </div>
               </div>
 
               <div>
-                <ol key={activeTip.slug} className="grid gap-9">
+                <ol key={activeTip.slug} className="grid gap-6">
                   {activeTip.tips.map((tip, index) => (
-                    <li key={tip.slug} className="v2-tip-item">
-                      <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`} className="v2-tip">
-                        <Numeral className="v2-tip-index">{pad(index + 1)}</Numeral>
-                        <span className="min-w-0">
-                          <Kicker tone="sage">{tip.level}</Kicker>
-                          <span className="v2-tip-title">{tip.title}</span>
-                          <span className="v2-tip-summary v2-muted">{tip.summary}</span>
-                        </span>
-                        <span className="v2-tip-arrow" aria-hidden="true">
-                          ↗
-                        </span>
-                      </Link>
+                    <li key={tip.slug} className="v2-tipcard">
+                      <div className="v2-tipcard-head">
+                        <Numeral className="text-[color:var(--v2-accent)]">{pad(index + 1)}</Numeral>
+                        <Kicker tone="sage">{tip.level}</Kicker>
+                        <span className="v2-tipcard-rule" aria-hidden="true" />
+                        <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`} className="v2-tipcard-open">
+                          Open
+                          <span aria-hidden="true">↗</span>
+                        </Link>
+                      </div>
+
+                      <h3 className="v2-tipcard-title">
+                        <Link href={`/pro-tips/${activeTip.slug}/${tip.slug}`}>{tip.title}</Link>
+                      </h3>
+                      <p className="v2-muted v2-tipcard-summary">{tip.summary}</p>
+
+                      {tip.code ? (
+                        <pre className="v2-code">
+                          <code>{tip.code}</code>
+                        </pre>
+                      ) : null}
                     </li>
                   ))}
                 </ol>
@@ -633,7 +753,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       ) : null}
 
       {/* ------------------------------------------------ questions */}
-      <section className="v2-section relative z-[1]">
+      <section className="v2-section v2-band relative z-[1]" style={band("accent", 9)}>
         <div className={`${SHELL} grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20`}>
           <div className="lg:sticky lg:top-[110px] lg:self-start">
             <div className="flex items-center gap-4">
@@ -652,7 +772,7 @@ export default function EditorialCover({ tools = [], tipCategories = [] }) {
       </section>
 
       {/* ------------------------------------------------ colophon */}
-      <section className="v2-section relative z-[1] pb-16">
+      <section className="v2-section v2-band relative z-[1] pb-16" style={band("ink", 15)}>
         <div className={SHELL}>
           <p className="max-w-[20ch] font-heading text-[clamp(2.2rem,6.4vw,4.6rem)] leading-[0.98] tracking-[-0.03em] text-[color:var(--v2-ink)]">
             Built in the browser, <em className="italic text-[color:var(--v2-accent)]">for</em> the browser.
@@ -921,55 +1041,320 @@ const CSS = `
   outline: 2px solid var(--v2-accent);
   outline-offset: 4px;
 }
-.v2-tip {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
-  align-items: baseline;
-  gap: 0.85rem;
+
+
+/* ---------------------------------------------- section bands */
+.v2-band {
+  background-color: var(--v2-band, transparent);
+  transition: background-color 640ms ease;
+}
+
+/* ---------------------------------------------- colour field */
+.v2-field {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--v2-accent);
+  color: var(--v2-paper);
+  --v2-headline: var(--v2-paper);
+  transition: background-color 640ms ease;
+}
+.v2-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    118deg,
+    color-mix(in srgb, var(--v2-paper) 16%, transparent) 0%,
+    transparent 44%,
+    color-mix(in srgb, var(--v2-ink) 34%, transparent) 100%
+  );
+}
+.v2-field .v2-field-kicker {
+  color: color-mix(in srgb, var(--v2-paper) 94%, transparent);
+}
+.v2-field-lede {
+  color: var(--v2-paper);
+}
+.v2-field .v2-swash {
+  color: color-mix(in srgb, var(--v2-ink) 78%, transparent);
+}
+.v2-field .v2-swap-word {
   color: var(--v2-ink);
 }
-.v2-tip-index {
-  color: color-mix(in srgb, var(--v2-ink) 45%, transparent);
+.v2-field .v2-stamp {
+  color: color-mix(in srgb, var(--v2-paper) 74%, transparent);
+  top: 1.5rem;
 }
-.v2-tip-title {
-  display: block;
-  margin-top: 0.55rem;
+.v2-btn-invert {
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+}
+.v2-btn-invert:hover {
+  background: var(--v2-ink);
+  color: var(--v2-paper);
+}
+.v2-btn-ondark {
+  color: var(--v2-paper);
+  text-decoration-color: color-mix(in srgb, var(--v2-paper) 55%, transparent);
+}
+.v2-btn-ondark:hover {
+  color: var(--v2-ink);
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------- tip of the discipline */
+.v2-tiprot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 2.4vw, 1.9rem);
+  border-radius: 6px;
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+  box-shadow: 0 40px 80px -50px rgba(0, 0, 0, 0.55);
+}
+.v2-tiprot-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.v2-tiprot-count {
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+}
+.v2-tiprot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.v2-tiprot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--v2-ink) 6%, transparent);
+  font-family: var(--font-highlight);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.v2-tiprot-chip i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.v2-tiprot-chip:hover {
+  background: color-mix(in srgb, var(--v2-ink) 12%, transparent);
+  color: var(--v2-ink);
+}
+.v2-tiprot-chip.is-on {
+  background: var(--v2-accent);
+  color: var(--v2-paper);
+}
+.v2-tiprot-chip.is-on i {
+  opacity: 0.75;
+}
+.v2-tiprot-chip:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 2px;
+}
+.v2-tiprot-body {
+  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.v2-tiprot-title {
+  margin: 0.85rem 0 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-  line-height: 1.16;
-  letter-spacing: -0.012em;
+  font-size: clamp(1.4rem, 2.4vw, 1.95rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.v2-tiprot-summary {
+  margin: 0.8rem 0 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
+}
+.v2-tiprot-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.3rem;
+}
+.v2-tiprot-open {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v2-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.v2-tiprot-all {
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 58%, transparent);
   transition: color 200ms ease;
 }
-.v2-tip-summary {
+.v2-tiprot-all:hover {
+  color: var(--v2-ink);
+}
+.v2-tiprot-dots {
+  display: flex;
+  gap: 0.3rem;
+}
+.v2-tiprot-dots button {
+  width: 1.35rem;
+  height: 2px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--v2-ink) 20%, transparent);
+  transition: background-color 200ms ease;
+}
+.v2-tiprot-dots button.is-on {
+  background: var(--v2-accent);
+}
+
+/* ---------------------------------------------- code blocks */
+.v2-code {
+  margin: 1.1rem 0 0;
+  padding: 0.95rem 1.05rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--v2-ink) 94%, transparent);
+  color: color-mix(in srgb, var(--v2-paper) 92%, transparent);
+  font-family: var(--font-highlight);
+  font-size: 11.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+}
+.v2-code code {
+  font-family: inherit;
+  white-space: pre;
+}
+.v2-code-hero {
+  max-height: 9.5rem;
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------- pro tips section */
+.v2-tiprail {
+  margin-top: 2.5rem;
+  animation: v2-card-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.v2-tiprail-name {
   display: block;
-  margin-top: 0.7rem;
-  max-width: 62ch;
-  font-size: 14.5px;
-  line-height: 1.85;
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 5.4vw, 3.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: var(--v2-ink);
 }
-.v2-tip-arrow {
-  font-size: 0.9rem;
+.v2-tiprail-count {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
   color: var(--v2-accent);
-  opacity: 0;
-  transform: translate3d(-5px, 3px, 0);
-  transition: opacity 220ms ease, transform 220ms ease;
 }
-.v2-tip:hover .v2-tip-title,
-.v2-tip:focus-visible .v2-tip-title {
+.v2-tiprail-count i {
+  font-family: var(--font-highlight);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 50%, transparent);
+}
+.v2-tiprail-summary {
+  margin-top: 1.1rem;
+  max-width: 38ch;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.v2-tiprail-link {
+  display: inline-block;
+  margin-top: 1.2rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--v2-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+  text-decoration-color: color-mix(in srgb, var(--v2-ink) 30%, transparent);
+  transition: color 200ms ease, text-decoration-color 200ms ease;
+}
+.v2-tiprail-link:hover {
+  color: var(--v2-accent);
+  text-decoration-color: currentColor;
+}
+.v2-tipcard {
+  padding: clamp(1.15rem, 2.2vw, 1.7rem);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--v2-paper) 76%, transparent);
+  animation: v2-tip-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: background-color 300ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-tipcard:hover {
+  transform: translateY(-3px);
+  background: var(--v2-paper);
+}
+.v2-tipcard-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.v2-tipcard-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--v2-ink) 14%, transparent);
+}
+.v2-tipcard-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 60%, transparent);
+  transition: color 200ms ease;
+}
+.v2-tipcard-open:hover {
+  color: var(--v2-accent);
+}
+.v2-tipcard-title {
+  margin: 1.05rem 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+  transition: color 200ms ease;
+}
+.v2-tipcard-title a:hover {
   color: var(--v2-accent);
   font-style: italic;
 }
-.v2-tip:hover .v2-tip-arrow,
-.v2-tip:focus-visible .v2-tip-arrow {
-  opacity: 1;
-  transform: none;
-}
-.v2-tip:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 4px;
-}
-.v2-tip-item {
-  animation: v2-tip-in 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.v2-tipcard-summary {
+  margin-top: 0.7rem;
+  max-width: 66ch;
+  font-size: 14.5px;
+  line-height: 1.85;
 }
 
 /* ---------------------------------------------- cover hero (motion) */
@@ -1378,6 +1763,10 @@ const CSS = `
 @keyframes v2-turn {
   to { transform: rotate(360deg); }
 }
+@keyframes v2-card-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes v2-bill-in {
   from { opacity: 0; transform: translate3d(0, 26px, 0); }
   to { opacity: 1; transform: none; }
@@ -1410,7 +1799,9 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   .v2-marquee-track,
   .v2-bill-item,
-  .v2-tip-item,
+  .v2-tipcard,
+  .v2-tiprail,
+  .v2-tiprot-body,
   .v2-stamp,
   .v2-swash,
   .v2-swap-word {

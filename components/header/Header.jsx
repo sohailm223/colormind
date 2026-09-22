@@ -279,7 +279,7 @@ export default function Header() {
 
               {toolsOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(1060px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-zinc-200/70 bg-white/95 shadow-[0_40px_90px_-40px_rgba(24,24,27,0.45)] backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(1080px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
                   role="menu"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
@@ -287,14 +287,14 @@ export default function Header() {
 
                   <div className="grid grid-cols-[274px_minmax(0,1fr)]">
                     {/* -------- rail: disciplines -------- */}
-                    <div className="flex flex-col bg-[#f6f3ee] p-6">
-                      <p className="font-highlight text-[10px] uppercase tracking-[0.28em] text-primary">The toolbox</p>
-                      <h2 className="mt-4 font-heading text-[2.05rem] leading-[0.95] text-zinc-950">
+                    <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
+                      <p className="font-highlight text-[10px] uppercase tracking-[0.28em] text-[#a8c48a]">The toolbox</p>
+                      <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
                         Ten tools,
                         <br />
                         no detours.
                       </h2>
-                      <p className="mt-4 text-[13px] leading-6 text-zinc-600">
+                      <p className="mt-4 text-[13px] leading-6 text-white/50">
                         Pick a discipline — the shelf on the right changes to match.
                       </p>
 
@@ -310,13 +310,13 @@ export default function Header() {
                               onMouseEnter={() => openShelf(category)}
                               onFocus={() => openShelf(category)}
                               className={`flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors duration-200 ${
-                                isActive ? "bg-zinc-950 text-white" : "text-zinc-700 hover:bg-white/80"
+                                isActive ? "bg-[#a8c48a] text-[#0e0d0b]" : "text-white/70 hover:bg-white/10 hover:text-[#f4f1ea]"
                               }`}
                             >
                               <span className="flex items-center gap-2.5">
                                 <span
                                   className={`grid h-8 w-8 place-items-center rounded-xl transition-colors duration-200 ${
-                                    isActive ? "bg-white/15 text-white" : "bg-white text-primary"
+                                    isActive ? "bg-[#0e0d0b]/15 text-[#0e0d0b]" : "bg-white/10 text-[#a8c48a]"
                                   }`}
                                 >
                                   <CategoryIcon category={category} />
@@ -325,7 +325,7 @@ export default function Header() {
                               </span>
                               <span
                                 className={`font-highlight text-[10px] tabular-nums ${
-                                  isActive ? "text-white/70" : "text-zinc-400"
+                                  isActive ? "text-[#0e0d0b]/70" : "text-white/35"
                                 }`}
                               >
                                 {TOOL_GROUPS[category].length}
@@ -341,7 +341,7 @@ export default function Header() {
                           data-menu-item
                           role="menuitem"
                           onClick={() => setToolsOpen(false)}
-                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-[13px] font-semibold text-white transition-colors duration-300 hover:bg-zinc-950"
+                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a8c48a] px-4 text-[13px] font-semibold text-[#0e0d0b] transition-colors duration-300 hover:bg-[#f4f1ea]"
                         >
                           Browse all {LIVE_TOOLS.length}
                           <MoveUpRight className="h-4 w-4" />
@@ -350,7 +350,7 @@ export default function Header() {
                           href="/search"
                           role="menuitem"
                           onClick={() => setToolsOpen(false)}
-                          className="inline-flex items-center gap-2 px-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-zinc-500 transition-colors hover:text-primary"
+                          className="inline-flex items-center gap-2 px-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-[#a8c48a]"
                         >
                           <Search className="h-3.5 w-3.5" />
                           Search tools
@@ -362,19 +362,19 @@ export default function Header() {
                     <div className="flex flex-col p-6" aria-label={shelfCategory}>
                       <div className="flex items-start justify-between gap-6 pb-5">
                         <div className="flex items-center gap-3">
-                          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+                          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-[#a8c48a]">
                             <CategoryIcon category={shelfCategory} className="h-5 w-5" />
                           </span>
                           <span>
-                            <span className="block font-heading text-[1.45rem] leading-none text-zinc-950">
+                            <span className="block font-heading text-[1.7rem] leading-none text-[#f7f4ee]">
                               {shelfCategory}
                             </span>
-                            <span className="mt-1.5 block text-[12px] leading-5 text-zinc-500">
+                            <span className="mt-1.5 block text-[12px] leading-5 text-white/50">
                               {TOOL_CATEGORY_META[shelfCategory]?.description}
                             </span>
                           </span>
                         </div>
-                        <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+                        <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-white/35">
                           {shelfTools.length} {shelfTools.length === 1 ? "tool" : "tools"}
                         </span>
                       </div>
@@ -389,22 +389,22 @@ export default function Header() {
                               onClick={() => setToolsOpen(false)}
                               onMouseEnter={() => setPreviewSlug(tool.slug)}
                               onFocus={() => setPreviewSlug(tool.slug)}
-                              className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-zinc-950/[0.045]"
+                              className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.07]"
                             >
-                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-zinc-950 group-hover:text-white">
+                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#a8c48a] transition-colors duration-200 group-hover:bg-[#a8c48a] group-hover:text-[#0e0d0b]">
                                 <CategoryIcon category={tool.category} className="h-4 w-4" />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-[13.5px] font-semibold text-zinc-900">{tool.name}</span>
-                                <span className="mt-0.5 block truncate text-[11.5px] text-zinc-500">{tool.summary}</span>
+                                <span className="block text-[13.5px] font-semibold text-[#f4f1ea]">{tool.name}</span>
+                                <span className="mt-0.5 block truncate text-[11.5px] text-white/45">{tool.summary}</span>
                               </span>
-                              <MoveUpRight className="h-4 w-4 shrink-0 text-zinc-300 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+                              <MoveUpRight className="h-4 w-4 shrink-0 text-white/25 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a8c48a]" />
                             </Link>
                           ))}
                         </div>
 
                         {/* live preview of whatever the pointer is on */}
-                        <div className="relative hidden min-h-[212px] overflow-hidden rounded-2xl bg-[#f6f3ee] sm:block">
+                        <div className="relative hidden min-h-[212px] overflow-hidden rounded-2xl bg-white/[0.05] sm:block">
                           {previewTool?.image ? (
                             <Image
                               key={previewTool.image}
@@ -415,9 +415,9 @@ export default function Header() {
                               className="object-cover animate-in fade-in duration-300"
                             />
                           ) : null}
-                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/75 via-zinc-950/25 to-transparent p-3.5">
+                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0e0d0b] via-[#0e0d0b]/60 to-transparent p-3.5">
                             <span className="block text-[11.5px] font-semibold text-white">{previewTool?.name}</span>
-                            <span className="mt-0.5 block font-highlight text-[9px] uppercase tracking-[0.16em] text-white/70">
+                            <span className="mt-0.5 block font-highlight text-[9px] uppercase tracking-[0.16em] text-[#a8c48a]">
                               {previewTool?.category}
                             </span>
                           </span>
@@ -425,7 +425,7 @@ export default function Header() {
                       </div>
 
                       {/* -------- footer strip -------- */}
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
+                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
                         <div className="flex items-center gap-5">
                           {RESOURCE_LINKS.map((item) => (
                             <Link
@@ -433,13 +433,13 @@ export default function Header() {
                               href={item.href}
                               role="menuitem"
                               onClick={() => setToolsOpen(false)}
-                              className="text-[12px] font-semibold text-zinc-500 transition-colors hover:text-primary"
+                              className="text-[12px] font-semibold text-white/45 transition-colors hover:text-[#a8c48a]"
                             >
                               {item.label}
                             </Link>
                           ))}
                         </div>
-                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-zinc-400">
+                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-white/35">
                           Free · no account · nothing to install
                         </span>
                       </div>
