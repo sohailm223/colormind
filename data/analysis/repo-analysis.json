@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T12:25:36.610Z",
+  "generatedAt": "2026-09-22T12:32:32.214Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,8 +56,8 @@
     "low": 6
   },
   "totals": {
-    "files": 216,
-    "lines": 45060,
+    "files": 218,
+    "lines": 45263,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 62,
@@ -69,7 +69,7 @@
     "boundaries": 0,
     "pagesWithCanonical": 29,
     "rawImgTags": 27,
-    "nextImageImports": 19
+    "nextImageImports": 20
   },
   "areaStats": [
     {
@@ -80,8 +80,8 @@
     },
     {
       "area": "components",
-      "files": 70,
-      "lines": 22979,
+      "files": 72,
+      "lines": 23182,
       "client": 53
     },
     {
@@ -133,7 +133,7 @@
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1459,
+      "lines": 1457,
       "client": true
     },
     {
@@ -905,7 +905,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 62,
+      "importedIn": 63,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -1393,10 +1393,10 @@
     "consoleLogs": 6,
     "todos": 3,
     "rawImgTags": 27,
-    "nextImageImports": 19,
+    "nextImageImports": 20,
     "dangerousHtml": 27,
     "useClientFiles": 62,
-    "totalFiles": 216,
+    "totalFiles": 218,
     "evalUsage": 0
   },
   "boundaryFiles": [],

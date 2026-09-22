@@ -11,7 +11,7 @@
 
 export const SHELL = "mx-auto w-full max-w-[1180px] px-5 sm:px-8";
 
-export function Kicker({ children, className = "", tone = "quiet" }) {
+export function Kicker({ children, className = "", tone = "quiet", style }) {
   const tones = {
     quiet: "text-[#6b6459]",
     ink: "text-[#151310]",
@@ -21,6 +21,7 @@ export function Kicker({ children, className = "", tone = "quiet" }) {
   return (
     <span
       className={`font-highlight text-[11px] uppercase leading-none tracking-[0.3em] ${tones[tone] || tones.quiet} ${className}`}
+      style={style}
     >
       {children}
     </span>

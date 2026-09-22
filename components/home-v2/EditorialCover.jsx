@@ -394,11 +394,13 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
 
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
-            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-center lg:gap-16 lg:pt-14">
+            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:pt-14">
               <div>
-                <Kicker tone="sage">Free utilities · no account · nothing to install</Kicker>
+                <Kicker tone="sage" style={{ letterSpacing: "0.2em" }}>
+                  Free utilities · no account · nothing to install
+                </Kicker>
 
-                <h1 className="mt-7 max-w-[16ch] font-heading text-[clamp(3rem,8.4vw,6.8rem)] font-normal leading-[0.9] tracking-[-0.04em] text-[color:var(--v2-ink)]">
+                <h1 className="mt-7 whitespace-nowrap font-heading text-[clamp(2.35rem,5.6vw,5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)]">
                   <span className="v2-mask">
                     <span className="v2-mask-inner">Ten tools.</span>
                   </span>
@@ -425,7 +427,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   </span>
                 </h1>
 
-                <p className="v2-muted mt-9 max-w-[46ch] text-[16.5px] leading-[1.9]">
+                <p className="v2-muted mt-8 max-w-[44ch] text-[16px] leading-[1.9]">
                   Image, colour, password and code utilities that run in the tab you already have open.
                 </p>
 
@@ -453,14 +455,10 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   </span>
                 </div>
 
-                {/* two frames stacked behind the real one */}
+                {/* one frame behind the real one — keeps inside the container */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-6 -bottom-4 top-24 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_4%,var(--v2-paper))] lg:rotate-[1.1deg]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-3 -bottom-2 top-20 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_10%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_2%,var(--v2-paper))] lg:-rotate-[0.7deg]"
+                  className="absolute inset-x-4 bottom-[-6px] top-28 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_4%,var(--v2-paper))] lg:rotate-[0.8deg]"
                 />
 
                 <div className="relative overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_18%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_3%,var(--v2-paper))] shadow-[0_60px_100px_-60px_color-mix(in_srgb,var(--v2-ink)_60%,transparent)] lg:rotate-[-0.35deg]">
@@ -483,7 +481,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   <div
                     key={previewTool?.slug}
                     aria-hidden="true"
-                    className="relative min-h-[15rem] motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[18rem]"
+                    className="relative grid min-h-[12.5rem] content-center motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[14rem] lg:p-6"
                   >
                     <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 motion-safe:animate-scan bg-gradient-to-b from-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] to-transparent" />
                     <ToolPreview slug={previewTool?.slug} />
@@ -501,14 +499,14 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                           onClick={() => setPreviewSlug(tool.slug)}
                           onMouseEnter={() => setPreviewSlug(tool.slug)}
                           onFocus={() => setPreviewSlug(tool.slug)}
-                          className={`flex items-baseline gap-2 border-l border-[color-mix(in_srgb,var(--v2-ink)_10%,transparent)] px-3.5 py-3 text-left transition-colors duration-200 first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--v2-accent)] ${
+                          className={`flex min-h-[3.4rem] items-center gap-2 border-l border-[color-mix(in_srgb,var(--v2-ink)_10%,transparent)] px-3 py-2.5 text-left transition-colors duration-200 first:border-l-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--v2-accent)] ${
                             isOn
                               ? "bg-[color-mix(in_srgb,var(--v2-accent)_12%,transparent)] text-[var(--v2-ink)] shadow-[inset_0_2px_0_var(--v2-accent)]"
                               : "text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)] hover:bg-[color-mix(in_srgb,var(--v2-ink)_4%,transparent)] hover:text-[var(--v2-ink)]"
                           }`}
                         >
                           <span className="font-highlight text-[9.5px] tracking-[0.16em]">{pad(index + 1)}</span>
-                          <span className={`font-heading text-[clamp(0.95rem,1.4vw,1.15rem)] leading-[1.1] ${isOn ? "italic" : ""}`}>
+                          <span className={`font-heading text-[clamp(0.82rem,1.15vw,1.05rem)] leading-[1.15] ${isOn ? "italic" : ""}`}>
                             {tool.label}
                           </span>
                         </button>
@@ -517,7 +515,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   </div>
                 </div>
 
-                <div className="relative mt-4 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-[1.7]">
+                <div className="relative mt-7 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-[1.7] sm:mt-8">
                   <span className="v2-muted">{previewTool?.role}</span>
                   <Link
                     href={previewTool?.href || "/tools"}

@@ -449,11 +449,14 @@ export default function Header() {
               )}
             </div>
 
-            {TOP_TOOLS.map((tool) => (
-              <NavLink key={tool.slug} href={tool.href}>
-                {tool.label}
-              </NavLink>
-            ))}
+            {/* the three flagship tools — from xl, so nothing collides at laptop widths */}
+            <span className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
+              {TOP_TOOLS.map((tool) => (
+                <NavLink key={tool.slug} href={tool.href}>
+                  {tool.label}
+                </NavLink>
+              ))}
+            </span>
           </nav>
 
           {/* CENTER: Logo */}
