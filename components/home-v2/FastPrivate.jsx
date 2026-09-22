@@ -18,6 +18,19 @@ import { Kicker, SHELL } from "./EditorialPrimitives";
  * the `type-in` keyframes defined in tailwind.config.js.
  * ------------------------------------------------------------------ */
 
+/* The two decisions the pillars above do not already make, kept from the old
+   "Why ColorMind.space" section so the argument lives in one place. */
+const ADDENDA = [
+  {
+    label: "One job per page",
+    body: "Each tool does a single thing well, so there is nothing to configure before the work starts and nothing to clean up after.",
+  },
+  {
+    label: "Numbers on the label",
+    body: "Contrast ratios, download limits and expiry windows are measured and printed, rather than implied in the small print.",
+  },
+];
+
 const PILLARS = [
   {
     numeral: "01",
@@ -268,6 +281,18 @@ export default function FastPrivate() {
               </p>
             </div>
           </div>
+        </div>
+
+        {/* ---------------- the two decisions the pillars do not cover */}
+        <div className="mt-16 grid gap-10 border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] pt-10 sm:grid-cols-2 lg:gap-20">
+          {ADDENDA.map((item) => (
+            <div key={item.label}>
+              <h3 className="font-heading text-[clamp(1.25rem,2.2vw,1.7rem)] font-normal leading-[1.12] tracking-[-0.02em] text-[color:var(--v2-ink)]">
+                {item.label}
+              </h3>
+              <p className="v2-muted mt-3 max-w-[52ch] text-[14.5px] leading-[1.9]">{item.body}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

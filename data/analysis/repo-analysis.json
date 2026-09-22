@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T12:32:32.214Z",
+  "generatedAt": "2026-09-22T12:36:43.341Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,11 +57,11 @@
   },
   "totals": {
     "files": 218,
-    "lines": 45263,
+    "lines": 44761,
     "pages": 40,
     "apiRoutes": 22,
-    "clientComponents": 62,
-    "unreachableFiles": 30,
+    "clientComponents": 60,
+    "unreachableFiles": 32,
     "unreachableLines": 8257,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
@@ -81,8 +81,8 @@
     {
       "area": "components",
       "files": 72,
-      "lines": 23182,
-      "client": 53
+      "lines": 22680,
+      "client": 51
     },
     {
       "area": "lib",
@@ -132,11 +132,6 @@
       "client": true
     },
     {
-      "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1457,
-      "client": true
-    },
-    {
       "path": "components/ColorLensTool.jsx",
       "lines": 1329,
       "client": true
@@ -159,6 +154,11 @@
     {
       "path": "app/tools/filedrops/page.jsx",
       "lines": 1092,
+      "client": true
+    },
+    {
+      "path": "components/home-v2/EditorialCover.jsx",
+      "lines": 1085,
       "client": true
     },
     {
@@ -968,7 +968,7 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 60,
+      "importedIn": 59,
       "weightKb": 311,
       "installed": true,
       "unused": false,
@@ -1260,6 +1260,16 @@
       "path": "app/tools/image-optimizer/ToolDocumentation.jsx",
       "lines": 0,
       "dir": "app"
+    },
+    {
+      "path": "components/home-v2/InkSpecimens.jsx",
+      "lines": 0,
+      "dir": "components"
+    },
+    {
+      "path": "components/home-v2/Reveal.jsx",
+      "lines": 0,
+      "dir": "components"
     }
   ],
   "duplicatedHelpers": [
@@ -1395,7 +1405,7 @@
     "rawImgTags": 27,
     "nextImageImports": 20,
     "dangerousHtml": 27,
-    "useClientFiles": 62,
+    "useClientFiles": 60,
     "totalFiles": 218,
     "evalUsage": 0
   },
