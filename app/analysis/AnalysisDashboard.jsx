@@ -73,13 +73,17 @@ const nf = new Intl.NumberFormat("en-US");
 const fmt = (n) => nf.format(n ?? 0);
 const mb = (kb) => `${(kb / 1024).toFixed(kb / 1024 >= 10 ? 0 : 1)} MB`;
 
+/*
+ * Shared helper: it falls back to a selection-based copy where the async
+ * Clipboard API is unavailable, and reports the outcome through the site's
+ * single toast surface.
+ */
+import { copyText as copyToClipboard } from "@/lib/clipboard";
+
 async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
+  return copyToClipboard(text, "Copied to clipboard", {
+    tool_slug: "repo-analysis",
+  });
 }
 
 function Chip({ className = "", children }) {

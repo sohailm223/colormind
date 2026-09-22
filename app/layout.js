@@ -11,20 +11,16 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
-import { Courier_Prime, Inter_Tight } from "next/font/google";
-
-const highlightFont = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-highlight",
-  display: "swap",
-});
-
-const bodyFont = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
+/*
+ * Typefaces are self-hosted from npm instead of next/font/google. The visual
+ * result is identical — same Inter Tight and Courier Prime files — but the app
+ * no longer fetches from fonts.googleapis.com at build time, which is what
+ * failed (and surfaced as the dev overlay's "1 error") in offline sandboxes.
+ * Satoshi and PP Editorial New were already served locally from public/fonts.
+ */
+import "@fontsource-variable/inter-tight";
+import "@fontsource/courier-prime/latin-400.css";
+import "@fontsource/courier-prime/latin-700.css";
 
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
@@ -282,7 +278,7 @@ export default async function RootLayout({ children }) {
   );
 
   return (
-    <html lang="en" className={`${highlightFont.variable} ${bodyFont.variable}`}>
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

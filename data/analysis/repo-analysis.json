@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T17:25:30.589Z",
+  "generatedAt": "2026-09-22T17:33:36.904Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,8 +56,8 @@
     "low": 6
   },
   "totals": {
-    "files": 219,
-    "lines": 45640,
+    "files": 220,
+    "lines": 45760,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -75,19 +75,19 @@
     {
       "area": "app",
       "files": 85,
-      "lines": 13877,
+      "lines": 13884,
       "client": 9
     },
     {
       "area": "components",
       "files": 73,
-      "lines": 23414,
+      "lines": 23430,
       "client": 54
     },
     {
       "area": "lib",
-      "files": 25,
-      "lines": 1794,
+      "files": 26,
+      "lines": 1885,
       "client": 0
     },
     {
@@ -111,7 +111,7 @@
     {
       "area": "scripts",
       "files": 3,
-      "lines": 1014,
+      "lines": 1020,
       "client": 0
     }
   ],
@@ -153,7 +153,7 @@
     },
     {
       "path": "app/analysis/AnalysisDashboard.jsx",
-      "lines": 1176,
+      "lines": 1180,
       "client": true
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "path": "scripts/analyze-repo.mjs",
-      "lines": 799,
+      "lines": 805,
       "client": false
     },
     {
@@ -723,6 +723,24 @@
       "implicit": false
     },
     {
+      "name": "@fontsource-variable/inter-tight",
+      "kind": "runtime",
+      "importedIn": 1,
+      "weightKb": 472,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
+      "name": "@fontsource/courier-prime",
+      "kind": "runtime",
+      "importedIn": 2,
+      "weightKb": 257,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
       "name": "@portabletext/react",
       "kind": "runtime",
       "importedIn": 0,
@@ -1049,7 +1067,7 @@
     {
       "name": "swiper",
       "kind": "runtime",
-      "importedIn": 14,
+      "importedIn": 26,
       "weightKb": 3260,
       "installed": true,
       "unused": false,
@@ -1440,7 +1458,7 @@
     "nextImageImports": 20,
     "dangerousHtml": 25,
     "useClientFiles": 63,
-    "totalFiles": 219,
+    "totalFiles": 220,
     "evalUsage": 0
   },
   "boundaryFiles": [],

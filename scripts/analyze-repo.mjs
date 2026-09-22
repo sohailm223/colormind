@@ -139,6 +139,9 @@ const fileByPath = new Map(files.map((f) => [f.path, f]));
 const IMPORT_RE = /(?:^|\n)\s*(?:import|export)[\s\S]{0,400}?from\s+["']([^"']+)["']/g;
 const REQUIRE_RE = /require\(\s*["']([^"']+)["']\s*\)/g;
 const DYNAMIC_IMPORT_RE = /import\(\s*["']([^"']+)["']\s*\)/g;
+/* Side-effect imports (`import "pkg"`) matter for CSS-only packages such as
+   @fontsource, which are otherwise reported as unused dependencies. */
+const SIDE_EFFECT_IMPORT_RE = /(?:^|\n)\s*import\s+["']([^"']+)["']/g;
 
 const resolveLocal = (spec, fromPath) => {
   if (spec.startsWith(".")) {
@@ -168,7 +171,7 @@ const bareImports = new Map();
 
 for (const file of files) {
   const specs = new Set();
-  for (const re of [IMPORT_RE, REQUIRE_RE, DYNAMIC_IMPORT_RE]) {
+  for (const re of [IMPORT_RE, REQUIRE_RE, DYNAMIC_IMPORT_RE, SIDE_EFFECT_IMPORT_RE]) {
     re.lastIndex = 0;
     let m;
     while ((m = re.exec(file.source))) specs.add(m[1]);
@@ -183,7 +186,10 @@ for (const file of files) {
     } else if (!spec.startsWith(".") && !spec.startsWith("@/") && !spec.startsWith("node:")) {
       bone: {
         const pkg = spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0];
-        if (spec.endsWith(".css") || spec.startsWith("next/")) break bone;
+        /* Project stylesheets are not dependencies; package stylesheets are
+           how CSS-only packages (e.g. @fontsource) get imported. */
+        if (spec.startsWith("next/")) break bone;
+        if (spec.endsWith(".css") && spec.startsWith(".")) break bone;
         bareImports.set(pkg, (bareImports.get(pkg) || 0) + 1);
       }
     }
