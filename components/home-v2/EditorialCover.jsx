@@ -293,7 +293,6 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [copied, setCopied] = useState("");
-  const [clock, setClock] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [previewSlug, setPreviewSlug] = useState(FLAGSHIP_META[0].slug);
   const heroRef = useRef(null);
@@ -330,20 +329,6 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
     if (!ok) return;
     setCopied(hex);
     window.setTimeout(() => setCopied((current) => (current === hex ? "" : current)), 1600);
-  }, []);
-
-  /* Local time in the nameplate — set after mount so SSR output matches. */
-  useEffect(() => {
-    const tick = () => {
-      try {
-        setClock(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date()));
-      } catch {
-        setClock("");
-      }
-    };
-    tick();
-    const id = window.setInterval(tick, 30000);
-    return () => window.clearInterval(id);
   }, []);
 
   /* The masthead's last line cycles. Skipped entirely under reduced motion. */
@@ -397,10 +382,6 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       {/* ------------------------------------------------ nameplate + cover */}
       <section ref={heroRef} className="v2-hero relative z-[1] pt-[76px]">
         <div className={SHELL}>
-          <div className="flex items-center justify-end pt-8">
-            <Kicker className="tabular-nums">{clock || "--:--"}</Kicker>
-          </div>
-
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
             <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:pt-14">
@@ -467,7 +448,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                 {/* one frame behind the real one — keeps inside the container */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-4 bottom-[-6px] top-28 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_4%,var(--v2-paper))] lg:rotate-[0.8deg]"
+                  className="absolute inset-x-5 -bottom-3 top-32 rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_4%,var(--v2-paper))] lg:rotate-[0.7deg]"
                 />
 
                 <div className="relative overflow-hidden rounded-[10px] border border-[color-mix(in_srgb,var(--v2-ink)_18%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_3%,var(--v2-paper))] shadow-[0_60px_100px_-60px_color-mix(in_srgb,var(--v2-ink)_60%,transparent)] lg:rotate-[-0.35deg]">
@@ -494,6 +475,17 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   >
                     <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 motion-safe:animate-scan bg-gradient-to-b from-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] to-transparent" />
                     <ToolPreview slug={previewTool?.slug} />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] bg-[color-mix(in_srgb,var(--v2-ink)_3%,transparent)] px-5 py-3.5">
+                    <span className="v2-muted max-w-[38ch] text-[13px] leading-[1.6]">{previewTool?.role}</span>
+                    <Link
+                      href={previewTool?.href || "/tools"}
+                      className="inline-flex flex-none items-center gap-2 rounded-full bg-[var(--v2-ink)] px-4 py-2 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-paper)] transition-colors duration-300 hover:bg-[var(--v2-accent)]"
+                    >
+                      Open {previewTool?.label}
+                      <span aria-hidden="true">↗</span>
+                    </Link>
                   </div>
 
                   <div className="grid grid-cols-3 border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]">
@@ -524,16 +516,6 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
                   </div>
                 </div>
 
-                <div className="relative mt-7 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px] leading-[1.7] sm:mt-8">
-                  <span className="v2-muted">{previewTool?.role}</span>
-                  <Link
-                    href={previewTool?.href || "/tools"}
-                    className="inline-flex items-center gap-1.5 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-accent)] transition-colors hover:text-[var(--v2-ink)]"
-                  >
-                    Open {previewTool?.label}
-                    <span aria-hidden="true">↗</span>
-                  </Link>
-                </div>
               </div>
             </div>
           </div>
@@ -1329,7 +1311,7 @@ const CSS = `
 
 .v2-bands {
   display: flex;
-  height: clamp(200px, 38vh, 380px);
+  height: clamp(190px, 34vh, 340px);
 }
 .v2-band {
   position: relative;
@@ -1348,14 +1330,21 @@ const CSS = `
 }
 .v2-band-hex {
   position: absolute;
-  left: 0.75rem;
-  bottom: 0.75rem;
+  left: 0.9rem;
+  bottom: 0.9rem;
   font-family: var(--font-highlight);
   font-size: 0.625rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
   mix-blend-mode: luminosity;
+}
+.v2-band:first-child .v2-band-hex {
+  left: clamp(1.25rem, 5vw, 4rem);
+}
+.v2-band:last-child .v2-band-hex {
+  left: auto;
+  right: clamp(1.25rem, 5vw, 4rem);
 }
 .v2-band:hover .v2-band-hex,
 .v2-band:focus-visible .v2-band-hex {

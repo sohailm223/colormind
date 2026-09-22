@@ -67,7 +67,7 @@ export default function InkSpecimens({
         })}
       </div>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 pb-6">
         <Numeral>
           {activeTheme.name} is set · ink {contrastRatio(activeTheme.ink, activeTheme.paper).toFixed(1)}:1 · accent{" "}
           {contrastRatio(activeTheme.accent, activeTheme.paper).toFixed(2)}:1
@@ -75,7 +75,12 @@ export default function InkSpecimens({
         <Numeral>Click any band to copy its hex</Numeral>
       </div>
 
-      <div className="v2-bands" role="group" aria-label="Copy a colour band">
+      {/* the spread runs the full width of the page */}
+      <div
+        className="v2-bands relative left-1/2 w-screen -translate-x-1/2"
+        role="group"
+        aria-label="Copy a colour band"
+      >
         {activeTheme.bands.map((band) => (
           <button
             key={`band-${activeTheme.id}-${band}`}
