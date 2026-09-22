@@ -540,7 +540,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
   };
 
   return (
-    <main className="tool-startup-bg min-h-screen text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen text-slate-950">
       <GlobalFileDropOverlay
         active={isDragging && !isPreparingFiles && !isConverting}
         uploading={isPreparingFiles || isConverting}
@@ -731,7 +731,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             <>
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-950">
+              <h2 className="flex items-center gap-2 text-xl text-slate-950">
                 {hasStarted && <ImagePlus className="h-5 w-5 text-primary" />}
                 {hasStarted ? "Image Upload" : "Upload Images"}
               </h2>
@@ -843,7 +843,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
                 Selected image
               </p>
-              <h2 className="mt-1 text-xl font-semibold text-slate-950">
+              <h2 className="mt-1 text-xl text-slate-950">
                 {selectedFile ? selectedFile.file.name : "Choose an image"}
               </h2>
               <p className="mt-1 text-sm text-slate-500">
@@ -997,7 +997,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-3 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
           <div className="mb-5 flex items-center gap-2">
             <Settings2 className="h-5 w-5 text-primary" />
-            <h2 className="text-xl font-semibold text-slate-950">Conversion Settings</h2>
+            <h2 className="text-xl text-slate-950">Conversion Settings</h2>
           </div>
 
           <div className="space-y-5">
@@ -1157,7 +1157,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 backdrop-blur-xl">
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-xl font-semibold text-slate-950">Converted Results</h2>
+                <h2 className="text-xl text-slate-950">Converted Results</h2>
                 <p className="mt-1 text-sm text-slate-500">
                   {convertedFiles.filter((f) => f.status === "done").length} of {convertedFiles.length} files converted
                 </p>

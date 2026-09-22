@@ -73,7 +73,7 @@ function ToolCard({ tool, index }) {
         </span>
       </div>
       <div className="flex items-center justify-between gap-3 px-4 py-4">
-        <h2 className="truncate text-lg font-bold leading-tight text-slate-950">{tool.name}</h2>
+        <h2 className="truncate text-lg leading-tight text-slate-950">{tool.name}</h2>
         <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-primary">
           {tool.status === "live" ? "Live" : "Soon"}
         </span>

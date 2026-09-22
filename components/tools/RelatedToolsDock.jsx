@@ -223,7 +223,7 @@ export default function RelatedToolsDock({ currentSlug, title }) {
           <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/80">
             Related tools
           </p>
-          <h2 className="mt-4 max-w-lg text-3xl font-medium leading-[0.95] text-white md:text-5xl">
+          <h2 className="mt-4 max-w-lg text-3xl leading-[0.95] text-white md:text-5xl">
             Keep the workflow moving.
           </h2>
           <p className="mt-5 max-w-md text-sm leading-7 text-white/82">

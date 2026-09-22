@@ -129,7 +129,7 @@ function SavedPalettesAccount() {
   }
 
   return (
-    <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-7xl">
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />
@@ -292,7 +292,7 @@ function SavedPalettesAccount() {
 
 function SavedPalettesUnavailable() {
   return (
-    <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-5xl">
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />

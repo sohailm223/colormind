@@ -380,7 +380,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
   };
 
   return (
-    <main className="tool-startup-bg min-h-screen text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen text-slate-950">
       <section className="mx-auto grid max-w-[1540px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[190px_minmax(0,1fr)] xl:pl-14">
         <aside className="lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
           <div className="rounded-[1.35rem] bg-white/88 p-2.5 lg:max-h-full lg:overflow-y-auto lg:overscroll-contain">
@@ -468,6 +468,8 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
               <Search className="h-4 w-4 text-slate-400" />
               <input
                 value={query}
+                type="search"
+                aria-label="Search palettes"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search vintage, neon, website, wedding, #ffc12a..."
                 className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
@@ -477,7 +479,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
 
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black">{activeCategory?.title || "New"} palettes</h2>
+              <h2 className="text-xl">{activeCategory?.title || "New"} palettes</h2>
               <p className="text-sm text-slate-500">
                 Showing {Math.min(displayedPalettes.length, visiblePalettes.length)} of {visiblePalettes.length} palettes
               </p>
@@ -521,7 +523,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
           ) : (
             <div className="rounded-3xl bg-white p-12 text-center">
               <Heart className="mx-auto h-10 w-10 text-slate-300" />
-              <h2 className="mt-4 text-2xl font-black">No palettes yet</h2>
+              <h2 className="mt-4 text-2xl">No palettes yet</h2>
               <p className="mt-2 text-sm text-slate-500">Like palettes to build your collection, or choose another category.</p>
             </div>
           )}

@@ -12,7 +12,7 @@ export default function InternalToolsLinks({ currentToolSlug }) {
   return (
     <section className="mt-10 rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm backdrop-blur-xl md:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="inline-flex items-center gap-2 text-xl font-semibold text-slate-950 md:text-2xl">
+        <h2 className="inline-flex items-center gap-2 text-xl text-slate-950 md:text-2xl">
           <Compass className="h-5 w-5 text-blue-600" />
           Explore Other Tools
         </h2>
@@ -32,7 +32,7 @@ export default function InternalToolsLinks({ currentToolSlug }) {
             className="group rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200 hover:bg-white"
           >
             <p className="text-xs uppercase tracking-wider text-blue-700">{tool.category}</p>
-            <h3 className="mt-1 text-lg font-semibold text-slate-950">{tool.name}</h3>
+            <h3 className="mt-1 text-lg text-slate-950">{tool.name}</h3>
             <p className="mt-1 text-sm text-slate-600">{tool.summary}</p>
             <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue-700">
               Open Tool

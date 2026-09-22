@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T13:51:44.534Z",
+  "generatedAt": "2026-09-22T14:02:16.089Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 218,
-    "lines": 45702,
+    "lines": 45711,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 62,
@@ -75,13 +75,13 @@
     {
       "area": "app",
       "files": 86,
-      "lines": 14107,
+      "lines": 14108,
       "client": 9
     },
     {
       "area": "components",
       "files": 72,
-      "lines": 23315,
+      "lines": 23323,
       "client": 53
     },
     {
@@ -128,7 +128,7 @@
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1706,
+      "lines": 1707,
       "client": true
     },
     {
@@ -203,7 +203,7 @@
     },
     {
       "path": "components/ImageDownloader.jsx",
-      "lines": 616,
+      "lines": 621,
       "client": true
     },
     {

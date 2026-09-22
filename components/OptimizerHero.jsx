@@ -111,13 +111,12 @@ export default function OptimizerHero({
 
   return (
     <section
-      className="tool-startup-bg relative min-h-screen overflow-hidden px-5 py-10 text-slate-950 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]"
+      className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-5 py-10 text-slate-950 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.74),transparent_30%),radial-gradient(circle_at_78%_75%,rgba(112,128,96,0.12),transparent_32%)]" />
 
       <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-3xl lg:w-[44%]">

@@ -8,7 +8,7 @@ export default function ToolPageHeader({
   children,
 }) {
   return (
-    <section className="tool-startup-bg relative -mt-4 overflow-hidden px-4 py-12 text-slate-950 md:px-6 md:py-16">
+    <section className="relative bg-[#f6f3ee] -mt-4 overflow-hidden px-4 py-12 text-slate-950 md:px-6 md:py-16">
       <div className="relative mx-auto max-w-7xl">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-start gap-4">

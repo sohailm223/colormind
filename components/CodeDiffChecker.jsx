@@ -630,7 +630,7 @@ export default function CodeDiffChecker() {
   };
 
   return (
-    <main className="tool-startup-bg min-h-screen text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen text-slate-950">
       <section className="w-full px-0 pb-4">
         <div className="sticky top-14 z-30 border-b border-slate-200 bg-white/95 px-3 py-3 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:top-0 md:px-5">
           <div className="flex flex-wrap items-center gap-3">
@@ -769,7 +769,7 @@ export default function CodeDiffChecker() {
 
           <div className="rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.18em] text-primary">
+              <h2 className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.18em] text-primary">
                 <History className="h-4 w-4" />
                 Recent
               </h2>

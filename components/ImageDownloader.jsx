@@ -203,7 +203,7 @@ export default function ImageDownloader() {
   };
 
   return (
-    <main className="tool-startup-bg relative min-h-screen overflow-hidden text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden text-slate-950">
       <section className={`relative mx-auto ${hasStarted ? "max-w-7xl px-4 pt-12 md:px-6 md:pt-16" : "max-w-[1540px] px-5 py-12 md:px-10 lg:px-16 xl:px-20"}`}>
         {!hasStarted && (
           <div className="relative flex min-h-[calc(100vh-6rem)] flex-col justify-center gap-14 lg:flex-row lg:items-center lg:justify-between">
@@ -266,7 +266,7 @@ export default function ImageDownloader() {
                   <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/15">
                     <ScanSearch className="h-12 w-12" strokeWidth={1.55} />
                   </span>
-                  <h2 className="mt-8 text-3xl font-black text-slate-950">Find images on any public page</h2>
+                  <h2 className="mt-8 text-3xl text-slate-950">Find images on any public page</h2>
                   <p className="mt-4 text-lg font-semibold text-slate-500">
                     Paste a webpage link and we&apos;ll collect the visible images for you.
                   </p>
@@ -290,6 +290,8 @@ export default function ImageDownloader() {
                         value={url}
                         onChange={(event) => setUrl(event.target.value)}
                         placeholder="https://example.com/article"
+                        aria-label="Page URL"
+                        autoComplete="url"
                         className="h-20 w-full rounded-xl bg-white pl-16 pr-4 text-lg font-semibold text-slate-950 outline-none ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/25"
                         type="url"
                         required
@@ -377,7 +379,7 @@ export default function ImageDownloader() {
                   <ScanSearch className="h-5 w-5" />
                 </span>
               </div>
-              <h2 className="text-2xl font-medium text-slate-950">Scan a webpage for images</h2>
+              <h2 className="text-2xl text-slate-950">Scan a webpage for images</h2>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">
                 Enter a public page URL. ColorMind lists discovered images so you can preview and download only what you need.
               </p>
@@ -390,7 +392,7 @@ export default function ImageDownloader() {
                 {hasStarted ? "1" : <Globe2 className="h-6 w-6" />}
               </span>
               <div className="min-w-0">
-                <h2 className="text-2xl font-medium text-slate-950">{hasStarted ? "Start a new scan" : "Paste page URL"}</h2>
+                <h2 className="text-2xl text-slate-950">{hasStarted ? "Start a new scan" : "Paste page URL"}</h2>
                 <p className="mt-2 text-sm text-slate-500">
                   {images.length ? `${filteredImages.length} of ${images.length} images shown` : "Enter a public webpage URL to begin."}
                 </p>
@@ -433,6 +435,8 @@ export default function ImageDownloader() {
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
                 placeholder="https://example.com/page"
+                aria-label="Page URL"
+                autoComplete="url"
                 className="h-16 w-full rounded-xl border border-slate-200 bg-white pl-14 pr-4 text-base text-slate-950 outline-none placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                 type="url"
                 required
@@ -444,6 +448,7 @@ export default function ImageDownloader() {
               <Filter className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
               <select
                 value={type}
+                aria-label="Filter by file type"
                 onChange={(event) => setType(event.target.value)}
                 className="h-16 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-14 pr-10 text-sm text-slate-950 outline-none focus:border-emerald-300"
               >
@@ -517,7 +522,7 @@ export default function ImageDownloader() {
                 <ScanSearch className="h-12 w-12" />
               </span>
               <div>
-                <h2 className="text-xl font-medium text-slate-950">No scan yet</h2>
+                <h2 className="text-xl text-slate-950">No scan yet</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-500">
                   Scan a page to see available images here.
                 </p>
@@ -568,7 +573,7 @@ export default function ImageDownloader() {
                 </div>
 
                 <div className="p-4">
-                  <h3 className="truncate text-sm font-medium text-slate-950">{image.filename}</h3>
+                  <h3 className="truncate text-sm text-slate-950">{image.filename}</h3>
                   <p className="mt-1 text-xs text-slate-500">
                     {formatBytes(image.size)} - {image.source}
                   </p>

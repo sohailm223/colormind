@@ -212,7 +212,7 @@ export default function ToolSeoContent({
             <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
               Guide
             </p>
-            <h2 className="mt-5 max-w-xl text-3xl font-medium leading-tight text-slate-950 md:text-5xl">
+            <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">
               {title}
             </h2>
             {intro && (
@@ -229,7 +229,7 @@ export default function ToolSeoContent({
                 className="rounded-2xl   p-5 "
               >
                 {/* <span className="mb-5 block h-px w-14 bg-primary/35" /> */}
-                <h3 className="text-lg font-semibold text-slate-950">{section.heading}</h3>
+                <h3 className="text-lg text-slate-950">{section.heading}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{section.body}</p>
               </article>
             ))}

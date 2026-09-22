@@ -422,7 +422,7 @@ export default function PasswordGenerator() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">ColorMind Vault</p>
-                <h2 className="mt-2 text-3xl font-semibold text-slate-950">Save password</h2>
+                <h2 className="mt-2 text-3xl text-slate-950">Save password</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   Store this password in your account with the website, username, category, and notes.
                 </p>

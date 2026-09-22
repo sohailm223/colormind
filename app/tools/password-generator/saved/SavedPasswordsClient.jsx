@@ -92,7 +92,7 @@ function VaultDisabled({
   description = "Add Clerk publishable and secret keys, Sanity write token, and PASSWORD_VAULT_SECRET to enable secure account saving.",
 }) {
   return (
-    <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
       <section className="relative mx-auto max-w-6xl">
         <Link href="/tools/password-generator" className="inline-flex items-center gap-2 rounded-full bg-white/82 px-4 py-2 text-sm font-bold text-primary ring-1 ring-slate-200/80 transition hover:bg-white">
           <ArrowLeft className="h-4 w-4" />
@@ -342,7 +342,7 @@ function VaultCard({ item, revealedPassword, onCopyUsername, onCopyPassword, onR
             )}
           </span>
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-bold text-slate-950">{item.websiteName}</h3>
+            <h3 className="truncate text-lg text-slate-950">{item.websiteName}</h3>
             <p className="truncate text-sm text-slate-500">{item.username || "No username"}</p>
           </div>
         </div>
@@ -686,7 +686,7 @@ function VaultApp() {
 
   if (!isLoaded) {
     return (
-      <main className="tool-startup-bg min-h-screen px-4 py-20 text-slate-950">
+      <main className="relative bg-[#f6f3ee] min-h-screen px-4 py-20 text-slate-950">
         <div className="mx-auto max-w-5xl text-lg font-semibold text-slate-600">Loading ColorMind Vault...</div>
       </main>
     );
@@ -694,7 +694,7 @@ function VaultApp() {
 
   if (!isSignedIn) {
     return (
-      <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
+      <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
         <section className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <Link href="/tools/password-generator" className="inline-flex items-center gap-2 rounded-full bg-white/82 px-4 py-2 text-sm font-bold text-primary ring-1 ring-slate-200/80 transition hover:bg-white">
@@ -766,7 +766,7 @@ function VaultApp() {
   ];
 
   return (
-    <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-8">
       <Toast message={toast} />
       <ConfirmDialog item={deleteItem} onCancel={() => setDeleteItem(null)} onConfirm={confirmDelete} />
       {dialog ? (

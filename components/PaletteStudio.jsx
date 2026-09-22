@@ -202,6 +202,9 @@ export default function PaletteStudio() {
                         value={color.toUpperCase()}
                         onChange={(event) => updateColor(index, event.target.value)}
                         className="h-10 w-28 rounded-full bg-white/20 px-3 text-sm font-black uppercase outline-none backdrop-blur placeholder:text-current"
+                        maxLength={7}
+                        spellCheck={false}
+                        autoComplete="off"
                         aria-label={`Palette colour ${index + 1}`}
                       />
                       <button

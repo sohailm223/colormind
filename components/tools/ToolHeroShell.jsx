@@ -17,8 +17,7 @@ export function ToolHeroShell({
   panelClassName = "",
 }) {
   return (
-    <section className={`tool-startup-bg relative min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-10 md:pl-[100px] md:py-10 lg:px-14 xl:px-16 ${className}`}>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.74),transparent_30%),radial-gradient(circle_at_78%_75%,rgba(112,128,96,0.12),transparent_32%)]" />
+    <section className={`relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-10 md:pl-[100px] md:py-10 lg:px-14 xl:px-16 ${className}`}>
       <div className={`relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-8 lg:flex-row lg:items-center lg:justify-between ${contentClassName}`}>
         <div className="max-w-3xl lg:w-[44%]">
           <PageTitleHeader

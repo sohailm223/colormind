@@ -900,7 +900,7 @@ export default function ImageResizer() {
         uploadTitle="Preparing images"
         uploadSubtitle="Reading dimensions and building your resize workspace."
       />
-      <div className="tool-startup-bg relative min-h-screen overflow-hidden pb-24 text-slate-950">
+      <div className="relative bg-[#f6f3ee] min-h-screen overflow-hidden pb-24 text-slate-950">
         {hasFiles ? (
         <div className="relative grid min-h-screen gap-4 p-3 sm:gap-6 sm:p-5 lg:grid-cols-[320px_minmax(0,1fr)_320px] xl:grid-cols-[360px_minmax(0,1fr)_360px]">
           <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
@@ -988,6 +988,7 @@ export default function ImageResizer() {
                       if (e.key === "Enter") applySizeInputs();
                     }}
                     placeholder="Width"
+                    aria-label="Width in pixels"
                     className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15"
                   />
                   <span className="text-sm font-medium text-slate-500">x</span>
@@ -1012,6 +1013,7 @@ export default function ImageResizer() {
                       if (e.key === "Enter") applySizeInputs();
                     }}
                     placeholder="Height"
+                    aria-label="Height in pixels"
                     disabled={autoHeight}
                     className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 disabled:bg-emerald-50 disabled:text-emerald-700"
                   />
@@ -1172,7 +1174,7 @@ export default function ImageResizer() {
                   <Images className="h-4 w-4" />
                   Preview
                 </p>
-                <h1 className="mt-2 text-2xl font-medium text-slate-950">
+                <h1 className="mt-2 text-2xl text-slate-950">
                   Compare original and resized images
                 </h1>
               </div>
@@ -1210,7 +1212,7 @@ export default function ImageResizer() {
                   <span className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-50 text-primary">
                     <Images className="h-10 w-10" />
                   </span>
-                  <h2 className="text-3xl font-medium text-slate-950">
+                  <h2 className="text-3xl text-slate-950">
                     Resize images without fighting dimensions.
                   </h2>
                   <p className="mt-3 text-sm leading-6 text-slate-500">
@@ -1223,7 +1225,7 @@ export default function ImageResizer() {
 
           <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
+              <h2 className="text-sm uppercase tracking-wider text-slate-700">
                 Presets
               </h2>
               {hasFiles && (
@@ -1324,7 +1326,7 @@ export default function ImageResizer() {
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <h3 className="flex items-center gap-2 text-sm font-black text-slate-700">
+              <h3 className="flex items-center gap-2 text-sm text-slate-700">
                 <Package className="h-4 w-4 text-primary" />
                 Files & Progress
               </h3>
@@ -1374,8 +1376,7 @@ export default function ImageResizer() {
           </aside>
         </div>
         ) : (
-          <section className="relative min-h-screen overflow-hidden px-5 py-10 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,0.72),transparent_30%),radial-gradient(circle_at_78%_72%,rgba(112,128,96,0.12),transparent_32%)]" />
+          <section className="relative min-h-screen overflow-hidden bg-[#f6f3ee] px-5 py-10 md:px-10 md:pl-[100px] lg:px-14 xl:px-16">
             <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
               <section className="max-w-3xl lg:w-[44%]">
                

@@ -31,7 +31,7 @@ export default function FeatureWorkflow({
           )}
 
           {title && (
-            <h2 className="mt-2 text-2xl font-medium text-slate-950">
+            <h2 className="mt-2 text-2xl text-slate-950">
               {title}
             </h2>
           )}
@@ -81,7 +81,7 @@ export default function FeatureWorkflow({
                 )}
 
                 <div>
-                  <h3 className="mt-4 text-base font-medium text-slate-950">
+                  <h3 className="mt-4 text-base text-slate-950">
                     {title}
                   </h3>
 

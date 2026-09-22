@@ -188,7 +188,7 @@ export default async function FileDropsDownloadPage({ params }) {
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
-                  <h2 className="mt-2 text-xl font-black text-slate-950">{primaryFile?.name || "Shared files"}</h2>
+                  <h2 className="mt-2 text-xl text-slate-950">{primaryFile?.name || "Shared files"}</h2>
                 </div>
                 {primaryFile?.previewUrl && (
                   <a

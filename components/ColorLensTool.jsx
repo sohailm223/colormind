@@ -260,14 +260,14 @@ function ColourResult({ hex, onSave, onFavourite }) {
         <div className="grid gap-5 p-6 md:grid-cols-2">
           <div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 dark:text-zinc-400">Picked colour</p>
-            <h2 className="mt-3 text-4xl font-black text-slate-950 dark:text-white">{result.pickedHex.toUpperCase()}</h2>
+            <h2 className="mt-3 text-4xl text-slate-950 dark:text-white">{result.pickedHex.toUpperCase()}</h2>
             <p className="mt-3 text-sm text-slate-500 dark:text-zinc-400">This is the exact colour you selected.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
             <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">
               {named.exact ? "Exact named match" : "Closest recognised match"}
             </p>
-            <h3 className="mt-3 text-2xl font-black text-slate-950 dark:text-white">{named.name}</h3>
+            <h3 className="mt-3 text-2xl text-slate-950 dark:text-white">{named.name}</h3>
             <p className="mt-2 text-sm text-slate-500 dark:text-zinc-400">
               Source: {named.source} · Similarity {named.similarity}%
             </p>
@@ -298,7 +298,7 @@ function ColourResult({ hex, onSave, onFavourite }) {
       </aside>
 
       <div className="lg:col-span-2">
-        <h3 className="mb-3 text-sm font-black uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
+        <h3 className="mb-3 text-sm uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
         <div className="grid gap-3 md:grid-cols-5">
           {result.top.map((colour) => (
             <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-950">
@@ -614,7 +614,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
       <aside className="space-y-5">
         <div className={`rounded-[1.35rem] bg-white p-5 shadow-sm dark:bg-zinc-950 ${isExtractor ? "order-2" : ""}`}>
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-black dark:text-white">Picked colours</h3>
+            <h3 className="dark:text-white">Picked colours</h3>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-500 dark:bg-white/10">
               {pickedColours.length}
             </span>
@@ -655,7 +655,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         {isExtractor ? (
         <div className="rounded-[1.35rem] bg-white p-5 shadow-sm ring-1 ring-primary/20 dark:bg-zinc-950">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-black dark:text-white">Dominant palette</h3>
+            <h3 className="dark:text-white">Dominant palette</h3>
             <span className="text-xs font-bold text-slate-500">
               {sidebarPalette.length ? `${sidebarPalette.length} selected` : "How it works"}
             </span>
@@ -724,7 +724,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         ) : (
           <>
             <div className="rounded-[1.35rem] bg-white p-5 shadow-sm dark:bg-zinc-950">
-              <h3 className="font-black dark:text-white">How image picking works</h3>
+              <h3 className="dark:text-white">How image picking works</h3>
               <div className="mt-5 space-y-5">
                 {[
                   ["1", "Upload image", "Upload your image in JPG, PNG or WebP format."],
@@ -787,7 +787,7 @@ function CompactImagePicker({ setHex }) {
 
   return (
     <aside className="rounded-[1.4rem] border border-slate-200 bg-white p-5 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
-      <h3 className="text-lg font-black dark:text-white">Pick from image</h3>
+      <h3 className="text-lg dark:text-white">Pick from image</h3>
       <div className="mt-3 overflow-hidden rounded-2xl bg-slate-100">
         {imageUrl ? (
           <img
@@ -844,7 +844,7 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
     <section className="mb-8 space-y-6">
       <div className="grid gap-6 xl:grid-cols-[260px_minmax(560px,1fr)_300px] xl:items-stretch">
         <aside className="rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
-          <h3 className="text-lg font-black dark:text-white">Pick a colour</h3>
+          <h3 className="text-lg dark:text-white">Pick a colour</h3>
           <input
             type="color"
             value={hex}
@@ -883,7 +883,7 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
         <div className="flex rounded-[1.5rem] border border-slate-200 bg-white p-8 shadow-[0_24px_70px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-zinc-950">
           <div className="grid w-full gap-8 md:grid-cols-[minmax(0,0.95fr)_1px_minmax(0,1.25fr)] md:items-center">
             <div className="min-w-0">
-              <h2 className="text-4xl font-black tracking-tight dark:text-white">{result.best.name}</h2>
+              <h2 className="text-4xl tracking-tight dark:text-white">{result.best.name}</h2>
               <p className="mt-3 text-sm font-black text-slate-500">Closest recognised match</p>
               <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-black text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
@@ -908,7 +908,7 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
       </div>
 
       <div className="grid gap-5 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950 lg:grid-cols-[160px_minmax(0,1fr)_200px] lg:items-center">
-        <h3 className="text-lg font-black dark:text-white">Build a palette</h3>
+        <h3 className="text-lg dark:text-white">Build a palette</h3>
         <div className="grid grid-cols-5 gap-4">
           {palette.map((colour) => (
             <button key={colour} onClick={() => setHex(colour)} className="h-20 rounded-xl shadow-inner transition hover:-translate-y-0.5" style={{ background: colour }} title={colour} />
@@ -947,7 +947,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
       <div className="grid gap-5 lg:grid-cols-[1fr_0.92fr_1fr]">
         <div className="flex min-h-[285px] flex-col justify-between rounded-[1.6rem] border border-slate-200 bg-white p-7 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
           <div>
-            <h2 className="max-w-sm text-3xl font-black leading-[0.95] tracking-tight dark:text-white md:text-4xl">
+            <h2 className="max-w-sm text-3xl leading-[0.95] tracking-tight dark:text-white md:text-4xl">
               One clean place for colour decisions.
             </h2>
             <p className="mt-5 max-w-xs text-sm leading-7 text-slate-600 dark:text-zinc-400">
@@ -970,7 +970,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
           <div className="h-40 rounded-2xl shadow-inner" style={{ background: `linear-gradient(135deg, ${hex}, ${best.hex})` }} />
           <div className="mt-5 flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <h3 className="truncate text-3xl font-black tracking-tight dark:text-white">{best.name}</h3>
+              <h3 className="truncate text-3xl tracking-tight dark:text-white">{best.name}</h3>
               <p className="mt-2 font-black uppercase tracking-[0.08em] text-slate-700 dark:text-zinc-300">{hex.toUpperCase()}</p>
             </div>
             <span className="shrink-0 rounded-full bg-primary/10 px-3 py-2 text-xs font-black text-primary">
@@ -1176,7 +1176,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
 
   return (
     <main className={`${dark ? "dark" : ""}`}>
-      <div className="tool-startup-bg min-h-screen px-4 pb-20 pt-16 text-slate-950 transition dark:bg-[#080807] md:px-6">
+      <div className="relative bg-[#f6f3ee] min-h-screen px-4 pb-20 pt-16 text-slate-950 transition dark:bg-[#080807] md:px-6">
         <section className="mx-auto max-w-7xl">
           <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-white/10 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -1215,7 +1215,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section className="mb-8 grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
               <div className="rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
                 <label className="text-sm font-black dark:text-white">Pick a colour</label>
-                <input type="color" value={hex} onChange={(event) => setHex(event.target.value)} className="mt-5 h-40 w-full cursor-pointer rounded-2xl border-0 bg-transparent" />
+                <input type="color" value={hex} aria-label="Pick a colour" onChange={(event) => setHex(event.target.value)} className="mt-5 h-40 w-full cursor-pointer rounded-2xl border-0 bg-transparent" />
                 <label className="mt-5 block text-sm font-black dark:text-white">HEX</label>
                 <input value={hex} onChange={(event) => cleanHex(event.target.value) && setHex(cleanHex(event.target.value))} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 font-black uppercase outline-none dark:border-white/10 dark:bg-white/10 dark:text-white" />
                 <div className="mt-5 grid grid-cols-3 gap-2">
@@ -1243,7 +1243,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Palette tools</p>
-                  <h2 className="mt-2 text-3xl font-black dark:text-white">Create palettes from selected colours</h2>
+                  <h2 className="mt-2 text-3xl dark:text-white">Create palettes from selected colours</h2>
                 </div>
                 <select value={paletteType} onChange={(event) => setPaletteType(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-black dark:border-white/10 dark:bg-white/10 dark:text-white">
                   {["analogous", "complementary", "triadic", "monochromatic", "gradient"].map((item) => <option key={item} value={item}>{item}</option>)}
@@ -1253,8 +1253,8 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
                 {generatedPalette.map((colour) => <button key={colour} onClick={() => setHex(colour)} className="min-h-32 p-4 text-left" style={{ background: colour, color: bestTextColour(colour) }}><span className="text-sm font-black">{getColourResult(colour).best.name}</span><span className="mt-1 block text-xs">{colour.toUpperCase()}</span></button>)}
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
-                <input value={paletteName} onChange={(event) => setPaletteName(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white" />
-                <select value={paletteTag} onChange={(event) => setPaletteTag(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white">{PALETTE_TAGS.map((tag) => <option key={tag}>{tag}</option>)}</select>
+                <input value={paletteName} aria-label="Palette name" placeholder="Palette name" maxLength={60} onChange={(event) => setPaletteName(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white" />
+                <select value={paletteTag} aria-label="Palette tag" onChange={(event) => setPaletteTag(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white">{PALETTE_TAGS.map((tag) => <option key={tag}>{tag}</option>)}</select>
                 <button onClick={() => savePalette()} className="rounded-full bg-primary px-5 py-2 text-sm font-black text-white">Save palette</button>
                 {["css", "json", "csv", "pdf"].map((format) => <button key={format} onClick={() => exportPalette(format)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-black dark:border-white/10 dark:bg-white/10 dark:text-white">Download {format.toUpperCase()}</button>)}
               </div>
@@ -1268,7 +1268,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section className="mb-8 grid gap-6 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950 lg:grid-cols-[minmax(0,0.9fr)_minmax(420px,1.1fr)]">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Accessibility tools</p>
-                <h2 className="mt-2 text-3xl font-black dark:text-white">Check contrast</h2>
+                <h2 className="mt-2 text-3xl dark:text-white">Check contrast</h2>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-black dark:border-white/10 dark:bg-white/5 dark:text-white">Text <input type="color" value={textHex} onChange={(e) => setTextHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
                   <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-black dark:border-white/10 dark:bg-white/5 dark:text-white">Background <input type="color" value={bgHex} onChange={(e) => setBgHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
@@ -1290,7 +1290,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section className="mb-8 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
               <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <Search className="h-5 w-5 text-slate-400" />
-                <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by colour name, HEX, or keyword: sage green, royal blue, warm beige" className="w-full bg-transparent text-sm font-bold outline-none dark:text-white" />
+                <input value={search} type="search" aria-label="Search colours" onChange={(event) => setSearch(event.target.value)} placeholder="Search by colour name, HEX, or keyword: sage green, royal blue, warm beige" className="w-full bg-transparent text-sm font-bold outline-none dark:text-white" />
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {filteredColours.map((colour) => <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/5"><div className="h-28 rounded-xl shadow-inner" style={{ background: colour.hex }} /><p className="mt-3 font-black dark:text-white">{colour.name}</p><p className="text-xs text-slate-500">{colour.hex.toUpperCase()} · {colour.source}</p></Link>)}
@@ -1303,7 +1303,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.24em] text-primary">Your palette</p>
-                  <h2 className="mt-2 text-4xl font-black text-slate-950 dark:text-white">Saved palettes and folders</h2>
+                  <h2 className="mt-2 text-4xl text-slate-950 dark:text-white">Saved palettes and folders</h2>
                 </div>
                 <p className="max-w-sm text-sm font-semibold leading-6 text-slate-500 dark:text-zinc-400">
                   Hover a palette to inspect colours. Click any colour to copy it, or copy the full CSS set.

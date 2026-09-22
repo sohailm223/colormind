@@ -163,7 +163,7 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-slate-950">
-      <section className="tool-startup-bg relative overflow-hidden px-4 pb-10 pt-14 md:px-8 md:pb-14 md:pt-20">
+      <section className="relative bg-[#f6f3ee] overflow-hidden px-4 pb-10 pt-14 md:px-8 md:pb-14 md:pt-20">
         <div className="relative mx-auto max-w-7xl">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>

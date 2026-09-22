@@ -1503,7 +1503,7 @@ export default function ImageOptimizer() {
               {/* Preview Section */}
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
-                  <h2 className="flex items-center gap-2 text-xl font-black">
+                  <h2 className="flex items-center gap-2 text-xl">
                     <FileImage className="h-5 w-5 text-emerald-600" />
                     Preview
                   </h2>
@@ -1676,7 +1676,7 @@ export default function ImageOptimizer() {
         <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
           <div className="mb-7">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+              <h3 className="flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
                 <FileImage className="h-4 w-4 text-primary" />
                 Files & progress
               </h3>
@@ -1807,7 +1807,7 @@ export default function ImageOptimizer() {
           </div>
 
           <div className="border-t border-slate-200 pt-6">
-            <h3 className="mb-7 flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+            <h3 className="mb-7 flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
               <BarChart3 className="h-4 w-4 text-primary" />
               Performance
             </h3>
@@ -1859,7 +1859,7 @@ export default function ImageOptimizer() {
 
               {/* SEO Score */}
               <div className="border-t border-slate-200 pt-6">
-                <h4 className="text-xs font-semibold mb-4">Speed Score</h4>
+                <h4 className="text-xs mb-4">Speed Score</h4>
                 <div className="relative w-20 h-20 mx-auto">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" strokeWidth="6" />
@@ -1959,7 +1959,7 @@ export default function ImageOptimizer() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-950">Advanced Settings</h2>
+              <h2 className="text-sm text-slate-950">Advanced Settings</h2>
               <button
                 className="text-xs text-slate-500 hover:text-slate-950"
                 onClick={() => setAdvancedOpen(false)}

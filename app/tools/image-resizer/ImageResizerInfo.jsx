@@ -54,7 +54,7 @@ export default function ImageResizerInfo() {
 
         {/* Main Features - Simple List */}
         <div className="mb-20">
-          <h3 className="text-3xl font-bold text-center text-slate-950 mb-3">
+          <h3 className="text-3xl text-center text-slate-950 mb-3">
             Everything You Need
           </h3>
           <p className="text-center text-gray-400 mb-12 max-w-2xl mx-auto">
@@ -81,7 +81,7 @@ export default function ImageResizerInfo() {
                   <item.icon className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
-                  <h4 className="text-slate-950 font-semibold text-sm mb-1">
+                  <h4 className="text-slate-950 text-sm mb-1">
                     {item.title}
                   </h4>
                   <p className="text-xs text-gray-400 leading-relaxed">
@@ -95,7 +95,7 @@ export default function ImageResizerInfo() {
 
         {/* SEO Content - Streamlined */}
         <div className="max-w-4xl mx-auto mb-20">
-          <h3 className="text-2xl font-bold text-slate-950 mb-6 text-center">
+          <h3 className="text-2xl text-slate-950 mb-6 text-center">
             Professional Image Resizing Made Simple
           </h3>
           
@@ -134,7 +134,7 @@ export default function ImageResizerInfo() {
 
         {/* FAQ Section - Compact */}
         <div className="max-w-4xl mx-auto mb-20">
-          <h3 className="text-2xl font-bold text-slate-950 mb-8 text-center">
+          <h3 className="text-2xl text-slate-950 mb-8 text-center">
             Frequently Asked Questions
           </h3>
 
@@ -173,7 +173,7 @@ export default function ImageResizerInfo() {
                   onClick={() => toggleFaq(i)}
                   className="w-full flex items-center justify-between p-4 text-left"
                 >
-                  <h4 className="text-slate-950 font-semibold text-sm pr-4">
+                  <h4 className="text-slate-950 text-sm pr-4">
                     {faq.q}
                   </h4>
                   <ChevronDown 
