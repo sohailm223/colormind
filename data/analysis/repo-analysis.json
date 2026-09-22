@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T14:02:16.089Z",
+  "generatedAt": "2026-09-22T14:13:19.435Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -57,7 +57,7 @@
   },
   "totals": {
     "files": 218,
-    "lines": 45711,
+    "lines": 45642,
     "pages": 40,
     "apiRoutes": 22,
     "clientComponents": 62,
@@ -75,13 +75,13 @@
     {
       "area": "app",
       "files": 86,
-      "lines": 14108,
+      "lines": 14105,
       "client": 9
     },
     {
       "area": "components",
       "files": 72,
-      "lines": 23323,
+      "lines": 23257,
       "client": 53
     },
     {
@@ -118,7 +118,7 @@
   "largestFiles": [
     {
       "path": "components/ImageOptimizerNew.jsx",
-      "lines": 2040,
+      "lines": 1998,
       "client": true
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "path": "app/tools/filedrops/page.jsx",
-      "lines": 1398,
+      "lines": 1400,
       "client": true
     },
     {
@@ -168,7 +168,7 @@
     },
     {
       "path": "app/tools/password-generator/saved/SavedPasswordsClient.jsx",
-      "lines": 969,
+      "lines": 958,
       "client": true
     },
     {
@@ -202,18 +202,18 @@
       "client": false
     },
     {
+      "path": "components/header/NewHeader.jsx",
+      "lines": 608,
+      "client": true
+    },
+    {
       "path": "components/ImageDownloader.jsx",
-      "lines": 621,
+      "lines": 606,
       "client": true
     },
     {
       "path": "app/tools/password-generator/page.jsx",
-      "lines": 612,
-      "client": true
-    },
-    {
-      "path": "components/header/NewHeader.jsx",
-      "lines": 608,
+      "lines": 605,
       "client": true
     }
   ],
@@ -905,7 +905,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 63,
+      "importedIn": 62,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -1024,6 +1024,15 @@
       "kind": "runtime",
       "importedIn": 1,
       "weightKb": 20,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
+      "name": "sonner",
+      "kind": "runtime",
+      "importedIn": 9,
+      "weightKb": 170,
       "installed": true,
       "unused": false,
       "implicit": false

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { SignInButton, useUser } from "@clerk/nextjs";
 import {
@@ -129,15 +130,6 @@ function VaultDisabled({
         </div>
       </section>
     </main>
-  );
-}
-
-function Toast({ message }) {
-  if (!message) return null;
-  return (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white shadow-2xl">
-      {message}
-    </div>
   );
 }
 
@@ -492,7 +484,6 @@ function VaultApp() {
   const [dialog, setDialog] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [revealed, setRevealed] = useState({});
-  const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(false);
   const [pinReady, setPinReady] = useState(false);
   const [hasPin, setHasPin] = useState(false);
@@ -500,8 +491,7 @@ function VaultApp() {
   const [vaultStatus, setVaultStatus] = useState(null);
 
   const notify = (message) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 1700);
+    toast.success(message);
   };
 
   const unlockVault = () => {
@@ -767,7 +757,6 @@ function VaultApp() {
 
   return (
     <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-8">
-      <Toast message={toast} />
       <ConfirmDialog item={deleteItem} onCancel={() => setDeleteItem(null)} onConfirm={confirmDelete} />
       {dialog ? (
         <PasswordDialog

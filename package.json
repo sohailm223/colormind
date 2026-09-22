@@ -48,6 +48,7 @@
     "shadcn": "^3.5.0",
     "sharp": "^0.34.5",
     "slugify": "^1.6.6",
+    "sonner": "^2.0.8",
     "styled-components": "^6.1.19",
     "swiper": "^12.0.3",
     "tailwind-merge": "^3.4.0",

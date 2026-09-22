@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Autoplay, FreeMode } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -138,6 +139,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
   const [maxWidth, setMaxWidth] = useState("");
   const [maxHeight, setMaxHeight] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
   const [isConverting, setIsConverting] = useState(false);
   const [formatWarning, setFormatWarning] = useState("");
   const [conversionProgress, setConversionProgress] = useState(0);
@@ -1080,11 +1085,6 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               </div>
             )}
 
-            {error && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                {error}
-              </div>
-            )}
 
             {isConverting && (
               <div className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-sm">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { SignInButton, useUser } from "@clerk/nextjs";
 import { ArrowLeft, Copy, Download, ExternalLink, Palette, RefreshCw, Save, Search, Trash2 } from "lucide-react";
@@ -31,6 +32,16 @@ function SavedPalettesAccount() {
   const [colors, setColors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+
+  /*
+   * The saved list funnels both outcomes into one string, so the tone is read
+   * from the wording: anything that could not be done reports as an error.
+   */
+  useEffect(() => {
+    if (!message) return;
+    if (/could not|failed|error|missing|denied/i.test(message)) toast.error(message);
+    else toast.success(message);
+  }, [message]);
   const [renaming, setRenaming] = useState({});
   const [query, setQuery] = useState("");
   const [websiteFilter, setWebsiteFilter] = useState("all");
@@ -158,7 +169,7 @@ function SavedPalettesAccount() {
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
-            {message ? <p className="mt-4 rounded-2xl bg-white/75 px-4 py-3 text-sm font-bold text-primary ring-1 ring-slate-200">{message}</p> : null}
+
           </aside>
 
           <section className="space-y-5">

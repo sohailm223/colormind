@@ -1,6 +1,7 @@
 "use client";
 
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import dynamic from "next/dynamic";
 import JSZip from "jszip";
 import {
@@ -529,6 +530,10 @@ export default function ImageResizer() {
   const [isImportingUrl, setIsImportingUrl] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [imageUrlError, setImageUrlError] = useState("");
+
+  useEffect(() => {
+    if (imageUrlError) toast.error(imageUrlError);
+  }, [imageUrlError]);
   const [lockAspectRatio, setLockAspectRatio] = useState(false);
   const [autoHeight, setAutoHeight] = useState(false);
   const [startupFitMode, setStartupFitMode] = useState("fill");
@@ -1497,11 +1502,6 @@ export default function ImageResizer() {
                       {isImportingUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : <Maximize2 className="h-4 w-4" />}
                       Resize URL
                     </button>
-                      {imageUrlError && (
-                        <p className="sm:col-span-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-                          {imageUrlError}
-                        </p>
-                      )}
                     </form>
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import {
   Check,
@@ -73,7 +74,6 @@ export default function PasswordGenerator() {
   const [copied, setCopied] = useState(false);
   const [activePreset, setActivePreset] = useState("standard");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [toast, setToast] = useState("");
   const [pulseKey, setPulseKey] = useState(0);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveVisible, setSaveVisible] = useState(false);
@@ -98,8 +98,7 @@ export default function PasswordGenerator() {
     "Vault storage needs SANITY_API_WRITE_TOKEN in .env.local. Add the token, then restart the dev server.";
 
   const showToast = (message) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 2200);
+    toast.success(message);
   };
 
   const generate = (settings) => {
@@ -559,12 +558,6 @@ export default function PasswordGenerator() {
               </button>
             </div>
           </form>
-        </div>
-      )}
-
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white shadow-2xl">
-          {toast}
         </div>
       )}
 

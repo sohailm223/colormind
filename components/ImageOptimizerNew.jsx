@@ -12,6 +12,7 @@ import { Upload, Download, FileImage, Settings, Trash2, Pencil, ChevronRight, Za
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import OptimizerHero from "@/components/OptimizerHero";
+import { toast } from "sonner";
 import { TOOL_SEO } from "@/data/toolSeo";
 import { loadImageHandoff } from "@/lib/browserImageHandoff";
 import { imageUrlToFile } from "@/lib/imageUrlToFile";
@@ -121,36 +122,6 @@ function Confetti() {
 }
 
 // -----------------------
-// Toasts Component
-// -----------------------
-function Toasts({ toasts, dismiss }) {
-  return (
-    <div className="fixed top-4 right-4 space-y-2 z-50">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`px-4 py-2 rounded shadow text-sm ${
-            t.type === "error"
-              ? "bg-red-600 text-slate-950"
-              : "bg-zinc-800 text-slate-950"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <span>{t.message}</span>
-            <button
-              onClick={() => dismiss(t.id)}
-              className="text-xs opacity-70 hover:opacity-100"
-            >
-              x
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// -----------------------
 // Stat Component
 // -----------------------
 function Stat({ label, value, highlight }) {
@@ -206,9 +177,6 @@ export default function ImageOptimizer() {
   const [editingFileId, setEditingFileId] = useState(null);
   const [editingFileName, setEditingFileName] = useState("");
 
-  // toasts
-  const [toasts, setToasts] = useState([]);
-  const toastId = useRef(0);
   const handleFilesRef = useRef(null);
 
   const [showConfetti, setShowConfetti] = useState(false);
@@ -222,18 +190,9 @@ export default function ImageOptimizer() {
           Math.max(files.length, 1),
       );
 
-  const addToast = (msg, type = "success", ttl = 3500) => {
-    const id = ++toastId.current;
-    setToasts((t) => [...t, { id, message: msg, type }]);
-    if (ttl) {
-      setTimeout(() => {
-        setToasts((t) => t.filter((x) => x.id !== id));
-      }, ttl);
-    }
-  };
-
-  const dismissToast = (id) => {
-    setToasts((t) => t.filter((x) => x.id !== id));
+  const addToast = (msg, type = "success") => {
+    if (type === "error") toast.error(msg);
+    else toast.success(msg);
   };
 
   useEffect(() => {
@@ -1142,7 +1101,6 @@ export default function ImageOptimizer() {
         uploadSubtitle={isOptimizing ? "Compressing your images with the selected settings." : "Reading image details and building your optimizer workspace."}
       />
       {showConfetti && <Confetti />}
-      <Toasts toasts={toasts} dismiss={dismissToast} />
 
       {files.length === 0 ? (
         <OptimizerHero

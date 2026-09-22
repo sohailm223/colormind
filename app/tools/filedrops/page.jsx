@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 
+import { toast } from "sonner";
 import ExpiryCountdown from "@/components/filedrops/ExpiryCountdown";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
@@ -539,6 +540,15 @@ export default function FileDropsToolPage() {
     setDashboard((prev) => ({ ...prev, search: value || "" }));
   };
 
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (receiveError) toast.error(receiveError);
+    else if (receiveStatus) toast.info(receiveStatus);
+  }, [receiveError, receiveStatus]);
+
   const submitReceiveCode = () => {
     const normalized = String(receiveCode || "").replace(/\D+/g, "").slice(0, RECEIVE_CODE_LENGTH);
     if (normalized.length !== RECEIVE_CODE_LENGTH) {
@@ -862,11 +872,6 @@ export default function FileDropsToolPage() {
                   </Panel>
                 )}
 
-                {error && (
-                  <p aria-live="polite" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-                    {error}
-                  </p>
-                )}
               </div>
 
               {/* ---------------- right: settings, receive, notes */}
@@ -969,9 +974,6 @@ export default function FileDropsToolPage() {
                       </div>
                       <p id="filedrops-receive-help" className="mt-2 text-xs font-semibold text-slate-400">
                         Six digits, no dashes. Enter starts the download.
-                      </p>
-                      <p aria-live="polite" className={`mt-2 text-xs font-black ${receiveError ? "text-red-600" : "text-primary"}`}>
-                        {receiveError || receiveStatus}
                       </p>
                     </Panel>
 

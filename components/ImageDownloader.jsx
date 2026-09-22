@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   ArrowDownToLine,
   Check,
@@ -87,6 +88,14 @@ export default function ImageDownloader() {
   const [activeDownloadId, setActiveDownloadId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (notice) toast.warning(notice);
+  }, [notice]);
   const [pageUrl, setPageUrl] = useState("");
 
   const filteredImages = useMemo(() => {
@@ -271,18 +280,6 @@ export default function ImageDownloader() {
                     Paste a webpage link and we&apos;ll collect the visible images for you.
                   </p>
 
-                  {notice && (
-                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-amber-50 p-4 text-left text-sm text-amber-800 ring-1 ring-amber-200">
-                      {notice}
-                    </div>
-                  )}
-
-                  {error && (
-                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-red-50 p-4 text-left text-sm text-red-700 ring-1 ring-red-200">
-                      {error}
-                    </div>
-                  )}
-
                   <form onSubmit={scanWebsite} className="mx-auto mt-10 flex max-w-4xl flex-col gap-4 xl:flex-row">
                     <label className="relative block min-w-0 flex-1">
                       <LinkIcon className="pointer-events-none absolute left-5 top-1/2 h-6 w-6 -translate-y-1/2 text-slate-400" />
@@ -355,18 +352,6 @@ export default function ImageDownloader() {
 
         {hasStarted && (
         <div>
-        {notice && (
-          <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-            {notice}
-          </div>
-        )}
-
-        {error && (
-          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
         <div className="rounded-[2rem] border border-slate-200 bg-white/90 p-4 sm:p-6 md:p-7">
           {!hasStarted && (
             <div className="mb-7 rounded-[1.35rem] border-2 border-dashed border-primary/20 bg-[#fbfaf7] p-7 text-center">

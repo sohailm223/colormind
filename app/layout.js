@@ -4,6 +4,7 @@ import "./globals.css";
 import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import SiteChrome from "@/components/SiteChrome";
+import { Toaster } from "@/components/ui/sonner";
 import Footer from "@/components/footer/Footer";
 import { getBlogPosts } from "@/lib/blog/service";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -275,6 +276,7 @@ export default async function RootLayout({ children }) {
     <>
       <SpeedInsights />
       <SiteChrome footer={<Footer recentPosts={recentPosts} />}>{children}</SiteChrome>
+      <Toaster />
       <Analytics />
     </>
   );
