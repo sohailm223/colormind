@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Free File Transfer up to 256 MB, No Login";
+const title = "Free 5GB File Transfer, No Login";
 const description =
-  "Send files up to 256 MB with no login. FileDrops creates private links that expire in 1–7 days, with previews, ZIP downloads and download limits.";
+  "Send files up to 5 GB with no login. FileDrops creates private links that expire in 1–7 days, with previews, ZIP downloads and download limits.";
 
 export const metadata = {
   title,
@@ -12,7 +12,7 @@ export const metadata = {
   },
   keywords: [
     "share files with expiring link",
-    "free file transfer no login",
+    "free 5gb file transfer",
     "send large files free no login",
     "file transfer no login",
     "send large files without an account",

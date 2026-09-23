@@ -31,7 +31,7 @@ const WORKFLOW_DETAILS = {
   },
   filedrops: {
     useCases: ["Client handoffs", "Large ZIP sharing", "Support files", "Temporary previews"],
-    trust: ["256 MB per file", "No login needed", "1-7 day expiry", "3-download limit"],
+    trust: ["5 GB per file", "Resumable uploads", "1-7 day expiry", "3-download limit"],
     next: ["Copy private link", "Monitor downloads", "Delete old drops"],
   },
   "code-diff-checker": {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { FILEDROPS_PREVIEW_MAX_BYTES } from "@/lib/filedropsLimits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +56,8 @@ export async function GET(request, { params }) {
     const base = new URL(request.url).origin;
     const files = (bundle.files || []).map((f) => {
       const previewKind = guessPreviewKind(f);
+      const previewable =
+        previewKind !== "none" && Number(f.size || 0) <= FILEDROPS_PREVIEW_MAX_BYTES;
       return {
         id: f.id,
         name: f.name,
@@ -62,7 +65,9 @@ export async function GET(request, { params }) {
         type: f.type,
         uploadedAt: f.uploadedAt,
         previewKind,
-        previewUrl: previewKind === "none" ? null : `${base}/api/filedrops/preview/${token}/${f.id}`,
+        previewable,
+        previewUrl: previewable ? `${base}/api/filedrops/preview/${token}/${f.id}` : null,
+        downloadUrl: `${base}/api/filedrops/download/${token}/${f.id}`,
       };
     });
 

@@ -35,7 +35,8 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { consumeFileDropHandoff } from "@/lib/filedropHandoff";
-import { FILEDROPS_MAX_FILE_MB, FILEDROPS_MAX_FILE_BYTES } from "@/lib/filedropsLimits";
+import { FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL } from "@/lib/filedropsLimits";
+import { shouldChunk, uploadInChunks, uploadSingleShot } from "@/lib/filedropsUpload";
 
 const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
 const FILEDROPS_API_BASE = (process.env.NEXT_PUBLIC_FILEDROPS_API_BASE || "").replace(/\/+$/, "");
@@ -120,6 +121,8 @@ function MiniStat({ label, value }) {
 export default function FileDropsToolPage() {
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
+  const uploadAbortRef = useRef(null);
   const [progressByIndex, setProgressByIndex] = useState({});
   const [error, setError] = useState("");
   const [drop, setDrop] = useState(null);
@@ -206,7 +209,7 @@ export default function FileDropsToolPage() {
     }));
     const tooBig = normalized.find((item) => item.size > MAX_FILE_SIZE_BYTES);
     if (tooBig) {
-      setError(`"${tooBig.name}" is larger than ${FILEDROPS_MAX_FILE_MB} MB.`);
+      setError(`"${tooBig.name}" is larger than ${FILEDROPS_MAX_FILE_LABEL}.`);
       return;
     }
     setFiles((prev) => [...prev, ...normalized].slice(0, 50));
@@ -229,6 +232,14 @@ export default function FileDropsToolPage() {
     });
   };
 
+  const cancelUpload = () => {
+    uploadAbortRef.current?.abort();
+    uploadAbortRef.current = null;
+    setUploadStatus("");
+    setUploading(false);
+    setError("Upload cancelled. Generate the link again to resume from the last chunk.");
+  };
+
   const generateUpload = async () => {
     setError("");
     setCopied(false);
@@ -238,34 +249,51 @@ export default function FileDropsToolPage() {
     }
 
     setUploading(true);
+    setUploadStatus("");
+    setProgressByIndex(Object.fromEntries(files.map((_, index) => [index, { pct: 0 }])));
+
+    const controller = new AbortController();
+    uploadAbortRef.current = controller;
+
+    const ownerToken = getStoredOwnerToken();
+    const headers = ownerToken ? { "X-FileDrops-Owner": ownerToken } : {};
+    const endpoints = {
+      singleShot: fileDropsEndpoint("/api/filedrops/upload", "upload.php"),
+      init: fileDropsEndpoint("/api/filedrops/upload-init", "upload-init.php"),
+      chunk: fileDropsEndpoint("/api/filedrops/upload-chunk", "upload-chunk.php"),
+      complete: fileDropsEndpoint("/api/filedrops/upload-complete", "upload-complete.php"),
+    };
+
+    const onFileProgress = (index, pct) =>
+      setProgressByIndex((prev) => ({ ...prev, [index]: { pct } }));
+
     try {
-      const formData = new FormData();
-      files.forEach(({ file }) => formData.append("files", file, file.name));
-      formData.append("expiryDays", String(expiryDays));
-      const xhr = new XMLHttpRequest();
-      xhr.open("POST", fileDropsEndpoint("/api/filedrops/upload", "upload.php"), true);
-      const ownerToken = getStoredOwnerToken();
-      if (ownerToken) xhr.setRequestHeader("X-FileDrops-Owner", ownerToken);
-      xhr.upload.onprogress = (event) => {
-        if (!event.lengthComputable) return;
-        const pct = Math.round((event.loaded / event.total) * 100);
-        setProgressByIndex(() => Object.fromEntries(files.map((_, index) => [index, { pct }])));
-      };
-      const response = await new Promise((resolve, reject) => {
-        xhr.onreadystatechange = () => {
-          if (xhr.readyState !== 4) return;
-          try {
-            const json = JSON.parse(xhr.responseText || "{}");
-            if (xhr.status >= 200 && xhr.status < 300) resolve(json);
-            else reject(new Error(json?.error || `Upload failed (${xhr.status}).`));
-          } catch (eventError) {
-            reject(eventError);
-          }
-        };
-        xhr.onerror = () => reject(new Error("Upload network error."));
-        xhr.onabort = () => reject(new Error("Upload aborted."));
-        xhr.send(formData);
-      });
+      /*
+       * Anything past the single-shot ceiling is sent chunk by chunk, which is
+       * the only way a 5 GB file survives a body-size limit and a flaky
+       * connection: each request is at most 4 MB and a retry resumes where the
+       * last one stopped.
+       */
+      const response = shouldChunk(files)
+        ? await uploadInChunks({
+            endpoints,
+            headers,
+            files,
+            expiryDays,
+            onFileProgress,
+            onStatus: setUploadStatus,
+            signal: controller.signal,
+          })
+        : await uploadSingleShot({
+            endpoint: endpoints.singleShot,
+            headers,
+            files,
+            expiryDays,
+            onProgress: (pct) =>
+              setProgressByIndex(Object.fromEntries(files.map((_, index) => [index, { pct }]))),
+            signal: controller.signal,
+          });
+
       setDrop(response);
       setReceiveCode("");
       setReceiveStatus("");
@@ -296,6 +324,8 @@ export default function FileDropsToolPage() {
     } catch (uploadError) {
       setError(uploadError?.message || "Upload failed.");
     } finally {
+      uploadAbortRef.current = null;
+      setUploadStatus("");
       setUploading(false);
     }
   };
@@ -610,7 +640,7 @@ export default function FileDropsToolPage() {
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                 {[
                   [UserRound, "No signup"],
-                  [HardDrive, `Up to ${FILEDROPS_MAX_FILE_MB} MB`],
+                  [HardDrive, `Up to ${FILEDROPS_MAX_FILE_LABEL}`],
                   [BarChart3, "Download tracking"],
                   [Clock3, "1-7 day expiry"],
                 ].map(([Icon, label]) => (
@@ -695,7 +725,7 @@ export default function FileDropsToolPage() {
                       {hasFiles ? "Add more files" : "Drop files here or click to browse"}
                     </span>
                     <span className="mt-2 block text-sm font-semibold text-slate-500">
-                      Documents, images, videos and ZIPs · up to 256 MB per file
+                      Documents, images, videos and ZIPs · up to {FILEDROPS_MAX_FILE_LABEL} per file
                     </span>
                     <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-black text-white">
                       <FileText className="h-4 w-4" />
@@ -767,11 +797,27 @@ export default function FileDropsToolPage() {
                         <PanelLabel icon={Send}>{drop?.publicUrl ? "Upload complete" : "Uploading"}</PanelLabel>
                         <p className="mt-3 text-5xl font-black text-slate-950">{uploadProgress}%</p>
                       </div>
-                      <p className="max-w-xs text-sm font-semibold leading-6 text-slate-500">
-                        {drop?.publicUrl
-                          ? "Your secure link is ready — copy it below."
-                          : `Sending ${files.length} file${files.length > 1 ? "s" : ""} to FileDrops storage.`}
-                      </p>
+                      <div className="max-w-xs">
+                        <p className="text-sm font-semibold leading-6 text-slate-500">
+                          {drop?.publicUrl
+                            ? "Your secure link is ready — copy it below."
+                            : `Sending ${files.length} file${files.length > 1 ? "s" : ""} to FileDrops storage.`}
+                        </p>
+                        {uploading && (
+                          <div className="mt-2 flex items-center gap-3">
+                            <span className="text-xs font-semibold leading-5 text-slate-400">
+                              {uploadStatus || `Up to ${FILEDROPS_MAX_FILE_LABEL} per file, sent in 4 MB parts.`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={cancelUpload}
+                              className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500 transition hover:border-red-200 hover:text-red-500"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
                       <div

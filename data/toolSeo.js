@@ -223,13 +223,13 @@ export const TOOL_SEO = {
   },
   filedrops: {
     slug: "filedrops",
-    title: "Free File Transfer With No Login and Expiring Links",
+    title: "Free 5GB File Transfer With No Login and Expiring Links",
     intro:
-      "Use FileDrops Beta to send files up to 256 MB each for free with no login needed. Create private temporary download links, share files for five days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
+      "Use FileDrops Beta to send files up to 5 GB each for free with no login needed. Create private temporary download links, share files for five days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
     sections: [
       {
-        heading: "Free Temporary File Transfer",
-        body: "FileDrops takes temporary transfers up to 256 MB per file, making it useful for client assets, design exports, website files, videos, PDFs, ZIP archives, screenshots, and project handoffs without paid transfer friction.",
+        heading: "Free 5GB File Transfer",
+        body: "FileDrops takes transfers up to 5 GB per file, sent in resumable parts, making it useful for client assets, design exports, website files, videos, PDFs, ZIP archives, screenshots, and project handoffs without paid transfer friction.",
       },
       {
         heading: "No Login File Sharing",
@@ -263,7 +263,7 @@ export const TOOL_SEO = {
     faqs: [
       {
         question: "Can I send large files for free?",
-        answer: "Yes. FileDrops Beta accepts uploads up to 256 MB per file, which covers large images, video clips, PDFs and project folders compressed into archives.",
+        answer: "Yes. FileDrops Beta accepts uploads up to 5 GB per file, sent in 4 MB parts so a dropped connection resumes instead of starting over.",
       },
       {
         question: "Do I need to create an account or log in?",
