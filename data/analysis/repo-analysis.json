@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22T17:47:44.775Z",
+  "generatedAt": "2026-09-23T09:28:27.924Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,8 +56,8 @@
     "low": 6
   },
   "totals": {
-    "files": 220,
-    "lines": 45815,
+    "files": 221,
+    "lines": 45904,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
@@ -81,7 +81,7 @@
     {
       "area": "components",
       "files": 73,
-      "lines": 23443,
+      "lines": 23500,
       "client": 54
     },
     {
@@ -1458,7 +1458,7 @@
     "nextImageImports": 20,
     "dangerousHtml": 25,
     "useClientFiles": 63,
-    "totalFiles": 220,
+    "totalFiles": 221,
     "evalUsage": 0
   },
   "boundaryFiles": [],
