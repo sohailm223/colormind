@@ -383,6 +383,13 @@ const enrichImages = async (images) => {
   return Promise.all(checks);
 };
 
+export async function GET() {
+  return NextResponse.json(
+    { error: "POST a JSON body with the page URL you want to scan." },
+    { status: 405, headers: { allow: "POST" } },
+  );
+}
+
 export async function POST(request) {
   try {
     const { url } = await request.json();

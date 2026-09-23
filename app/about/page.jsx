@@ -4,7 +4,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: `About ${SITE_NAME} - Browser Tools for Web Workflows`,
+  title: { absolute: `About ${SITE_NAME} — Browser Tools for Web Workflows` },
   description:
     "Learn about ColorMind.space, a practical toolkit for image workflows, developer utilities, web performance, and production-friendly pro tips.",
   keywords: [

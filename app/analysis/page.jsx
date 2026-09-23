@@ -10,6 +10,11 @@ export const metadata = {
     follow: false,
     nocache: true,
   },
+  // Without this the page inherited the root canonical of "/", telling search
+  // engines this document was the homepage.
+  alternates: {
+    canonical: "/analysis",
+  },
 };
 
 export default function AnalysisPage() {

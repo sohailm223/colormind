@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-23T09:28:27.924Z",
+  "generatedAt": "2026-09-23T13:28:40.949Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -56,38 +56,38 @@
     "low": 6
   },
   "totals": {
-    "files": 221,
-    "lines": 45904,
+    "files": 223,
+    "lines": 46499,
     "pages": 39,
     "apiRoutes": 22,
     "clientComponents": 63,
-    "unreachableFiles": 37,
-    "unreachableLines": 10946,
+    "unreachableFiles": 38,
+    "unreachableLines": 10977,
     "unusedDeps": 10,
     "unusedDepWeightKb": 231576,
     "duplicatedHelperCopies": 39,
     "boundaries": 0,
     "pagesWithCanonical": 28,
     "rawImgTags": 22,
-    "nextImageImports": 20
+    "nextImageImports": 18
   },
   "areaStats": [
     {
       "area": "app",
       "files": 85,
-      "lines": 13911,
+      "lines": 14165,
       "client": 9
     },
     {
       "area": "components",
-      "files": 73,
-      "lines": 23500,
+      "files": 74,
+      "lines": 23738,
       "client": 54
     },
     {
       "area": "lib",
-      "files": 26,
-      "lines": 1900,
+      "files": 27,
+      "lines": 1994,
       "client": 0
     },
     {
@@ -127,13 +127,13 @@
       "client": true
     },
     {
-      "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1597,
+      "path": "components/home-v2/EditorialCover.jsx",
+      "lines": 1606,
       "client": true
     },
     {
-      "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1575,
+      "path": "app/tools/image-resizer/page.jsx",
+      "lines": 1597,
       "client": true
     },
     {
@@ -198,7 +198,7 @@
     },
     {
       "path": "app/blog/[slug]/page.jsx",
-      "lines": 634,
+      "lines": 676,
       "client": false
     },
     {
@@ -1304,6 +1304,11 @@
       "dir": "hooks"
     },
     {
+      "path": "components/ui/card.jsx",
+      "lines": 31,
+      "dir": "components"
+    },
+    {
       "path": "lib/presets.js",
       "lines": 29,
       "dir": "lib"
@@ -1455,10 +1460,10 @@
     "consoleLogs": 6,
     "todos": 3,
     "rawImgTags": 22,
-    "nextImageImports": 20,
+    "nextImageImports": 18,
     "dangerousHtml": 25,
     "useClientFiles": 63,
-    "totalFiles": 221,
+    "totalFiles": 223,
     "evalUsage": 0
   },
   "boundaryFiles": [],

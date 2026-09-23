@@ -22,10 +22,10 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: {
-    absolute: "ColorMind.space – 10 Free Online Tools for Designers & Developers",
+    absolute: "ColorMind.space — 10 Free Online Tools, No Signup",
   },
   description:
-    "Use ColorMind.space for free browser tools: image optimizer, image resizer, image converter, palette studio, ColorLens, password generator, FileDrops, code diff checker, and practical web guides.",
+    "Free browser tools for image optimization, resizing and conversion, colour work, passwords and file sharing — plus guides for shipping faster pages.",
   keywords: [
     "image optimizer online",
     "image resizer free",

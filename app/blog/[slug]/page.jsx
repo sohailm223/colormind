@@ -260,6 +260,9 @@ export async function generateStaticParams() {
   return slugs.map((item) => ({ slug: item.slug }));
 }
 
+const buildPostTitle = (title) =>
+  title.length <= 48 ? `${title} | ColorMind` : title;
+
 export async function generateMetadata({ params }) {
   if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
     return {
@@ -291,7 +294,10 @@ export async function generateMetadata({ params }) {
   const keywords = [seo.focusKeyword, ...(Array.isArray(seo.tags) ? seo.tags : [])].filter(Boolean);
 
   return {
-    title: post.title,
+    // The layout template appends "| ColorMind"; titles that already run long
+    // (64+ characters) would be truncated in a SERP, so the brand is dropped
+    // rather than the keyword.
+    title: { absolute: buildPostTitle(post.title) },
     description: metaDescription,
     keywords,
     alternates: {

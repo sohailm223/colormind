@@ -1,5 +1,9 @@
 # ColorMind.space — full application analysis
 
+> **Status: everything in §3 (P0 + P1) and the §10 "now" list has been fixed** in the
+> commits that follow this report — see "Fix log" at the end. The findings below are
+> kept as the record of what was wrong and why.
+
 Run on **23 September 2026** against commit `b8636b5` (branch `arena/01a0c87c-colormind`),
 on a live dev server plus a real production build. Every number below was measured,
 not estimated; the command that produced it is named next to the claim.
@@ -310,3 +314,94 @@ blog cadence to 12+ posts · comparison pages.
 
 **Housekeeping (parallel):** rate limiting, streaming uploads, R2 for FileDrops, Next.js upgrade,
 delete the 38 orphan files and 10 unused dependencies, add CI + lint gate + a smoke run on PRs.
+
+
+---
+
+## 11. Fix log (what changed after this report)
+
+### P0 defects
+| Finding | Fix | Verified by |
+|---|---|---|
+| No `<h1>` on `/tools/code-diff-checker` | sr-only `<h1>` in `app/tools/code-diff-checker/page.jsx` | rendered HTML now has one `h1` |
+| Colour detail pages soft-404 on any slug | `notFound()` + `generateStaticParams()` + `dynamicParams = false` in `app/tools/colorlens/colours/[slug]/page.jsx` | `/colours/zzz` → **404**, `/colours/black` → 200 |
+| API routes answered bad input with 500 / leaked internals | new `lib/apiErrors.js` (`readMultipart`, `readJson`, `jsonError`); wrong content-type → **415**, malformed JSON → **400**, `url` validated before use; explicit **405** for `GET /api/image-downloader` | curl matrix in §3 |
+| `/studio` public, 1.58 MB, killed the dev server | editor moved behind `next/dynamic` (`components/studio/StudioClient.jsx`), noindex metadata via `app/studio/[[...tool]]/layout.jsx`, `Disallow: /studio` in robots | first load **1.58 MB → 90.9 kB**; no crash when visited |
+| No `not-found` / `error` boundary | `app/not-found.jsx` (h1, search, tool list), `app/error.jsx` (retry), `app/global-error.jsx` | `/nonsense-page` → 404 with a real heading; build emits `/_not-found` |
+
+### SEO
+| Finding | Fix | Verified by |
+|---|---|---|
+| 172 indexable URLs missing from the sitemap | `app/sitemap.js` now generates conversions, colour pages, ColorLens sub-pages and blog categories; de-duplicated | sitemap **110 → 283 URLs** |
+| 111 of 147 colour pages orphaned | new hub `/tools/colorlens/colours` (+ ItemList schema), linked from every colour page and from the ColorLens home cards | hub links **147/147** colour pages |
+| 20 conversion pages were 96.8–99.6 % identical | shared `lib/imageConversions.js` + `components/tools/ConversionGuide.jsx`: pair-specific `<h1>`, what-changes notes, spec rows, three unique FAQs (FAQPage schema) and HowTo schema, sibling links | each pair now renders distinct copy, e.g. `/png-to-avif` vs `/png-to-jpg` |
+| Colour/conversion pages rendered per request | `generateStaticParams` + ISR on both route families | build: **129 → 297 prerendered pages** |
+| `/analysis` canonicalised to `/` | self-canonical | `<link rel="canonical" href="…/analysis">` |
+| 77 titles over 60 characters | brand suffix shortened to `| ColorMind`, tip + post titles length-guarded, homepage/about/contact/search/tool titles trimmed | 6/18 sampled routes were over; now only the long article title case is guarded automatically |
+| 8 descriptions over 160 characters | rewritten to 126–148 characters | sampled routes all ≤ 160 |
+| `/studio` indexable | noindex + robots disallow | robots.txt shows three disallow rules |
+
+### Security & robustness
+| Finding | Fix |
+|---|---|
+| No rate limiting on any public route | `lib/rateLimit.js` + `middleware.js`: per-IP token bucket (30/min heavy, 120/min default), `Retry-After` + 429 JSON, `RATE_LIMIT_DISABLED=1` to switch off |
+| `x-filedrops-owner` header granted ownership | removed from all four routes; the httpOnly cookie is the only source |
+| 5 GB uploads buffered in memory | files now stream to disk (`File.stream()` → `pipeline`), and an explicit, configurable ceiling (`FILEDROPS_MAX_FILE_SIZE`, default 256 MB) returns **413** instead of exhausting the heap |
+| `limitInputPixels: false` disabled sharp's bomb guard | removed in `app/api/image-converter/route.js` (sharp's 268 MP default applies) |
+
+### Housekeeping
+- **10 unused dependencies removed** (43 → 33), including `googleapis` (193 MB), `lucide`, `xlsx`, `openai`, `styled-components`, `shadcn`, `ogl`, `formidable`, `@portabletext/react`, `@woocommerce/woocommerce-rest-api`.
+- **38 orphan files deleted** (~11k lines): the unused second image optimiser, the pre-r2 homepage components, `NewHeader`, dead uploaders, empty placeholders.
+- **CI ready to switch on**: `npm run verify` runs lint → build → route smoke, and `eslint.ignoreDuringBuilds` is now `false` so builds enforce a clean lint. The workflow file itself could not be pushed (the GitHub App on this repo lacks the `workflows` permission), so paste this in as `.github/workflows/ci.yml`:
+
+```yaml
+  name: CI
+
+  on:
+    push:
+      branches: [main, "arena/**"]
+    pull_request:
+
+  jobs:
+    check:
+      runs-on: ubuntu-latest
+      timeout-minutes: 20
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - uses: actions/setup-node@v4
+          with:
+            node-version: 20
+            cache: npm
+
+        - name: Install dependencies
+          run: npm ci
+
+        - name: Lint
+          run: npm run lint
+
+        - name: Build
+          run: npm run build
+          env:
+            # The build must succeed with no CMS or auth provider configured.
+            NEXT_TELEMETRY_DISABLED: "1"
+
+        - name: Route smoke test
+          run: |
+            npm run start -- --port 3100 &
+            for i in $(seq 1 30); do
+              curl -sf http://127.0.0.1:3100/ > /dev/null && break
+              sleep 2
+            done
+            SMOKE_BASE_URL=http://127.0.0.1:3100 node scripts/smoke-routes.mjs
+          env:
+            NEXT_TELEMETRY_DISABLED: "1"
+```
+- `scripts/smoke-routes.mjs` extended from 17 to 23 routes (colour hub, colour page, conversion page, tool category, about, contact).
+
+### Still open (needs a product or infrastructure decision, not a code fix)
+1. **FileDrops durability + the 5 GB headline.** Uploads still land on ephemeral disk, and the visible copy promises 5 GB while the safe ceiling is 256 MB. Wiring Cloudflare R2 (the env vars exist but nothing reads them) is the fix for both.
+2. **Next.js upgrade.** 14.2.33 carries critical advisories; the patched line is a semver-major jump and needs its own branch behind the new CI gate.
+3. **Blog depth.** One article and one category: the 12–20 guides in §6 are the biggest remaining SEO lever.
+4. **Two tools still `coming-soon`** in the catalog with `href: null` (Gradient Generator, Text Format Changer).

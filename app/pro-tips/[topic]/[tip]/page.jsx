@@ -28,6 +28,13 @@ export async function generateStaticParams() {
   );
 }
 
+const buildTipTitle = (tip, category) => {
+  if (tip.seo?.metaTitle) return tip.seo.metaTitle;
+
+  const bare = `${tip.title} · ${category.name} tip`;
+  return bare.length <= 49 ? `${bare} | ColorMind` : bare;
+};
+
 export async function generateMetadata({ params }) {
   const category = await getProTipCategory(params.topic);
   const tip = await getProTip(params.topic, params.tip);
@@ -37,7 +44,9 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: tip.seo?.metaTitle || `${tip.title} | ${category.name} Pro Tip`,
+    // Long tip titles plus a long suffix were producing 79-character titles.
+    // Keep the brand only when the result still fits a SERP (~60 chars).
+    title: { absolute: buildTipTitle(tip, category) },
     description: tip.seo?.metaDescription || tip.summary,
     keywords: [
       tip.seo?.focusKeyword,

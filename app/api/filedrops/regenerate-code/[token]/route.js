@@ -26,9 +26,7 @@ export async function POST(request, { params }) {
 
   try {
     const bundle = await readBundle(token);
-    const ownerFromCookie = request.cookies.get(OWNER_COOKIE)?.value;
-    const ownerFromHeader = request.headers.get("x-filedrops-owner");
-    const ownerToken = ownerFromCookie || ownerFromHeader;
+    const ownerToken = request.cookies.get(OWNER_COOKIE)?.value;
 
     if (bundle.ownerToken && ownerToken !== bundle.ownerToken) {
       return NextResponse.json({ error: "Owner token required." }, { status: 401 });

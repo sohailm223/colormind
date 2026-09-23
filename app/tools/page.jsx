@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata = {
   title: "Free Developer Tools Online",
   description:
-    "Browse free developer tools online for image optimization, image resizing, image conversion, colour discovery, password generation, code comparison, and file sharing.",
+    "Browse every ColorMind tool: image optimization, resizing, conversion, colour discovery, passwords, code diffing and file sharing. Free, no signup.",
   keywords: [
     "free developer tools online",
     "all-in-one web performance toolkit",

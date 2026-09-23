@@ -9,6 +9,7 @@ import {
   Eye,
   Heart,
   ImagePlus,
+  List,
   Lock,
   Moon,
   MoveUpRight,
@@ -45,6 +46,19 @@ const MODES = [
   ["saved", "Saved palettes", "/tools/colorlens/saved-palettes"],
 ];
 
+/* One h1 for every ColorLens page used to read "See every colour by its real
+   name.", including all 147 colour detail pages. These are the search-facing
+   headlines now, falling back to the original line. */
+const MODE_HEADLINES = {
+  home: "See every colour by its real name.",
+  picker: "Pick a colour and get its real name.",
+  image: "Pull the colours out of any image.",
+  extractor: "Extract a palette from an image.",
+  contrast: "Check colour contrast before you ship.",
+  discover: "Discover colour names, shades and palettes.",
+  saved: "Your saved colour palettes.",
+};
+
 const PALETTE_TAGS = ["Client", "Website", "Branding", "Social Media", "Personal"];
 const COLOR_PALETTE_USER_KEY = "color_palette_user_palettes_v1";
 const COLOR_PALETTE_FAVOURITES_KEY = "color_palette_favourite_palettes_v1";
@@ -67,6 +81,12 @@ const HOME_WORKFLOWS = [
     description: "Search names, HEX values, sources, and related shades from recognised libraries.",
     href: "/tools/colorlens/discover",
     icon: Search,
+  },
+  {
+    title: "Every colour name",
+    description: "The full index of recognised colours with codes, closest matches and palettes.",
+    href: "/tools/colorlens/colours",
+    icon: List,
   },
 ];
 
@@ -293,7 +313,12 @@ function ColourResult({ hex, onSave, onFavourite }) {
       </aside>
 
       <div className="lg:col-span-2">
-        <h3 className="mb-3 text-sm uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
+          <Link href="/tools/colorlens/colours" className="text-xs font-black uppercase tracking-[0.14em] text-primary hover:text-slate-950 dark:hover:text-white">
+            All colour names
+          </Link>
+        </div>
         <div className="grid gap-3 md:grid-cols-5">
           {result.top.map((colour) => (
             <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-950">
@@ -1176,7 +1201,11 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
           <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-white/10 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.28em] text-primary">ColorLens</p>
-              <h1 className="tool-startup-title mt-3 dark:text-white">See every colour by its real name.</h1>
+              <h1 className="tool-startup-title mt-3 dark:text-white">
+                {detail
+                  ? `${detail.name} colour codes, shades and palettes.`
+                  : MODE_HEADLINES[mode] || MODE_HEADLINES.home}
+              </h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 dark:text-zinc-400">
                 Pick a colour, upload an image, find its real colour name, compare exact and closest recognised matches, and build palettes for design work.
               </p>

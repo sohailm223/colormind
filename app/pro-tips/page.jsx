@@ -1,7 +1,7 @@
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 
 export const metadata = {
-  title: "Developer Pro Tips for Next.js, React, CSS, and Performance",
+  title: { absolute: "Developer Pro Tips | Next.js, React, CSS, Performance" },
   description:
     "Practical developer tips for Next.js, React, CSS, WordPress, HTML, and web performance.",
   keywords: [

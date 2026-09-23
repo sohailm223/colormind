@@ -1,9 +1,9 @@
 export const metadata = {
   title:
-    "Resize Image Online - Crop and Bulk Resize Images",
+    "Resize Image Online — Crop and Bulk Resize",
 
   description:
-    "Resize image online for Instagram, websites, ecommerce, and apps. Bulk upload JPG, PNG, JPEG, and WebP, use presets or custom sizes, fit or fill, rename files, export JPG, PNG, or WebP, and optimize resized images.",
+    "Resize images for Instagram, websites and product grids. Batch upload, presets or exact dimensions, rename files, export JPG, PNG or WebP.",
 
   alternates: {
     canonical: "/tools/image-resizer",

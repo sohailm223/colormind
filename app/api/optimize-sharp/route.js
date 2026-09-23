@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readMultipart } from "@/lib/apiErrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -103,7 +104,8 @@ const encodeCandidate = async (baseImage, format, quality, hasAlpha) => {
 export async function POST(req) {
   try {
     const sharp = (await import("sharp")).default;
-    const form = await req.formData();
+    const { form, response } = await readMultipart(req);
+    if (response) return response;
 
     const file = form.get("file");
     if (!file) {

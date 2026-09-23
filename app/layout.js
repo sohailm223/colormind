@@ -185,7 +185,8 @@ export const metadata = {
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
-    template: `%s | ${SITE_NAME}`,
+    // Short suffix: `| ColorMind.space` pushed 77 titles past 60 characters.
+    template: `%s | ColorMind`,
   },
   description: SITE_DESCRIPTION,
   keywords: [

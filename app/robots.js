@@ -17,6 +17,8 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
+        // Authoring surface and API endpoints: nothing for a crawler here.
+        disallow: ["/studio", "/api/", "/analysis"],
       },
       ...allowedAiCrawlers.map((userAgent) => ({
         userAgent,

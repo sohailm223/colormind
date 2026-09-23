@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/site";
 
 const title = "ColorLens - Colour Name Finder";
 const description =
-  "ColorLens helps you pick any colour, identify its closest recognised real colour name, inspect HEX, RGB, HSL and CMYK values, extract image palettes, and check accessibility contrast.";
+  "Pick any colour, find its closest recognised name, and read HEX, RGB, HSL and CMYK values. Extract palettes from images and check contrast.";
 
 export const metadata = {
   title,

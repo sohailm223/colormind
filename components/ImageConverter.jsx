@@ -569,7 +569,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               Browser-first converter
             </div>
               <h1 className="tool-startup-title mt-8 max-w-2xl text-slate-950">
-              Convert images without export chaos.
+              Convert {inputLabel} to {outputLabel} in your browser.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
               Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.

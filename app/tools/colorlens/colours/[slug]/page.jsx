@@ -1,13 +1,16 @@
+import { notFound } from "next/navigation";
+
 import ColorLensTool from "@/components/ColorLensTool";
-import { getColourBySlug, makeColourSlug } from "@/lib/colorLens";
+import { NAMED_COLOURS, getColourBySlug, makeColourSlug } from "@/lib/colorLens";
 
 export function generateMetadata({ params }) {
   const colour = getColourBySlug(params.slug);
   if (!colour) {
+    // Unknown slugs used to render a thin page with index,follow — an
+    // unbounded space of empty URLs. They are 404s now.
     return {
-      title: "Colour Detail | ColorLens",
-      description: "Explore colour codes, similar recognised colours, contrast, and palette ideas in ColorLens.",
-      alternates: { canonical: `/tools/colorlens/colours/${params.slug}` },
+      title: "Colour not found | ColorLens",
+      robots: { index: false, follow: true },
     };
   }
 
@@ -40,6 +43,16 @@ export function generateMetadata({ params }) {
   };
 }
 
+export function generateStaticParams() {
+  return NAMED_COLOURS.map((colour) => ({ slug: makeColourSlug(colour.name) }));
+}
+
+export const dynamicParams = false;
+
 export default function ColorDetailPage({ params }) {
+  if (!getColourBySlug(params.slug)) {
+    notFound();
+  }
+
   return <ColorLensTool mode="detail" colourSlug={params.slug} />;
 }

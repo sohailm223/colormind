@@ -3,7 +3,7 @@ import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import SearchClient from "./SearchClient";
 
 export const metadata = {
-  title: "Search ColorMind Tools, Blog Guides, and Pro Tips",
+  title: { absolute: "Search Tools, Guides and Pro Tips | ColorMind" },
   description: "Search ColorMind tools, blog guides, and quick workflow tips.",
   keywords: [
     "search ColorMind tools",

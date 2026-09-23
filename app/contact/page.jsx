@@ -3,7 +3,7 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: `Contact ${SITE_NAME} - Support and Partnerships`,
+  title: { absolute: `Contact ${SITE_NAME} — Support and Partnerships` },
   description: "Contact ColorMind.space about its online tools, guides, partnerships, or support.",
   keywords: [
     "contact ColorMind.space",

@@ -12,7 +12,7 @@ const POSTS_PER_PAGE = 10;
 export const metadata = {
   title: "Guides & Articles for Web Developers",
   description:
-    "Read actionable articles on image optimization, SEO performance, free developer tools online, CSS gradient generator planning, and creative workflow systems by ColorMind.",
+    "Practical guides on image optimization, web performance, and shipping faster pages — written by the people who build the ColorMind tools.",
   keywords: [
     "free developer tools online",
     "best free image compression tools 2026",
