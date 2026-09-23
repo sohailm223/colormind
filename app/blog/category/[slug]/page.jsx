@@ -49,18 +49,25 @@ export default async function BlogCategoryPage({ params }) {
   };
 
   return (
-    <main className="tool-startup-bg min-h-screen pb-24 pt-28 text-slate-950">
+    <main
+      className="bg-[#fbfaf7] pb-24 pt-28 text-slate-950 md:pt-32"
+      style={{
+        "--nk-ink": "#151310",
+        "--nk-primary": "#6c7960",
+        "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
+      }}
+    >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
       <section className="px-4 pb-14 pt-8 md:px-6 md:pb-20 md:pt-14">
         <div className="mx-auto max-w-7xl">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 transition hover:text-primary"><ArrowLeft className="h-4 w-4" />All articles</Link>
-          <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+          <Link href="/blog" className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"><ArrowLeft className="h-3.5 w-3.5" />All articles</Link>
+          <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><Layers3 className="h-4 w-4" />Blog category</p>
-              <h1 className="mt-6 max-w-5xl font-heading text-[clamp(3.5rem,8vw,7rem)] font-normal leading-[0.88] tracking-[-0.035em]">{category.title}</h1>
-              <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">{category.description || `Practical ${category.title} articles, field notes, and implementation guides.`}</p>
+              <p className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]"><Layers3 className="h-3.5 w-3.5" />Blog category</p>
+              <h1 className="mt-6 max-w-4xl font-heading text-[clamp(2.4rem,5.6vw,4.6rem)] font-normal leading-[0.98] tracking-[-0.03em]">{category.title}</h1>
+              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">{category.description || `Practical ${category.title} articles, field notes, and implementation guides.`}</p>
             </div>
-            <p className="font-highlight text-sm text-slate-500">{posts.length} {posts.length === 1 ? "article" : "articles"}</p>
+            <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">{posts.length} {posts.length === 1 ? "article" : "articles"}</p>
           </div>
         </div>
       </section>
@@ -72,19 +79,18 @@ export default async function BlogCategoryPage({ params }) {
               {posts.map((post, index) => (
                 <article key={post._id || post.slug} className={index === 0 ? "md:col-span-2 xl:col-span-2" : ""}>
                   <Link href={`/blog/${post.slug}`} className="group block">
-                    <div className={`relative overflow-hidden rounded-[2rem] bg-slate-200 ${index === 0 ? "aspect-[16/8]" : "aspect-[4/3]"}`}>
+                    <div className={`relative overflow-hidden rounded-[1.5rem] bg-[#f6f3ee] ${index === 0 ? "aspect-[16/8]" : "aspect-[4/3]"}`}>
                       <Image src={resolveImage(post.featuredImage)} alt={post.featuredImage?.alt || post.title} fill className="object-cover transition duration-700 group-hover:scale-105" sizes={index === 0 ? "(max-width: 1280px) 100vw, 66vw" : "(max-width: 768px) 100vw, 33vw"} priority={index === 0} />
-                      <span className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
-                      <span className="absolute bottom-5 left-5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-primary backdrop-blur">{category.title}</span>
+                      <span className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />
                     </div>
                     <div className="pt-6">
-                      <div className="flex items-center gap-4 text-xs text-slate-500">
-                        <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-primary" />{formatDate(post.publishedAt)}</span>
-                        <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5 text-primary" />{post.readingTime} min</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
+                        <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-[var(--nk-primary-ink)]" />{formatDate(post.publishedAt)}</span>
+                        <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5 text-[var(--nk-primary-ink)]" />{post.readingTime} min</span>
                       </div>
                       <h2 className={`mt-4 font-heading font-normal leading-[1.02] transition group-hover:text-primary ${index === 0 ? "text-4xl md:text-5xl" : "text-3xl"}`}>{post.title}</h2>
                       <p className="mt-4 line-clamp-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-                      <span className="mt-5 inline-flex items-center gap-2 border-b border-slate-950 pb-1 text-sm font-bold transition group-hover:border-primary group-hover:text-primary">Read article <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                      <span className="mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">Read article <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
                     </div>
                   </Link>
                 </article>

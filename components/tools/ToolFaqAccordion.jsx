@@ -17,7 +17,10 @@ export default function ToolFaqAccordion({ faqs = [], title = "Everything you ne
           const number = String(index + 1).padStart(2, "0");
 
           return (
-            <div key={faq.question} className="border-b border-slate-200">
+            <div
+              key={faq.question}
+              className={`rounded-2xl transition-colors ${isOpen ? "bg-primary/[0.05]" : "hover:bg-primary/[0.03]"}`}
+            >
               <button
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : index)}

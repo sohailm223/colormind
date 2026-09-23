@@ -8,6 +8,7 @@ import { urlForImage } from "@/lib/sanity/image";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { SITE_URL } from "@/lib/site";
 import { getCodedBlogPost } from "@/content/blog";
+import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 
 export const revalidate = 15;
 
@@ -390,7 +391,14 @@ export default async function BlogPostPage({ params }) {
       : null;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#fbfaf7] text-slate-950">
+    <main
+      className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32"
+      style={{
+        "--nk-ink": "#151310",
+        "--nk-primary": "#6c7960",
+        "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
+      }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -402,228 +410,234 @@ export default async function BlogPostPage({ params }) {
         />
       )}
 
-      {/* ---------------------------------------------------------- hero */}
-      <section className="px-4 pb-12 pt-28 md:px-6 md:pb-16 md:pt-36">
-        <div className="mx-auto w-full max-w-6xl">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-primary transition hover:border-primary/40"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Dispatch
-          </Link>
+      {/* ---------------------------------------------------- readout strip */}
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
+        <Link
+          href="/blog"
+          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Dispatch
+        </Link>
+        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+          {post.category?.title || "Field Note"}
+          <span aria-hidden="true" className="px-2 text-slate-300">
+            /
+          </span>
+          {post.readingTime} min read
+          <span aria-hidden="true" className="px-2 text-slate-300">
+            /
+          </span>
+          {formatDate(post.publishedAt)}
+        </p>
+      </div>
 
-          <p className="mt-8 flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.22em] text-primary">
-            {post.category?.title || "Field Note"}
-            <span className="h-1 w-1 rounded-full bg-slate-300" />
-            {post.readingTime} min read
-          </p>
+      {/* ------------------------------------------------------- masthead */}
+      <section className="px-4 md:px-6">
+        <div className="relative mx-auto w-full max-w-6xl overflow-hidden">
+          <div className="relative max-w-3xl">
+            <h1 className="font-heading text-[clamp(2.2rem,4.8vw,4rem)] font-normal leading-[0.99] tracking-[-0.03em]">
+              {post.title}
+            </h1>
 
-          <h1 className="mt-4 max-w-4xl font-heading text-4xl leading-[0.98] md:text-6xl">
-            {post.title}
-          </h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
+              {post.excerpt}
+            </p>
 
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
-            {post.excerpt}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
-              {post.author?.name || "ColorMind Team"}
-            </span>
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
-              <CalendarDays className="h-3.5 w-3.5 text-primary" />
-              {formatDate(post.publishedAt)}
-            </span>
-            <span className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600">
-              <Clock3 className="h-3.5 w-3.5 text-primary" />
-              {post.readingTime} min read
-            </span>
-          </div>
-
-          {keywords.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {keywords.map((keyword) => (
-                <span
-                  key={keyword}
-                  className="rounded-full border border-slate-200 bg-white/85 px-3 py-1 text-[11px] font-bold text-slate-600"
-                >
-                  {keyword}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-[1.55fr_1fr] lg:items-start">
-            <figure className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] border border-slate-200 bg-[#f6f3ee]">
-              <Image
-                src={resolveImage(post.featuredImage, 1400, 900)}
-                alt={post.featuredImage?.alt || post.title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 1024px) 92vw, 56vw"
-                priority
-              />
-            </figure>
-
-            <div className="rounded-[1.5rem] border border-slate-200 bg-white p-6">
-              <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-primary">
-                <Wrench className="h-3.5 w-3.5" />
-                Use this with
-              </p>
-              <h2 className="mt-3 font-heading text-3xl leading-tight text-slate-950">
-                {selectedTool.name}
-              </h2>
-              <p className="mt-3 text-sm leading-7 text-slate-600">{selectedTool.summary}</p>
-              <Link
-                href={selectedTool.href || "/tools"}
-                className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
-              >
-                Open {selectedTool.name}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+              <span className="text-[var(--nk-primary-ink)]">
+                {post.author?.name || "ColorMind Team"}
+              </span>
+              <span aria-hidden="true" className="h-px w-6 bg-slate-300" />
+              <span>{formatDate(post.publishedAt)}</span>
+              <span aria-hidden="true" className="h-px w-6 bg-slate-300" />
+              <span>{post.readingTime} min read</span>
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="bg-white px-4 py-14 md:px-6 md:py-20">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[260px_minmax(0,760px)_260px]">
-          <aside className="hidden self-start lg:sticky lg:top-[104px] lg:block">
-            <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
-              <div className="rounded-[1.5rem] border border-slate-200 bg-[#fbfaf7] p-5">
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
+      {/* ------------------------------------------- the feature, full width */}
+      <section className="px-4 pt-8 md:px-6 md:pt-10">
+        <div className="mx-auto w-full max-w-6xl">
+          <figure className="relative aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-[#f6f3ee]">
+            <Image
+              src={resolveImage(post.featuredImage, 1600, 900)}
+              alt={post.featuredImage?.alt || post.title}
+              fill
+              priority
+              className="object-cover"
+              sizes="(max-width: 1024px) 92vw, 1100px"
+            />
+          </figure>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------- body + the rail */}
+      <section className="px-4 py-10 md:px-6 md:py-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-14">
+          <article className="min-w-0 max-w-[48rem]">
+            {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
+
+            {!CodedArticle && faqs.length > 0 ? (
+              <ToolFaqAccordion faqs={faqs} title="Questions, answered." layout="article" />
+            ) : null}
+          </article>
+
+          <aside className="space-y-9 lg:sticky lg:top-[104px] lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto lg:pr-1 thin-scroll">
+            {tableOfContents.length > 0 ? (
+              <nav aria-label="Article map">
+                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
                   Article map
                 </p>
-                {tableOfContents.length > 0 ? (
-                  <nav className="mt-5 space-y-3">
-                    {tableOfContents.map((item) => (
+                <ol className="mt-4 space-y-3">
+                  {tableOfContents.map((item, index) => (
+                    <li key={item.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2">
+                      <span aria-hidden="true" className="font-highlight text-[10.5px] text-slate-400">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       <a
-                        key={item.id}
                         href={`#${item.id}`}
-                        className={`block text-sm leading-6 text-slate-500 transition hover:text-primary ${
-                          item.level === "h3" ? "pl-4 text-xs" : ""
-                        }`}
+                        className="text-sm leading-6 text-slate-600 transition-colors hover:text-[var(--nk-primary-ink)]"
                       >
                         {item.text}
                       </a>
-                    ))}
-                  </nav>
-                ) : (
-                  <p className="mt-5 text-sm leading-6 text-slate-500">A short read without section jumps.</p>
-                )}
-              </div>
-
-              <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
-                  Article details
-                </p>
-                <dl className="mt-5 space-y-4 text-sm">
-                  <div>
-                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Category</dt>
-                    <dd className="mt-1 text-slate-700">{post.category?.title || "Field Note"}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Focus keyword</dt>
-                    <dd className="mt-1 text-slate-700">{seo.focusKeyword || "Not set"}</dd>
-                  </div>
-                  {keywords.length > 0 && (
-                    <div>
-                      <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Keywords</dt>
-                      <dd className="mt-2 flex flex-wrap gap-2">
-                        {keywords.map((keyword) => (
-                          <span key={keyword} className="rounded-full bg-[#f6f3ee] px-2.5 py-1 text-xs text-slate-600">
-                            {keyword}
-                          </span>
-                        ))}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-
-              <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
-                <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
-                  Share
-                </p>
-                <div className="mt-4 grid grid-cols-4 gap-2">
-                  {shareLinks.map(({ label, href, Icon }) => (
-                    <a
-                      key={label}
-                      href={href}
-                      target={href.startsWith("mailto:") ? undefined : "_blank"}
-                      rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
-                      aria-label={label}
-                      title={label}
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-[#fbfaf7] text-slate-600 transition hover:border-primary/40 hover:bg-primary hover:text-white"
-                    >
-                      <Icon className="h-4 w-4" />
-                    </a>
+                    </li>
                   ))}
-                </div>
-              </div>
-            </div>
-          </aside>
+                </ol>
+              </nav>
+            ) : null}
 
-          <article className="min-w-0">
-            {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
-          </article>
-
-          <aside className="hidden self-start lg:sticky lg:top-[104px] lg:block">
-            <div className="max-h-[calc(100vh-124px)] space-y-5 overflow-y-auto pr-2">
-              <Link
-                href={selectedTool.href || "/tools"}
-                className="block rounded-[1.5rem] bg-primary p-5 text-white transition hover:bg-primary/90"
-              >
-                <Wrench className="h-6 w-6 text-white/75" />
-                <h3 className="mt-5 font-heading text-3xl leading-none">
-                  {selectedTool.name}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-white/75">
-                  {selectedTool.summary}
-                </p>
-              </Link>
-              {related.length > 0 && (
-                <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5">
-                  <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
-                    Related
-                  </p>
-                  <div className="mt-4 space-y-4">
-                    {related.map((item) => (
-                      <Link key={item._id || item.slug} href={`/blog/${item.slug}`} className="group block">
-                        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">
-                          {item.category?.title || "Field Note"}
-                        </p>
-                        <h3 className="mt-2 text-sm font-bold leading-5 text-slate-950 transition group-hover:text-primary">
-                          {item.title}
-                        </h3>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <Link
-                href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
-                className="group block rounded-[1.5rem] border border-slate-200 bg-[#fbfaf7] p-5 transition hover:border-primary/40"
-              >
-                <Sparkles className="h-6 w-6 text-primary group-hover:text-white/75" />
-                <h2 className="mt-5 font-heading text-3xl leading-none text-slate-950 group-hover:text-white">
-                  Quick Pro Tip
-                </h2>
-                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.18em] text-primary group-hover:text-white/70">
-                  {quickProTip.category.name}
-                </p>
-                <h3 className="mt-3 text-sm font-bold leading-5 text-slate-950 group-hover:text-white">
-                  {quickProTip.tip.title}
-                </h3>
-                <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500 group-hover:text-white/75">
-                  {quickProTip.tip.summary}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-primary group-hover:text-white">
-                  Read tip
-                  <ArrowRight className="h-3.5 w-3.5" />
+            {/* the rail's dark box: the tool this article is written for */}
+            <Link
+              href={selectedTool.href || "/tools"}
+              className="group relative block overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] p-6 text-[#f6f3ee]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
+              />
+              <span className="relative block">
+                <Wrench className="h-5 w-5 text-[#b6c5a4]" aria-hidden="true" />
+                <span className="mt-5 block font-highlight text-[10px] uppercase tracking-[0.2em] text-[#b6c5a4]">
+                  Use this with
                 </span>
-              </Link>
+                <span className="mt-3 block font-heading text-2xl leading-tight text-[#f6f3ee]">
+                  {selectedTool.name}
+                </span>
+                <span className="mt-3 block text-sm leading-6 text-[#f6f3ee]/70">
+                  {selectedTool.summary}
+                </span>
+                <span className="mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]">
+                  Open tool
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </span>
+              </span>
+            </Link>
+
+            {related.length > 0 ? (
+              <div>
+                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
+                  Related
+                </p>
+                <ul className="mt-4 space-y-5">
+                  {related.map((item) => (
+                    <li key={item._id || item.slug}>
+                      <Link href={`/blog/${item.slug}`} className="group block">
+                        <span className="block font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--nk-primary-ink)]">
+                          {item.category?.title || "Field Note"}
+                        </span>
+                        <span className="mt-2 block font-heading text-lg leading-snug text-slate-950 transition-colors group-hover:text-[var(--nk-primary-ink)]">
+                          {item.title}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <Link
+              href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
+              className="group block rounded-[1.5rem] p-4 transition-colors hover:bg-primary/5"
+            >
+              <span className="flex items-center justify-between gap-3">
+                <Sparkles className="h-4 w-4 text-[var(--nk-primary-ink)]" aria-hidden="true" />
+                <span className="font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
+                  {quickProTip.category.name}
+                </span>
+              </span>
+              <span className="mt-4 block font-heading text-2xl leading-tight text-slate-950">
+                Quick Pro Tip
+              </span>
+              <span className="mt-3 block text-sm font-semibold leading-5 text-slate-950">
+                {quickProTip.tip.title}
+              </span>
+              <span className="mt-2 block line-clamp-2 text-xs leading-5 text-slate-600">
+                {quickProTip.tip.summary}
+              </span>
+              <span className="mt-4 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
+                Read tip
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              </span>
+            </Link>
+
+            <div>
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
+                Article details
+              </p>
+              <dl className="mt-4 space-y-4 text-sm">
+                <div>
+                  <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                    Category
+                  </dt>
+                  <dd className="mt-1 text-slate-700">{post.category?.title || "Field Note"}</dd>
+                </div>
+                <div>
+                  <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                    Focus keyword
+                  </dt>
+                  <dd className="mt-1 text-slate-700">{seo.focusKeyword || "Not set"}</dd>
+                </div>
+                {keywords.length > 0 ? (
+                  <div>
+                    <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
+                      Keywords
+                    </dt>
+                    <dd className="mt-2 flex flex-wrap gap-2">
+                      {keywords.map((keyword) => (
+                        <span
+                          key={keyword}
+                          className="rounded-full bg-primary/5 px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.12em] text-[var(--nk-primary-ink)]"
+                        >
+                          {keyword}
+                        </span>
+                      ))}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            </div>
+
+            <div>
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
+                Share
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {shareLinks.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target={href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
+                    aria-label={label}
+                    title={label}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/5 text-slate-600 transition-colors hover:bg-primary/10 hover:text-[var(--nk-primary-ink)]"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
             </div>
           </aside>
         </div>
