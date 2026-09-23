@@ -14,7 +14,6 @@ import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
 import ToolIndex from "./ToolIndex";
 import { homeFaqs } from "@/data/homeFaqs";
-import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition cover — the front page, served at /.
@@ -96,7 +95,7 @@ const FLAGSHIP_META = [
     slug: "image-optimizer",
     label: "Image Optimizer",
     tag: "Start here · Image",
-    role: "Compress, resize or convert an image without uploading it.",
+    role: "Compress, resize or convert an image without an account.",
   },
   {
     slug: "filedrops",
@@ -150,7 +149,22 @@ const REASONS = [
   },
 ];
 
-const QUOTES = TOOL_TESTIMONIALS.tools.slice(0, 3);
+/* Desk notes, not endorsements: each one is checkable against the code that
+   ships. No invented names, no borrowed quotes. */
+const NOTES = [
+  {
+    caption: "Accounts",
+    body: "Ten tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
+  },
+  {
+    caption: "Processing",
+    body: "Colour work, resizing, diffing and password generation never leave the tab. The encoder tools run on our server, in memory, and keep nothing.",
+  },
+  {
+    caption: "Numbers",
+    body: "Contrast ratios come from WCAG maths, size limits come from the code, and expiry windows come from the drop you just created.",
+  },
+];
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -636,35 +650,28 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         <div className={SHELL}>
           <SectionHead
             title="Notes from the desk"
-            aside="What people say after a few weeks"
-            lede="Short notes from the people who use these tools on real work — reproduced as written."
+            aside="Three things that hold for every tool here"
+            lede="Short desk notes rather than endorsements — each one can be checked against the tools themselves."
           />
           <div className="grid gap-x-14 gap-y-16 lg:grid-cols-[1.35fr_1fr_1fr]">
-            {QUOTES.map((quote, index) => (
-              <Reveal key={quote.name} delay={index * 80}>
+            {NOTES.map((note, index) => (
+              <Reveal key={note.caption} delay={index * 80}>
                 <figure className="flex h-full flex-col">
-                  <span aria-hidden="true" className="v2-quote-mark">
-                    &ldquo;
+                  <span
+                    aria-hidden="true"
+                    className="font-highlight text-[10.5px] tracking-[0.24em] text-[color:var(--v2-accent)]"
+                  >
+                    {pad(index + 1)}
                   </span>
                   <blockquote
                     className={`mt-6 font-heading leading-[1.25] tracking-[-0.015em] text-[color:var(--v2-ink)] ${
                       index === 0 ? "text-[clamp(1.5rem,2.9vw,2.1rem)]" : "text-[clamp(1.2rem,2vw,1.5rem)]"
                     }`}
                   >
-                    {quote.quote}
+                    {note.body}
                   </blockquote>
-                  <figcaption className="mt-8 flex items-center gap-4 pt-2">
-                    <span className="v2-monogram" aria-hidden="true">
-                      {quote.initials}
-                    </span>
-                    <span>
-                      <span className="block font-heading text-[1.05rem] leading-tight text-[color:var(--v2-ink)]">
-                        {quote.name}
-                      </span>
-                      <span className="v2-muted mt-1 block font-highlight text-[10px] uppercase tracking-[0.2em]">
-                        {quote.role}
-                      </span>
-                    </span>
+                  <figcaption className="v2-muted mt-8 font-highlight text-[10px] uppercase tracking-[0.2em]">
+                    {note.caption}
                   </figcaption>
                 </figure>
               </Reveal>

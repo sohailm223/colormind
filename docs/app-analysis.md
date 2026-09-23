@@ -400,8 +400,51 @@ delete the 38 orphan files and 10 unused dependencies, add CI + lint gate + a sm
 ```
 - `scripts/smoke-routes.mjs` extended from 17 to 23 routes (colour hub, colour page, conversion page, tool category, about, contact).
 
+### Truth pass (round 43)
+
+Every figure and every person on the site now traces to something real.
+
+- `data/toolTestimonials.js` deleted. It held eleven quotes from invented people
+  (names, roles, initials) that were rendered on the homepage and on every tool
+  page under "User notes". The homepage block is now three desk notes whose
+  claims are checkable, and the tool-page block is gone.
+- `components/optimizer/AutoImageCompare.jsx` deleted: it fetched placeholder
+  images from `picsum.photos`, and `OptimizerHero` carried a matching demo table
+  ("hero-banner.jpg, 1.2 MB -> 156 KB, 87%") plus an "Up to 87% smaller" badge
+  and an "Average saving: 87%" stat. The dead component, the demo table and the
+  invented numbers are gone; the hero now prints the real limits (10 MB per
+  file, four output formats).
+- FileDrops advertised 5 GB while `app/api/filedrops/upload/route.js` rejects
+  anything over 256 MB. The cap now lives once in `lib/filedropsLimits.js`,
+  shared by the API, the client-side guard and the copy, and all nine places
+  that said 5 GB (page, layout metadata, `data/toolSeo.js`, `ToolSeoContent`,
+  footer, `llms-full.txt`) say 256 MB per file.
+- Claims that image encoding happens in the browser were wrong for the encoder
+  tools. Corrected on the homepage architecture pillar, the flagship tool line,
+  the converter hero and conversion metadata, and in the blog article that
+  promised "your browser processes the image without sending it to a server".
+
+### SEO pass (round 43)
+
+An offline audit of all 286 prerendered pages (title, description, canonical,
+robots, Open Graph, h1, JSON-LD, word count) found 181 flagged routes going in
+and 17 coming out, all of them either `noindex` app routes or false positives
+(the copy in two tips discusses `NaN`; interactive tool pages carry their SEO
+sections outside `<main>`).
+
+- 147 colour pages: titles were 61-76 characters because of the phrase "Colour
+  Codes, Similar Shades and Palettes". They now read "{Colour} Colour Codes &
+  Palettes | ColorLens", with the hex code inserted when the whole title still
+  fits in 60 characters.
+- Five more over-long titles trimmed (`/tools/color-palette`,
+  `/tools/image-downloader`, `/tools/colorlens/discover`,
+  `/tools/colorlens/contrast-checker`, `/tools/password-generator/saved`).
+- Pro-tip titles: the brand suffix was appended when `bare.length <= 49`, which
+  produced 61-character titles. The guard now measures the finished string.
+- Three short meta descriptions lengthened (two HTML tips, one blog category).
+
 ### Still open (needs a product or infrastructure decision, not a code fix)
-1. **FileDrops durability + the 5 GB headline.** Uploads still land on ephemeral disk, and the visible copy promises 5 GB while the safe ceiling is 256 MB. Wiring Cloudflare R2 (the env vars exist but nothing reads them) is the fix for both.
+1. **FileDrops durability.** Uploads still land on ephemeral disk, so they vanish on redeploy and break across instances, and `FILEDROPS_STORAGE_DIR` points at the Vercel temp directory. The 256 MB ceiling is now the honest number the copy prints; wiring Cloudflare R2 (the env vars exist but nothing reads them) is what would let that ceiling rise.
 2. **Next.js upgrade.** 14.2.33 carries critical advisories; the patched line is a semver-major jump and needs its own branch behind the new CI gate.
 3. **Blog depth.** One article and one category: the 12–20 guides in §6 are the biggest remaining SEO lever.
 4. **Two tools still `coming-soon`** in the catalog with `href: null` (Gradient Generator, Text Format Changer).

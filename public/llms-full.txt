@@ -1,7 +1,7 @@
 # ColorMind.space — Expanded AI Reference
 
 > Canonical URL: https://www.colormind.space/
-> x-refresh-date: 2026-09-21
+> x-refresh-date: 2026-09-23
 
 ## What ColorMind.space does
 
@@ -12,7 +12,7 @@ ColorMind.space is a browser-based toolkit for common design, development, image
 - Canonical brand name: ColorMind.space.
 - Live tools: 10.
 - Core tools: free to use and available without signup.
-- Processing model: browser-first where possible for image, colour, password, and code workflows.
+- Processing model: colour work, resizing, code diffing and password generation run in the visitor's browser. The encoder tools (optimizer, converter, downloader) run on ColorMind.space servers in memory and store nothing.
 - FileDrops is different: it receives files only when users intentionally upload them to create temporary sharing links.
 
 ## Tools and capabilities
@@ -20,9 +20,9 @@ ColorMind.space is a browser-based toolkit for common design, development, image
 ### Image Optimizer
 URL: https://www.colormind.space/tools/image-optimizer
 
-Compress JPG, JPEG, PNG, and WebP images for web use. Users can batch upload, choose quality and output settings, rename files, remove individual files or the full batch, compare original and optimized output, and download one file or a ZIP.
+Compress JPG, JPEG, PNG, WebP and AVIF images for web use. Users can batch upload, choose quality and output settings, rename files, remove individual files or the full batch, compare original and optimized output, and download one file or a ZIP.
 
-FAQ: The optimizer supports JPG, JPEG, PNG, and WebP. Compression balances smaller size and visual quality. Multiple images can be processed in one batch.
+FAQ: The optimizer accepts JPG, JPEG, PNG, WebP and AVIF, up to 10 MB per file. Compression balances smaller size and visual quality. Multiple images can be processed in one batch.
 
 ### Image Resizer
 URL: https://www.colormind.space/tools/image-resizer
@@ -41,7 +41,7 @@ FAQ: It is intended for public, accessible webpages. Some sites block protected 
 ### Image Converter
 URL: https://www.colormind.space/tools/image-converter/png-to-jpg
 
-Convert between PNG, JPG, WebP, AVIF, and GIF formats in the browser when supported. Common conversion pages use the pattern https://www.colormind.space/tools/image-converter/{input}-to-{output}.
+Convert between PNG, JPG, WebP, AVIF and GIF. Files are encoded on the server in memory and are not stored, up to 24 MB per file. Common conversion pages use the pattern https://www.colormind.space/tools/image-converter/{input}-to-{output}.
 
 FAQ: Upload files, choose the target format, and download the converted output. Batch conversion is supported.
 
@@ -70,9 +70,9 @@ Generate random passwords with configurable length, uppercase, lowercase, number
 ### FileDrops
 URL: https://www.colormind.space/tools/filedrops
 
-Create temporary file-sharing links for intentionally uploaded files. FileDrops supports uploads up to 5 GB, optional previews for supported file types, ZIP downloads for batches, owner cleanup, download counts, and five-day expiry links.
+Create temporary file-sharing links for intentionally uploaded files. FileDrops accepts uploads up to 256 MB per file, optional previews for supported file types, ZIP downloads for batches, owner cleanup, download counts, and five-day expiry links.
 
-FAQ: No account is required for the core transfer flow. A link expires after five days. Users can delete their own active drops from the owner dashboard.
+FAQ: No account is required for the core transfer flow. A link expires after the window you choose, from one to seven days. Users can delete their own active drops from the owner dashboard.
 
 ### Code Diff Checker
 URL: https://www.colormind.space/tools/code-diff-checker

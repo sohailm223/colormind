@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
 import { createReceiveCode } from "@/lib/filedropsReceiveCodes";
+import { FILEDROPS_MAX_FILE_BYTES } from "@/lib/filedropsLimits";
 
 
 export const runtime = "nodejs";
@@ -13,10 +14,10 @@ const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
 /* A single request body is parsed into memory before this code runs, so the
-   5 GB headline is only reachable on object storage. Until FileDrops writes to
-   R2, keep an explicit, configurable ceiling and answer with 413 rather than
-   letting the process run out of memory. */
-const MAX_FILE_SIZE = Number(process.env.FILEDROPS_MAX_FILE_SIZE || 256 * 1024 * 1024);
+   ceiling stays well below what object storage could take. Keep an explicit,
+   configurable limit and answer with 413 rather than letting the process run
+   out of memory. */
+const MAX_FILE_SIZE = Number(process.env.FILEDROPS_MAX_FILE_SIZE || FILEDROPS_MAX_FILE_BYTES);
 
 function randomToken(bytes = 32) {
   return crypto.randomBytes(bytes).toString("base64url");
@@ -43,7 +44,7 @@ async function parseMultipart(request) {
   // Next.js Route Handlers pass a Web Request, but formidable expects a Node IncomingMessage.
   // In this repo environment, convert by using request directly is unreliable.
   // Fallback: use request.formData() when available (works for smaller payloads and Vercel-style multipart parsing).
-  // For large (5GB) this may not be sufficient, but it unblocks v1.
+  // A body larger than the cap is rejected before it reaches storage.
   if (typeof request.formData === "function") {
     const formData = await request.formData();
     const files = [];

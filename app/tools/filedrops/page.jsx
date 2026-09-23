@@ -35,8 +35,9 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { consumeFileDropHandoff } from "@/lib/filedropHandoff";
+import { FILEDROPS_MAX_FILE_MB, FILEDROPS_MAX_FILE_BYTES } from "@/lib/filedropsLimits";
 
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 * 1024;
+const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
 const FILEDROPS_API_BASE = (process.env.NEXT_PUBLIC_FILEDROPS_API_BASE || "").replace(/\/+$/, "");
 const OWNER_STORAGE_KEY = "filedrops_owner_token";
 const RECEIVE_CODE_LENGTH = 6;
@@ -205,7 +206,7 @@ export default function FileDropsToolPage() {
     }));
     const tooBig = normalized.find((item) => item.size > MAX_FILE_SIZE_BYTES);
     if (tooBig) {
-      setError(`"${tooBig.name}" is larger than 5GB.`);
+      setError(`"${tooBig.name}" is larger than ${FILEDROPS_MAX_FILE_MB} MB.`);
       return;
     }
     setFiles((prev) => [...prev, ...normalized].slice(0, 50));
@@ -609,7 +610,7 @@ export default function FileDropsToolPage() {
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                 {[
                   [UserRound, "No signup"],
-                  [HardDrive, "Up to 5 GB"],
+                  [HardDrive, `Up to ${FILEDROPS_MAX_FILE_MB} MB`],
                   [BarChart3, "Download tracking"],
                   [Clock3, "1-7 day expiry"],
                 ].map(([Icon, label]) => (
@@ -694,7 +695,7 @@ export default function FileDropsToolPage() {
                       {hasFiles ? "Add more files" : "Drop files here or click to browse"}
                     </span>
                     <span className="mt-2 block text-sm font-semibold text-slate-500">
-                      Documents, images, videos and ZIPs · up to 5 GB per drop
+                      Documents, images, videos and ZIPs · up to 256 MB per file
                     </span>
                     <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-black text-white">
                       <FileText className="h-4 w-4" />

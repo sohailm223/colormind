@@ -1,7 +1,7 @@
 # ColorMind.space
 
 > Canonical URL: https://www.colormind.space/
-> x-refresh-date: 2026-09-21
+> x-refresh-date: 2026-09-23
 
 ColorMind.space is an independent browser-based toolkit for designers, developers, creators, and website owners. It provides practical image, colour, security, file-sharing, and code-review utilities, alongside original web-workflow guides.
 

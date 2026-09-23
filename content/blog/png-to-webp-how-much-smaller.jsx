@@ -12,7 +12,7 @@ const comparisons = [
 const conversionSteps = [
   { title: "Open the converter", detail: "Launch the PNG to WebP workspace—no account or setup required." },
   { title: "Choose your PNG", detail: "Drag and drop the image or browse for it from your device." },
-  { title: "Convert locally", detail: "Your browser processes the image without sending it to a server." },
+  { title: "Convert", detail: "The converter encodes the image on our server, in memory, and returns the WebP." },
   { title: "Download and replace", detail: "Save the smaller WebP and use it in the same place as the original PNG." },
 ];
 
@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     question: "Is there a size limit on the converter?",
-    answer: "The conversion runs in your browser, so the practical limit depends on your device's available memory instead of a server upload cap.",
+    answer: "Yes — 24 MB per file. Conversion runs on our server, in memory, and the result comes straight back rather than being stored.",
   },
 ];
 
@@ -194,7 +194,7 @@ export default function PngToWebpHowMuchSmaller() {
             See the size difference on your own image.
           </h3>
           <p className="mt-4 max-w-lg text-base leading-7 text-[#f6f3ee]/70">
-            No signup, no watermark, and no server upload. Convert and compare the result in seconds.
+            No signup, no watermark, no stored copy. Convert and compare the result in seconds.
           </p>
           <Link
             href="/tools/image-converter/png-to-webp"

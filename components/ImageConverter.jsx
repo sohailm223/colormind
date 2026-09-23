@@ -566,10 +566,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
           <div className="relative py-2 md:pr-8">
             <div className="inline-flex items-center gap-3 rounded-full border border-primary/25 bg-white/75 px-5 py-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary backdrop-blur">
               <ArrowRightLeft className="h-4 w-4" />
-              Browser-first converter
+              No install, no account
             </div>
               <h1 className="tool-startup-title mt-8 max-w-2xl text-slate-950">
-              Convert {inputLabel} to {outputLabel} in your browser.
+              Convert {inputLabel} to {outputLabel}, free.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
               Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.

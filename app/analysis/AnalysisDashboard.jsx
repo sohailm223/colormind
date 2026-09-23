@@ -976,7 +976,7 @@ function RoadmapTab({ findings, onOpenFinding }) {
         <ol className="grid gap-2 text-xs text-slate-300 sm:grid-cols-4">
           {[
             ["1", "Lock down the API surface", "rate limiting, sharp pixel budget, header-based ownership"],
-            ["2", "Make storage durable", "R2 or equivalent for FileDrops; drop the 5 GB single-request path"],
+            ["2", "Make storage durable", "R2 or equivalent for FileDrops; raise the 256 MB single-request cap once uploads stream to object storage"],
             ["3", "Shrink the repo", "delete unreachable files, dedupe route helpers, prune unused deps"],
             ["4", "Add the safety net", "CI with lint + build + smoke, error boundaries, canonical per page"],
           ].map(([step, title, detail]) => (

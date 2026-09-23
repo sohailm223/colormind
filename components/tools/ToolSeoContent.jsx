@@ -1,7 +1,6 @@
 import RelatedToolsDock from "@/components/tools/RelatedToolsDock";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { LIVE_TOOLS } from "@/data/tools";
-import { getToolTestimonials } from "@/data/toolTestimonials";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const WORKFLOW_DETAILS = {
@@ -32,7 +31,7 @@ const WORKFLOW_DETAILS = {
   },
   filedrops: {
     useCases: ["Client handoffs", "Large ZIP sharing", "Support files", "Temporary previews"],
-    trust: ["5GB free transfer", "No login needed", "1-7 day expiry", "3-download limit"],
+    trust: ["256 MB per file", "No login needed", "1-7 day expiry", "3-download limit"],
     next: ["Copy private link", "Monitor downloads", "Delete old drops"],
   },
   "code-diff-checker": {
@@ -78,7 +77,6 @@ export default function ToolSeoContent({
     trust: ["Free to use", "Focused interface", "Related tool handoff"],
     next: ["Use related tools", "Save useful results", "Return from recent tools"],
   };
-  const testimonials = getToolTestimonials({ title, testimonialKey: slug }).slice(0, 4);
 
   const faqSchema =
     faqs.length > 0
@@ -259,42 +257,6 @@ export default function ToolSeoContent({
             </article>
           ))}
         </div>
-
-        {testimonials.length > 0 && (
-          <div className="mt-12">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">
-                  User notes
-                </p>
-                <h3 className="mt-3 font-heading text-3xl text-slate-950 md:text-4xl">
-                  What people use it for.
-                </h3>
-              </div>
-              {/* <p className="max-w-md text-sm leading-6 text-slate-500">
-                Short practical feedback from common design, development, and content workflows.
-              </p> */}
-            </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {testimonials.map((item) => (
-                <article key={`${item.name}-${item.role}`} className="rounded-[1.25rem] bg-white/82 p-5 ring-1 ring-slate-200/80">
-                  <p className="text-base font-semibold leading-7 text-slate-950">
-                    &quot;{item.quote}&quot;
-                  </p>
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-xs font-black text-white">
-                      {item.initials}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-black text-slate-950">{item.name}</span>
-                      <span className="mt-0.5 block text-xs font-semibold text-slate-500">{item.role}</span>
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
 
         <ToolFaqAccordion faqs={faqs} />
       </div>

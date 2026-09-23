@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Color Palette Collections for Websites and Branding";
+const title = "Color Palette Collections for Brands & Websites";
 const description =
   "Browse curated color palettes by category including pastel, vintage, retro, neon, warm, cold, seasonal, branding, website and social media palettes.";
 

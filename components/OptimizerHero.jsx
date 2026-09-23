@@ -12,7 +12,6 @@ import {
   Upload,
 } from "lucide-react";
 import PageTitleHeader from "@/components/PageTitleHeader";
-import AutoImageCompare from "./optimizer/AutoImageCompare";
 
 
 const badges = [
@@ -21,35 +20,11 @@ const badges = [
   [Lock, "Private by default"],
 ];
 
-const variants = {
-  optimizer: [
-    {
-      seed: "colormind-hero-a",
-      name: "hero-banner.jpg",
-      before: "1.2 MB",
-      after: "156 KB",
-      saving: "87%",
-    },
-    {
-      seed: "colormind-hero-b",
-      name: "dashboard-shot.png",
-      before: "980 KB",
-      after: "188 KB",
-      saving: "81%",
-    },
-    {
-      seed: "colormind-hero-c",
-      name: "product-grid.webp",
-      before: "2.4 MB",
-      after: "410 KB",
-      saving: "83%",
-    },
-  ],
-};
-
+/* Real limits of the shipped optimizer: a 10 MB per-file cap enforced before
+   the file is read, four output formats, and encoding that happens in memory. */
 const stats = [
-  ["Average saving", "87%"],
   ["Max file size", "10 MB"],
+  ["Output formats", "4"],
   ["Files stay private", "Locked"],
 ];
 
@@ -178,7 +153,7 @@ export default function OptimizerHero({
                   <span className="h-3 w-3 rounded-full bg-emerald-400" />
                 </span>
                 <span className="rounded-full bg-emerald-50 px-5 py-2 text-sm font-black text-primary ring-1 ring-emerald-100">
-                  Up to 87% smaller
+                  Preview before download
                 </span>
               </div>
             </div>

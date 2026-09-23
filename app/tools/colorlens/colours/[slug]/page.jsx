@@ -14,8 +14,20 @@ export function generateMetadata({ params }) {
     };
   }
 
+  /*
+   * Colour pages used to run 61-76 characters, so the longest colour names
+   * were truncated in search results. Trim the phrase, and add the hex code
+   * back only when the finished title still fits inside a SERP.
+   */
+  const suffix = " | ColorLens";
+  const withHex = `${colour.name} ${colour.hex} Colour Codes & Palettes`;
+  const title =
+    withHex.length + suffix.length <= 60
+      ? `${withHex}${suffix}`
+      : `${colour.name} Colour Codes & Palettes${suffix}`;
+
   return {
-    title: `${colour.name} Colour Codes, Similar Shades and Palettes | ColorLens`,
+    title,
     description: `Explore ${colour.name} (${colour.hex}) with HEX, RGB, HSL, CMYK, similar recognised colours, best text colours and matching palettes.`,
     keywords: [
       colour.name,

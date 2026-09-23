@@ -94,7 +94,7 @@ export default function Footer({ recentPosts = [] }) {
 
           <div className="flex flex-col items-start gap-5 lg:items-end">
             <p className="max-w-sm font-highlight text-[10.5px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
-              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB
+              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 256 MB per file
             </p>
             <div className="flex flex-wrap gap-3">
               <Link

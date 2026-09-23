@@ -23,9 +23,9 @@ const PILLARS = [
     numeral: "01",
     icon: Zap,
     label: "Local performance",
-    tag: "0 ms upload lag",
-    title: "100% client-side processing",
-    body: "Image optimization, palette building, and diff comparisons compute directly in your browser using WebAssembly and Canvas APIs. No server latency, no bandwidth limits.",
+    tag: "Work starts instantly",
+    title: "Local work stays local",
+    body: "Colour tools, the resizer, the diff checker and password generation compute in your browser with Canvas APIs. The encoder tools — optimizer, converter, downloader — run on our server, in memory, and hand the result straight back.",
   },
   {
     numeral: "02",
@@ -40,8 +40,8 @@ const PILLARS = [
     icon: Lock,
     label: "Absolute privacy",
     tag: "Zero AI training",
-    title: "Your files stay on your device",
-    body: "We never store, inspect, or train AI models on your images, source code, or passwords. FileDrops sharing links automatically self-destruct upon expiration.",
+    title: "Nothing is kept on our side",
+    body: "Files sent to the encoder tools are processed in memory and never written to disk, and no model is trained on your images, code or passwords. FileDrops links expire on their own.",
   },
   {
     numeral: "04",
