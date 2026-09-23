@@ -1,6 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail } from "lucide-react";
-import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { Mail } from "lucide-react";
+
+import {
+  DarkBox,
+  Masthead,
+  NumberedRows,
+  PAGE_VARS,
+  PillLinks,
+  Readout,
+} from "@/components/pages/DocShell";
+import { SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Contact ${SITE_NAME} — Support and Partnerships` },
@@ -29,6 +38,21 @@ export const metadata = {
   },
 };
 
+const ROUTES = [
+  {
+    title: "Something broke.",
+    text: "Tell us the tool, the page URL, your browser and what you expected to happen. If a file was involved, the format and rough size are usually enough to reproduce it — please do not send the file itself.",
+  },
+  {
+    title: "Something is missing.",
+    text: "Tool requests are welcome, and specific beats general: the job you were trying to finish, the format or platform involved, and what you used instead. Requests that fit the browser-first model get built first.",
+  },
+  {
+    title: "A guide needs a correction.",
+    text: "Code and configuration drift. If a snippet in an article or pro tip no longer works on a current release, send the article URL and the version you tested — corrections go into the piece, credited if you want the credit.",
+  },
+];
+
 export default function ContactPage() {
   const contactJsonLd = {
     "@context": "https://schema.org",
@@ -42,33 +66,111 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen px-4 pb-20 pt-32 text-slate-950 sm:px-6">
+    <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
       />
-      <section className="mx-auto max-w-3xl">
-        <p className="text-sm font-semibold text-primary">Contact ColorMind</p>
-        <h1 className="mt-3 font-heading text-4xl leading-tight sm:text-6xl">
-          Let&apos;s talk about what you&apos;re building.
-        </h1>
-        <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">
-          Send questions, product feedback, partnership ideas, or support requests. Include the tool name and any relevant details so we can help quickly.
-        </p>
 
-        <a
-          href={`mailto:${SITE_EMAIL}`}
-          className="mt-8 inline-flex items-center gap-3 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-        >
-          <Mail className="h-4 w-4" />
-          {SITE_EMAIL}
-        </a>
+      <Readout backHref="/" backLabel="Home" label="Contact" />
 
-        <div className="mt-12 border-t border-slate-200 pt-6">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:opacity-80">
-            Explore the tools
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+      <Masthead
+        eyebrow="Contact"
+        title="Tell us what broke, or what is missing."
+        lead="One inbox, read by the people who build the tools. Expect a reply within two working days — sooner if it is a bug that blocks a release."
+      />
+
+      {/* ------------------------------------------------------------ the inbox */}
+      <section className="px-4 pt-14 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <DarkBox eyebrow="Email" title="Straight to the inbox.">
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              className="group inline-flex items-center gap-3 rounded-full bg-[#f6f3ee] px-6 py-3.5 text-sm font-semibold text-[#151310] transition-colors hover:bg-[#b6c5a4]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              {SITE_EMAIL}
+            </a>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-[#f6f3ee]/75">
+              No ticket system and no chatbot. If your message needs an answer you can act on, it
+              will come from a human.
+            </p>
+          </DarkBox>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- routes */}
+      <section className="px-4 pt-16 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+            What to write about
+          </h2>
+          <NumberedRows className="mt-8" items={ROUTES} />
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- socials */}
+      <section className="px-4 pb-20 pt-16 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+            <div>
+              <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+                Elsewhere
+              </h2>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {SITE_SOCIAL_LINKS.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      rel="me noopener noreferrer"
+                      target="_blank"
+                      className="inline-flex rounded-full bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] px-4 py-2.5 font-highlight text-[10.5px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_20%,#fbfaf7)]"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 max-w-md text-sm leading-7 text-slate-600">
+                For bug reports, email is faster than social — the message does not get truncated
+                and it stays searchable when we fix it.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+                Before you write
+              </h2>
+              <p className="mt-6 max-w-md text-sm leading-7 text-slate-600">
+                Two answers we get asked for constantly: how a tool handles your files is documented
+                on the{" "}
+                <Link
+                  href="/privacy"
+                  className="underline decoration-dotted underline-offset-4 hover:text-slate-950"
+                >
+                  privacy page
+                </Link>
+                , and commercial use is covered by the{" "}
+                <Link
+                  href="/terms"
+                  className="underline decoration-dotted underline-offset-4 hover:text-slate-950"
+                >
+                  terms
+                </Link>
+                .
+              </p>
+              <div className="mt-7">
+                <PillLinks
+                  links={[
+                    { label: "All tools", href: "/tools" },
+                    { label: "Pro tips", href: "/pro-tips" },
+                    { label: "Blog", href: "/blog" },
+                    { label: "About", href: "/about" },
+                  ]}
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </main>

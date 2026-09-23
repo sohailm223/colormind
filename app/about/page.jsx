@@ -1,7 +1,17 @@
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+
+import {
+  DarkBox,
+  Masthead,
+  NumberedRows,
+  PAGE_VARS,
+  PillLinks,
+  Readout,
+} from "@/components/pages/DocShell";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { proTipCategories, getProTipsForCategory } from "@/data/proTips";
+import { NAMED_COLOURS } from "@/lib/colorLens";
+import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `About ${SITE_NAME} — Browser Tools for Web Workflows` },
@@ -27,23 +37,36 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: `About ${SITE_NAME}`,
-    description:
-      "Browser-based image, security, and developer workflow tools from ColorMind.space.",
+    description: "Browser-based image, security, and developer workflow tools from ColorMind.space.",
     images: ["/og-main.png"],
   },
 };
 
-const principles = [
-  "Tools should be fast enough for repeat production work.",
-  "Guides should include copy-ready examples developers can actually use.",
-  "Image, security, and performance workflows should stay simple and browser-friendly.",
+const TIP_COUNT = proTipCategories.reduce(
+  (total, category) => total + getProTipsForCategory(category.slug).length,
+  0,
+);
+
+const FACTS = [
+  ["Live tools", String(LIVE_TOOLS.length), "Image, colour, security and developer utilities"],
+  ["Pro tips", String(TIP_COUNT), `Across ${proTipCategories.length} disciplines`],
+  ["Colour names", String(NAMED_COLOURS.length), "CSS named colours plus the XKCD survey"],
+  ["Accounts", "Optional", "Core tools stay open without one"],
 ];
 
-const platformFacts = [
-  ["Live tools", String(LIVE_TOOLS.length)],
-  ["Core access", "Free, no signup"],
-  ["Processing", "Browser-first where possible"],
-  ["File sharing", "Intentional uploads only"],
+const SECTIONS = [
+  {
+    title: "What this is.",
+    text: `${SITE_NAME} is an independent, browser-based toolkit for the work that sits between design and shipping: compressing and resizing image sets, converting formats, naming colours, checking contrast, generating passwords, passing large files to a client, and reviewing a diff. Every tool opens on a URL, runs without an install, and asks for an account only when a feature genuinely stores something for you.`,
+  },
+  {
+    title: "How the tools are built.",
+    text: "Colour work, resizing, the diff checker and the password generator run in your browser — nothing is uploaded for those. The optimizer, converter and downloader do the heavy encoding on the server, in memory, and return the result without keeping a copy. FileDrops is the deliberate exception, because sharing a file means storing it until the link expires.",
+  },
+  {
+    title: "Who writes it.",
+    text: `The guides and pro tips are written and tested by the same people who build the tools. Code samples are checked against current releases, and anything that depends on a paid tier or a plugin is called out rather than glossed over. When something here is wrong, the correction goes into the article — mail corrections straight to ${SITE_EMAIL}.`,
+  },
 ];
 
 export default function AboutPage() {
@@ -60,82 +83,101 @@ export default function AboutPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f6f3ee] px-4 pb-20 pt-32 text-slate-950 sm:px-6">
+    <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
-      <section className="mx-auto max-w-5xl">
-        <p className="text-[11px] font-black uppercase tracking-[0.32em] text-primary">
-          About ColorMind.space
-        </p>
-        <div className="mt-5 grid gap-10 lg:grid-cols-[0.9fr_1fr] lg:items-end">
-          <h1 className="font-heading text-5xl font-medium leading-[0.95] sm:text-7xl">
-            Practical tools for people who build the web.
-          </h1>
-          <p className="text-base leading-8 text-slate-600">
-            {SITE_NAME} is maintained by the ColorMind team. The site focuses on
-            everyday production workflows: optimizing image assets, resizing batches, converting
-            formats, generating secure passwords, sharing temporary files, and publishing concise
-            field notes for developers.
-          </p>
-        </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
-          {principles.map((item) => (
-            <div key={item} className="rounded-[1.5rem] bg-white/75 p-6">
-              <CheckCircle2 className="h-6 w-6 text-primary" />
-              <p className="mt-5 text-sm leading-7 text-slate-650">{item}</p>
+      <Readout backHref="/" backLabel="Home" label="About" />
+
+      <Masthead
+        eyebrow="About"
+        title="Practical tools for people who build the web."
+        lead={`${SITE_NAME} is a small, independent toolkit: ten live tools and a growing library of field notes, built for repeat production work rather than a one-off export.`}
+      />
+
+      {/* ------------------------------------------------------------ numbers */}
+      <section className="px-4 pt-16 md:px-6">
+        <dl className="mx-auto grid w-full max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          {FACTS.map(([label, value, note]) => (
+            <div key={label}>
+              <dt className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+                {label}
+              </dt>
+              <dd className="mt-3">
+                <span className="block font-heading text-[clamp(1.8rem,3vw,2.4rem)] leading-none">
+                  {value}
+                </span>
+                <span className="mt-3 block text-sm leading-7 text-slate-600">{note}</span>
+              </dd>
             </div>
           ))}
+        </dl>
+      </section>
+
+      {/* ----------------------------------------------------------- sections */}
+      <section className="px-4 pb-4 pt-16 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <NumberedRows items={SECTIONS} />
         </div>
+      </section>
 
-        <section className="mt-14 rounded-[1.75rem] bg-white/80 p-6 ring-1 ring-slate-200/80 md:p-8">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-primary">
-            Stable platform facts
-          </p>
-          <h2 className="mt-4 font-heading text-4xl leading-tight text-slate-950">
-            What ColorMind.space is built to do.
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600">
-            ColorMind.space is a browser-based toolkit for common web workflows. Core tools are free to open and use without an account; FileDrops is the exception because sharing requires files you intentionally choose to upload.
-          </p>
-          <dl className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {platformFacts.map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-[#f6f3ee] p-4">
-                <dt className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</dt>
-                <dd className="mt-2 text-lg font-semibold text-slate-950">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <div className="mt-14 rounded-[1.75rem] bg-primary px-6 py-8 text-white md:px-10">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-white/70">
-            Editorial approach
-          </p>
-          <h2 className="mt-4 max-w-2xl font-heading text-4xl leading-tight">
-            Written for real implementation, not filler.
-          </h2>
-          <p className="mt-5 max-w-3xl text-sm leading-7 text-white/80">
-            Pro Tips are designed to include context, concrete examples, and platform-specific notes
-            so developers can evaluate the idea quickly before copying it into a project.
-          </p>
-          <Link
-            href="/pro-tips"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-primary"
-          >
-            Read pro tips
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+      {/* ---------------------------------------------------------- the dark box */}
+      <section className="px-4 pt-16 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <DarkBox eyebrow="The fine print" title="Independent, and honest about it.">
+            <p className="max-w-2xl text-sm leading-7 text-[#f6f3ee]/80">
+              {SITE_BRAND_NOTE} No tool here resells your files, and nothing is uploaded to an
+              account you did not create.
+            </p>
+            <div className="mt-7">
+              <PillLinks
+                links={[
+                  { label: `All ${LIVE_TOOLS.length} tools`, href: "/tools" },
+                  { label: "Pro tips", href: "/pro-tips" },
+                  { label: "Blog", href: "/blog" },
+                  { label: "Contact", href: "/contact" },
+                ]}
+              />
+            </div>
+          </DarkBox>
         </div>
+      </section>
 
-        <div className="mt-12 border-t border-slate-300 pt-8 text-sm leading-7 text-slate-600">
-          Questions, corrections, or partnership ideas? Email{" "}
-          <a className="font-bold text-primary" href={`mailto:${SITE_EMAIL}`}>
-            {SITE_EMAIL}
-          </a>
-          .
+      {/* ---------------------------------------------------------------- close */}
+      <section className="px-4 pb-20 pt-14 md:px-6">
+        <div className="mx-auto w-full max-w-6xl">
+          <p className="max-w-3xl text-sm leading-7 text-slate-600">
+            Questions, corrections, or a tool you wish existed? Write to{" "}
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              className="underline decoration-dotted underline-offset-4 hover:text-slate-950"
+            >
+              {SITE_EMAIL}
+            </a>{" "}
+            or use the{" "}
+            <Link
+              href="/contact"
+              className="underline decoration-dotted underline-offset-4 hover:text-slate-950"
+            >
+              contact page
+            </Link>
+            .
+          </p>
+          <p className="mt-8 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+            <Link href="/privacy" className="transition hover:text-slate-950">
+              Privacy
+            </Link>
+            <span className="px-3 text-slate-300">/</span>
+            <Link href="/terms" className="transition hover:text-slate-950">
+              Terms
+            </Link>
+            <span className="px-3 text-slate-300">/</span>
+            <a href={`mailto:${SITE_EMAIL}`} className="transition hover:text-slate-950">
+              {SITE_EMAIL}
+            </a>
+          </p>
         </div>
       </section>
     </main>
