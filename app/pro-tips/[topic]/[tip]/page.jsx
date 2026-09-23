@@ -180,6 +180,10 @@ export default async function ProTipDetailPage({ params }) {
             /
           </span>
           note {pad(position)} of {pad(siblingTips.length)}
+          <span aria-hidden="true" className="px-2 text-slate-300">
+            /
+          </span>
+          {pad((tip.why || []).length)} reasons · {pad((tip.platformTips || []).length)} notes
         </p>
       </div>
 
@@ -210,42 +214,11 @@ export default async function ProTipDetailPage({ params }) {
         </div>
       </section>
 
-      {/* -------------------------------------- the facts, in the one dark bar */}
-      <section className="px-4 pt-8 md:px-6 md:pt-10">
-        <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink)_82%,var(--nk-primary))] px-6 py-6 md:px-8">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
-          />
-          <dl className="relative grid gap-6 sm:grid-cols-3">
-            {[
-              ["Code", "Copy-ready", "#code"],
-              ["Reasons", pad((tip.why || []).length), "#reasons"],
-              ["Notes", pad((tip.platformTips || []).length), "#notes"],
-            ].map(([label, value, href]) => (
-              <div key={label}>
-                <dt className="font-highlight text-[10px] uppercase tracking-[0.18em] text-[#f6f3ee]/60">
-                  {label}
-                </dt>
-                <dd className="mt-2">
-                  <a
-                    href={href}
-                    className="font-heading text-2xl leading-none text-[#f6f3ee] transition-colors hover:text-[#b6c5a4] md:text-3xl"
-                  >
-                    {value}
-                  </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       {/* ----------------------------------------------------- terminal */}
-      <section id="code" className="scroll-mt-28 px-4 pt-4 md:px-6 md:pt-5">
+      <section id="code" className="scroll-mt-28 px-4 pt-8 md:px-6 md:pt-10">
         <div className="mx-auto w-full max-w-6xl">
           <TipTerminal
-            tone="dark"
+            tone="paper"
             code={tip.code}
             label={terminalLabel(tip.code, `${category.name} snippet`)}
             action={<CopyCode code={tip.code} variant="dark" />}
@@ -293,27 +266,40 @@ export default async function ProTipDetailPage({ params }) {
               className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-35 blur-3xl"
             />
             <div className="relative">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
-                  Platform notes
-                </p>
-                <SquareTerminal className="h-4 w-4 text-[#f6f3ee]/40" aria-hidden="true" />
+              <div className="flex items-center justify-between gap-4">
+                <span className="inline-flex items-center gap-2.5">
+                  <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[10px]" />
+                  <span className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
+                    Platform notes
+                  </span>
+                </span>
+                <span className="rounded-full bg-white/10 px-2.5 py-1 font-highlight text-[10px] tracking-[0.16em] text-[#f6f3ee]/70">
+                  {pad((tip.platformTips || []).length)}
+                </span>
               </div>
-              <h2 className="mt-4 font-heading text-3xl font-normal leading-tight text-[#f6f3ee] md:text-4xl">
+
+              <h2 className="mt-5 font-heading text-3xl font-normal leading-tight text-[#f6f3ee] md:text-4xl">
                 How it holds up outside a demo.
               </h2>
-              {/* every note is written "Platform: what to do", so it prints as a key/value stack */}
-              <ul className="mt-8 space-y-6">
-                {(tip.platformTips || []).map((note) => {
+
+              {/* every note is written "Platform: what to do", so it prints as
+                  a numbered shelf of platform keys and their advice */}
+              <ul className="mt-9 space-y-7">
+                {(tip.platformTips || []).map((note, index) => {
                   const parts = note.match(/^([^:]{2,32}):\s*(.+)$/);
                   return (
-                    <li key={note}>
-                      <span className="font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#b6c5a4]">
-                        {parts ? parts[1] : "Note"}
+                    <li key={note} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4">
+                      <span aria-hidden="true" className="font-heading text-lg leading-none text-[#b6c5a4]">
+                        {pad(index + 1)}
                       </span>
-                      <p className="mt-2 text-sm leading-6 text-[#f6f3ee]/75">
-                        {parts ? parts[2] : note}
-                      </p>
+                      <span className="min-w-0">
+                        <span className="font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#b6c5a4]">
+                          {parts ? parts[1] : "Note"}
+                        </span>
+                        <span className="mt-2 block text-sm leading-6 text-[#f6f3ee]/75">
+                          {parts ? parts[2] : note}
+                        </span>
+                      </span>
                     </li>
                   );
                 })}
@@ -385,31 +371,41 @@ export default async function ProTipDetailPage({ params }) {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {crossStackTips.map(({ category: stack, tip: stackTip }) => (
+            {crossStackTips.map(({ category: stack, tip: stackTip }, index) => (
               <Link
                 key={stack.slug}
                 href={`/pro-tips/${stack.slug}/${stackTip.slug}`}
-                className="group relative flex min-h-44 flex-col overflow-hidden rounded-[1.5rem] p-5 transition-colors hover:bg-primary/5"
+                className="group relative flex min-h-52 flex-col overflow-hidden rounded-[1.5rem] p-6 transition-colors hover:bg-primary/5"
               >
+                {/* the shelf numeral, set as a ghost behind the tile */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full bg-[var(--nk-primary)] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-30"
+                  className="pointer-events-none absolute right-5 top-4 select-none font-heading text-[3.75rem] leading-none tracking-[-0.04em] text-[var(--nk-primary-ink)] opacity-10 transition-opacity duration-500 group-hover:opacity-25"
+                >
+                  {pad(index + 1)}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[var(--nk-primary)] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-30"
                 />
-                <div className="relative flex items-center justify-between gap-4">
-                  <TechLogo slug={stack.slug} className="h-8 w-8 rounded-xl text-[10px]" />
+
+                <div className="relative flex items-center gap-3">
+                  <TechLogo slug={stack.slug} className="h-9 w-9 rounded-xl text-[10px]" />
                   <span className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
                     {stack.name}
                   </span>
                 </div>
-                <h3 className="relative mt-5 font-heading text-2xl leading-tight transition-colors group-hover:text-primary">
+
+                <h3 className="relative mt-6 max-w-[20ch] font-heading text-2xl leading-tight transition-colors group-hover:text-[var(--nk-primary-ink)]">
                   {stackTip.title}
                 </h3>
-                <p className="relative mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                <p className="relative mt-3 line-clamp-2 text-sm leading-6 text-slate-600">
                   {stackTip.summary}
                 </p>
-                <span className="relative mt-auto inline-flex items-center gap-2 pt-4 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-primary">
+
+                <span className="relative mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
                   Open the note
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </Link>
             ))}

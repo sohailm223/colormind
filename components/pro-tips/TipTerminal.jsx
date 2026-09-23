@@ -32,6 +32,16 @@ export const DARK_BOX =
   "bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))]";
 
 const TONES = {
+  /* dark header, normal paper body — the note page's terminal */
+  paper: {
+    surface: "bg-transparent",
+    bar: "bg-[#151310]",
+    label: "text-white/55",
+    code: "text-slate-800",
+    gutter: "text-slate-500",
+    rule: "bg-primary/45",
+    caret: "bg-primary",
+  },
   light: {
     surface: "bg-white",
     bar: "bg-[#151310]",
