@@ -4,6 +4,7 @@ import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 import { SITE_URL } from "@/lib/site";
+import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition homepage — the primary front page.
@@ -167,7 +168,12 @@ export default async function HomeV2Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
-      <EditorialCover tools={LIVE_TOOLS} tipCategories={tipCategories} posts={posts} />
+      <EditorialCover
+        tools={LIVE_TOOLS}
+        specimens={getToolSpecimens()}
+        tipCategories={tipCategories}
+        posts={posts}
+      />
     </>
   );
 }

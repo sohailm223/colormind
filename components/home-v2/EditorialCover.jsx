@@ -302,7 +302,7 @@ function ToolPreview({ slug }) {
   );
 }
 
-export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
+export default function EditorialCover({ tools = [], specimens = {}, tipCategories = [], posts = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
@@ -618,10 +618,16 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         <div className={SHELL}>
           <SectionHead
             title="The Index"
-            aside="Hover a line to set the plate"
-            lede="Ten tools, grouped by discipline. The plate follows whatever your pointer or keyboard lands on."
+            aside="Hover a line, or walk it with ↑ ↓"
+            lede="Ten tools by discipline, each with the numbers that define it. The plate keeps pace with your pointer or the arrow keys."
           />
-          <ToolIndex tools={ordered} active={active} onActivate={setActiveSlug} plateInk={plateInk} />
+          <ToolIndex
+            tools={ordered}
+            specimens={specimens}
+            active={active}
+            onActivate={setActiveSlug}
+            plateInk={plateInk}
+          />
         </div>
       </section>
 
@@ -1216,25 +1222,66 @@ const CSS = `
   color: var(--v2-accent);
 }
 
+/* The index: one line per tool, set as a contents page. Discipline running
+   heads carry the grouping, dot leaders carry the eye to the tool's address,
+   and the active line turns to the accent ink. */
+.v2-index-group + .v2-index-group {
+  margin-top: clamp(1.75rem, 3.4vw, 2.75rem);
+}
+.v2-index-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.15rem;
+}
+.v2-index-head-name {
+  margin: 0;
+  font-family: var(--font-highlight);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
+}
+.v2-index-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--v2-ink) 16%, transparent);
+}
 .v2-row {
-  display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) auto 1.1rem;
+  display: flex;
   align-items: baseline;
   gap: 0.85rem;
-  padding-block: clamp(0.95rem, 1.9vw, 1.4rem);
+  padding-block: clamp(0.9rem, 1.8vw, 1.35rem);
   color: var(--v2-ink);
   transition: color 220ms ease, padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+.v2-row-num {
+  flex: 0 0 2.1rem;
+}
 .v2-row-name {
+  flex: 0 1 auto;
   font-family: var(--font-heading);
   font-size: clamp(1.2rem, 2.2vw, 1.8rem);
   line-height: 1.15;
   letter-spacing: -0.012em;
 }
-.v2-row-cat {
-  color: color-mix(in srgb, var(--v2-ink) 55%, transparent);
+.v2-lead {
+  flex: 1 1 auto;
+  align-self: center;
+  height: 6px;
+  min-width: 1.5rem;
+  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-ink) 34%, transparent) 1.1px, transparent 1.2px);
+  background-size: 7px 6px;
+  background-repeat: repeat-x;
+  transition: opacity 220ms ease;
+}
+.v2-row-address {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
 }
 .v2-row-arrow {
+  flex: 0 0 1.1rem;
   font-size: 0.95rem;
   color: var(--v2-accent);
   opacity: 0;
@@ -1251,6 +1298,11 @@ const CSS = `
 .v2-row:focus-visible .v2-row-name,
 .v2-row.is-active .v2-row-name {
   font-style: italic;
+}
+.v2-row:hover .v2-lead,
+.v2-row:focus-visible .v2-lead,
+.v2-row.is-active .v2-lead {
+  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-accent) 70%, transparent) 1.2px, transparent 1.3px);
 }
 .v2-row:hover .v2-row-arrow,
 .v2-row:focus-visible .v2-row-arrow,
@@ -1287,7 +1339,7 @@ const CSS = `
   opacity: 0.75;
 }
 .v2-plate-name {
-  margin: auto 0 0;
+  margin: 2.6rem 0 0;
   font-family: var(--font-heading);
   font-size: clamp(1.7rem, 3vw, 2.5rem);
   font-weight: 400;
@@ -1301,9 +1353,123 @@ const CSS = `
   line-height: 1.7;
   opacity: 0.88;
 }
+.v2-plate-facts {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+.v2-plate-facts li {
+  display: flex;
+  gap: 0.65rem;
+  align-items: baseline;
+  font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+.v2-plate-facts li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.7rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+  transform: translateY(-0.28em);
+}
+.v2-plate-material {
+  margin-top: 1.6rem;
+}
+.v2-plate-caption {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+.v2-plate-swatches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr));
+  gap: 0.55rem;
+}
+.v2-plate-swatch {
+  display: block;
+  height: 3.1rem;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+.v2-plate-swatch-text {
+  display: grid;
+  margin-top: 0.4rem;
+  font-family: var(--font-highlight);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.v2-plate-swatch-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-plate-swatch-hex {
+  opacity: 0.7;
+  text-transform: none;
+}
+.v2-plate-marks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.v2-plate-marks li {
+  padding: 0.42rem 0.72rem;
+  border-radius: 999px;
+  font-family: var(--font-highlight);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+}
+.v2-plate-diff {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  font-family: var(--font-highlight);
+  font-size: 11px;
+  line-height: 1.7;
+  word-break: break-all;
+}
+.v2-plate-diff-row {
+  display: flex;
+  gap: 0.6rem;
+}
+.v2-plate-diff-row.is-minus {
+  opacity: 0.62;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.v2-plate-diff-mark {
+  flex: 0 0 0.7rem;
+  opacity: 0.8;
+}
+.v2-plate-secret {
+  margin: 0;
+  font-family: var(--font-highlight);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  letter-spacing: 0.05em;
+  word-break: break-all;
+}
 .v2-plate-link {
   align-self: flex-start;
-  margin-top: 1.5rem;
+  margin-top: 1.6rem;
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.16em;
@@ -1575,6 +1741,17 @@ const CSS = `
   to { opacity: 1; transform: none; }
 }
 
+/* On a phone the index drops the address column: the tool name and the leader
+   carry the line, and the plate below already says where the tool lives. */
+@media (max-width: 640px) {
+  .v2-row-address {
+    display: none;
+  }
+  .v2-plate-facts {
+    gap: 0.5rem;
+  }
+}
+
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
@@ -1602,6 +1779,8 @@ const CSS = `
   }
   .v2-btn,
   .v2-row,
+  .v2-lead,
+  .v2-plate-material,
   .v2-specimen,
   .v2-band,
     .v2-wash,
