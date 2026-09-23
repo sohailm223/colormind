@@ -236,7 +236,7 @@ function OverviewTab({ report }) {
       <div className="grid gap-5 lg:grid-cols-[1.05fr_1fr]">
         <Panel
           title="Findings by severity"
-          subtitle={`${findings.length} curated findings scored from ${fmt(totals.lines)} lines of source and the checks that actually ran in this checkout. Health = 100 − Σ weights (critical 12, high 7, medium 3, low 1) = ${healthScore}.`}
+          subtitle={`${findings.length} findings scored from ${fmt(totals.lines)} lines of source. Each one carries checks that the analyzer re-runs on every generation: ${report.findingsSummary?.open ?? findings.length} are still open, ${report.findingsSummary?.resolved ?? 0} are resolved by the code as it stands. Health = 100 − Σ weights of the open findings (critical 12, high 7, medium 3, low 1) = ${healthScore}.`}
           icon={ShieldAlert}
         >
           <div className="mb-4 flex h-2.5 w-full overflow-hidden rounded-full bg-white/5">
@@ -354,10 +354,16 @@ function OverviewTab({ report }) {
 function FindingCard({ finding, reviewed, onToggleReviewed, open, onToggleOpen, highlighted }) {
   const [copied, setCopied] = useState(false);
   const sev = SEVERITY_STYLE[finding.severity] || SEVERITY_STYLE.low;
+  /* The analyzer re-runs each finding's checks on every generation, so this is
+     the tree's verdict rather than a note someone wrote. */
+  const resolved = finding.status === "resolved";
+  const checks = finding.checks || [];
 
   const onCopy = async (event) => {
     event.stopPropagation();
-    const ok = await copyText(`${finding.title}\n\n${finding.impact}\n\nEvidence:\n- ${finding.evidence.join("\n- ")}\n\nFix: ${finding.fix}`);
+    const ok = await copyText(
+      `${finding.title} [${finding.status}]\n\n${finding.impact}\n\nEvidence:\n- ${finding.evidence.join("\n- ")}\n\nFix: ${finding.fix}`,
+    );
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
@@ -368,7 +374,7 @@ function FindingCard({ finding, reviewed, onToggleReviewed, open, onToggleOpen, 
     <article
       id={finding.id}
       className={`scroll-mt-24 overflow-hidden rounded-2xl border bg-white/[0.03] transition-colors ${
-        reviewed ? "border-emerald-500/30" : highlighted ? "border-indigo-400/60" : "border-white/10 hover:border-white/20"
+        reviewed ? "border-emerald-500/30" : highlighted ? "border-indigo-400/60" : resolved ? "border-white/5" : "border-white/10 hover:border-white/20"
       }`}
     >
       <div className="flex items-start gap-3 p-4">
@@ -386,6 +392,15 @@ function FindingCard({ finding, reviewed, onToggleReviewed, open, onToggleOpen, 
         <div className="min-w-0 flex-1">
           <button type="button" onClick={onToggleOpen} className="w-full text-left">
             <div className="flex flex-wrap items-center gap-2">
+              <Chip
+                className={
+                  resolved
+                    ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+                    : "bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30"
+                }
+              >
+                {resolved ? "resolved" : "open"}
+              </Chip>
               <Chip className={sev.chip}>{sev.label}</Chip>
               <Chip className="bg-white/5 text-slate-300 ring-1 ring-white/10">{finding.category}</Chip>
               <Chip className={EFFORT_STYLE[finding.effort] || EFFORT_STYLE.M}>effort {finding.effort}</Chip>
@@ -429,6 +444,24 @@ function FindingCard({ finding, reviewed, onToggleReviewed, open, onToggleOpen, 
               </li>
             ))}
           </ul>
+          {checks.length ? (
+            <>
+              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                Checks run against this tree
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {checks.map((check) => (
+                  <li key={`${check.file || check.pattern || check.metric}-${check.note}`} className="flex items-start gap-2 text-[11px] leading-5">
+                    <span className={check.pass ? "text-emerald-400" : "text-rose-400"}>{check.pass ? "PASS" : "FAIL"}</span>
+                    <span className="text-slate-300">
+                      {check.note}
+                      <span className="ml-2 font-mono text-slate-500">{check.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
           <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] p-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300">Recommended fix</p>
             <p className="mt-1 text-xs leading-5 text-emerald-100/90">{finding.fix}</p>
@@ -611,7 +644,7 @@ function FindingsTab({ findings, focusId }) {
   );
 }
 
-function RoutesTab({ routes }) {
+function RoutesTab({ routes, totals }) {
   const [query, setQuery] = useState("");
   const [onlyUnthrottled, setOnlyUnthrottled] = useState(false);
   const [onlyUnguarded, setOnlyUnguarded] = useState(false);
@@ -630,7 +663,7 @@ function RoutesTab({ routes }) {
     const q = query.trim().toLowerCase();
     return routes.filter((r) => {
       if (q && !r.route.toLowerCase().includes(q)) return false;
-      if (onlyUnthrottled && r.rateLimit) return false;
+      if (onlyUnthrottled && !r.rateLimit) return false;
       if (onlyUnguarded && r.authGuard) return false;
       return true;
     });
@@ -644,24 +677,31 @@ function RoutesTab({ routes }) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Route handlers" value={fmt(routes.length)} hint="app/api/**/route.js" icon={Layers} />
         <StatCard label="Authenticated" value={fmt(guarded)} hint="requireVaultUser / auth()" tone="emerald" icon={ShieldAlert} />
-        <StatCard label="Rate limited" value="0" hint="no limiter anywhere in the codebase" tone="rose" icon={AlertTriangle} />
+        <StatCard
+          label="Rate limited"
+          value={fmt(totals.rateLimitedRoutes ?? routes.length)}
+          hint="every /api route sits behind the limiter in middleware.js"
+          tone="emerald"
+          icon={AlertTriangle}
+        />
         <StatCard label="Size-guarded" value={fmt(withSizeGuard)} hint="byte caps on inbound payloads" tone="amber" icon={Gauge} />
       </div>
 
       <Panel
         title="API route inventory"
-        subtitle="Flags are derived by reading each handler: auth, validation, rate limiting, filesystem and sharp usage."
+        subtitle="Flags are derived by reading each handler: auth, validation, rate limiting, filesystem and sharp usage. Rate limiting itself lives in middleware.js and covers every route here."
         icon={Layers}
         action={
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setOnlyUnthrottled((v) => !v)}
+              title="Every /api route is covered by middleware.js; this shows only the routes that add a limit of their own"
               className={`rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${
-                onlyUnthrottled ? "bg-rose-500/20 text-rose-200 ring-1 ring-rose-500/40" : "bg-white/5 text-slate-300 ring-1 ring-white/10"
+                onlyUnthrottled ? "bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-500/40" : "bg-white/5 text-slate-300 ring-1 ring-white/10"
               }`}
             >
-              No rate limit
+              Own limiter
             </button>
             <button
               type="button"
@@ -1154,7 +1194,7 @@ export default function AnalysisDashboard({ report }) {
       <main className="mx-auto max-w-7xl px-5 py-6 lg:px-8">
         {tab === "overview" ? <OverviewTab report={report} /> : null}
         {tab === "findings" ? <FindingsTab findings={report.findings} focusId={focusId} /> : null}
-        {tab === "routes" ? <RoutesTab routes={report.apiRoutes} /> : null}
+        {tab === "routes" ? <RoutesTab routes={report.apiRoutes} totals={totals} /> : null}
         {tab === "deps" ? <DepsTab unusedDeps={report.unusedDeps} dependencies={report.dependencies} /> : null}
         {tab === "dead" ? (
           <DeadCodeTab

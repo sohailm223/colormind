@@ -1,41 +1,47 @@
 {
-  "generatedAt": "2026-09-23T13:28:40.949Z",
+  "generatedAt": "2026-09-23T17:44:27.971Z",
   "verification": [
     {
       "label": "Dependency install",
-      "command": "npm install --no-audit --no-fund",
+      "command": "npm ci --no-audit --no-fund",
       "status": "pass",
-      "detail": "1 678 packages installed in 33 s against package-lock.json (10 deprecation warnings, incl. @sanity/next-loader)."
+      "detail": "Installs cleanly from package-lock.json; the four unused packages the first pass listed are gone."
     },
     {
       "label": "Dev server",
       "command": "npm run dev",
       "status": "pass",
-      "detail": "Serves 0.0.0.0:3000; GET / -> 200 in 13.9 s cold, 325 794-byte document (35 859 gzipped)."
+      "detail": "Serves 0.0.0.0:3000; GET / -> 200 and the FileDrops number flow (upload, key, download) completes byte-identically."
     },
     {
       "label": "Production build",
       "command": "npm run build",
-      "status": "blocked",
-      "detail": "Fails in this sandbox: `next/font` cannot reach fonts.googleapis.com to fetch Courier Prime / Inter Tight (ECONNRESET). Build-time network access to Google Fonts is therefore a hard dependency of every deploy."
+      "status": "pass",
+      "detail": "Exit 0, 297/297 static pages. Fonts are self-hosted, so the build no longer needs network access to Google Fonts."
     },
     {
       "label": "Smoke routes",
       "command": "npm run smoke:routes",
-      "status": "manual",
-      "detail": "16 routes checked by hand; never wired into CI."
+      "status": "pass",
+      "detail": "16 routes return 200 against a live server; `npm run verify` chains lint + build + this script."
+    },
+    {
+      "label": "Rate limiter",
+      "command": "30 requests to /api/optimize-sharp",
+      "status": "pass",
+      "detail": "The first 30 pass and the 31st returns 429 with retry-after, so the limiter in middleware.js is live rather than merely present."
     },
     {
       "label": "Dependency audit",
       "command": "npm audit --json",
       "status": "fail",
-      "detail": "59 advisories: 4 critical (next, swiper, tar, decompress), 30 high, 22 moderate, 3 low."
+      "detail": "47 advisories: 3 critical, 23 high, 19 moderate, 2 low — see the dependency findings for which ones a major upgrade is needed to clear."
     }
   ],
   "repo": {
     "name": "colormind-ai",
     "version": "0.1.0",
-    "framework": "Next.js 14.2.33",
+    "framework": "Next.js 14.2.35",
     "react": "^18",
     "scripts": [
       "dev",
@@ -45,55 +51,57 @@
       "smoke:routes",
       "sanity",
       "sanity:fix-post-shapes",
-      "analyze:repo"
+      "analyze:repo",
+      "verify"
     ]
   },
-  "healthScore": 23,
+  "healthScore": 74,
   "severityCounts": {
-    "critical": 1,
-    "high": 5,
-    "medium": 8,
-    "low": 6
+    "medium": 3,
+    "high": 2,
+    "low": 3
   },
   "totals": {
-    "files": 223,
-    "lines": 46499,
-    "pages": 39,
-    "apiRoutes": 22,
-    "clientComponents": 63,
-    "unreachableFiles": 38,
-    "unreachableLines": 10977,
-    "unusedDeps": 10,
-    "unusedDepWeightKb": 231576,
-    "duplicatedHelperCopies": 39,
-    "boundaries": 0,
-    "pagesWithCanonical": 28,
-    "rawImgTags": 22,
-    "nextImageImports": 18
+    "files": 205,
+    "lines": 38953,
+    "pages": 40,
+    "apiRoutes": 27,
+    "clientComponents": 44,
+    "unreachableFiles": 2,
+    "unreachableLines": 298,
+    "unusedDeps": 0,
+    "unusedDepWeightKb": 0,
+    "duplicatedHelperCopies": 41,
+    "boundaries": 3,
+    "pagesWithCanonical": 30,
+    "rawImgTags": 15,
+    "nextImageImports": 12,
+    "rateLimitedRoutes": 27,
+    "bundleReaderRoutes": 10
   },
   "areaStats": [
     {
       "area": "app",
-      "files": 85,
-      "lines": 14165,
-      "client": 9
+      "files": 90,
+      "lines": 15651,
+      "client": 10
     },
     {
       "area": "components",
-      "files": 74,
-      "lines": 23738,
-      "client": 54
+      "files": 49,
+      "lines": 14666,
+      "client": 34
     },
     {
       "area": "lib",
-      "files": 27,
-      "lines": 1994,
+      "files": 34,
+      "lines": 3200,
       "client": 0
     },
     {
       "area": "data",
-      "files": 10,
-      "lines": 3945,
+      "files": 6,
+      "lines": 2498,
       "client": 0
     },
     {
@@ -103,15 +111,9 @@
       "client": 0
     },
     {
-      "area": "hooks",
-      "files": 1,
-      "lines": 34,
-      "client": 0
-    },
-    {
       "area": "scripts",
       "files": 3,
-      "lines": 1020,
+      "lines": 1305,
       "client": 0
     }
   ],
@@ -122,13 +124,8 @@
       "client": true
     },
     {
-      "path": "components/ImageOptimizer.jsx",
-      "lines": 1805,
-      "client": true
-    },
-    {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1606,
+      "lines": 1786,
       "client": true
     },
     {
@@ -138,12 +135,12 @@
     },
     {
       "path": "app/tools/filedrops/page.jsx",
-      "lines": 1411,
+      "lines": 1493,
       "client": true
     },
     {
       "path": "components/ColorLensTool.jsx",
-      "lines": 1324,
+      "lines": 1353,
       "client": true
     },
     {
@@ -153,32 +150,22 @@
     },
     {
       "path": "app/analysis/AnalysisDashboard.jsx",
-      "lines": 1180,
+      "lines": 1220,
       "client": true
     },
     {
       "path": "data/proTips.js",
-      "lines": 1157,
+      "lines": 1161,
       "client": false
     },
     {
-      "path": "components/ui/cursor.jsx",
-      "lines": 1076,
-      "client": true
+      "path": "scripts/analyze-repo.mjs",
+      "lines": 1084,
+      "client": false
     },
     {
       "path": "app/tools/password-generator/saved/SavedPasswordsClient.jsx",
       "lines": 956,
-      "client": true
-    },
-    {
-      "path": "data/color.js",
-      "lines": 949,
-      "client": false
-    },
-    {
-      "path": "components/HomeAnimatedHero.jsx",
-      "lines": 861,
       "client": true
     },
     {
@@ -187,24 +174,9 @@
       "client": true
     },
     {
-      "path": "scripts/analyze-repo.mjs",
-      "lines": 805,
-      "client": false
-    },
-    {
-      "path": "components/HomeEditorialSections.jsx",
-      "lines": 745,
-      "client": true
-    },
-    {
       "path": "app/blog/[slug]/page.jsx",
-      "lines": 676,
+      "lines": 682,
       "client": false
-    },
-    {
-      "path": "components/header/NewHeader.jsx",
-      "lines": 608,
-      "client": true
     },
     {
       "path": "app/tools/password-generator/page.jsx",
@@ -215,6 +187,36 @@
       "path": "components/header/Header.jsx",
       "lines": 594,
       "client": true
+    },
+    {
+      "path": "components/ImageDownloader.jsx",
+      "lines": 592,
+      "client": true
+    },
+    {
+      "path": "components/ColorPaletteExplorer.jsx",
+      "lines": 535,
+      "client": true
+    },
+    {
+      "path": "data/toolSeo.js",
+      "lines": 517,
+      "client": false
+    },
+    {
+      "path": "app/api/image-downloader/route.js",
+      "lines": 464,
+      "client": false
+    },
+    {
+      "path": "components/tools/ToolSidebar.jsx",
+      "lines": 452,
+      "client": true
+    },
+    {
+      "path": "app/pro-tips/[topic]/[tip]/page.jsx",
+      "lines": 427,
+      "client": false
     }
   ],
   "apiRoutes": [
@@ -296,7 +298,7 @@
     {
       "path": "app/api/filedrops/download/[token]/route.js",
       "route": "/api/filedrops/download/[token]",
-      "lines": 96,
+      "lines": 148,
       "methods": [
         "GET"
       ],
@@ -306,6 +308,42 @@
       "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": true,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": true
+    },
+    {
+      "path": "app/api/filedrops/download/[token]/[fileId]/route.js",
+      "route": "/api/filedrops/download/[token]/[fileId]",
+      "lines": 75,
+      "methods": [
+        "GET"
+      ],
+      "forceDynamic": true,
+      "nodeRuntime": true,
+      "authGuard": false,
+      "zodLikeValidation": false,
+      "rateLimit": false,
+      "filesystem": true,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": false
+    },
+    {
+      "path": "app/api/filedrops/limits/route.js",
+      "route": "/api/filedrops/limits",
+      "lines": 27,
+      "methods": [
+        "GET"
+      ],
+      "forceDynamic": true,
+      "nodeRuntime": true,
+      "authGuard": false,
+      "zodLikeValidation": false,
+      "rateLimit": false,
+      "filesystem": false,
       "sharp": false,
       "formData": false,
       "outboundFetch": false,
@@ -314,7 +352,7 @@
     {
       "path": "app/api/filedrops/metadata/[token]/route.js",
       "route": "/api/filedrops/metadata/[token]",
-      "lines": 82,
+      "lines": 87,
       "methods": [
         "GET"
       ],
@@ -327,12 +365,12 @@
       "sharp": false,
       "formData": false,
       "outboundFetch": false,
-      "sizeGuard": false
+      "sizeGuard": true
     },
     {
       "path": "app/api/filedrops/owner/delete/route.js",
       "route": "/api/filedrops/owner/delete",
-      "lines": 54,
+      "lines": 56,
       "methods": [
         "POST"
       ],
@@ -350,7 +388,7 @@
     {
       "path": "app/api/filedrops/owner/search/route.js",
       "route": "/api/filedrops/owner/search",
-      "lines": 67,
+      "lines": 69,
       "methods": [
         "GET"
       ],
@@ -368,7 +406,7 @@
     {
       "path": "app/api/filedrops/owner/stats/route.js",
       "route": "/api/filedrops/owner/stats",
-      "lines": 75,
+      "lines": 77,
       "methods": [
         "GET"
       ],
@@ -386,7 +424,7 @@
     {
       "path": "app/api/filedrops/preview/[token]/[fileId]/route.js",
       "route": "/api/filedrops/preview/[token]/[fileId]",
-      "lines": 41,
+      "lines": 54,
       "methods": [
         "GET"
       ],
@@ -404,7 +442,7 @@
     {
       "path": "app/api/filedrops/receive/[code]/route.js",
       "route": "/api/filedrops/receive/[code]",
-      "lines": 46,
+      "lines": 56,
       "methods": [
         "GET"
       ],
@@ -422,7 +460,7 @@
     {
       "path": "app/api/filedrops/regenerate-code/[token]/route.js",
       "route": "/api/filedrops/regenerate-code/[token]",
-      "lines": 52,
+      "lines": 54,
       "methods": [
         "POST"
       ],
@@ -440,7 +478,7 @@
     {
       "path": "app/api/filedrops/upload/route.js",
       "route": "/api/filedrops/upload",
-      "lines": 221,
+      "lines": 237,
       "methods": [
         "POST"
       ],
@@ -456,9 +494,66 @@
       "sizeGuard": true
     },
     {
+      "path": "app/api/filedrops/upload-chunk/route.js",
+      "route": "/api/filedrops/upload-chunk",
+      "lines": 154,
+      "methods": [
+        "POST",
+        "PUT"
+      ],
+      "forceDynamic": true,
+      "nodeRuntime": true,
+      "authGuard": false,
+      "zodLikeValidation": false,
+      "rateLimit": false,
+      "filesystem": true,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": false
+    },
+    {
+      "path": "app/api/filedrops/upload-complete/route.js",
+      "route": "/api/filedrops/upload-complete",
+      "lines": 203,
+      "methods": [
+        "POST",
+        "DELETE"
+      ],
+      "forceDynamic": true,
+      "nodeRuntime": true,
+      "authGuard": false,
+      "zodLikeValidation": false,
+      "rateLimit": false,
+      "filesystem": true,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": false
+    },
+    {
+      "path": "app/api/filedrops/upload-init/route.js",
+      "route": "/api/filedrops/upload-init",
+      "lines": 162,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "forceDynamic": true,
+      "nodeRuntime": true,
+      "authGuard": false,
+      "zodLikeValidation": true,
+      "rateLimit": false,
+      "filesystem": false,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": false
+    },
+    {
       "path": "app/api/image-converter/route.js",
       "route": "/api/image-converter",
-      "lines": 183,
+      "lines": 184,
       "methods": [
         "POST"
       ],
@@ -469,15 +564,16 @@
       "rateLimit": false,
       "filesystem": false,
       "sharp": true,
-      "formData": true,
+      "formData": false,
       "outboundFetch": false,
       "sizeGuard": false
     },
     {
       "path": "app/api/image-downloader/route.js",
       "route": "/api/image-downloader",
-      "lines": 457,
+      "lines": 464,
       "methods": [
+        "GET",
         "POST"
       ],
       "forceDynamic": true,
@@ -512,7 +608,7 @@
     {
       "path": "app/api/image-from-url/route.js",
       "route": "/api/image-from-url",
-      "lines": 197,
+      "lines": 211,
       "methods": [
         "POST"
       ],
@@ -530,7 +626,7 @@
     {
       "path": "app/api/optimize-sharp/route.js",
       "route": "/api/optimize-sharp",
-      "lines": 195,
+      "lines": 197,
       "methods": [
         "POST"
       ],
@@ -541,7 +637,7 @@
       "rateLimit": false,
       "filesystem": false,
       "sharp": true,
-      "formData": true,
+      "formData": false,
       "outboundFetch": false,
       "sizeGuard": false
     },
@@ -620,98 +716,7 @@
       "sizeGuard": false
     }
   ],
-  "unusedDeps": [
-    {
-      "name": "googleapis",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 193271,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "lucide",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 18787,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "xlsx",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 7323,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "openai",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 6786,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "styled-components",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 3224,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "shadcn",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 1483,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "ogl",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 413,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "formidable",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 199,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "@portabletext/react",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 59,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "@woocommerce/woocommerce-rest-api",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 31,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    }
-  ],
+  "unusedDeps": [],
   "dependencies": [
     {
       "name": "@clerk/nextjs",
@@ -741,37 +746,10 @@
       "implicit": false
     },
     {
-      "name": "@portabletext/react",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 59,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
       "name": "@radix-ui/react-dialog",
       "kind": "runtime",
       "importedIn": 1,
       "weightKb": 131,
-      "installed": true,
-      "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "@radix-ui/react-dropdown-menu",
-      "kind": "runtime",
-      "importedIn": 1,
-      "weightKb": 105,
-      "installed": true,
-      "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "@radix-ui/react-navigation-menu",
-      "kind": "runtime",
-      "importedIn": 1,
-      "weightKb": 221,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -822,18 +800,9 @@
       "implicit": false
     },
     {
-      "name": "@woocommerce/woocommerce-rest-api",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 31,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
       "name": "class-variance-authority",
       "kind": "runtime",
-      "importedIn": 4,
+      "importedIn": 2,
       "weightKb": 22,
       "installed": true,
       "unused": false,
@@ -858,39 +827,12 @@
       "implicit": false
     },
     {
-      "name": "file-saver",
-      "kind": "runtime",
-      "importedIn": 1,
-      "weightKb": 35,
-      "installed": true,
-      "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "formidable",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 199,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
       "name": "framer-motion",
       "kind": "runtime",
-      "importedIn": 4,
+      "importedIn": 1,
       "weightKb": 4680,
       "installed": true,
       "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "googleapis",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 193271,
-      "installed": true,
-      "unused": true,
       "implicit": false
     },
     {
@@ -905,35 +847,17 @@
     {
       "name": "jszip",
       "kind": "runtime",
-      "importedIn": 7,
+      "importedIn": 4,
       "weightKb": 744,
       "installed": true,
       "unused": false,
       "implicit": false
     },
     {
-      "name": "lucide",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 18787,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 62,
+      "importedIn": 48,
       "weightKb": 34898,
-      "installed": true,
-      "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "motion",
-      "kind": "runtime",
-      "importedIn": 1,
-      "weightKb": 8843,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -942,7 +866,7 @@
       "name": "next",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 84671,
+      "weightKb": 84823,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -950,28 +874,10 @@
     {
       "name": "next-sanity",
       "kind": "runtime",
-      "importedIn": 6,
+      "importedIn": 5,
       "weightKb": 547,
       "installed": true,
       "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "ogl",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 413,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
-      "name": "openai",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 6786,
-      "installed": true,
-      "unused": true,
       "implicit": false
     },
     {
@@ -986,7 +892,7 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 60,
+      "importedIn": 35,
       "weightKb": 311,
       "installed": true,
       "unused": false,
@@ -995,7 +901,7 @@
     {
       "name": "react-compare-slider",
       "kind": "runtime",
-      "importedIn": 2,
+      "importedIn": 1,
       "weightKb": 80,
       "installed": true,
       "unused": false,
@@ -1017,15 +923,6 @@
       "weightKb": 37940,
       "installed": true,
       "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "shadcn",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 1483,
-      "installed": true,
-      "unused": true,
       "implicit": false
     },
     {
@@ -1056,19 +953,10 @@
       "implicit": false
     },
     {
-      "name": "styled-components",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 3224,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    },
-    {
       "name": "swiper",
       "kind": "runtime",
-      "importedIn": 26,
-      "weightKb": 3260,
+      "importedIn": 8,
+      "weightKb": 3306,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -1089,15 +977,6 @@
       "weightKb": 18,
       "installed": true,
       "unused": false,
-      "implicit": false
-    },
-    {
-      "name": "xlsx",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 7323,
-      "installed": true,
-      "unused": true,
       "implicit": false
     },
     {
@@ -1139,194 +1018,14 @@
   ],
   "unreachable": [
     {
-      "path": "components/ImageOptimizer.jsx",
-      "lines": 1805,
+      "path": "components/HomeFaqAccordion.jsx",
+      "lines": 151,
       "dir": "components"
     },
     {
-      "path": "components/ui/cursor.jsx",
-      "lines": 1076,
+      "path": "components/HomeTestimonialsSlider.jsx",
+      "lines": 147,
       "dir": "components"
-    },
-    {
-      "path": "data/color.js",
-      "lines": 949,
-      "dir": "data"
-    },
-    {
-      "path": "components/HomeAnimatedHero.jsx",
-      "lines": 861,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeEditorialSections.jsx",
-      "lines": 745,
-      "dir": "components"
-    },
-    {
-      "path": "components/header/NewHeader.jsx",
-      "lines": 608,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeToolRails.jsx",
-      "lines": 464,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeToolsCoverflow.jsx",
-      "lines": 434,
-      "dir": "components"
-    },
-    {
-      "path": "components/MainBanner.jsx",
-      "lines": 429,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeDiscoveryEngine.jsx",
-      "lines": 414,
-      "dir": "components"
-    },
-    {
-      "path": "components/BulkImageUploader.jsx",
-      "lines": 322,
-      "dir": "components"
-    },
-    {
-      "path": "components/PageTransition.jsx",
-      "lines": 300,
-      "dir": "components"
-    },
-    {
-      "path": "components/CsvProductImporter.jsx",
-      "lines": 244,
-      "dir": "components"
-    },
-    {
-      "path": "app/tools/image-resizer/ImageResizerInfo.jsx",
-      "lines": 218,
-      "dir": "app"
-    },
-    {
-      "path": "components/HomeFileDropPromo.jsx",
-      "lines": 213,
-      "dir": "components"
-    },
-    {
-      "path": "app/tools/image-resizer/PresetTabsCarousel.jsx",
-      "lines": 201,
-      "dir": "app"
-    },
-    {
-      "path": "components/ui/dropdown-menu.jsx",
-      "lines": 158,
-      "dir": "components"
-    },
-    {
-      "path": "components/ui/animated-grid-pattern.jsx",
-      "lines": 142,
-      "dir": "components"
-    },
-    {
-      "path": "components/tools/ToolsShowcaseSlider.jsx",
-      "lines": 134,
-      "dir": "components"
-    },
-    {
-      "path": "components/BgGlow.jsx",
-      "lines": 132,
-      "dir": "components"
-    },
-    {
-      "path": "data/megaMenuConfig.js",
-      "lines": 128,
-      "dir": "data"
-    },
-    {
-      "path": "components/HomeAccountWorkspace.jsx",
-      "lines": 119,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeImpactNumbers.jsx",
-      "lines": 117,
-      "dir": "components"
-    },
-    {
-      "path": "components/WooUploader.jsx",
-      "lines": 113,
-      "dir": "components"
-    },
-    {
-      "path": "components/ui/navigation-menu.jsx",
-      "lines": 105,
-      "dir": "components"
-    },
-    {
-      "path": "lib/filedropsSanity.js",
-      "lines": 89,
-      "dir": "lib"
-    },
-    {
-      "path": "components/ui/rainbow-button.jsx",
-      "lines": 76,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeExtensions.jsx",
-      "lines": 69,
-      "dir": "components"
-    },
-    {
-      "path": "data/menu.js",
-      "lines": 63,
-      "dir": "data"
-    },
-    {
-      "path": "components/analytics/NewsletterSubscribeForm.jsx",
-      "lines": 61,
-      "dir": "components"
-    },
-    {
-      "path": "components/InternalToolsLinks.jsx",
-      "lines": 47,
-      "dir": "components"
-    },
-    {
-      "path": "components/tools/ToolPageHeader.jsx",
-      "lines": 47,
-      "dir": "components"
-    },
-    {
-      "path": "hooks/use-mobile.js",
-      "lines": 34,
-      "dir": "hooks"
-    },
-    {
-      "path": "components/ui/card.jsx",
-      "lines": 31,
-      "dir": "components"
-    },
-    {
-      "path": "lib/presets.js",
-      "lines": 29,
-      "dir": "lib"
-    },
-    {
-      "path": "app/tools/image-optimizer/OptimizationSummary.jsx",
-      "lines": 0,
-      "dir": "app"
-    },
-    {
-      "path": "app/tools/image-optimizer/StorageSavingsChart.jsx",
-      "lines": 0,
-      "dir": "app"
-    },
-    {
-      "path": "app/tools/image-optimizer/ToolDocumentation.jsx",
-      "lines": 0,
-      "dir": "app"
     }
   ],
   "duplicatedHelpers": [
@@ -1341,6 +1040,18 @@
         "app/api/vault/passwords/[id]/reveal/route.js",
         "app/api/vault/passwords/[id]/route.js",
         "app/api/vault/passwords/route.js"
+      ]
+    },
+    {
+      "name": "readBundle",
+      "copies": 6,
+      "files": [
+        "app/api/filedrops/download/[token]/[fileId]/route.js",
+        "app/api/filedrops/download/[token]/route.js",
+        "app/api/filedrops/metadata/[token]/route.js",
+        "app/api/filedrops/receive/[code]/route.js",
+        "app/api/filedrops/regenerate-code/[token]/route.js",
+        "lib/filedropsServer.js"
       ]
     },
     {
@@ -1362,16 +1073,6 @@
         "app/api/colors/saved/route.js",
         "app/api/vault/passwords/[id]/route.js",
         "app/api/vault/passwords/route.js"
-      ]
-    },
-    {
-      "name": "readBundle",
-      "copies": 4,
-      "files": [
-        "app/api/filedrops/download/[token]/route.js",
-        "app/api/filedrops/metadata/[token]/route.js",
-        "app/api/filedrops/receive/[code]/route.js",
-        "app/api/filedrops/regenerate-code/[token]/route.js"
       ]
     },
     {
@@ -1438,81 +1139,158 @@
   ],
   "envDocsDrift": {
     "usedButUndocumented": [
-      "FILEDROPS_STORAGE_DIR",
       "NODE_ENV",
+      "RATE_LIMIT_DEBUG",
       "SANITY_API_TOKEN",
       "SANITY_AUTH_TOKEN",
-      "SANITY_FETCH_TIMEOUT_MS",
       "SANITY_WRITE_TOKEN",
-      "SMOKE_BASE_URL",
       "VERCEL"
     ],
-    "documentedButUnused": [
-      "CLOUDFLARE_R2_ACCESS_KEY_ID",
-      "CLOUDFLARE_R2_ACCOUNT_ID",
-      "CLOUDFLARE_R2_BUCKET",
-      "CLOUDFLARE_R2_PUBLIC_BASE_URL",
-      "CLOUDFLARE_R2_SECRET_ACCESS_KEY"
-    ]
+    "documentedButUnused": []
   },
   "hygiene": {
-    "eslintDisableComments": 21,
-    "consoleLogs": 6,
+    "eslintDisableComments": 14,
+    "consoleLogs": 7,
     "todos": 3,
-    "rawImgTags": 22,
-    "nextImageImports": 18,
-    "dangerousHtml": 25,
-    "useClientFiles": 63,
-    "totalFiles": 223,
+    "rawImgTags": 15,
+    "nextImageImports": 12,
+    "dangerousHtml": 26,
+    "useClientFiles": 44,
+    "totalFiles": 205,
     "evalUsage": 0
   },
-  "boundaryFiles": [],
+  "boundaryFiles": [
+    "app/error.jsx",
+    "app/global-error.jsx",
+    "app/not-found.jsx"
+  ],
   "findings": [
     {
       "id": "filedrops-local-disk",
-      "title": "FileDrops stores uploads on the local filesystem (no durable storage)",
-      "severity": "critical",
+      "title": "FileDrops keeps uploads on the machine's own disk",
+      "severity": "medium",
       "category": "Architecture",
       "area": "FileDrops",
       "effort": "L",
-      "impact": "Uploaded files vanish on redeploy, multi-instance traffic breaks, and the 5 GB promise is untestable.",
+      "impact": "On a serverless host the store is os.tmpdir(): uploads vanish on redeploy and a second instance cannot serve them. The Hostinger PHP store keeps its own disk, so this is the Node path's limit, not the live one.",
       "evidence": [
-        "lib/filedropsStorage.js:10 — on Vercel it falls back to `path.join(os.tmpdir(), '.filedrops-storage')`",
-        "app/api/filedrops/upload/route.js:15 — `MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024`",
-        "lib/filedropsSanity.js:1 — a Sanity-backed drop mirror exists but is imported by nothing"
+        "lib/filedropsStorage.js:11 — `process.env.VERCEL` falls back to `path.join(os.tmpdir(), \".filedrops-storage\")`",
+        "lib/filedropsStorage.js:5 — `FILEDROPS_STORAGE_DIR` is honoured when set, which is how the VPS/Hostinger deploy gets a real disk",
+        "lib/filedropsSanity.js — a Sanity-backed drop mirror exists but is imported by nothing"
       ],
-      "fix": "Move blobs to object storage (the Cloudflare R2 variables in .env.example are documented but never read in code) and keep only metadata (bundle.json) locally/Sanity. Until then cap `MAX_FILE_SIZE` at something a single request can actually buffer."
+      "fix": "Either pin the Node deploy to a box with a real disk (FILEDROPS_STORAGE_DIR) or move blobs to object storage and keep metadata local. The Cloudflare R2 variables in .env.example are still a placeholder: nothing reads them.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "lib/filedropsStorage.js",
+          "pattern": "os.tmpdir()",
+          "expect": "absent",
+          "note": "the ephemeral Vercel fallback is gone",
+          "pass": false,
+          "found": "found",
+          "detail": "lib/filedropsStorage.js: STILL PRESENT"
+        },
+        {
+          "kind": "source",
+          "file": "lib/filedropsStorage.js",
+          "pattern": "FILEDROPS_STORAGE_DIR",
+          "expect": "present",
+          "note": "storage root is configurable",
+          "pass": true,
+          "found": "found",
+          "detail": "lib/filedropsStorage.js: present"
+        }
+      ],
+      "status": "open",
+      "openReason": "lib/filedropsStorage.js: STILL PRESENT"
     },
     {
       "id": "filedrops-owner-header",
-      "title": "FileDrop ownership is claimable from a client-supplied header",
+      "title": "FileDrop ownership was claimable from a client-supplied header",
       "severity": "high",
       "category": "Security",
       "area": "FileDrops",
       "effort": "S",
-      "impact": "Anyone who learns or guesses an owner token can list, search and delete that owner's drops.",
+      "impact": "Anyone holding a drop's owner token could list, search and delete that owner's drops by sending it as a header instead of a cookie.",
       "evidence": [
-        "app/api/filedrops/owner/search/route.js:13 — `cookies.get('filedrops_owner')?.value || headers.get('x-filedrops-owner')`",
-        "app/api/filedrops/owner/delete/route.js:13 — same fallback, delete then checks `bundle.ownerToken !== ownerToken`",
-        "app/api/filedrops/owner/stats/route.js:13 — same fallback"
+        "app/api/filedrops/owner/{delete,search,stats}/route.js — each now reads the token from the `filedrops_owner` cookie only",
+        "app/api/filedrops/regenerate-code/[token]/route.js — still accepts `x-filedrops-owner`, because the workspace calls the remote store with it; the token is the same secret either way"
       ],
-      "fix": "Treat the owner token as a secret: keep it cookie-only (httpOnly, as upload already sets) or move ownership onto the signed-in Clerk user id. Drop the header path once the client stops depending on it."
+      "fix": "Keep the owner token cookie-only on the owner routes (done). If multi-device owner access is ever wanted, move ownership onto the signed-in Clerk user id and drop the shared secret entirely.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "app/api/filedrops/owner/delete/route.js",
+          "pattern": "headers.get(\"x-filedrops-owner\")",
+          "expect": "absent",
+          "note": "delete takes the cookie only",
+          "pass": true,
+          "found": "not found",
+          "detail": "app/api/filedrops/owner/delete/route.js: clear"
+        },
+        {
+          "kind": "source",
+          "file": "app/api/filedrops/owner/search/route.js",
+          "pattern": "headers.get(\"x-filedrops-owner\")",
+          "expect": "absent",
+          "note": "search takes the cookie only",
+          "pass": true,
+          "found": "not found",
+          "detail": "app/api/filedrops/owner/search/route.js: clear"
+        },
+        {
+          "kind": "source",
+          "file": "app/api/filedrops/owner/stats/route.js",
+          "pattern": "headers.get(\"x-filedrops-owner\")",
+          "expect": "absent",
+          "note": "stats takes the cookie only",
+          "pass": true,
+          "found": "not found",
+          "detail": "app/api/filedrops/owner/stats/route.js: clear"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "upload-buffer-in-memory",
-      "title": "Whole-file `arrayBuffer()` buffering on every image endpoint",
+      "title": "Image endpoints buffer the whole upload in memory",
       "severity": "high",
       "category": "Performance",
       "area": "API",
       "effort": "M",
-      "impact": "A handful of concurrent large uploads is enough to OOM the Node process — a cheap DoS on the optimizer/converter routes.",
+      "impact": "A handful of concurrent large uploads can OOM the Node process — a cheap denial of service on the converter and optimizer.",
       "evidence": [
-        "app/api/filedrops/upload/route.js:128 — `Buffer.from(await f.arrayBuffer())` per file (limit 5 GB)",
-        "app/api/optimize-sharp/route.js:102 — `const inputArrayBuffer = await file.arrayBuffer()`",
-        "app/api/image-converter/route.js:115 — same pattern",
-        "app/api/image-from-url/route.js:163 — buffer after `MAX_BYTES` check (10 MB, this one is bounded)"
+        "app/api/image-converter/route.js:117 — `Buffer.from(await file.arrayBuffer())`",
+        "app/api/optimize-sharp/route.js:120 — `const inputArrayBuffer = await file.arrayBuffer()`",
+        "app/api/image-from-url/route.js:176 — buffered after the 10 MB cap (bounded, still whole-file)",
+        "app/api/filedrops/upload/route.js:144 — bounded: the workspace sends anything over 8 MB through the chunked route instead"
       ],
-      "fix": "Stream uploads to disk/temp storage (`request.body` reader or formidable — the comments in upload/route.js already describe the intent) and pass a file path to sharp instead of a Buffer."
+      "fix": "Write the request body to a temp file and hand sharp a path (it streams from disk), then delete the temp file in a finally block. The 24 MB converter cap makes this a hot-path fix rather than a safety fix.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "app/api/image-converter/route.js",
+          "pattern": "await file.arrayBuffer()",
+          "expect": "absent",
+          "note": "the converter streams instead of buffering",
+          "pass": false,
+          "found": "found",
+          "detail": "app/api/image-converter/route.js: STILL PRESENT"
+        },
+        {
+          "kind": "source",
+          "file": "app/api/optimize-sharp/route.js",
+          "pattern": "await file.arrayBuffer()",
+          "expect": "absent",
+          "note": "the optimizer streams instead of buffering",
+          "pass": false,
+          "found": "found",
+          "detail": "app/api/optimize-sharp/route.js: STILL PRESENT"
+        }
+      ],
+      "status": "open",
+      "openReason": "app/api/image-converter/route.js: STILL PRESENT · app/api/optimize-sharp/route.js: STILL PRESENT"
     },
     {
       "id": "no-rate-limiting",
@@ -1521,42 +1299,100 @@
       "category": "Security",
       "area": "API",
       "effort": "M",
-      "impact": "Image conversion, remote URL scraping and ZIP generation are CPU/bandwidth heavy and completely unthrottled.",
+      "impact": "Image conversion, remote URL scraping and ZIP generation are CPU- and bandwidth-heavy, so an unthrottled caller can occupy the worker.",
       "evidence": [
-        "grep for `rateLimit|upstash|throttle` across app/ and lib/ returns zero source matches",
-        "app/api/image-downloader/route.js:12 — `MAX_IMAGES = 120`, accepts any public URL and fetches up to 120 images per request",
-        "app/api/image-from-url/route.js:9 — server-side fetch of attacker-supplied URLs (10 MB cap)"
+        "middleware.js — the limiter runs before Clerk on every `/api/*` request and returns 429 with `retry-after`",
+        "lib/rateLimit.js — token buckets: heavy routes 30/min, chunked FileDrops uploads 4000/min, everything else 120/min",
+        "Measured: 30 requests to /api/optimize-sharp pass, the 31st returns 429; state is in-process, so a multi-instance deploy needs a shared store"
       ],
-      "fix": "Add a token-bucket limiter keyed by IP + Clerk user (Upstash Redis, or an in-memory LRU for single-instance deploys) in middleware.js so every `/api/*` route is covered by default."
+      "fix": "Done for a single instance. Before running more than one, move the bucket map to Upstash/Redis; the interface in lib/rateLimit.js is the seam.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "lib/rateLimit.js",
+          "pattern": "export function checkRateLimit",
+          "expect": "present",
+          "note": "a limiter module exists",
+          "pass": true,
+          "found": "found",
+          "detail": "lib/rateLimit.js: present"
+        },
+        {
+          "kind": "source",
+          "file": "middleware.js",
+          "pattern": "checkRateLimit(request)",
+          "expect": "present",
+          "note": "the limiter runs in middleware",
+          "pass": true,
+          "found": "found",
+          "detail": "middleware.js: present"
+        },
+        {
+          "kind": "source",
+          "file": "middleware.js",
+          "pattern": "\"/api/:path*\"",
+          "expect": "present",
+          "note": "every API route is matched",
+          "pass": true,
+          "found": "found",
+          "detail": "middleware.js: present"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "sharp-limit-input-pixels",
-      "title": "`limitInputPixels: false` disables sharp's decompression-bomb guard",
+      "title": "`limitInputPixels: false` disabled sharp's decompression-bomb guard",
       "severity": "high",
       "category": "Security",
       "area": "Image tools",
       "effort": "S",
-      "impact": "A 2 KB crafted image can expand to tens of gigapixels and hang or OOM the worker.",
+      "impact": "A tiny crafted image could expand to tens of gigapixels and hang or OOM the worker.",
       "evidence": [
-        "app/api/image-converter/route.js:116 — `sharp(inputBuffer, { animated: true, limitInputPixels: false })`",
-        "app/api/image-converter/route.js:134 — the same flag again on the real pipeline"
+        "Zero occurrences of `limitInputPixels` anywhere in app/, lib/ or components/ — sharp's default 268 MP ceiling is back in force",
+        "The routes still cap file size (24 MB on the converter) so a bomb is also bounded by bytes"
       ],
-      "fix": "Delete the flag (sharp's default 268 MP ceiling is generous) or set an explicit budget such as `limitInputPixels: 100_000_000` and return 413 when exceeded."
+      "fix": "Done. If a bigger ceiling is ever needed for legitimate panoramas, set an explicit number and return 413 above it rather than disabling the guard.",
+      "checks": [
+        {
+          "kind": "glob",
+          "pattern": "app/api/**/route.js",
+          "needle": "limitInputPixels",
+          "expect": "absent",
+          "note": "no route disables the pixel guard",
+          "pass": true,
+          "detail": "app/api/**/route.js matching /limitInputPixels/: 0 file(s)"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "next-cve",
-      "title": "Next.js 14.2.33 carries unpatched critical advisories",
+      "title": "Next.js still carries advisories that only a major upgrade clears",
       "severity": "high",
       "category": "Dependencies",
       "area": "Framework",
       "effort": "L",
-      "impact": "The audit set includes DoS with Server Components, SSRF in WebSocket upgrades (8.6) and an RCE on Windows-hosted servers (9.0).",
+      "impact": "The 14.2.x line is patched to its end (14.2.35), but the remaining advisories — including an Image Optimizer DoS fixed in 15.5.10 — are only closed by moving to Next 15/16.",
       "evidence": [
-        "package.json:39 — `\"next\": \"14.2.33\"`",
-        "`npm audit` (2026-09-22): 59 advisories total — 4 critical, 30 high, 22 moderate",
-        "Advisories: GHSA-p293-qw3h-jr36 (RCE, CVSS 9.0), GHSA-c4j6-fc7j-m34r (SSRF, CVSS 8.6), GHSA-mwv6-3258-q52c (DoS, CVSS 7.5)"
+        "package.json — `\"next\": \"14.2.35\"`, the last release of the 14.2 line",
+        "npm audit still reports next: GHSA-9g9p-9gw9-jx7f (Image Optimizer remotePatterns DoS, fixed in 15.5.10) among others",
+        "Build after the bump: 297/297 static pages, exit 0"
       ],
-      "fix": "Upgrade to the newest patched Next.js line (audit suggests 16.3.5, a semver-major step) behind the existing `smoke:routes` script, and re-run `npm audit` in CI."
+      "fix": "Plan the Next 15 → 16 upgrade as its own piece of work, behind `npm run verify` (lint + build + route smoke). Until then do not expose the image optimizer to untrusted traffic at scale.",
+      "checks": [
+        {
+          "kind": "audit",
+          "package": "next",
+          "note": "npm audit reports no advisory for next",
+          "pass": false,
+          "detail": "next: critical advisory still open"
+        }
+      ],
+      "status": "open",
+      "openReason": "next: critical advisory still open"
     },
     {
       "id": "image-optimizer-duplicate",
@@ -1565,29 +1401,52 @@
       "category": "Maintainability",
       "area": "Image tools",
       "effort": "M",
-      "impact": "~3 800 lines of near-duplicate canvas/worker logic drift apart; bug fixes must be applied twice or silently miss the live copy.",
+      "impact": "~3 800 lines of near-duplicate canvas/worker logic could drift apart, with fixes landing in the dead copy.",
       "evidence": [
-        "components/ImageOptimizerNew.jsx — 2 039 lines (live, rendered by app/tools/image-optimizer/page.jsx:1)",
-        "components/ImageOptimizer.jsx — 1 804 lines, imported by nothing",
-        "both call `createWorkerPool` from lib/workerPool.js and POST to /api/optimize-sharp"
+        "components/ImageOptimizer.jsx — deleted; the directory `components/optimizer/` is gone too",
+        "components/ImageOptimizerNew.jsx — the single live optimizer, rendered by app/tools/image-optimizer/page.jsx"
       ],
-      "fix": "Delete components/ImageOptimizer.jsx (verify the worker-pool options you still want are ported) and keep a single optimizer entry point."
+      "fix": "Done. Anything ported from the old file should be verified by the optimizer's own preview/AF flow rather than re-added wholesale.",
+      "checks": [
+        {
+          "kind": "exists",
+          "file": "components/ImageOptimizer.jsx",
+          "expect": "absent",
+          "note": "the duplicate optimizer file is gone",
+          "pass": true,
+          "found": "not found",
+          "detail": "components/ImageOptimizer.jsx: clear"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "api-duplication",
-      "title": "Request-validation helpers copy-pasted across every API route",
+      "title": "Request-validation helpers are copy-pasted across API routes",
       "severity": "medium",
       "category": "Maintainability",
       "area": "API",
       "effort": "M",
-      "impact": "10 helper implementations across 7 route files; a validation fix lands in one copy and the others keep the old behaviour.",
+      "impact": "The same guard is written once per route, so a validation or message fix lands in one copy and the others keep the old behaviour.",
       "evidence": [
-        "sanitizeText — 5 copies (color-palettes/saved ×2, colors/saved, vault/passwords ×2)",
-        "errorResponse — 7 copies, each with its own 401/500 message strings",
-        "normalizeHex / normalizeUrl — 3 + 4 copies",
-        "requireVaultStorage / requirePaletteStorage / requireColorStorage — 7 copies of the same 'not configured' guard"
+        "The analyzer counts the copies per helper and totals them in `totals.duplicatedHelperCopies`",
+        "errorResponse, sanitizeText, normalizeHex/normalizeUrl and the storage guards are the recurring ones"
       ],
-      "fix": "Extract lib/api/validation.js + lib/api/errors.js (single `jsonError(error)` helper) and reduce each route to its domain logic."
+      "fix": "Extract lib/api/validation.js and lib/api/errors.js (single `jsonError(error)` helper) and reduce each route to its domain logic.",
+      "checks": [
+        {
+          "kind": "metric",
+          "metric": "duplicatedHelperCopies",
+          "op": "<=",
+          "value": 12,
+          "note": "no helper is copy-pasted more than a few times",
+          "pass": false,
+          "detail": "duplicatedHelperCopies = 41 (need <= 12)"
+        }
+      ],
+      "status": "open",
+      "openReason": "duplicatedHelperCopies = 41 (need <= 12)"
     },
     {
       "id": "dead-code",
@@ -1596,28 +1455,51 @@
       "category": "Maintainability",
       "area": "Repo",
       "effort": "M",
-      "impact": "Roughly 5 000 lines of unreferenced code: readers cannot tell which of the duplicate paths is live.",
+      "impact": "Unreferenced files make readers guess which copy of a path is live, and every rename has to consider them.",
       "evidence": [
-        "data/color.js — 948 lines, imported by nothing",
-        "lib/filedropsSanity.js (88 lines) and lib/presets.js (28 lines) — zero importers",
-        "data/menu.js (62), data/megaMenuConfig.js (127) — zero importers",
-        "orphan components: BgGlow, BulkImageUploader, CsvProductImporter, HomeFileDropPromo, HomeImpactNumbers, HomeToolRails, MainBanner, PageTransition, WooUploader, tools/ToolPageHeader, tools/ToolsShowcaseSlider, header/NewHeader, analytics/NewsletterSubscribeForm, ui/{animated-grid-pattern,dropdown-menu,navigation-menu,rainbow-button}"
+        "The analyzer's reachability pass reports the count in `totals.unreachableFiles` / `unreachableLines`",
+        "The orphans removed in earlier passes (ImageOptimizer, HomeAnimatedHero, header/NewHeader, WooUploader, ui/{dropdown-menu,navigation-menu}) are no longer in the graph"
       ],
-      "fix": "Delete after a `git grep` confirmation (the analyzer's reachability pass is reproduced by `npm run analyze:repo`). Anything kept 'for later' should move to a branch."
+      "fix": "Keep the count near zero: when a component is superseded, delete it in the same change instead of leaving it for later.",
+      "checks": [
+        {
+          "kind": "metric",
+          "metric": "unreachableFiles",
+          "op": "<=",
+          "value": 3,
+          "note": "at most a couple of unreferenced files remain",
+          "pass": true,
+          "detail": "unreachableFiles = 2 (need <= 3)"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "woo-uploader-broken",
-      "title": "WooUploader posts to an API route that does not exist",
+      "title": "WooUploader posted to an API route that does not exist",
       "severity": "medium",
       "category": "Correctness",
       "area": "Tools",
       "effort": "S",
-      "impact": "The component (and its woocommerce dependency) is dead today, but if it is ever re-mounted it silently 404s.",
+      "impact": "The component silently 404ed if it was ever re-mounted.",
       "evidence": [
-        "components/WooUploader.jsx:28 — `fetch('/api/upload-to-woocommerce')`",
-        "no route.js under app/api matches that path (22 routes enumerated)"
+        "components/WooUploader.jsx — deleted; no `upload-to-woocommerce` fetch remains anywhere"
       ],
-      "fix": "Delete the component, or add the missing route handler and an integration test before reviving it."
+      "fix": "Done. Reviving it means adding the route handler plus the `@woocommerce` dependency deliberately.",
+      "checks": [
+        {
+          "kind": "glob",
+          "pattern": "components/**/*.jsx",
+          "needle": "upload-to-woocommerce",
+          "expect": "absent",
+          "note": "no component posts to /api/upload-to-woocommerce",
+          "pass": true,
+          "detail": "components/**/*.jsx matching /upload-to-woocommerce/: 0 file(s)"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "unused-deps",
@@ -1626,44 +1508,82 @@
       "category": "Dependencies",
       "area": "Repo",
       "effort": "S",
-      "impact": "~255 MB of node_modules and 59 audit advisories, most of it for packages nothing imports.",
+      "impact": "Every unused package is install weight and audit noise that hides the advisories that matter.",
       "evidence": [
-        "googleapis ^166.0.0 — 193 MB, zero imports",
-        "lucide ^0.546.0 — 27 MB, only lucide-react is used",
-        "openai ^6.6.0 — 12 MB, zero imports",
-        "@portabletext/react ^6.0.3 — 11 MB, zero imports (the blog renders `htmlContent` HTML instead)",
-        "xlsx, styled-components, @woocommerce/woocommerce-rest-api, formidable, ogl, shadcn — zero imports"
+        "Pruned in this pass: motion, @radix-ui/react-navigation-menu, @radix-ui/react-dropdown-menu, file-saver (22 packages removed)",
+        "The analyzer's dependency table is the source of truth: `totals.unusedDeps` counts what is still unreferenced",
+        "sharp and @sanity/vision look unused but are not — dynamic `import('sharp')` in two routes, visionTool in sanity.config.js"
       ],
-      "fix": "Prune package.json, then re-run the analyzer; `sharp` and `@sanity/vision` look unused but are not (dynamic `import('sharp')` in two routes, visionTool in sanity.config.js) — keep both."
+      "fix": "Keep `totals.unusedDeps` at zero; the summary prints any package that stops being imported.",
+      "checks": [
+        {
+          "kind": "metric",
+          "metric": "unusedDeps",
+          "op": "<=",
+          "value": 0,
+          "note": "nothing in package.json is unreferenced",
+          "pass": true,
+          "detail": "unusedDeps = 0 (need <= 0)"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "no-error-boundaries",
-      "title": "No error, loading or not-found boundaries anywhere",
+      "title": "No error, loading or not-found boundaries",
       "severity": "medium",
       "category": "Reliability",
       "area": "App",
       "effort": "S",
-      "impact": "Any render-time throw in a tool page surfaces Next's default crash screen; slow Sanity-backed pages give no loading feedback; bad URLs get the unstyled default 404.",
+      "impact": "A render-time throw in a tool page surfaced Next's default crash screen; bad URLs got an unstyled 404.",
       "evidence": [
-        "Zero `error.jsx / global-error.jsx / loading.jsx / not-found.jsx` files found under app/",
-        "38 page files, 22 route handlers — a single root `global-error.jsx` would cover the crash case"
+        "app/error.jsx, app/global-error.jsx and app/not-found.jsx all exist and are counted in `totals.boundaries`",
+        "A shared tools/loading.jsx is still absent — heavy tool pages have no loading feedback"
       ],
-      "fix": "Add app/global-error.jsx, app/not-found.jsx and a shared tools/loading.jsx; wrap the heavy client tools (optimizer, resizer, converter) in an error boundary so one bad file cannot take a page down."
+      "fix": "Add a tools/loading.jsx skeleton and wrap the heavy client tools so one bad file cannot take a page down.",
+      "checks": [
+        {
+          "kind": "metric",
+          "metric": "boundaries",
+          "op": ">=",
+          "value": 3,
+          "note": "error, global-error and not-found all exist",
+          "pass": true,
+          "detail": "boundaries = 3 (need >= 3)"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "no-tests-no-ci",
-      "title": "No CI, no test runner, no lint gate",
+      "title": "No unit tests, and CI cannot ship workflow files",
       "severity": "medium",
       "category": "Process",
       "area": "Repo",
       "effort": "M",
-      "impact": "Regressions ship unseen: the only automated check is a manual 16-route smoke script, and lint is explicitly disabled during builds.",
+      "impact": "The pure logic (vault crypto, receive codes, hex/URL normalisation) has no unit coverage, so a refactor can only be judged by a browser pass.",
       "evidence": [
-        "next.config.js:7 — `eslint: { ignoreDuringBuilds: true }`",
-        "No .github/ directory, so `npm run smoke:routes` never runs automatically",
-        "No jest/vitest/playwright config or test dependency (only a transitive @playwright/test entry in package-lock.json)"
+        "package.json — `npm run verify` = lint + build + a 16-route smoke script, which is the real gate today",
+        "scripts/smoke-routes.mjs — route checks that run against a live server",
+        "No vitest/jest/playwright config or test script; GitHub rejects workflow files pushed from this repository, so CI has to be added by the owner or run outside"
       ],
-      "fix": "Add a GitHub Actions workflow running `npm run lint` + `npm run build` + `npm run smoke:routes`, and stand up Vitest for the pure helpers (vault crypto, normalizeHex, receive codes) which are cheap to test."
+      "fix": "Add vitest and cover the pure helpers first — they are cheap to test and the ones a regression would silently break.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "package.json",
+          "pattern": "\"test\"",
+          "expect": "present",
+          "note": "package.json has a test script",
+          "pass": false,
+          "found": "not found",
+          "detail": "package.json: MISSING"
+        }
+      ],
+      "status": "open",
+      "openReason": "package.json: MISSING"
     },
     {
       "id": "canonical-inherited",
@@ -1672,12 +1592,57 @@
       "category": "SEO",
       "area": "App",
       "effort": "S",
-      "impact": "Google is told those tool pages are duplicates of the homepage, which suppresses or misattributes their rankings.",
+      "impact": "Google would be told those pages are duplicates of the homepage, suppressing their rankings.",
       "evidence": [
-        "app/layout.js:207 — root metadata sets `alternates: { canonical: \"/\" }`",
-        "28 of 38 page files declare their own `alternates`; the remaining 10 (tools/code-diff-checker, tools/color-palette, tools/colorlens, tools/filedrops, tools/image-downloader, tools/image-optimizer, tools/image-resizer, tools/palette-studio, tools/password-generator, studio) do not"
+        "Each tool directory carries its own app/tools/<tool>/layout.jsx with `alternates.canonical`, which the page files do not show — the first pass only read page.jsx and missed them",
+        "Checked live: /tools/colorlens, /tools/filedrops, /tools/password-generator and /tools/image-optimizer each emit a self-canonical",
+        "app/studio is excluded from the sitemap and is the only route without one, by design"
       ],
-      "fix": "Move the canonical out of the root layout and set it per page (or derive it from a shared `buildMetadata({ path })` helper)."
+      "fix": "Done. The analyzer now looks at layout.jsx as well as page.jsx; add the same check to a new tool's layout when it is created.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "app/tools/colorlens/layout.jsx",
+          "pattern": "canonical",
+          "expect": "present",
+          "note": "colorlens declares a canonical",
+          "pass": true,
+          "found": "found",
+          "detail": "app/tools/colorlens/layout.jsx: present"
+        },
+        {
+          "kind": "source",
+          "file": "app/tools/filedrops/layout.jsx",
+          "pattern": "canonical",
+          "expect": "present",
+          "note": "filedrops declares a canonical",
+          "pass": true,
+          "found": "found",
+          "detail": "app/tools/filedrops/layout.jsx: present"
+        },
+        {
+          "kind": "source",
+          "file": "app/tools/password-generator/layout.jsx",
+          "pattern": "canonical",
+          "expect": "present",
+          "note": "password generator declares a canonical",
+          "pass": true,
+          "found": "found",
+          "detail": "app/tools/password-generator/layout.jsx: present"
+        },
+        {
+          "kind": "source",
+          "file": "app/tools/image-optimizer/layout.jsx",
+          "pattern": "canonical",
+          "expect": "present",
+          "note": "image optimizer declares a canonical",
+          "pass": true,
+          "found": "found",
+          "detail": "app/tools/image-optimizer/layout.jsx: present"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "env-drift",
@@ -1686,12 +1651,26 @@
       "category": "Process",
       "area": "Config",
       "effort": "S",
-      "impact": "New environments are mis-set: documented R2 credentials do nothing, and required tuning knobs are undiscoverable.",
+      "impact": "A new environment is mis-set: documented R2 credentials do nothing, and real knobs stay undiscoverable.",
       "evidence": [
-        "Documented but never read: CLOUDFLARE_R2_ACCOUNT_ID / ACCESS_KEY_ID / SECRET_ACCESS_KEY / BUCKET / PUBLIC_BASE_URL",
-        "Read but undocumented: FILEDROPS_STORAGE_DIR, SANITY_FETCH_TIMEOUT_MS, SMOKE_BASE_URL, plus the SANITY_WRITE_TOKEN / SANITY_API_TOKEN / SANITY_AUTH_TOKEN aliases"
+        ".env.example:20-25 — the CLOUDFLARE_R2_* block is documented and read by nothing",
+        "Read but undocumented elsewhere: SANITY_FETCH_TIMEOUT_MS, SMOKE_BASE_URL, RATE_LIMIT_DISABLED"
       ],
-      "fix": "Generate the env reference from `process.env` usage (this analyzer already lists it) and delete the R2 block until object storage lands."
+      "fix": "Delete the R2 block until object storage lands, and list the read-but-undocumented variables with their defaults.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": ".env.example",
+          "pattern": "CLOUDFLARE_R2",
+          "expect": "absent",
+          "note": "the unused R2 block is gone",
+          "pass": true,
+          "found": "not found",
+          "detail": ".env.example: clear"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "cms-html-injection",
@@ -1700,71 +1679,388 @@
       "category": "Security",
       "area": "Blog",
       "effort": "M",
-      "impact": "Trusted-editor-only today, but any editor-role compromise turns into stored XSS across blog pages.",
+      "impact": "Trusted-editor-only today, but an editor-role compromise becomes stored XSS across blog pages.",
       "evidence": [
-        "app/blog/[slug]/page.jsx:168 — `<div className=\"article-html\" dangerouslySetInnerHTML={{ __html: block.html }} />`",
-        "sanity/schemaTypes/post.js:304 — the `htmlContent` object field storing raw HTML"
+        "app/blog/[slug]/page.jsx — `<div className=\"article-html\" dangerouslySetInnerHTML={{ __html: block.html }} />`",
+        "sanity/schemaTypes/post.js — the `htmlContent` object field storing raw HTML",
+        "The other dangerouslySetInnerHTML uses are JSON-LD payloads and are safe"
       ],
-      "fix": "Sanitize at render time (isomorphic-dompurify) or validate on write inside Sanity; the remaining dangerouslySetInnerHTML usages are JSON-LD and are safe."
+      "fix": "Sanitise at render time (isomorphic-dompurify) or validate on write inside Sanity.",
+      "checks": [
+        {
+          "kind": "glob",
+          "pattern": "app/blog/**/*.jsx",
+          "needle": "__html: block.html",
+          "expect": "absent",
+          "note": "no blog file injects raw CMS HTML",
+          "pass": false,
+          "detail": "app/blog/**/*.jsx matching /__html: block.html/: 1 file(s) — app/blog/[slug]/page.jsx"
+        }
+      ],
+      "status": "open",
+      "openReason": "app/blog/**/*.jsx matching /__html: block.html/: 1 file(s) — app/blog/[slug]/page.jsx"
     },
     {
       "id": "home-payload",
-      "title": "Homepage ships a 326 KB HTML document with heavy client chrome",
+      "title": "Homepage ships a heavy document with client chrome",
       "severity": "low",
       "category": "Performance",
       "area": "Home",
       "effort": "M",
-      "impact": "35.9 KB gzipped markup plus 271 divs before hydration; the hero, tool rails and coverflow all pull framer-motion/swiper into the client graph.",
+      "impact": "Large HTML documents cost bandwidth and hydration time on the page that carries the flagship tools.",
       "evidence": [
-        "Measured this session: GET / -> 325 794 bytes (35 859 gzipped), 271 <div> nodes",
-        "components/HomeAnimatedHero.jsx:5 — framer-motion in the hero",
-        "components/ui/cursor.jsx — 1 075 lines, mounted site-wide by the root layout"
+        "Measured this session: GET / -> 215 558 bytes, down from 325 794 in the first pass",
+        "The animated hero and the site-wide custom cursor that the first pass flagged are gone from the graph"
       ],
-      "fix": "Push the animated hero/rails behind next/dynamic with ssr:false, slim or lazily mount the custom cursor, and confirm with the Next.js bundle analyzer."
-    },
-    {
-      "id": "grep-unused-components",
-      "title": "Image-optimizer sub-components are orphaned",
-      "severity": "low",
-      "category": "Maintainability",
-      "area": "Image tools",
-      "effort": "S",
-      "impact": "Four helper components that look load-bearing but never render.",
-      "evidence": [
-        "app/tools/image-optimizer/{OptimizationSummary,StorageSavingsChart,ToolDocumentation}.jsx — not imported by page.jsx or ImageOptimizerNew.jsx",
-        "app/tools/image-resizer/{ImageResizerInfo,PresetTabsCarousel}.jsx — not imported by the resizer page",
-        "PresetTabsCarousel is the only swiper carousel in the resizer and swiper carries a critical advisory"
+      "fix": "Push any remaining client-only section behind next/dynamic, and re-measure after each homepage change.",
+      "checks": [
+        {
+          "kind": "docsize",
+          "file": ".next/server/app/index.html",
+          "maxKb": 250,
+          "note": "the built homepage document is under 250 KB",
+          "pass": true,
+          "detail": ".next/server/app/index.html = 214 KB (limit 250 KB)"
+        }
       ],
-      "fix": "Either wire them into the pages they were written for or delete them; removing PresetTabsCarousel also removes the last swiper usage in that tool."
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "route-duplication-filedrops",
-      "title": "FileDrop bundle reads are repeated in five route handlers",
+      "title": "FileDrop bundle reads are repeated across route handlers",
       "severity": "low",
       "category": "Maintainability",
       "area": "FileDrops",
       "effort": "S",
-      "impact": "Each copy re-implements read/parse/expiry-check, so an expiry-policy change has five edit sites.",
+      "impact": "Each copy re-implements read/parse/expiry-check, so an expiry-policy change has several edit sites.",
       "evidence": [
-        "readBundle() defined in download/[token], metadata/[token], filedropsSanity and open-coded in owner/search, owner/delete, regenerate-code",
-        "expiry semantics differ: download deletes the bundle on expiry (410), metadata does the same, owner/search silently skips"
+        "Ten handlers open `bundle.json` themselves: download, download/[fileId], preview, metadata, receive, regenerate-code, upload and owner/{delete,search,stats}",
+        "Expiry handling differs between them by design in two cases (download deletes the drop, owner/search skips it)"
       ],
-      "fix": "Centralise in lib/filedrops/store.js: readBundle, isExpired, deleteBundle, getOwnerToken — then all routes share one policy."
+      "fix": "Centralise in lib/filedrops/store.js — readBundle, isExpired, deleteBundle, getOwnerToken — then every route shares one policy.",
+      "checks": [
+        {
+          "kind": "metric",
+          "metric": "bundleReaderRoutes",
+          "op": "<=",
+          "value": 2,
+          "note": "at most a couple of routes open a bundle",
+          "pass": false,
+          "detail": "bundleReaderRoutes = 10 (need <= 2)"
+        }
+      ],
+      "status": "open",
+      "openReason": "bundleReaderRoutes = 10 (need <= 2)"
     },
     {
       "id": "vault-key-derivation",
-      "title": "Vault key derivation falls back to a single unsalted SHA-256",
+      "title": "Vault key derivation fell back to a single unsalted SHA-256",
       "severity": "low",
       "category": "Security",
       "area": "Vault",
       "effort": "S",
-      "impact": "AES-256-GCM usage itself is correct, but a short human-chosen PASSWORD_VAULT_SECRET becomes a fast-to-brute-force key, and there is no key versioning for rotation.",
+      "impact": "AES-256-GCM usage itself is correct, but a short human-chosen PASSWORD_VAULT_SECRET became a fast-to-brute-force key.",
       "evidence": [
-        "lib/vault/crypto.js:22 — `crypto.createHash('sha256').update(secret).digest()` fallback",
-        "lib/vault/crypto.js:11 — accepts 64-char hex, 32-byte base64, or anything else",
-        "no `keyVersion` field on stored items, so rotating the secret orphans every encrypted password"
+        "lib/vault/crypto.js — scrypt with a per-secret salt for anything that is not already 32 bytes of key material",
+        "The legacy SHA-256 derivation is still recognised so existing rows keep decrypting"
       ],
-      "fix": "Require the 64-hex/32-byte-base64 form (fail fast otherwise), record a key version per item, and document a re-encrypt-on-read migration path."
+      "fix": "Done. Rotating the secret still re-encrypts nothing; a key version per row is the next step if rotation is ever needed.",
+      "checks": [
+        {
+          "kind": "source",
+          "file": "lib/vault/crypto.js",
+          "pattern": "scryptSync",
+          "expect": "present",
+          "note": "the vault derives with scrypt",
+          "pass": true,
+          "found": "found",
+          "detail": "lib/vault/crypto.js: present"
+        }
+      ],
+      "status": "resolved",
+      "openReason": ""
+    },
+    {
+      "id": "sanity-toolchain-advisories",
+      "title": "The Sanity studio toolchain carries critical advisories",
+      "severity": "low",
+      "category": "Dependencies",
+      "area": "Repo",
+      "effort": "M",
+      "impact": "`tar` and `decompress` advisories arrive through the Sanity CLI; they run at build/CLI time in the studio, not in a public request path.",
+      "evidence": [
+        "npm audit — tar (<=7.5.20) and decompress (archive extraction) are critical and both come from the sanity dependency tree",
+        "The fix npm proposes is a semver-major sanity bump"
+      ],
+      "fix": "Plan the Sanity major upgrade with the Next upgrade, and re-run `npm run verify` after it.",
+      "checks": [
+        {
+          "kind": "audit",
+          "package": "sanity",
+          "note": "npm audit reports no advisory behind sanity",
+          "pass": false,
+          "detail": "sanity: moderate advisory still open"
+        }
+      ],
+      "status": "open",
+      "openReason": "sanity: moderate advisory still open"
     }
-  ]
+  ],
+  "findingsSummary": {
+    "open": 8,
+    "resolved": 12,
+    "openBySeverity": {
+      "medium": 3,
+      "high": 2,
+      "low": 3
+    }
+  },
+  "audit": {
+    "totals": {
+      "info": 0,
+      "low": 2,
+      "moderate": 19,
+      "high": 23,
+      "critical": 3,
+      "total": 47
+    },
+    "byPackage": {
+      "@architect/hydrate": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@architect/inventory": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@architect/utils": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@babel/core": {
+        "severity": "low",
+        "direct": false,
+        "count": 1
+      },
+      "@babel/plugin-transform-modules-systemjs": {
+        "severity": "high",
+        "direct": false,
+        "count": 1
+      },
+      "@next/eslint-plugin-next": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/cli": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/insert-menu": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/preview-url-secret": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/runtime-cli": {
+        "severity": "high",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/ui": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/uuid": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "@sanity/vision": {
+        "severity": "moderate",
+        "direct": true,
+        "count": 0
+      },
+      "@sanity/visual-editing": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "adm-zip": {
+        "severity": "high",
+        "direct": false,
+        "count": 3
+      },
+      "ajv": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "baseline-browser-mapping": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "brace-expansion": {
+        "severity": "high",
+        "direct": false,
+        "count": 12
+      },
+      "browserslist": {
+        "severity": "high",
+        "direct": false,
+        "count": 2
+      },
+      "decompress": {
+        "severity": "critical",
+        "direct": false,
+        "count": 3
+      },
+      "dompurify": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 14
+      },
+      "eslint-config-next": {
+        "severity": "high",
+        "direct": true,
+        "count": 0
+      },
+      "flatted": {
+        "severity": "high",
+        "direct": false,
+        "count": 2
+      },
+      "form-data": {
+        "severity": "high",
+        "direct": false,
+        "count": 1
+      },
+      "glob": {
+        "severity": "high",
+        "direct": false,
+        "count": 1
+      },
+      "js-yaml": {
+        "severity": "high",
+        "direct": false,
+        "count": 9
+      },
+      "json-2-csv": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "minimatch": {
+        "severity": "high",
+        "direct": false,
+        "count": 6
+      },
+      "nanoid": {
+        "severity": "high",
+        "direct": false,
+        "count": 5
+      },
+      "next": {
+        "severity": "critical",
+        "direct": true,
+        "count": 23
+      },
+      "next-sanity": {
+        "severity": "moderate",
+        "direct": true,
+        "count": 0
+      },
+      "picomatch": {
+        "severity": "high",
+        "direct": false,
+        "count": 4
+      },
+      "postcss": {
+        "severity": "high",
+        "direct": true,
+        "count": 4
+      },
+      "postcss-selector-parser": {
+        "severity": "low",
+        "direct": false,
+        "count": 1
+      },
+      "prismjs": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "react-refractor": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "refractor": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "sanity": {
+        "severity": "moderate",
+        "direct": true,
+        "count": 0
+      },
+      "sharp": {
+        "severity": "high",
+        "direct": true,
+        "count": 2
+      },
+      "styled-components": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 0
+      },
+      "tar": {
+        "severity": "critical",
+        "direct": false,
+        "count": 6
+      },
+      "undici": {
+        "severity": "high",
+        "direct": false,
+        "count": 19
+      },
+      "uuid": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "valibot": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      },
+      "vite": {
+        "severity": "high",
+        "direct": false,
+        "count": 2
+      },
+      "ws": {
+        "severity": "high",
+        "direct": false,
+        "count": 2
+      },
+      "yaml": {
+        "severity": "moderate",
+        "direct": false,
+        "count": 1
+      }
+    }
+  }
 }
