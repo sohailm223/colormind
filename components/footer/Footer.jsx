@@ -1,17 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Check, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_BRAND_NOTE, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS } from "@/lib/site";
 
 /* ------------------------------------------------------------------ *
  * Footer.
  *
- * Dark, and rebuilt from the ground up: a statement row, a wordmark, four
- * columns of links (tools, pro tips, blog, company) and a bottom bar. The
- * extensions panel that used to live here now sits on the front page, and the
- * primary tools live in the header — so the footer stays a directory.
- * Tailwind only.
+ * Dark, and set as a colophon rather than a link dump: an oversized
+ * wordmark carries the block, the tools print as a numbered index (the same
+ * grammar as the front page's index), and the reading columns sit beside it.
+ * Tailwind only; the only rules are painted spans, never borders.
  * ------------------------------------------------------------------ */
 
 const toolLinks = LIVE_TOOLS.filter((tool) => tool.href).map((tool) => ({
@@ -19,30 +18,22 @@ const toolLinks = LIVE_TOOLS.filter((tool) => tool.href).map((tool) => ({
   href: tool.href,
 }));
 
-const COLUMNS = [
-  {
-    title: "Pro Tips",
-    links: [
-      { label: "All pro tips", href: "/pro-tips" },
-      { label: "Next.js", href: "/pro-tips/next-js" },
-      { label: "React", href: "/pro-tips/react" },
-      { label: "JavaScript", href: "/pro-tips/javascript" },
-      { label: "CSS", href: "/pro-tips/css" },
-      { label: "WordPress", href: "/pro-tips/wordpress" },
-      { label: "Performance", href: "/pro-tips/performance" },
-      { label: "HTML", href: "/pro-tips/html" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "Blog", href: "/blog" },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-    ],
-  },
+const TIP_LINKS = [
+  { label: "Next.js", href: "/pro-tips/next-js" },
+  { label: "React", href: "/pro-tips/react" },
+  { label: "JavaScript", href: "/pro-tips/javascript" },
+  { label: "CSS", href: "/pro-tips/css" },
+  { label: "WordPress", href: "/pro-tips/wordpress" },
+  { label: "Performance", href: "/pro-tips/performance" },
+  { label: "HTML", href: "/pro-tips/html" },
+];
+
+const COMPANY_LINKS = [
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Site analysis", href: "/analysis" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 const SOCIAL_ICONS = {
@@ -63,105 +54,177 @@ const SOCIAL_ICONS = {
   ),
 };
 
+const pad = (value) => String(value).padStart(2, "0");
+
+/* The footer is dark, so the primary is lifted toward paper for text and
+   saved un-lifted for surfaces. */
+const SAGE = "#b6c5a4";
+const PAPER = "#f6f3ee";
+
 export default function Footer({ recentPosts = [] }) {
   const year = new Date().getFullYear();
   const posts = Array.isArray(recentPosts) ? recentPosts.slice(0, 3) : [];
 
   return (
-    <footer className="relative z-10 overflow-hidden bg-[#0b0b0a] text-[#f2efe8]">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/10" />
-      <div className="pointer-events-none absolute -top-24 left-1/2 h-72 w-[64rem] -translate-x-1/2 rounded-full bg-[#8fa878]/10 blur-3xl" />
+    <footer
+      className="relative z-10 overflow-hidden bg-[color-mix(in_srgb,#151310_88%,#6c7960)] text-[#f6f3ee]"
+      style={{ "--ft-sage": SAGE, "--ft-paper": PAPER }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-[-10%] h-80 w-80 rounded-full bg-[#6c7960] opacity-25 blur-3xl"
+      />
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-16 md:px-8 md:pt-20">
-        {/* ------------------------------------------------ statement */}
-        <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-          <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.42em] text-[#a8c48a]">
-              Useful tools, without the drag
+      <div className="relative mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-20">
+        {/* ------------------------------------------------------ masthead */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-end lg:gap-14">
+          <div className="min-w-0">
+            <p className="font-highlight text-[10px] uppercase tracking-[0.32em] text-[var(--ft-sage)]">
+              Colophon
             </p>
-            <h2 className="mt-5 max-w-3xl font-heading text-[clamp(2.5rem,6vw,4.6rem)] leading-[0.92] text-[#f7f4ee]">
-              Built in the browser, <em className="italic text-[#a8c48a]">for</em> the browser.
-            </h2>
+            <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
+              ColorMind
+              <span className="text-[var(--ft-sage)]">.space</span>
+            </p>
+            <p className="mt-5 max-w-xl font-heading text-lg leading-snug text-[var(--ft-paper)]/80 md:text-xl">
+              Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the
+              browser.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link
-              href="/tools"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[#a8c48a] px-6 text-sm font-bold text-[#0b0b0a] transition hover:-translate-y-0.5 hover:bg-[#f2efe8]"
-            >
-              All {toolLinks.length} tools
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/pro-tips"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-6 text-sm font-bold transition hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/5"
-            >
-              Pro tips
-            </Link>
+
+          <div className="flex flex-col items-start gap-5 lg:items-end">
+            <p className="max-w-sm font-highlight text-[10.5px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
+              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/tools"
+                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#151310] transition-colors hover:bg-[var(--ft-paper)]"
+              >
+                All {toolLinks.length} tools
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+              <Link
+                href="/pro-tips"
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)] transition-colors hover:bg-white/20"
+              >
+                Pro tips
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* ------------------------------------------------ wordmark */}
-        <div className="mt-14 flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
-          <Link href="/" aria-label={`${SITE_NAME} home`} className="inline-flex items-center gap-4">
-            <Image src="/logo.png" alt={SITE_NAME} width={176} height={48} className="h-9 w-auto brightness-0 invert" />
-            <span className="hidden font-heading text-[1.15rem] tracking-[-0.02em] text-[#f2efe8] sm:block">
-              {SITE_NAME}
-            </span>
-          </Link>
-          <p className="max-w-md text-xs leading-6 text-white/45">
-            {SITE_BRAND_NOTE} Browser-first where possible · no signup for core tools · FileDrops up to 5 GB.
-          </p>
-        </div>
+        {/* the wordmark, quietly, for the crawlers and the eye */}
+        <Link
+          href="/"
+          aria-label={`${SITE_NAME} home`}
+          className="mt-12 inline-flex items-center gap-3"
+        >
+          <Image
+            src="/logo.png"
+            alt={SITE_NAME}
+            width={176}
+            height={48}
+            className="h-7 w-auto brightness-0 invert opacity-70"
+          />
+          <span className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--ft-paper)]/50">
+            {SITE_NAME}
+          </span>
+        </Link>
 
-        {/* ------------------------------------------------ directory */}
-        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {/* ------------------------------------------------------- index */}
+        <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
           <nav aria-label="Tools">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/35">Tools</h3>
-            <ul className="mt-6 space-y-2.5">
-              {toolLinks.map((link) => (
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              The index
+            </h3>
+            <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+              {toolLinks.map((link, index) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="group inline-flex items-center gap-2 text-[13px] text-white/60 transition hover:text-[#a8c48a]"
+                    className="group grid grid-cols-[1.6rem_minmax(0,1fr)] items-baseline gap-2 py-0.5"
                   >
-                    {link.label}
-                    <span className="h-px w-0 bg-[#a8c48a] transition-all group-hover:w-4" />
+                    <span
+                      aria-hidden="true"
+                      className="font-highlight text-[10px] text-[var(--ft-paper)]/30 transition-colors group-hover:text-[var(--ft-sage)]"
+                    >
+                      {pad(index + 1)}
+                    </span>
+                    <span className="text-[13px] leading-6 text-[var(--ft-paper)]/65 transition-colors group-hover:text-[var(--ft-sage)]">
+                      {link.label}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          {COLUMNS.map((column) => (
-            <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/35">{column.title}</h3>
-              <ul className="mt-6 space-y-2.5">
-                {column.links.map((link) => (
-                  <li key={`${column.title}-${link.label}`}>
-                    <Link
-                      href={link.href}
-                      className="group inline-flex items-center gap-2 text-[13px] text-white/60 transition hover:text-[#a8c48a]"
-                    >
-                      {link.label}
-                      <span className="h-px w-0 bg-[#a8c48a] transition-all group-hover:w-4" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+          <nav aria-label="Pro tips">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              Pro tips
+            </h3>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {TIP_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-paper)]/70 transition-colors hover:bg-white/15 hover:text-[var(--ft-paper)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/pro-tips"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ft-sage)]/15 px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-sage)] transition-colors hover:bg-[var(--ft-sage)]/25"
+                >
+                  All tips
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Company">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              Company
+            </h3>
+            <ul className="mt-6 space-y-2.5">
+              {COMPANY_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 text-[13px] text-[var(--ft-paper)]/65 transition-colors hover:text-[var(--ft-sage)]"
+                  >
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-0 bg-[var(--ft-sage)] transition-all duration-300 group-hover:w-4"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <nav aria-label="From the blog">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/35">From the blog</h3>
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              From the notebook
+            </h3>
             {posts.length ? (
-              <ul className="mt-6 space-y-4">
-                {posts.map((post) => (
-                  <li key={post.slug}>
-                    <Link href={`/blog/${post.slug}`} className="group block">
-                      <span className="block text-[13px] leading-5 text-white/60 transition group-hover:text-[#a8c48a]">
+              <ul className="mt-6 space-y-5">
+                {posts.map((post, index) => (
+                  <li key={post.slug} className="grid grid-cols-[1.6rem_minmax(0,1fr)] gap-2">
+                    <span aria-hidden="true" className="font-highlight text-[10px] text-[var(--ft-paper)]/30">
+                      {pad(index + 1)}
+                    </span>
+                    <Link href={`/blog/${post.slug}`} className="group min-w-0">
+                      <span className="block text-[13px] leading-6 text-[var(--ft-paper)]/70 transition-colors group-hover:text-[var(--ft-sage)]">
                         {post.title}
                       </span>
-                      <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.2em] text-white/30">
+                      <span className="mt-1 block font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/35">
                         {post.category || "Blog"} · {post.readingTime || 5} min
                       </span>
                     </Link>
@@ -169,36 +232,33 @@ export default function Footer({ recentPosts = [] }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-6 text-[13px] leading-6 text-white/45">
+              <p className="mt-6 text-[13px] leading-6 text-[var(--ft-paper)]/55">
                 Guides on image weight, colour systems and shipping faster pages.
               </p>
             )}
             <Link
               href="/blog"
-              className="group mt-5 inline-flex items-center gap-2 text-[13px] font-bold text-[#a8c48a] transition hover:opacity-80"
+              className="group mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-sage)]"
             >
               All posts
-              <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </nav>
         </div>
 
-        {/* ------------------------------------------------ contact + socials */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-white/10 pt-8">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a
-              href={`mailto:${SITE_EMAIL}`}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#a8c48a] transition hover:opacity-80"
-            >
-              <Mail className="h-4 w-4" />
-              {SITE_EMAIL}
-            </a>
-            <span className="inline-flex items-center gap-2 text-xs text-white/45">
-              <Check className="h-4 w-4 text-[#a8c48a]" />
-              No account needed to use any tool
-            </span>
-          </div>
-          <div className="flex items-center gap-3 text-[#a8c48a]">
+        {/* ------------------------------------------------------ contact */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-[1.75rem] bg-white/[0.05] px-6 py-6">
+          <a
+            href={`mailto:${SITE_EMAIL}`}
+            className="inline-flex items-center gap-2 text-sm text-[var(--ft-paper)]/80 transition-colors hover:text-[var(--ft-sage)]"
+          >
+            <Mail className="h-4 w-4 text-[var(--ft-sage)]" aria-hidden="true" />
+            {SITE_EMAIL}
+          </a>
+          <p className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--ft-paper)]/45">
+            No account needed to use any tool
+          </p>
+          <div className="flex items-center gap-2">
             {SITE_SOCIAL_LINKS.map((item) => (
               <Link
                 key={item.label}
@@ -206,7 +266,7 @@ export default function Footer({ recentPosts = [] }) {
                 aria-label={`${SITE_NAME} on ${item.label}`}
                 rel="me noopener noreferrer"
                 target="_blank"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-[#f2efe8] transition hover:-translate-y-0.5 hover:border-[#a8c48a] hover:bg-[#a8c48a] hover:text-[#0b0b0a]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.07] text-[var(--ft-paper)]/80 transition-colors hover:bg-[var(--ft-sage)] hover:text-[#151310]"
               >
                 {SOCIAL_ICONS[item.label]}
               </Link>
@@ -214,22 +274,26 @@ export default function Footer({ recentPosts = [] }) {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        {/* --------------------------------------------------- bottom line */}
+        <div className="mt-8 flex flex-col gap-4 pb-10 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {year} {SITE_NAME}. All rights reserved.
+            © {year} {SITE_NAME} · printed in the browser
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/blog" className="transition hover:text-[#f2efe8]">
+            <Link href="/blog" className="transition hover:text-[var(--ft-paper)]">
               Blog
             </Link>
-            <Link href="/pro-tips" className="transition hover:text-[#f2efe8]">
-              Pro Tips
+            <Link href="/pro-tips" className="transition hover:text-[var(--ft-paper)]">
+              Pro tips
             </Link>
-            <Link href="/privacy" className="transition hover:text-[#f2efe8]">
+            <Link href="/privacy" className="transition hover:text-[var(--ft-paper)]">
               Privacy
             </Link>
-            <Link href="/terms" className="transition hover:text-[#f2efe8]">
+            <Link href="/terms" className="transition hover:text-[var(--ft-paper)]">
               Terms
+            </Link>
+            <Link href="/login" className="transition hover:text-[var(--ft-paper)]">
+              Login
             </Link>
           </div>
         </div>
@@ -242,7 +306,9 @@ export default function Footer({ recentPosts = [] }) {
         >
           <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 10 tools.</p>
           <p>
-            Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and Color Palette.
+            Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter,
+            Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and
+            Color Palette.
           </p>
           <p>Browser extensions for the password Vault and a colour picker are in development on the front page.</p>
           <p>

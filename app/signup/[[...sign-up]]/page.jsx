@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
-import { ArrowRight, Code2, Heart, LockKeyhole, Palette } from "lucide-react";
+import { ArrowLeft, ArrowRight, Code2, KeyRound, LockKeyhole, Palette } from "lucide-react";
+import { CLERK_APPEARANCE } from "@/lib/clerkAppearance";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -26,104 +26,122 @@ export const metadata = {
   },
 };
 
+const BENEFITS = [
+  [LockKeyhole, "PIN-locked Vault", "Generated passwords stay with you, behind a local PIN."],
+  [Code2, "Saved code", "Keep snippets and diffs for the next project."],
+  [Palette, "Five palettes", "Save up to five colour palettes, free."],
+];
+
 export default function SignupPage() {
   return (
-    <main className="tool-startup-bg min-h-screen px-5 pb-20 pt-28 text-slate-950 md:px-8">
-      <section className="mx-auto grid min-h-[calc(100vh-8rem)] max-w-6xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="max-w-3xl">
-          <Link href="/" className="inline-flex" aria-label="ColorMind home">
-            <Image src="/logo.png" alt="ColorMind" width={184} height={50} className="h-10 w-auto" priority />
-          </Link>
+    <main
+      className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32"
+      style={{
+        "--nk-ink": "#151310",
+        "--nk-primary": "#6c7960",
+        "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
+      }}
+    >
+      {/* ---------------------------------------------------- readout strip */}
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
+        <Link
+          href="/tools"
+          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          All tools
+        </Link>
+        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+          Optional saving account
+        </p>
+      </div>
 
-          <p className="mt-14 inline-flex items-center gap-2 text-sm font-medium text-primary">
-            <Heart className="h-4 w-4" />
-            Optional saving account
-          </p>
-          <h1 className="mt-6 max-w-4xl font-heading text-[clamp(3rem,5vw,5rem)] leading-[0.9] tracking-tight text-slate-950">
-            Create an account only for saved work.
-          </h1>
-          <p className="mt-7 max-w-2xl text-lg leading-8 text-slate-600">
-            No login is needed to use the tools. Signup gives you ColorMind Vault, a local PIN lock, saved code, and 5 free saved colour palettes.
-          </p>
+      {/* --------------------------------------------------------- two zones */}
+      <section className="px-4 pb-20 md:px-6">
+        <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-16">
+          <div className="min-w-0">
+            <h1 className="max-w-[22ch] font-heading text-[clamp(2.2rem,4.6vw,3.6rem)] font-normal leading-[1.0] tracking-[-0.03em]">
+              An account only for saved work.
+            </h1>
 
-          <div className="mt-12 grid gap-7 border-y border-slate-200/80 py-8 sm:grid-cols-3">
-            {[
-              [LockKeyhole, "PIN-locked Vault"],
-              [Code2, "Saved code"],
-              [Palette, "5 free palettes"],
-            ].map(([Icon, title]) => (
-              <div key={title} className="text-base font-medium text-slate-950">
-                <Icon className="h-5 w-5 text-primary" />
-                <p className="mt-4">
-                {title}
-                </p>
-              </div>
-            ))}
+            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
+              Every tool runs without one. Create an account when you want the Vault, saved code
+              and palettes waiting next time.
+            </p>
+
+            <ol className="mt-10 space-y-8">
+              {BENEFITS.map(([Icon, title, text], index) => (
+                <li key={title} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4">
+                  <span className="font-heading text-2xl leading-none text-[var(--nk-primary-ink)]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-[var(--nk-primary-ink)]" aria-hidden="true" />
+                      <span className="font-heading text-xl leading-tight">{title}</span>
+                    </span>
+                    <span className="mt-2 block text-sm leading-7 text-slate-600">{text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-10 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+              Five palettes free · no card · delete your saves whenever
+            </p>
+
+            <Link
+              href="/login"
+              className="group mt-8 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]"
+            >
+              Already have an account? Log in
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </div>
 
-          <Link href="/login" className="mt-9 inline-flex items-center gap-2 text-sm font-medium text-primary transition hover:text-slate-950">
-            Already have an account? Login <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="auth-panel border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
-          <div className="mb-8">
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-primary">Private saves</p>
-            <h2 className="mt-3 font-heading text-3xl leading-tight text-slate-950">Create account</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-500">Use it only for the work you decide to save.</p>
-          </div>
-          {clerkEnabled ? (
-            <SignUp
-              routing="path"
-              path="/signup"
-              signInUrl="/login"
-              fallbackRedirectUrl="/tools/password-generator/saved"
-              forceRedirectUrl="/tools/password-generator/saved"
-              appearance={{
-                variables: {
-                  colorPrimary: "#718063",
-                  colorText: "#070b1d",
-                  colorTextSecondary: "#5c6b83",
-                  colorBackground: "transparent",
-                  colorInputBackground: "#fbfaf7",
-                  colorInputText: "#070b1d",
-                  borderRadius: "18px",
-                  fontFamily: "var(--font-body), Lato, Arial, sans-serif",
-                },
-                elements: {
-                  rootBox: "w-full",
-                  cardBox: "w-full shadow-none",
-                  card: "w-full border-0 bg-transparent p-0 shadow-none",
-                  header: "text-left",
-                  headerTitle: "hidden",
-                  headerSubtitle: "mt-2 text-sm font-semibold text-slate-500",
-                  socialButtonsBlockButton:
-                    "h-12 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-800 transition hover:border-primary/30 hover:bg-primary/5",
-                  dividerLine: "bg-primary/15",
-                  dividerText: "text-xs font-medium uppercase tracking-[0.18em] text-slate-400",
-                  formFieldLabel: "text-sm font-medium text-slate-700",
-                  formFieldInput:
-                    "h-12 rounded-full border border-slate-200 bg-white px-4 text-base font-medium text-slate-950 transition focus:border-primary focus:ring-2 focus:ring-primary/15",
-                  formButtonPrimary:
-                    "h-12 rounded-full bg-slate-950 text-sm font-medium text-white transition hover:bg-primary",
-                  footer: "bg-transparent",
-                  footerActionText: "text-sm font-semibold text-slate-500",
-                  footerActionLink: "text-sm font-medium text-primary hover:text-slate-950",
-                  identityPreviewEditButton: "text-primary",
-                },
-              }}
+          <div className="relative overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-ink)_84%,var(--nk-primary))] p-6 text-[#f6f3ee] md:p-8">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
             />
-          ) : (
-            <div className="p-6">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <LockKeyhole className="h-6 w-6" />
-              </div>
-              <h2 className="mt-6 font-heading text-3xl text-slate-950">Auth keys needed</h2>
-              <p className="mt-4 text-sm leading-6 text-slate-600">
-                Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` to enable signup locally.
+            <div className="relative">
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[#b6c5a4]">
+                Account
               </p>
+              <h2 className="mt-4 font-heading text-3xl font-normal leading-tight text-[#f6f3ee]">
+                Create your account.
+              </h2>
+              <p className="mt-3 max-w-sm text-sm leading-6 text-[#f6f3ee]/70">
+                Use it only for the work you decide to keep.
+              </p>
+
+              <div className="mt-8">
+                {clerkEnabled ? (
+                  <SignUp
+                    routing="path"
+                    path="/signup"
+                    signInUrl="/login"
+                    fallbackRedirectUrl="/tools/password-generator/saved"
+                    forceRedirectUrl="/tools/password-generator/saved"
+                    appearance={CLERK_APPEARANCE}
+                  />
+                ) : (
+                  <div className="rounded-[1.25rem] bg-white/[0.06] p-5">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-[#b6c5a4]">
+                      <KeyRound className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-4 font-heading text-xl leading-tight text-[#f6f3ee]">
+                      Auth keys not configured
+                    </h3>
+                    <p className="mt-3 text-sm leading-6 text-[#f6f3ee]/70">
+                      Add NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY to enable signup
+                      on this deployment. Every tool stays usable without them.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
     </main>
