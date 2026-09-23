@@ -8,9 +8,10 @@ import { SITE_URL } from "@/lib/site";
 /* ------------------------------------------------------------------ *
  * The Second Edition homepage — the primary front page.
  *
- * `/` redirects here (see next.config.js). This route is self-canonical,
- * indexable, and first in sitemap.js. The previous homepage composition is
- * retired; its components are still in the repo but render nowhere.
+ * `/` is this page. `/home-v2` permanently redirects here (next.config.js),
+ * the root URL is self-canonical, indexable, and first in sitemap.js. The
+ * previous homepage composition is retired; its components are still in the
+ * repo but render nowhere.
  *
  * Copy is intentionally minimal; the page is the artefact. The only CMS read is
  * the blog strip, which is cached and fails soft to a link out to /blog.
@@ -55,13 +56,13 @@ export const metadata = {
     "side-by-side code comparison tool",
   ],
   alternates: {
-    canonical: "/home-v2",
+    canonical: "/",
   },
   openGraph: {
     title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
     description:
       "Free browser tools for image optimization, resizing, palettes, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
-    url: "/home-v2",
+    url: "/",
     images: [
       {
         url: "/og-main.png",
@@ -130,7 +131,7 @@ export default async function HomeV2Page() {
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "@id": `${SITE_URL}/home-v2#live-tool-list`,
+    "@id": `${SITE_URL}/#live-tool-list`,
     name: "ColorMind.space Live Tools",
     description:
       "A catalog of free browser-based tools for image optimization, resizing, conversion, color palettes, password generation, file sharing, and code comparison.",

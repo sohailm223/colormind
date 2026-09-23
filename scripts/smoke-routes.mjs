@@ -22,8 +22,8 @@ const routes = [
 
 const okStatuses = new Set([200, 301, 302, 307, 308]);
 
-/* `/` is a redirect onto the homepage, so it has to land on a real page. */
-const mustBe200 = new Set(["/home-v2"]);
+/* the homepage is the root; /home-v2 permanently redirects to it. */
+const mustBe200 = new Set(["/"]);
 
 async function checkRoute(pathname) {
   const url = new URL(pathname, baseUrl);

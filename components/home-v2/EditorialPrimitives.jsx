@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ *
  * Editorial primitives
  *
- * Shared typographic furniture for the second-edition homepage (/home-v2):
+ * Shared typographic furniture for the second-edition homepage (the root):
  * small-caps kickers, tabular numerals and swatch strips. Hairline rules were
  * removed on request — section rhythm is carried by whitespace instead.
  *

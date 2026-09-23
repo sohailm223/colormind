@@ -7,19 +7,16 @@ const createNextConfig = (phase) => ({
     ignoreDuringBuilds: true,
   },
   /*
-   * The front page is the Second Edition cover at /home-v2, so the root URL is
-   * a permanent (308) redirect — that is what tells search engines to move the
-   * front-page signals to the new URL. The old composition is retired; its
-   * components stay in the repo but render nowhere.
-   *
-   * `/home-v2` is the canonical homepage: indexable, self-canonical, and first
-   * in the sitemap. Reverting this move is a one-line change here.
+   * The Second Edition cover is the front page and lives at the root, so the
+   * URL people see is colormind.space. `/home-v2` was that page's original
+   * address and now permanently (308) redirects here, which hands its signals
+   * to the root. Reverting this move is a one-line change.
    */
   async redirects() {
     return [
       {
-        source: "/",
-        destination: "/home-v2",
+        source: "/home-v2",
+        destination: "/",
         permanent: true,
       },
     ];

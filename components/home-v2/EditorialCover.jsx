@@ -17,7 +17,7 @@ import { homeFaqs } from "@/data/homeFaqs";
 import { TOOL_TESTIMONIALS } from "@/data/toolTestimonials";
 
 /* ------------------------------------------------------------------ *
- * The Second Edition cover (/home-v2).
+ * The Second Edition cover — the front page, served at /.
  *
  * Print grammar, minimal copy: paper stock, mono kickers, hairlines replaced
  * by whitespace, and one runtime control — the reader sets the ink and the
