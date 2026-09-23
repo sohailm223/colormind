@@ -8,6 +8,7 @@ import {
 } from "@/lib/proTips/service";
 import TechLogo from "@/components/pro-tips/TechLogo";
 import CopyCode from "@/components/pro-tips/CopyCode";
+import TipTerminal, { terminalLabel } from "@/components/pro-tips/TipTerminal";
 import ProTipsScrollTracker from "@/components/pro-tips/ProTipsScrollTracker";
 
 const LEVEL_CHIPS = {
@@ -91,17 +92,14 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-slate-600">{featuredTip.summary}</p>
 
-                  <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-[#fbfaf7]">
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3">
-                      <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
-                        Copy-ready example
-                      </span>
-                      <CopyCode code={featuredTip.code} />
-                    </div>
-                    <pre className="max-h-[220px] overflow-auto p-4 text-xs leading-6 text-slate-700 thin-scroll">
-                      <code>{featuredTip.code || "// Open the note for implementation context."}</code>
-                    </pre>
-                  </div>
+                  {/* code always prints as a terminal, here and on the note page */}
+                  <TipTerminal
+                    className="mt-5"
+                    compact
+                    code={featuredTip.code || "// Open the note for implementation context."}
+                    label={terminalLabel(featuredTip.code, `${activeCategory.name} snippet`)}
+                    action={<CopyCode code={featuredTip.code} variant="dark" />}
+                  />
 
                   <Link
                     href={`/pro-tips/${activeCategory.slug}/${featuredTip.slug}`}
