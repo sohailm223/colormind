@@ -26,10 +26,14 @@ export async function POST(request, { params }) {
 
   try {
     const bundle = await readBundle(token);
-    const ownerToken = request.cookies.get(OWNER_COOKIE)?.value;
+    /* The owner token arrives as a cookie from the sender's own browser and as
+       a header from the workspace, which is how the remote store receives it
+       too. Accepting both keeps one client path for both stores. */
+    const ownerToken =
+      request.cookies.get(OWNER_COOKIE)?.value || request.headers.get("x-filedrops-owner") || "";
 
     if (bundle.ownerToken && ownerToken !== bundle.ownerToken) {
-      return NextResponse.json({ error: "Owner token required." }, { status: 401 });
+      return NextResponse.json({ error: "Only the sender can issue a key for this drop." }, { status: 401 });
     }
 
     if (Date.now() > Number(bundle.expiresAt || 0)) {

@@ -67,11 +67,12 @@ FileDrops/optimizer masthead.
    second "Resize settings" panel with the same buttons and handlers as the live
    one. ~130 lines that never render. Either delete them or wire the intended
    mobile/desktop split.
-2. **FileDrops: two features are remote-API gated.** "Receive with a six-digit
-   key" and "regenerate key" only work when `NEXT_PUBLIC_FILEDROPS_API_BASE`
-   points at the Hostinger endpoints; otherwise the user gets an error toast
-   saying the API needs updating. Decide: ship the endpoints, or hide the
-   receive panel until they exist.
+2. **FileDrops: the receive routes are no longer gated — resolved.** The store
+   now carries `receive.php` (redeem a key) and `code.php` (issue or re-issue
+   one), and `upload-complete.php` attaches a key to every finished drop. The
+   workspace points the QR code and the typed key at `receive.php`, asks the
+   store for a key whenever a drop arrives without one, and uploads to a remote
+   store in parts, which is the only upload path proven against both stores.
 3. **Password Generator vault and ColorLens saved palettes need Sanity write
    access** (`SANITY_API_WRITE_TOKEN`). Without it the pages render an amber
    explanation and saving silently degrades to guest mode.

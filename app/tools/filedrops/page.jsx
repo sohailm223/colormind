@@ -186,9 +186,11 @@ export default function FileDropsToolPage() {
       return sortOrder === "newest" ? bTime - aTime : aTime - bTime;
     });
   }, [dashboard.recentUploads, now, sortOrder, statusFilter]);
+  /* The QR encodes the key, not the long link: a phone that scans it lands on
+     receive.php and is taken straight to the files, and the key is spent. */
   const receiveUrl = useMemo(() => {
-    if (!drop?.publicUrl) return "";
-    if (FILEDROPS_API_BASE || !drop?.receiveCode) return drop.publicUrl;
+    if (!drop?.receiveCode) return drop?.publicUrl || "";
+    if (FILEDROPS_API_BASE) return `${FILEDROPS_API_BASE}/receive.php?code=${drop.receiveCode}`;
     if (typeof window === "undefined") return `/api/filedrops/receive/${drop.receiveCode}`;
     return `${window.location.origin}/api/filedrops/receive/${drop.receiveCode}`;
   }, [drop?.publicUrl, drop?.receiveCode]);
@@ -274,7 +276,14 @@ export default function FileDropsToolPage() {
        * connection: each request is at most 4 MB and a retry resumes where the
        * last one stopped.
        */
-      const response = shouldChunk(files)
+      /*
+       * A remote store is always fed in parts. The store's own upload.php is a
+       * black box whose multipart field naming this workspace cannot see, while
+       * upload-init/chunk/complete is the contract both stores share and the one
+       * that carries a 5 GB file — so every remote upload goes through it, and
+       * comes back with a receive key attached.
+       */
+      const response = shouldChunk(files) || Boolean(FILEDROPS_API_BASE)
         ? await uploadInChunks({
             endpoints,
             headers,
@@ -321,6 +330,18 @@ export default function FileDropsToolPage() {
       });
       if (response?.ownerToken) setStoredOwnerToken(response.ownerToken);
       setOwnerReady(true);
+
+      /* Every finished drop should show a key to read out. A drop that arrived
+         without one — the store's own upload.php does not issue keys — asks for
+         one straight away, so the number and the QR code are always available. */
+      if (response?.token && !response?.receiveCode) {
+        try {
+          const issued = await requestReceiveKey(response.token);
+          setDrop((prev) => (prev ? { ...prev, ...issued } : prev));
+        } catch (keyError) {
+          setReceiveError(keyError?.message || "Could not issue a receive key.");
+        }
+      }
     } catch (uploadError) {
       setError(uploadError?.message || "Upload failed.");
     } finally {
@@ -440,36 +461,47 @@ export default function FileDropsToolPage() {
 
     if (normalized.length !== RECEIVE_CODE_LENGTH) return;
 
-    if (FILEDROPS_API_BASE) {
-      setReceiveError("Code download is available on this site after the remote FileDrops API is updated.");
-      return;
-    }
-
     setReceiveStatus("Starting download...");
     trackEvent("filedrop_receive_code_submitted", {
       tool_slug: "filedrops",
       code_length: normalized.length,
     });
-    window.location.href = `/api/filedrops/receive/${normalized}`;
+
+    /* Both stores redeem the key the same way: the phone ends up on the
+       download itself, with no link to copy. */
+    window.location.href = FILEDROPS_API_BASE
+      ? `${FILEDROPS_API_BASE}/receive.php?code=${normalized}`
+      : `/api/filedrops/receive/${normalized}`;
+  };
+
+  /* Issues a key for the current drop. The store calls this "code.php"; the
+     built-in store answers on the regenerate route. Both replace any key that
+     was already live, so a regenerated key is the only one that works. */
+  const requestReceiveKey = async (token) => {
+    const ownerToken = getStoredOwnerToken();
+    const res = await fetch(
+      fileDropsEndpoint(`/api/filedrops/regenerate-code/${token}`, "code.php"),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(ownerToken ? { "X-FileDrops-Owner": ownerToken } : {}),
+        },
+        body: JSON.stringify({ token }),
+      },
+    );
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error || "Could not issue a receive key.");
+    return json;
   };
 
   const regenerateReceiveCode = async () => {
     if (!drop?.token) return;
 
-    if (FILEDROPS_API_BASE) {
-      setReceiveError("Code regeneration is available after the remote FileDrops API is updated.");
-      return;
-    }
-
     setRegeneratingCode(true);
     setReceiveError("");
     try {
-      const ownerToken = getStoredOwnerToken();
-      const res = await fetch(`/api/filedrops/regenerate-code/${drop.token}`, {
-        method: "POST",
-        headers: ownerToken ? { "X-FileDrops-Owner": ownerToken } : undefined,
-      });
-      const json = await res.json();
+      const json = await requestReceiveKey(drop.token);
       if (!res.ok) throw new Error(json?.error || "Could not regenerate code.");
       setDrop((prev) => ({
         ...prev,
@@ -1082,7 +1114,10 @@ export default function FileDropsToolPage() {
                           </div>
                           {qrDataUrl && (
                             <div className="mt-5">
-                              <PanelLabel icon={QrCode}>Scan to download</PanelLabel>
+                              <PanelLabel icon={QrCode}>Quick scan</PanelLabel>
+                              <p className="mt-2 text-xs font-semibold text-slate-500">
+                                Point a phone camera at this and the files open on that device.
+                              </p>
                               <img
                                 src={qrDataUrl}
                                 alt="FileDrop download QR code"
