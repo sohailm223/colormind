@@ -538,24 +538,57 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         </div>
       </div>
 
-      {/* ------------------------------------------------ by the numbers */}
-      <section className="v2-section relative z-[1]">
-        <div className={SHELL}>
-          <SectionHead
-            title="By the numbers"
-            aside="What the tools are, counted"
-            lede="No growth graph, no vanity metric — just the shape of the toolbox as it ships today."
-          />
+      {/* ------------------------------------------------ by the numbers
+          The one band that turns the page over: the theme's own ink, tinted
+          with its accent, so it re-inks with the reader's choice above. The
+          headline count is set as a watermark and cropped by the band edge. */}
+      <section
+        id="numbers"
+        className="relative z-[1] overflow-hidden bg-[color-mix(in_srgb,var(--v2-ink)_84%,var(--v2-accent))] py-[var(--v2-gutter,2.6rem)] text-[var(--v2-paper)]"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-[10%] -top-[55%] h-[36rem] w-[36rem] rounded-full bg-[var(--v2-accent)] opacity-25 blur-3xl"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-[26%] right-[0.5%] select-none font-heading text-[clamp(11rem,30vw,24rem)] leading-[0.8] tracking-[-0.05em] text-[var(--v2-accent)] opacity-[0.16]"
+        >
+          {STATS[0][0]}
+        </span>
+
+        <div className={`${SHELL} relative`}>
+          <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+            <div>
+              <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))]">
+                What the tools are, counted
+              </span>
+              <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
+                By the numbers
+              </h2>
+            </div>
+            <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
+              No growth graph, no vanity metric — just the shape of the toolbox as it ships today.
+            </p>
+          </div>
+
           <Reveal>
-            <dl className="grid grid-cols-2 gap-x-10 gap-y-14 sm:grid-cols-4">
-              {STATS.map(([value, label]) => (
-                <div key={label}>
-                  <dt className="font-heading text-[clamp(2.5rem,4.6vw,3.5rem)] leading-none text-[color:var(--v2-ink)]">
+            <dl className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-4">
+              {STATS.map(([value, label], index) => (
+                <div key={label} className="flex flex-col">
+                  <span
+                    aria-hidden="true"
+                    className="font-highlight text-[10.5px] tracking-[0.24em] text-[color-mix(in_srgb,var(--v2-accent)_65%,var(--v2-paper))]"
+                  >
+                    {pad(index + 1)}
+                  </span>
+                  <dt className="mt-4 font-heading text-[clamp(3rem,6.4vw,5rem)] font-normal leading-[0.9] tracking-[-0.035em] text-[var(--v2-paper)]">
                     {value}
                   </dt>
-                  <dd className="v2-muted mt-4 font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em]">
+                  <dd className="mt-5 max-w-[22ch] font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                     {label}
                   </dd>
+                  <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" />
                 </div>
               ))}
             </dl>
