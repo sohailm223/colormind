@@ -1034,7 +1034,7 @@ export default function ImageResizer() {
               </span>
             </label>
             <p className="mt-3 text-[11px] font-semibold text-slate-400">
-              JPG · PNG · WebP · AVIF — up to 10 MB each
+              JPG · PNG · WebP · AVIF — resized in this tab
             </p>
           </div>
 
@@ -1370,7 +1370,7 @@ export default function ImageResizer() {
               </span>
               <p className="mt-5 text-2xl text-slate-950">Drop images here</p>
               <p className="mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">
-                Drag and drop, paste, or browse. JPG, PNG, WebP and AVIF, up to 10 MB each.
+                Drag and drop, paste, or browse. JPG, PNG, WebP and AVIF — the work happens in this tab.
               </p>
               <label
                 htmlFor="fileInput"

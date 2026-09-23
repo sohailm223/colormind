@@ -70,7 +70,7 @@ Generate random passwords with configurable length, uppercase, lowercase, number
 ### FileDrops
 URL: https://www.colormind.space/tools/filedrops
 
-Create temporary file-sharing links for intentionally uploaded files. FileDrops accepts uploads up to 5 GB per file (sent in 4 MB parts, resumable), optional previews for supported file types, ZIP downloads for batches, owner cleanup, download counts, and five-day expiry links.
+Create temporary file-sharing links for intentionally uploaded files. FileDrops accepts uploads up to 5 GB per file (sent in 4 MB parts, resumable), optional previews for supported file types, ZIP downloads for batches, owner cleanup, download counts, and expiry links you set to one, five or seven days.
 
 FAQ: No account is required for the core transfer flow. A link expires after the window you choose, from one to seven days. Users can delete their own active drops from the owner dashboard.
 

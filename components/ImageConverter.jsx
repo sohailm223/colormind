@@ -638,7 +638,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       </span>
                       <span className="mt-6 text-2xl font-semibold text-slate-950">Drop images to convert</span>
                       <span className="mt-3 text-base leading-7 text-slate-500">or choose files from your device</span>
-                      <span className="mt-2 text-sm font-medium text-slate-500">PNG, JPG, WebP and AVIF · up to 10 MB each</span>
+                      <span className="mt-2 text-sm font-medium text-slate-500">PNG, JPG, WebP and AVIF · up to 24 MB each</span>
                       <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-semibold text-white shadow-[0_14px_35px_rgba(86,105,72,0.25)]">
                         <Upload className="h-5 w-5" />
                         Choose images

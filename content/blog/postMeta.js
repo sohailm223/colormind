@@ -22,7 +22,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "png to webp",
       metaDescription:
-        "See how much smaller WebP files are than PNG, when converting helps, and how to convert PNG to WebP in the browser without uploading anything.",
+        "See how much smaller WebP files are than PNG, when converting helps, and how to convert PNG to WebP in three steps.",
       tags: ["image optimization", "webp", "core web vitals"],
     },
   },

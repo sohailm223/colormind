@@ -33,7 +33,7 @@ export const TOOL_SEO = {
       },
       {
         question: "Do I need to install software?",
-        answer: "No. The tools run in your browser, so you can use them without installing a desktop app.",
+        answer: "No. Every tool runs in a normal browser tab at colormind.space, so there is nothing to install and no desktop app to keep updated.",
       },
       {
         question: "Who are these tools for?",
@@ -225,7 +225,7 @@ export const TOOL_SEO = {
     slug: "filedrops",
     title: "Free 5GB File Transfer With No Login and Expiring Links",
     intro:
-      "Use FileDrops Beta to send files up to 5 GB each for free with no login needed. Create private temporary download links, share files for five days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
+      "Use FileDrops Beta to send files up to 5 GB each for free with no login needed. Create private temporary download links, choose an expiry of one, five or seven days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
     sections: [
       {
         heading: "Free 5GB File Transfer",
@@ -236,8 +236,8 @@ export const TOOL_SEO = {
         body: "Upload one or more files and generate a unique download page without creating an account. Recipients can open the private link and download files without signup, login, or extra onboarding.",
       },
       {
-        heading: "Five-Day Expiring Download Links",
-        body: "Every FileDrops link expires after five days, with a visible countdown so uploaders and recipients know exactly when a temporary file transfer will stop being available.",
+        heading: "Expiring Download Links, One to Seven Days",
+        body: "Every FileDrops link expires: pick one, five or seven days when you upload, and a visible countdown tells uploaders and recipients exactly when a temporary file transfer stops being available.",
       },
       {
         heading: "Private Share Links for Clients and Teams",
@@ -271,11 +271,11 @@ export const TOOL_SEO = {
       },
       {
         question: "How long do FileDrops links last?",
-        answer: "FileDrops Beta download links expire after five days and expired drops are removed when accessed.",
+        answer: "FileDrops Beta download links expire one, five or seven days after upload, and expired drops are removed when accessed.",
       },
       {
         question: "Can I share multiple files at once?",
-        answer: "Yes. Upload multiple files in a single drop and recipients can download them together as a ZIP archive.",
+        answer: "Yes. Upload multiple files in a single drop and recipients can download them together as a ZIP archive, or one by one when a drop is too large to bundle.",
       },
       {
         question: "Can I delete a shared file link?",
