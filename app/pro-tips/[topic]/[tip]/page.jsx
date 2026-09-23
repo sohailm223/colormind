@@ -152,74 +152,78 @@ export default async function ProTipDetailPage({ params }) {
   };
 
   return (
-    <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32">
+    <main
+      className="bg-[color-mix(in_srgb,var(--nk-ink)_88%,var(--nk-primary))] pt-28 text-[#f6f3ee] md:pt-32"
+      style={{ "--nk-ink": "#151310", "--nk-primary": "#6c7960" }}
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }}
       />
 
       {/* ------------------------------------------------- readout strip */}
-      <div className="border-b border-slate-300/70">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 md:px-6">
-          <Link
-            href={`/pro-tips/${category.slug}`}
-            className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-primary"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {category.name}
-          </Link>
-          <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
-            {tip.level}
-            <span aria-hidden="true" className="px-2 text-slate-300">
-              /
-            </span>
-            note {pad(position)} of {pad(siblingTips.length)}
-          </p>
-        </div>
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
+        <Link
+          href={`/pro-tips/${category.slug}`}
+          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[#f6f3ee]/55 transition hover:text-[#b6c5a4]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          {category.name}
+        </Link>
+        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[#b6c5a4]/80">
+          {tip.level}
+          <span aria-hidden="true" className="px-2 text-[#f6f3ee]/25">
+            /
+          </span>
+          note {pad(position)} of {pad(siblingTips.length)}
+        </p>
       </div>
 
       {/* ------------------------------------------------------- masthead */}
-      <section className="px-4 pt-10 md:px-6 md:pt-14">
-        <div className="relative mx-auto w-full max-w-6xl">
-          {/* the note's number, set as a plate behind the headline */}
+      <section className="px-4 md:px-6">
+        <div className="relative mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-ink)_80%,var(--nk-primary))] px-6 py-10 md:px-10 md:py-14">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-12 right-0 hidden select-none font-heading text-[clamp(7rem,15vw,11.5rem)] leading-none tracking-[-0.04em] text-primary/10 md:block"
+            className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-[38%] right-[2%] select-none font-heading text-[clamp(9rem,22vw,17rem)] leading-[0.8] tracking-[-0.05em] text-[#b6c5a4] opacity-[0.13]"
           >
             {pad(position)}
           </span>
 
-          <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-end lg:gap-16">
+          <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)] lg:items-end lg:gap-14">
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-3 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-primary">
+              <p className="flex flex-wrap items-center gap-3 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[#b6c5a4]">
                 <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[10px]" />
                 {category.name}
-                <span aria-hidden="true" className="h-px w-8 bg-primary/40" />
+                <span aria-hidden="true" className="h-px w-8 bg-[#b6c5a4]/45" />
                 {tip.level}
               </p>
 
-              <h1 className="mt-6 max-w-[26ch] font-heading text-[clamp(2.4rem,5.2vw,4.4rem)] font-normal leading-[0.98] tracking-[-0.03em]">
+              <h1 className="mt-6 max-w-[24ch] font-heading text-[clamp(2.4rem,5.2vw,4.4rem)] font-normal leading-[0.98] tracking-[-0.03em]">
                 {tip.title}
               </h1>
 
-              <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">{tip.summary}</p>
+              <p className="mt-6 max-w-2xl text-base leading-8 text-[#f6f3ee]/70">{tip.summary}</p>
             </div>
 
             {/* spec strip — each cell jumps to the section it counts */}
-            <dl className="grid grid-cols-3 border-t border-slate-200 lg:border-t-0">
+            <dl className="grid grid-cols-3 gap-4">
               {[
                 ["Code", "Copy-ready", "#code"],
                 ["Reasons", pad((tip.why || []).length), "#reasons"],
                 ["Notes", pad((tip.platformTips || []).length), "#notes"],
-              ].map(([label, value, href], index) => (
-                <div key={label} className={index === 0 ? "py-4 pr-4" : "border-l border-slate-200 px-4 py-4"}>
-                  <dt className="font-highlight text-[10px] uppercase tracking-[0.18em] text-slate-500">
+              ].map(([label, value, href]) => (
+                <div key={label} className="rounded-2xl bg-black/25 px-4 py-4">
+                  <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-[#f6f3ee]/60">
                     {label}
                   </dt>
                   <dd className="mt-2">
                     <a
                       href={href}
-                      className="font-heading text-lg leading-none text-slate-950 transition-colors hover:text-primary sm:text-2xl"
+                      className="font-heading text-lg leading-none text-[#f6f3ee] transition-colors hover:text-[#b6c5a4] sm:text-xl"
                     >
                       {value}
                     </a>
@@ -232,110 +236,125 @@ export default async function ProTipDetailPage({ params }) {
       </section>
 
       {/* ----------------------------------------------------- terminal */}
-      <section id="code" className="scroll-mt-28 px-4 pt-10 md:px-6 md:pt-12">
+      <section id="code" className="scroll-mt-28 px-4 pt-6 md:px-6 md:pt-8">
         <div className="mx-auto w-full max-w-6xl">
           <TipTerminal
+            tone="dark"
             code={tip.code}
             label={terminalLabel(tip.code, `${category.name} snippet`)}
             action={<CopyCode code={tip.code} variant="dark" />}
           />
-          <p className="mt-3 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-400">
+          <p className="mt-3 px-1 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#f6f3ee]/50">
             Copy-ready · {String(tip.code || "").split("\n").length} lines · printed as a terminal
           </p>
         </div>
       </section>
 
       {/* ------------------------------------------- reasons and notes */}
-      <section className="px-4 py-10 md:px-6">
+      <section className="px-4 py-6 md:px-6 md:py-8">
         <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-          <div id="reasons" className="scroll-mt-28 border-t border-slate-300/70 pt-7 md:pt-8">
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
-                Why this matters
-              </p>
-              <span className="font-highlight text-[10.5px] tracking-[0.18em] text-slate-400">
-                {pad((tip.why || []).length)} points
-              </span>
+          <div
+            id="reasons"
+            className="relative scroll-mt-28 overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-ink)_74%,var(--nk-primary))] p-6 md:p-8"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-20 -top-24 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-30 blur-3xl"
+            />
+            <div className="relative">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
+                  Why this matters
+                </p>
+                <span className="font-highlight text-[10.5px] tracking-[0.18em] text-[#f6f3ee]/55">
+                  {pad((tip.why || []).length)} points
+                </span>
+              </div>
+              <h2 className="mt-4 font-heading text-3xl font-normal leading-tight md:text-4xl">
+                The production reason.
+              </h2>
+              <ol className="mt-8 space-y-7">
+                {(tip.why || []).map((point, index) => (
+                  <li key={point} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4">
+                    <span className="font-heading text-xl leading-none text-[#b6c5a4]">
+                      {pad(index + 1)}
+                    </span>
+                    <p className="text-sm leading-7 text-[#f6f3ee]/70">{point}</p>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <h2 className="mt-4 font-heading text-3xl font-normal leading-tight md:text-4xl">
-              The production reason.
-            </h2>
-            <ol className="mt-7 border-t border-slate-200">
-              {(tip.why || []).map((point, index) => (
-                <li
-                  key={point}
-                  className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-slate-200 py-5 last:border-b-0 last:pb-0"
-                >
-                  <span className="font-highlight text-[11px] tracking-[0.18em] text-primary">
-                    {pad(index + 1)}
-                  </span>
-                  <p className="text-sm leading-7 text-slate-600">{point}</p>
-                </li>
-              ))}
-            </ol>
           </div>
 
-          <div id="notes" className="scroll-mt-28 border-t border-slate-300/70 pt-7 md:pt-8">
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
-                Platform notes
-              </p>
-              <SquareTerminal className="h-4 w-4 text-slate-400" aria-hidden="true" />
+          <div
+            id="notes"
+            className="relative scroll-mt-28 overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-ink)_74%,var(--nk-primary))] p-6 md:p-8"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-30 blur-3xl"
+            />
+            <div className="relative">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
+                  Platform notes
+                </p>
+                <SquareTerminal className="h-4 w-4 text-[#f6f3ee]/35" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 font-heading text-3xl font-normal leading-tight md:text-4xl">
+                How it holds up outside a demo.
+              </h2>
+              {/* every note is written "Platform: what to do", so it prints as a key/value stack */}
+              <ul className="mt-8 space-y-6">
+                {(tip.platformTips || []).map((note) => {
+                  const parts = note.match(/^([^:]{2,32}):\s*(.+)$/);
+                  return (
+                    <li key={note}>
+                      <span className="font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#b6c5a4]">
+                        {parts ? parts[1] : "Note"}
+                      </span>
+                      <p className="mt-2 text-sm leading-6 text-[#f6f3ee]/70">
+                        {parts ? parts[2] : note}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <h2 className="mt-4 font-heading text-3xl font-normal leading-tight md:text-4xl">
-              How it holds up outside a demo.
-            </h2>
-            {/* every note is written "Platform: what to do", so it prints as a key/value table */}
-            <ul className="mt-7 border-t border-slate-200">
-              {(tip.platformTips || []).map((note) => {
-                const parts = note.match(/^([^:]{2,32}):\s*(.+)$/);
-                return (
-                  <li
-                    key={note}
-                    className="grid gap-1 border-b border-slate-200 py-4 last:border-b-0 last:pb-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5"
-                  >
-                    <span className="font-highlight text-[10.5px] uppercase leading-5 tracking-[0.14em] text-slate-900">
-                      {parts ? parts[1] : "Note"}
-                    </span>
-                    <p className="text-sm leading-6 text-slate-600">{parts ? parts[2] : note}</p>
-                  </li>
-                );
-              })}
-            </ul>
           </div>
         </div>
       </section>
 
       {/* ------------------------------------------------ previous / next */}
-      <section className="px-4 py-10 md:px-6">
+      <section className="px-4 py-6 md:px-6 md:py-8">
         <nav
-          className="mx-auto grid w-full max-w-6xl gap-4 md:grid-cols-2"
+          className="mx-auto grid w-full max-w-6xl gap-6 md:grid-cols-2"
           aria-label="Next and previous pro tips"
         >
           <Link
             href={`/pro-tips/${category.slug}/${previousTip.slug}`}
-            className="group flex min-h-[8.5rem] flex-col justify-between border-t border-slate-300/70 pt-6"
+            className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.75rem] bg-black/25 p-6 transition-colors hover:bg-[color-mix(in_srgb,var(--nk-ink)_62%,var(--nk-primary))]"
           >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[#f6f3ee]/50">
               <span className="inline-flex items-center gap-2">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Previous note
               </span>
-              <span aria-hidden="true" className="text-slate-300">
+              <span aria-hidden="true" className="text-[#b6c5a4]/60">
                 {pad(previousIndex + 1)}
               </span>
             </span>
-            <p className="mt-6 font-heading text-2xl leading-tight text-slate-950 transition-colors group-hover:text-primary">
+            <p className="mt-6 font-heading text-2xl leading-tight transition-colors group-hover:text-[#b6c5a4]">
               {previousTip.title}
             </p>
           </Link>
 
           <Link
             href={`/pro-tips/${category.slug}/${nextTip.slug}`}
-            className="group flex min-h-[8.5rem] flex-col justify-between border-t border-slate-300/70 pt-6 text-right"
+            className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.75rem] bg-black/25 p-6 text-right transition-colors hover:bg-[color-mix(in_srgb,var(--nk-ink)_62%,var(--nk-primary))]"
           >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
-              <span aria-hidden="true" className="text-slate-300">
+            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[#f6f3ee]/50">
+              <span aria-hidden="true" className="text-[#b6c5a4]/60">
                 {pad(nextIndex + 1)}
               </span>
               <span className="inline-flex items-center gap-2">
@@ -343,7 +362,7 @@ export default async function ProTipDetailPage({ params }) {
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </span>
-            <p className="mt-6 font-heading text-2xl leading-tight text-slate-950 transition-colors group-hover:text-primary">
+            <p className="mt-6 font-heading text-2xl leading-tight transition-colors group-hover:text-[#b6c5a4]">
               {nextTip.title}
             </p>
           </Link>
@@ -351,40 +370,46 @@ export default async function ProTipDetailPage({ params }) {
       </section>
 
       {/* ---------------------------------------------------- other stacks */}
-      <section className="px-4 pb-20 md:px-6">
+      <section className="px-4 pb-20 pt-6 md:px-6 md:pt-8">
         <div className="mx-auto w-full max-w-6xl">
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-7">
             <div className="min-w-0">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
                 Explore other stacks
               </p>
               <h2 className="mt-3 font-heading text-3xl font-normal leading-tight md:text-4xl">
                 Jump into a different technology.
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-7 text-slate-600">
+            <p className="max-w-md text-sm leading-7 text-[#f6f3ee]/55">
               {pad(siblingTips.length)} {category.name} notes on this shelf, and six more stacks beside it.
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {crossStackTips.map(({ category: stack, tip: stackTip }) => (
               <Link
                 key={stack.slug}
                 href={`/pro-tips/${stack.slug}/${stackTip.slug}`}
-                className="group flex min-h-40 flex-col border-t border-slate-300/70 pt-5"
+                className="group relative flex min-h-44 flex-col overflow-hidden rounded-[1.75rem] bg-black/25 p-5 transition-colors hover:bg-[color-mix(in_srgb,var(--nk-ink)_62%,var(--nk-primary))]"
               >
-                <div className="flex items-center justify-between gap-4">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full bg-[var(--nk-primary)] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-40"
+                />
+                <div className="relative flex items-center justify-between gap-4">
                   <TechLogo slug={stack.slug} className="h-8 w-8 rounded-xl text-[10px]" />
-                  <span className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-primary">
+                  <span className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]">
                     {stack.name}
                   </span>
                 </div>
-                <h3 className="mt-5 font-heading text-2xl leading-tight transition-colors group-hover:text-primary">
+                <h3 className="relative mt-5 font-heading text-2xl leading-tight transition-colors group-hover:text-[#b6c5a4]">
                   {stackTip.title}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{stackTip.summary}</p>
-                <span className="mt-auto inline-flex items-center gap-2 pt-4 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-400 transition-colors group-hover:text-primary">
+                <p className="relative mt-2 line-clamp-2 text-sm leading-6 text-[#f6f3ee]/55">
+                  {stackTip.summary}
+                </p>
+                <span className="relative mt-auto inline-flex items-center gap-2 pt-4 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#f6f3ee]/55 transition-colors group-hover:text-[#b6c5a4]">
                   Open the note
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>

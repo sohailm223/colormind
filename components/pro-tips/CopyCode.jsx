@@ -12,7 +12,7 @@ const VARIANTS = {
   },
   dark: {
     button:
-      "inline-flex items-center gap-1.5 rounded-full border border-white/20 px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.16em] text-white/75 transition hover:border-white/50 hover:text-white",
+      "inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.16em] text-white/75 transition hover:bg-white/20 hover:text-white",
     icon: "h-3 w-3",
   },
 };

@@ -1,12 +1,12 @@
 /* ------------------------------------------------------------------ *
  * TipTerminal.
  *
- * The pro-tips code display, printed as a terminal: an ink bar with traffic
- * lights and the file name, then a numbered gutter against a rule, lines that
- * type themselves in, and a caret that keeps blinking. No fill behind the
- * code itself — the surface stays paper, the terminal is the furniture.
+ * The pro-tips code display, printed as a terminal: a bar with traffic lights
+ * and the file name, then a numbered gutter against an accent rule, lines that
+ * type themselves in, and a caret that keeps blinking.
  *
- * The bar carries a slot so callers can drop the real copy control into it.
+ * No box around the code and no CSS borders anywhere — the gutter rule is a
+ * painted span, so the surface can be flipped from paper to ink with `tone`.
  * ------------------------------------------------------------------ */
 
 const CODE_PATH_RE = /^\/\/\s*([\w./[\]()-]+\.(?:jsx?|tsx?|mjs|php|css|scss|html|json))$/i;
@@ -24,58 +24,89 @@ export function terminalLabel(code, fallback = "snippet") {
   return fallback;
 }
 
+const TONES = {
+  light: {
+    bar: "bg-[#151310]",
+    label: "text-white/55",
+    code: "text-slate-800",
+    gutter: "text-slate-400",
+    rule: "bg-primary/45",
+    caret: "bg-primary",
+    surface: "bg-white",
+  },
+  dark: {
+    bar: "bg-black/45",
+    label: "text-[#f6f3ee]/65",
+    code: "text-[#f6f3ee]/90",
+    gutter: "text-[#f6f3ee]/40",
+    rule: "bg-[#b6c5a4]",
+    caret: "bg-[#b6c5a4]",
+    surface: "bg-black/25",
+  },
+};
+
 export default function TipTerminal({
   code,
   label = "snippet",
   action = null,
   compact = false,
   maxHeight,
+  tone = "light",
   className = "",
 }) {
   const lines = String(code ?? "").split("\n");
   const pre = compact ? "text-[11px] leading-[1.65]" : "text-[11.5px] leading-[1.8]";
   const cap = maxHeight || (compact ? "220px" : "440px");
+  const skin = TONES[tone] || TONES.light;
 
   return (
-    <div className={className}>
-      <div className="flex items-center gap-3 rounded-t-[5px] bg-[#151310] px-4 py-2.5">
+    <div className={`relative overflow-hidden rounded-2xl ${skin.surface} ${className}`}>
+      <div className={`flex items-center gap-3 px-4 py-2.5 ${skin.bar}`}>
         <span className="inline-flex flex-none gap-1.5" aria-hidden="true">
-          <i className="h-2 w-2 rounded-full bg-primary" />
+          <i className="h-2 w-2 rounded-full bg-[#8ea67a]" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
         </span>
-        <span className="min-w-0 truncate font-highlight text-[10px] uppercase tracking-[0.2em] text-white/60">
+        <span className={`min-w-0 truncate font-highlight text-[10px] uppercase tracking-[0.2em] ${skin.label}`}>
           {label}
         </span>
         {action ? <span className="ml-auto flex-none">{action}</span> : null}
       </div>
 
-      <pre
-        className={`thin-scroll m-0 overflow-auto border-l-2 border-primary/45 font-highlight text-slate-800 ${pre}`}
-        style={{ maxHeight: cap }}
-      >
-        <code className="block whitespace-pre py-4">
-          {lines.map((line, index) => (
-            <span
-              key={`${index}-${line}`}
-              className="flex motion-safe:animate-type-in"
-              style={{ animationDelay: `${Math.min(index, 22) * 60 + 80}ms` }}
-            >
+      <div className="relative">
+        <pre
+          className={`thin-scroll m-0 overflow-auto font-highlight ${pre} ${skin.code}`}
+          style={{ maxHeight: cap }}
+        >
+          <code className="block whitespace-pre py-4">
+            {lines.map((line, index) => (
               <span
-                aria-hidden="true"
-                className="w-[2.6rem] flex-none select-none pr-3 text-right text-slate-400"
+                key={`${index}-${line}`}
+                className="flex motion-safe:animate-type-in"
+                style={{ animationDelay: `${Math.min(index, 22) * 60 + 80}ms` }}
               >
-                {String(index + 1).padStart(2, "0")}
+                <span
+                  aria-hidden="true"
+                  className={`w-[2.8rem] flex-none select-none pr-3 text-right ${skin.gutter}`}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0 flex-1 whitespace-pre pr-6">{line || " "}</span>
               </span>
-              <span className="min-w-0 flex-1 whitespace-pre pr-6">{line || " "}</span>
-            </span>
-          ))}
-          <span
-            aria-hidden="true"
-            className="ml-[2.6rem] mt-1 inline-block h-[0.85rem] w-2 bg-primary motion-safe:animate-caret"
-          />
-        </code>
-      </pre>
+            ))}
+            <span
+              aria-hidden="true"
+              className={`ml-[2.8rem] mt-1 inline-block h-[0.85rem] w-2 motion-safe:animate-caret ${skin.caret}`}
+            />
+          </code>
+        </pre>
+
+        {/* the gutter rule is painted, not a border, so it stays pinned while the code scrolls */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] ${skin.rule}`}
+        />
+      </div>
     </div>
   );
 }
