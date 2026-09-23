@@ -26,9 +26,9 @@ export default function BlogSection({ posts = [] }) {
   const [lead, ...rest] = posts.slice(0, 4);
 
   return (
-    <section id="notebook" className="relative z-[1] scroll-mt-28 py-[clamp(3.5rem,8vw,7rem)]">
+    <section id="notebook" className="relative z-[1] scroll-mt-28 py-[var(--v2-gutter,2.6rem)]">
       <div className={SHELL}>
-        <div className="grid gap-6 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+        <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
           <div>
             <Kicker>From the notebook</Kicker>
             <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">

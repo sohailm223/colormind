@@ -177,7 +177,7 @@ const contrastRatio = (a, b) => {
 
 function SectionHead({ title, aside, lede }) {
   return (
-    <div className="grid gap-6 pb-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+    <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
       <div>
         <Kicker>{aside}</Kicker>
         <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
@@ -384,7 +384,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         <div className={SHELL}>
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
-            <div className="grid gap-16 pt-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:pt-14">
+            <div className="grid gap-16 pt-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:pt-8">
               <div>
                 <Kicker tone="sage" style={{ letterSpacing: "0.2em" }}>
                   Free utilities · no account · nothing to install
@@ -643,7 +643,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       {/* ------------------------------------------------ upcoming extensions */}
       <section id="extensions" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
-          <div className="grid gap-6 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+          <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
               <Kicker>On the bench</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
@@ -718,11 +718,11 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       {activeTip ? (
         <section
           id="tips"
-          className="relative z-[1] scroll-mt-28 bg-[var(--v2-ink)] py-[clamp(3rem,7vw,6rem)] text-[var(--v2-paper)]"
+          className="relative z-[1] scroll-mt-28 bg-[var(--v2-ink)] py-[var(--v2-gutter,2.6rem)] text-[var(--v2-paper)]"
           style={{ "--v2-term-ink": "var(--v2-paper)" }}
         >
           <div className={SHELL}>
-            <div className="grid gap-6 pb-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+            <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
               <div>
                 <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                   Notes from the knowledge base
@@ -873,7 +873,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       {/* ------------------------------------------------ questions */}
       <section id="questions" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
-          <div className="grid gap-6 pb-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+          <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
               <Kicker>The short answers</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
@@ -917,7 +917,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       <BlogSection posts={posts} />
 
       {/* ------------------------------------------------ colophon */}
-      <section className="relative z-[1] pb-16 pt-[clamp(3rem,6vw,4.5rem)]">
+      <section className="relative z-[1] pb-14 pt-[var(--v2-gutter,2.6rem)]">
         <div className={SHELL}>
           <span className="font-highlight text-[10px] uppercase tracking-[0.34em] text-[color-mix(in_srgb,var(--v2-ink)_50%,transparent)]">
             Colophon
@@ -959,6 +959,7 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
 
 const CSS = `
 .v2-root {
+  --v2-gutter: clamp(2.5rem, 3.2vw, 2.75rem);
   font-family: var(--font-body);
   transition: background-color 640ms ease, color 640ms ease;
 }
@@ -972,7 +973,7 @@ const CSS = `
   background-size: 4px 4px;
 }
 .v2-section {
-  padding-block: clamp(4.5rem, 9vw, 8rem);
+  padding-block: var(--v2-gutter, 2.6rem);
 }
 .v2-muted {
   color: color-mix(in srgb, var(--v2-ink) 64%, transparent);
@@ -1149,7 +1150,7 @@ const CSS = `
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin-block: clamp(2.5rem, 6vw, 4.5rem);
+  margin-block: clamp(1.75rem, 3vw, 2.5rem);
   padding-block: 0.85rem;
   transform: rotate(-1.15deg) scaleX(1.04);
 }

@@ -22,7 +22,7 @@ export default function InkSpecimens({
 }) {
   return (
     <>
-      <div className="grid gap-x-8 gap-y-12 pb-20 pt-14 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-x-8 gap-y-12 pb-14 pt-2 sm:grid-cols-2 lg:grid-cols-5">
         {themes.map((item, index) => {
           const bodyRatio = contrastRatio(item.ink, item.paper);
           const accentRatio = contrastRatio(item.accent, item.paper);
