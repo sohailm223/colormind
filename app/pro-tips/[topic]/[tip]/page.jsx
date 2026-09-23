@@ -152,14 +152,14 @@ export default async function ProTipDetailPage({ params }) {
   };
 
   return (
-    <main className="bg-[#fbfaf7] text-slate-950">
+    <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }}
       />
 
       {/* ------------------------------------------------- readout strip */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-slate-300/70">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 md:px-6">
           <Link
             href={`/pro-tips/${category.slug}`}
@@ -248,7 +248,7 @@ export default async function ProTipDetailPage({ params }) {
       {/* ------------------------------------------- reasons and notes */}
       <section className="px-4 py-10 md:px-6">
         <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-          <div id="reasons" className="scroll-mt-28 rounded-[1.5rem] border border-slate-200 bg-white p-6 md:p-8">
+          <div id="reasons" className="scroll-mt-28 border-t border-slate-300/70 pt-7 md:pt-8">
             <div className="flex items-baseline justify-between gap-4">
               <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
                 Why this matters
@@ -264,7 +264,7 @@ export default async function ProTipDetailPage({ params }) {
               {(tip.why || []).map((point, index) => (
                 <li
                   key={point}
-                  className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-slate-200 py-5"
+                  className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-b border-slate-200 py-5 last:border-b-0 last:pb-0"
                 >
                   <span className="font-highlight text-[11px] tracking-[0.18em] text-primary">
                     {pad(index + 1)}
@@ -275,7 +275,7 @@ export default async function ProTipDetailPage({ params }) {
             </ol>
           </div>
 
-          <div id="notes" className="scroll-mt-28 rounded-[1.5rem] border border-slate-200 bg-white p-6 md:p-8">
+          <div id="notes" className="scroll-mt-28 border-t border-slate-300/70 pt-7 md:pt-8">
             <div className="flex items-baseline justify-between gap-4">
               <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
                 Platform notes
@@ -292,7 +292,7 @@ export default async function ProTipDetailPage({ params }) {
                 return (
                   <li
                     key={note}
-                    className="grid gap-1 border-b border-slate-200 py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5"
+                    className="grid gap-1 border-b border-slate-200 py-4 last:border-b-0 last:pb-0 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5"
                   >
                     <span className="font-highlight text-[10.5px] uppercase leading-5 tracking-[0.14em] text-slate-900">
                       {parts ? parts[1] : "Note"}
@@ -314,7 +314,7 @@ export default async function ProTipDetailPage({ params }) {
         >
           <Link
             href={`/pro-tips/${category.slug}/${previousTip.slug}`}
-            className="group flex min-h-[9.5rem] flex-col justify-between rounded-[1.5rem] border border-slate-200 bg-white p-6 transition hover:border-primary/40"
+            className="group flex min-h-[8.5rem] flex-col justify-between border-t border-slate-300/70 pt-6"
           >
             <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
               <span className="inline-flex items-center gap-2">
@@ -332,7 +332,7 @@ export default async function ProTipDetailPage({ params }) {
 
           <Link
             href={`/pro-tips/${category.slug}/${nextTip.slug}`}
-            className="group flex min-h-[9.5rem] flex-col justify-between rounded-[1.5rem] border border-slate-200 bg-white p-6 text-right transition hover:border-primary/40"
+            className="group flex min-h-[8.5rem] flex-col justify-between border-t border-slate-300/70 pt-6 text-right"
           >
             <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
               <span aria-hidden="true" className="text-slate-300">
@@ -353,7 +353,7 @@ export default async function ProTipDetailPage({ params }) {
       {/* ---------------------------------------------------- other stacks */}
       <section className="px-4 pb-20 md:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+          <div className="flex flex-wrap items-end justify-between gap-4 pb-6">
             <div className="min-w-0">
               <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-primary">
                 Explore other stacks
@@ -372,7 +372,7 @@ export default async function ProTipDetailPage({ params }) {
               <Link
                 key={stack.slug}
                 href={`/pro-tips/${stack.slug}/${stackTip.slug}`}
-                className="group flex min-h-40 flex-col rounded-[1.5rem] border border-slate-200 bg-white p-5 transition hover:border-primary/40"
+                className="group flex min-h-40 flex-col border-t border-slate-300/70 pt-5"
               >
                 <div className="flex items-center justify-between gap-4">
                   <TechLogo slug={stack.slug} className="h-8 w-8 rounded-xl text-[10px]" />

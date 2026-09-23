@@ -37,8 +37,8 @@ export default function TipTerminal({
   const cap = maxHeight || (compact ? "220px" : "440px");
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-slate-200 bg-white ${className}`}>
-      <div className="flex items-center gap-3 bg-[#151310] px-4 py-2.5">
+    <div className={className}>
+      <div className="flex items-center gap-3 rounded-t-[5px] bg-[#151310] px-4 py-2.5">
         <span className="inline-flex flex-none gap-1.5" aria-hidden="true">
           <i className="h-2 w-2 rounded-full bg-primary" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
