@@ -971,9 +971,6 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
             <Link href="/contact" className="v2-foot-link">
               Contact
             </Link>
-            <Link href="/home-v2" className="v2-foot-link">
-              The original front page
-            </Link>
           </div>
           <p className="v2-muted mt-8 text-[12px] tracking-[0.02em]">
             Set in Courier Prime and the body face · printed in the browser · no cookies, no ads.

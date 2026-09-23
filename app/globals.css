@@ -416,8 +416,8 @@
 
   .coded-article .article-lead {
     max-width: 44rem;
-    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-    line-height: 1.55;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    line-height: 1.6;
     color: #1e293b;
   }
 
@@ -437,10 +437,10 @@
 
   .article-html.coded-article > h2 {
     max-width: 42rem;
-    margin-top: clamp(4rem, 8vw, 6rem);
-    margin-bottom: 1.5rem;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    line-height: 0.98;
+    margin-top: clamp(2.75rem, 4.4vw, 3.75rem);
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.12;
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
@@ -525,8 +525,8 @@
     }
 
     .article-html.coded-article > h2 {
-      font-size: 2.3rem;
-      line-height: 1;
+      font-size: 1.5rem;
+      line-height: 1.15;
     }
 
     .coded-article > p,
@@ -538,11 +538,11 @@
   }
 
   .article-html > h2 {
-    margin-top: 3.5rem;
-    margin-bottom: 1.25rem;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 7vw, 3rem);
-    line-height: 0.95;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
     color: #020617;
   }
 

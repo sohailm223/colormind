@@ -197,7 +197,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h2") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h2 key={block._key || `h2-${index}`} id={id} className="mb-5 mt-14 font-heading text-5xl leading-[0.95] text-slate-950">
+        <h2 key={block._key || `h2-${index}`} id={id} className="mb-4 mt-10 font-heading text-2xl font-normal leading-tight text-slate-950 md:text-3xl">
           {content}
         </h2>
       );
@@ -207,7 +207,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h3") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h3 key={block._key || `h3-${index}`} id={id} className="mb-4 mt-10 font-heading text-3xl leading-tight text-slate-950">
+        <h3 key={block._key || `h3-${index}`} id={id} className="mb-3 mt-8 font-heading text-xl font-normal leading-tight text-slate-950 md:text-2xl">
           {content}
         </h3>
       );
@@ -216,7 +216,7 @@ function renderBodyBlocks(blocks = []) {
 
     if (block.style === "blockquote") {
       elements.push(
-        <blockquote key={block._key || `quote-${index}`} className="my-10 border-l-4 border-primary bg-[#f6f3ee] px-6 py-5 font-heading text-3xl leading-tight text-slate-950">
+        <blockquote key={block._key || `quote-${index}`} className="my-10 border-l-2 border-primary/40 bg-primary/5 px-6 py-5 font-heading text-xl leading-snug text-slate-950 md:text-2xl">
           {content}
         </blockquote>
       );
@@ -232,6 +232,16 @@ function renderBodyBlocks(blocks = []) {
 
   flushBullets();
   return elements;
+}
+
+/* With no other articles on the shelf (only one coded post exists), "read
+   next" falls back to the knowledge base, seeded by the slug so it is stable. */
+function getKeepReadingTips(seedText = "", count = 3) {
+  const allTips = proTipCategories.flatMap((category) =>
+    getProTipsForCategory(category.slug).map((tip) => ({ category, tip }))
+  );
+  const seed = [...seedText].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return Array.from({ length: count }, (_, index) => allTips[(seed + index + 1) % allTips.length]);
 }
 
 function getQuickProTip(seedText = "") {
@@ -329,6 +339,7 @@ export default async function BlogPostPage({ params }) {
     limit: 3,
   });
   const quickProTip = getQuickProTip(post.slug);
+  const keepReading = related.length > 0 ? [] : getKeepReadingTips(post.slug);
   const selectedTool = post.selectedTool || {
     name: "Image Optimizer",
     href: "/tools/image-optimizer",
@@ -432,17 +443,15 @@ export default async function BlogPostPage({ params }) {
         </p>
       </div>
 
-      {/* ------------------------------------------------------- masthead */}
+      {/* ------------------------- hero: title and info left, image right */}
       <section className="px-4 md:px-6">
-        <div className="relative mx-auto w-full max-w-6xl overflow-hidden">
-          <div className="relative max-w-3xl">
-            <h1 className="font-heading text-[clamp(2.2rem,4.8vw,4rem)] font-normal leading-[0.99] tracking-[-0.03em]">
+        <div className="mx-auto grid w-full max-w-6xl gap-9 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
+          <div className="min-w-0">
+            <h1 className="max-w-[24ch] font-heading text-[clamp(1.9rem,3.9vw,3.1rem)] font-normal leading-[1.02] tracking-[-0.025em]">
               {post.title}
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
-              {post.excerpt}
-            </p>
+            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">{post.excerpt}</p>
 
             <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
               <span className="text-[var(--nk-primary-ink)]">
@@ -452,178 +461,92 @@ export default async function BlogPostPage({ params }) {
               <span>{formatDate(post.publishedAt)}</span>
               <span aria-hidden="true" className="h-px w-6 bg-slate-300" />
               <span>{post.readingTime} min read</span>
+              {tableOfContents.length > 0 ? (
+                <>
+                  <span aria-hidden="true" className="h-px w-6 bg-slate-300" />
+                  <span>{tableOfContents.length} sections</span>
+                </>
+              ) : null}
             </p>
-          </div>
-        </div>
-      </section>
 
-      {/* ------------------------------------------- the feature, full width */}
-      <section className="px-4 pt-8 md:px-6 md:pt-10">
-        <div className="mx-auto w-full max-w-6xl">
-          <figure className="relative aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-[#f6f3ee]">
+            {keywords.length > 0 ? (
+              <p className="mt-5 flex flex-wrap gap-2">
+                {keywords.map((keyword) => (
+                  <span
+                    key={keyword}
+                    className="rounded-full bg-primary/5 px-3 py-1 font-highlight text-[10px] uppercase tracking-[0.12em] text-[var(--nk-primary-ink)]"
+                  >
+                    {keyword}
+                  </span>
+                ))}
+              </p>
+            ) : null}
+          </div>
+
+          <figure className="relative aspect-[16/11] overflow-hidden rounded-[1.75rem] bg-[#f6f3ee]">
             <Image
-              src={resolveImage(post.featuredImage, 1600, 900)}
+              src={resolveImage(post.featuredImage, 1400, 960)}
               alt={post.featuredImage?.alt || post.title}
               fill
               priority
               className="object-cover"
-              sizes="(max-width: 1024px) 92vw, 1100px"
+              sizes="(max-width: 1024px) 92vw, 46vw"
             />
           </figure>
         </div>
       </section>
 
-      {/* ------------------------------------------------- body + the rail */}
+      {/* ------- left: two boxes · centre: the article · right: one box ------- */}
       <section className="px-4 py-10 md:px-6 md:py-12">
-        <div className="mx-auto grid w-full max-w-6xl gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-14">
-          <article className="min-w-0 max-w-[48rem]">
-            {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
-
-            {!CodedArticle && faqs.length > 0 ? (
-              <ToolFaqAccordion faqs={faqs} title="Questions, answered." layout="article" />
-            ) : null}
-          </article>
-
-          <aside className="space-y-9 lg:sticky lg:top-[104px] lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto lg:pr-1 thin-scroll">
-            {tableOfContents.length > 0 ? (
-              <nav aria-label="Article map">
-                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
-                  Article map
-                </p>
+        <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:items-start lg:gap-12">
+          {/* ------------------------------------------------ left rail */}
+          <aside className="space-y-6 lg:sticky lg:top-[104px] lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto lg:pr-1 thin-scroll">
+            <div>
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
+                Article map
+              </p>
+              {tableOfContents.length > 0 ? (
                 <ol className="mt-4 space-y-3">
                   {tableOfContents.map((item, index) => (
-                    <li key={item.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2">
+                    <li key={item.id} className="grid grid-cols-[1.6rem_minmax(0,1fr)] gap-2">
                       <span aria-hidden="true" className="font-highlight text-[10.5px] text-slate-400">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <a
                         href={`#${item.id}`}
-                        className="text-sm leading-6 text-slate-600 transition-colors hover:text-[var(--nk-primary-ink)]"
+                        className="text-[13px] leading-6 text-slate-600 transition-colors hover:text-[var(--nk-primary-ink)]"
                       >
                         {item.text}
                       </a>
                     </li>
                   ))}
                 </ol>
-              </nav>
-            ) : null}
-
-            {/* the rail's dark box: the tool this article is written for */}
-            <Link
-              href={selectedTool.href || "/tools"}
-              className="group relative block overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] p-6 text-[#f6f3ee]"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
-              />
-              <span className="relative block">
-                <Wrench className="h-5 w-5 text-[#b6c5a4]" aria-hidden="true" />
-                <span className="mt-5 block font-highlight text-[10px] uppercase tracking-[0.2em] text-[#b6c5a4]">
-                  Use this with
-                </span>
-                <span className="mt-3 block font-heading text-2xl leading-tight text-[#f6f3ee]">
-                  {selectedTool.name}
-                </span>
-                <span className="mt-3 block text-sm leading-6 text-[#f6f3ee]/70">
-                  {selectedTool.summary}
-                </span>
-                <span className="mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]">
-                  Open tool
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </span>
-            </Link>
-
-            {related.length > 0 ? (
-              <div>
-                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
-                  Related
+              ) : (
+                <p className="mt-4 text-[13px] leading-6 text-slate-500">
+                  A short read without section jumps.
                 </p>
-                <ul className="mt-4 space-y-5">
-                  {related.map((item) => (
-                    <li key={item._id || item.slug}>
-                      <Link href={`/blog/${item.slug}`} className="group block">
-                        <span className="block font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--nk-primary-ink)]">
-                          {item.category?.title || "Field Note"}
-                        </span>
-                        <span className="mt-2 block font-heading text-lg leading-snug text-slate-950 transition-colors group-hover:text-[var(--nk-primary-ink)]">
-                          {item.title}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            <Link
-              href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
-              className="group block rounded-[1.5rem] p-4 transition-colors hover:bg-primary/5"
-            >
-              <span className="flex items-center justify-between gap-3">
-                <Sparkles className="h-4 w-4 text-[var(--nk-primary-ink)]" aria-hidden="true" />
-                <span className="font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
-                  {quickProTip.category.name}
-                </span>
-              </span>
-              <span className="mt-4 block font-heading text-2xl leading-tight text-slate-950">
-                Quick Pro Tip
-              </span>
-              <span className="mt-3 block text-sm font-semibold leading-5 text-slate-950">
-                {quickProTip.tip.title}
-              </span>
-              <span className="mt-2 block line-clamp-2 text-xs leading-5 text-slate-600">
-                {quickProTip.tip.summary}
-              </span>
-              <span className="mt-4 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
-                Read tip
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-              </span>
-            </Link>
-
-            <div>
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
-                Article details
-              </p>
-              <dl className="mt-4 space-y-4 text-sm">
-                <div>
-                  <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
-                    Category
-                  </dt>
-                  <dd className="mt-1 text-slate-700">{post.category?.title || "Field Note"}</dd>
-                </div>
-                <div>
-                  <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
-                    Focus keyword
-                  </dt>
-                  <dd className="mt-1 text-slate-700">{seo.focusKeyword || "Not set"}</dd>
-                </div>
-                {keywords.length > 0 ? (
-                  <div>
-                    <dt className="font-highlight text-[10px] uppercase tracking-[0.16em] text-slate-400">
-                      Keywords
-                    </dt>
-                    <dd className="mt-2 flex flex-wrap gap-2">
-                      {keywords.map((keyword) => (
-                        <span
-                          key={keyword}
-                          className="rounded-full bg-primary/5 px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.12em] text-[var(--nk-primary-ink)]"
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
+              )}
             </div>
 
-            <div>
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
+            <div className="rounded-[1.25rem] bg-primary/5 p-4">
+              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
+                Tags
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {(keywords.length > 0 ? keywords : [post.category?.title || "Field Note"]).map((keyword) => (
+                  <li
+                    key={keyword}
+                    className="rounded-full bg-[#fbfaf7] px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.12em] text-slate-600"
+                  >
+                    {keyword}
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-5 font-highlight text-[10.5px] uppercase tracking-[0.22em] text-slate-500">
                 Share
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {shareLinks.map(({ label, href, Icon }) => (
                   <a
                     key={label}
@@ -632,11 +555,116 @@ export default async function BlogPostPage({ params }) {
                     rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
                     aria-label={label}
                     title={label}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/5 text-slate-600 transition-colors hover:bg-primary/10 hover:text-[var(--nk-primary-ink)]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#fbfaf7] text-slate-600 transition-colors hover:bg-primary/10 hover:text-[var(--nk-primary-ink)]"
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-3.5 w-3.5" />
                   </a>
                 ))}
+              </div>
+            </div>
+          </aside>
+
+          {/* ------------------------------------------------ the article */}
+          <article className="min-w-0 max-w-[46rem]">
+            {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
+
+            {!CodedArticle && faqs.length > 0 ? (
+              <ToolFaqAccordion faqs={faqs} title="Questions, answered." layout="article" />
+            ) : null}
+
+            {related.length > 0 || keepReading.length > 0 ? (
+              <div className="mt-16">
+                <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
+                  {related.length > 0 ? "Read next" : "Keep reading"}
+                </p>
+                <ul className="mt-5 space-y-1">
+                  {related.map((item, index) => (
+                    <li key={item._id || item.slug}>
+                      <Link
+                        href={`/blog/${item.slug}`}
+                        className="group grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-3 rounded-2xl p-3 transition-colors hover:bg-primary/5"
+                      >
+                        <span aria-hidden="true" className="font-highlight text-[10.5px] text-slate-400">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--nk-primary-ink)]">
+                            {item.category?.title || "Field Note"}
+                          </span>
+                          <span className="mt-2 block font-heading text-xl leading-snug transition-colors group-hover:text-[var(--nk-primary-ink)]">
+                            {item.title}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+
+                  {keepReading.map(({ category: tipCategory, tip }, index) => (
+                    <li key={`${tipCategory.slug}-${tip.slug}`}>
+                      <Link
+                        href={`/pro-tips/${tipCategory.slug}/${tip.slug}`}
+                        className="group grid grid-cols-[2rem_minmax(0,1fr)] items-baseline gap-3 rounded-2xl p-3 transition-colors hover:bg-primary/5"
+                      >
+                        <span aria-hidden="true" className="font-highlight text-[10.5px] text-slate-400">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--nk-primary-ink)]">
+                            Pro tip · {tipCategory.name}
+                          </span>
+                          <span className="mt-2 block font-heading text-xl leading-snug transition-colors group-hover:text-[var(--nk-primary-ink)]">
+                            {tip.title}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </article>
+
+          {/* ----------------------------------------------- right rail */}
+          <aside className="lg:sticky lg:top-[104px]">
+            <div className="relative overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] p-6 text-[#f6f3ee]">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
+              />
+              <div className="relative">
+                <span className="inline-flex items-center gap-2 font-highlight text-[10px] uppercase tracking-[0.2em] text-[#b6c5a4]">
+                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                  Use this with
+                </span>
+                <h2 className="mt-4 font-heading text-2xl leading-tight text-[#f6f3ee]">
+                  {selectedTool.name}
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-[#f6f3ee]/70">{selectedTool.summary}</p>
+                <Link
+                  href={selectedTool.href || "/tools"}
+                  className="group mt-5 inline-flex items-center gap-2 rounded-full bg-[#f6f3ee]/10 px-4 py-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[#f6f3ee]/20"
+                >
+                  Open tool
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+
+                <div className="mt-7 rounded-2xl bg-white/[0.06] p-4">
+                  <Link
+                    href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
+                    className="group block"
+                  >
+                    <span className="flex items-center gap-2 font-highlight text-[10px] uppercase tracking-[0.18em] text-[#b6c5a4]">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      Quick pro tip · {quickProTip.category.name}
+                    </span>
+                    <span className="mt-3 block text-sm font-semibold leading-5 text-[#f6f3ee] transition-colors group-hover:text-[#b6c5a4]">
+                      {quickProTip.tip.title}
+                    </span>
+                    <span className="mt-2 block line-clamp-2 text-xs leading-5 text-[#f6f3ee]/60">
+                      {quickProTip.tip.summary}
+                    </span>
+                  </Link>
+                </div>
               </div>
             </div>
           </aside>

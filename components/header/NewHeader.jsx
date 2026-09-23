@@ -447,7 +447,7 @@ export default function HeaderNew() {
       >
 
           {/* Logo */}
-          <Link href="/home-v2" aria-label="ColorMind Space home" className="block  p-1">
+          <Link href="/" aria-label="ColorMind Space home" className="block  p-1">
             <LogoIcon />
           </Link>
 
@@ -521,7 +521,7 @@ export default function HeaderNew() {
 
                 {/* Sidebar Header */}
                 <div className="flex items-center justify-between">
-                  <Link href="/home-v2" onClick={() => setMobileOpen(false)} className="block size-11">
+                  <Link href="/" onClick={() => setMobileOpen(false)} className="block size-11">
                     <Logo />
                   </Link>
                   <button
