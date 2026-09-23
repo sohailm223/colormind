@@ -73,20 +73,8 @@ const THEMES = [
 
 const CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design", "Text", "Tools"];
 
-const TOOL_INK = {
-  "image-optimizer": { bg: "#1F3A5F", fg: "#EAF1F8" },
-  "image-resizer": { bg: "#7A2E2E", fg: "#F7E9E4" },
-  "image-converter": { bg: "#6B4A1F", fg: "#F6EBDC" },
-  "image-downloader": { bg: "#24564B", fg: "#E6F1EC" },
-  "palette-studio": { bg: "#4C3A7A", fg: "#EFEAF8" },
-  colorlens: { bg: "#0E5C63", fg: "#E3F1F2" },
-  "color-palette": { bg: "#7A3A52", fg: "#F8E9EF" },
-  "password-generator": { bg: "#3B4A22", fg: "#EDF2E1" },
-  filedrops: { bg: "#2C3E50", fg: "#E9EEF3" },
-  "code-diff-checker": { bg: "#1A1A1A", fg: "#EDEAE3" },
-};
-
-const FALLBACK_INK = { bg: "#1A1A1A", fg: "#EDEAE3" };
+/* The index plate is one dark surface carrying the active ink's primary
+   shade (see --v2-plate below), not a different hue per tool. */
 
 /* The three tools the desk leads with, in order. Copy stays close to what the
    tool records say the tools actually do. */
@@ -336,7 +324,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
   const previewTool = flagships.find((tool) => tool.slug === previewSlug) || flagships[0];
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
-  const plateInk = (active && TOOL_INK[active.slug]) || FALLBACK_INK;
 
   const copyBand = useCallback(async (hex) => {
     const ok = await copyText(hex, `${hex} copied`);
@@ -380,10 +367,15 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
     };
   }, []);
 
+  /* One dark plate for every tool: the site's dark box carrying the active
+     ink's primary shade, and the shade lifted light enough to read on it. */
   const rootStyle = {
     "--v2-paper": theme.paper,
     "--v2-ink": theme.ink,
     "--v2-accent": theme.accent,
+    "--v2-plate": `color-mix(in srgb, ${theme.accent} 22%, #25251e)`,
+    "--v2-plate-ink": theme.paper,
+    "--v2-plate-shade": `color-mix(in srgb, ${theme.accent} 45%, ${theme.paper})`,
     backgroundColor: theme.paper,
     color: theme.ink,
   };
@@ -621,13 +613,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             aside="Hover a line, or walk it with ↑ ↓"
             lede="Ten tools by discipline, each with the numbers that define it. The plate keeps pace with your pointer or the arrow keys."
           />
-          <ToolIndex
-            tools={ordered}
-            specimens={specimens}
-            active={active}
-            onActivate={setActiveSlug}
-            plateInk={plateInk}
-          />
+          <ToolIndex tools={ordered} specimens={specimens} active={active} onActivate={setActiveSlug} />
         </div>
       </section>
 
@@ -1315,6 +1301,8 @@ const CSS = `
   outline-offset: 4px;
 }
 
+/* One dark plate for the whole index, tinted with the current primary shade and
+   re-typeset whenever the reader changes ink. */
 .v2-plate {
   position: relative;
   overflow: hidden;
@@ -1323,6 +1311,8 @@ const CSS = `
   min-height: 22rem;
   padding: clamp(1.75rem, 3.4vw, 2.75rem);
   border-radius: 4px;
+  background-color: var(--v2-plate);
+  color: var(--v2-plate-ink);
   transition: background-color 420ms ease, color 420ms ease;
 }
 .v2-plate-num {
@@ -1332,11 +1322,12 @@ const CSS = `
   font-family: var(--font-heading);
   font-size: clamp(8rem, 17vw, 13rem);
   line-height: 1;
-  opacity: 0.14;
+  color: var(--v2-plate-shade);
+  opacity: 0.3;
 }
 .v2-plate-kicker {
-  color: inherit;
-  opacity: 0.75;
+  color: var(--v2-plate-shade);
+  opacity: 1;
 }
 .v2-plate-name {
   margin: 2.6rem 0 0;
@@ -1375,8 +1366,7 @@ const CSS = `
   flex: 0 0 auto;
   width: 0.7rem;
   height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+  background: var(--v2-plate-shade);
   transform: translateY(-0.28em);
 }
 .v2-plate-material {
@@ -1401,7 +1391,7 @@ const CSS = `
   display: block;
   height: 3.1rem;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-ink) 22%, transparent);
 }
 .v2-plate-swatch-text {
   display: grid;
@@ -1436,7 +1426,8 @@ const CSS = `
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+  color: var(--v2-plate-shade);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-shade) 42%, transparent);
 }
 .v2-plate-diff {
   display: grid;
@@ -1458,7 +1449,7 @@ const CSS = `
 }
 .v2-plate-diff-mark {
   flex: 0 0 0.7rem;
-  opacity: 0.8;
+  color: var(--v2-plate-shade);
 }
 .v2-plate-secret {
   margin: 0;
@@ -1466,6 +1457,9 @@ const CSS = `
   font-size: clamp(0.95rem, 1.6vw, 1.15rem);
   letter-spacing: 0.05em;
   word-break: break-all;
+}
+.v2-plate-secret-value {
+  color: var(--v2-plate-shade);
 }
 .v2-plate-link {
   align-self: flex-start;
@@ -1477,12 +1471,12 @@ const CSS = `
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 7px;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--v2-plate-shade) 50%, transparent);
   transition: opacity 200ms ease, text-decoration-color 200ms ease;
 }
 .v2-plate-link:hover {
   opacity: 0.85;
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--v2-plate-shade);
 }
 
 .v2-specimen {

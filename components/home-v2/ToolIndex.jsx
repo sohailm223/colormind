@@ -91,7 +91,7 @@ function PlateMaterial({ material, secret }) {
     return (
       <div className="v2-plate-material">
         <p className="v2-plate-secret">
-          {secret || "\u00a0"}
+          <span className="v2-plate-secret-value">{secret || "\u00a0"}</span>
           {secret ? null : <span className="v2-plate-caption">Generated in this tab.</span>}
         </p>
         <p className="v2-plate-caption">
@@ -104,7 +104,7 @@ function PlateMaterial({ material, secret }) {
   return null;
 }
 
-export default function ToolIndex({ tools = [], active, onActivate, plateInk, specimens = {} }) {
+export default function ToolIndex({ tools = [], active, onActivate, specimens = {} }) {
   const links = useRef([]);
   const [secret, setSecret] = useState("");
 
@@ -191,11 +191,7 @@ export default function ToolIndex({ tools = [], active, onActivate, plateInk, sp
 
       {active ? (
         <div className="lg:sticky lg:top-[110px] lg:self-start">
-          <article
-            className="v2-plate"
-            style={{ backgroundColor: plateInk.bg, color: plateInk.fg }}
-            aria-live="polite"
-          >
+          <article className="v2-plate" aria-live="polite">
             <span className="v2-plate-num" aria-hidden="true">
               {pad(activeIndex + 1)}
             </span>
