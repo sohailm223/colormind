@@ -5,8 +5,10 @@
  * and the file name, then a numbered gutter against an accent rule, lines that
  * type themselves in, and a caret that keeps blinking.
  *
- * No box around the code and no CSS borders anywhere — the gutter rule is a
- * painted span, so the surface can be flipped from paper to ink with `tone`.
+ * Two tones. `dark` is the page's one important box — ink shaded with the
+ * primary — and `light` is the paper terminal the index uses. No CSS borders
+ * anywhere: the gutter rule is a painted span so it stays pinned while the
+ * code scrolls.
  * ------------------------------------------------------------------ */
 
 const CODE_PATH_RE = /^\/\/\s*([\w./[\]()-]+\.(?:jsx?|tsx?|mjs|php|css|scss|html|json))$/i;
@@ -24,24 +26,29 @@ export function terminalLabel(code, fallback = "snippet") {
   return fallback;
 }
 
+/* ink shaded with the primary, so the dark boxes are the same colour family
+   as the accent rather than plain black */
+export const DARK_BOX =
+  "bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))]";
+
 const TONES = {
   light: {
+    surface: "bg-white",
     bar: "bg-[#151310]",
     label: "text-white/55",
     code: "text-slate-800",
     gutter: "text-slate-400",
     rule: "bg-primary/45",
     caret: "bg-primary",
-    surface: "bg-white",
   },
   dark: {
-    bar: "bg-black/45",
+    surface: DARK_BOX,
+    bar: "bg-black/40",
     label: "text-[#f6f3ee]/65",
     code: "text-[#f6f3ee]/90",
     gutter: "text-[#f6f3ee]/40",
     rule: "bg-[#b6c5a4]",
     caret: "bg-[#b6c5a4]",
-    surface: "bg-black/25",
   },
 };
 
@@ -63,7 +70,7 @@ export default function TipTerminal({
     <div className={`relative overflow-hidden rounded-2xl ${skin.surface} ${className}`}>
       <div className={`flex items-center gap-3 px-4 py-2.5 ${skin.bar}`}>
         <span className="inline-flex flex-none gap-1.5" aria-hidden="true">
-          <i className="h-2 w-2 rounded-full bg-[#8ea67a]" />
+          <i className="h-2 w-2 rounded-full bg-[#b6c5a4]" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
         </span>
@@ -101,7 +108,7 @@ export default function TipTerminal({
           </code>
         </pre>
 
-        {/* the gutter rule is painted, not a border, so it stays pinned while the code scrolls */}
+        {/* painted, not a border, so it stays pinned while the code scrolls */}
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] ${skin.rule}`}
