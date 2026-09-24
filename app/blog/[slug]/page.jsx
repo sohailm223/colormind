@@ -276,9 +276,12 @@ export async function generateMetadata({ params }) {
     };
   }
   const post = await getBlogPostBySlug(params.slug);
-  if (!post) {
+  if (!post || post.redirectTo) {
+    /* Nothing at this address, or it has moved: the redirect carries the
+       metadata the destination already declares, so this page needs none. */
     return {
       title: "Article",
+      robots: { index: false, follow: true },
     };
   }
 
@@ -330,10 +333,15 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BlogPostPage({ params }) {
-  if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
-    redirect("/blog/why-image-optimization-is-critical-for-fast-seo-growth");
-  }
   const post = await getBlogPostBySlug(params.slug);
+
+  /*
+   * A retired slug resolves to wherever the article lives now. The service only
+   * returns redirectTo when neither the CMS nor the repo has an article at the
+   * requested slug, so a published record always keeps its own URL.
+   */
+  if (post?.redirectTo) redirect(`/blog/${post.redirectTo}`);
+
   if (!post) notFound();
 
   const codedPost = getCodedBlogPost(post.slug);

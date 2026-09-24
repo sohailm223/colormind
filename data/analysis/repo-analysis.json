@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T12:09:29.704Z",
+  "generatedAt": "2026-09-24T12:26:49.107Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -62,8 +62,8 @@
     "low": 3
   },
   "totals": {
-    "files": 208,
-    "lines": 39994,
+    "files": 214,
+    "lines": 41586,
     "pages": 40,
     "apiRoutes": 27,
     "clientComponents": 46,
@@ -74,7 +74,7 @@
     "duplicatedHelperCopies": 41,
     "boundaries": 3,
     "pagesWithCanonical": 30,
-    "rawImgTags": 15,
+    "rawImgTags": 16,
     "nextImageImports": 12,
     "rateLimitedRoutes": 27,
     "bundleReaderRoutes": 10
@@ -83,19 +83,19 @@
     {
       "area": "app",
       "files": 90,
-      "lines": 15677,
+      "lines": 15685,
       "client": 10
     },
     {
       "area": "components",
       "files": 51,
-      "lines": 15020,
+      "lines": 15022,
       "client": 36
     },
     {
       "area": "lib",
       "files": 34,
-      "lines": 3200,
+      "lines": 3223,
       "client": 0
     },
     {
@@ -175,7 +175,7 @@
     },
     {
       "path": "app/blog/[slug]/page.jsx",
-      "lines": 682,
+      "lines": 690,
       "client": false
     },
     {
@@ -865,7 +865,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 49,
+      "importedIn": 50,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -1162,11 +1162,11 @@
     "eslintDisableComments": 14,
     "consoleLogs": 27,
     "todos": 3,
-    "rawImgTags": 15,
+    "rawImgTags": 16,
     "nextImageImports": 12,
     "dangerousHtml": 26,
     "useClientFiles": 46,
-    "totalFiles": 208,
+    "totalFiles": 214,
     "evalUsage": 0
   },
   "boundaryFiles": [
@@ -1730,7 +1730,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 225 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 240 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",
