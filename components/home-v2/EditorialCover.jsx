@@ -325,6 +325,14 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
 
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
 
+  /* The index's running heads, in one line — read off the tools themselves, so
+     the cover cannot claim a discipline the contents page does not print. */
+  const disciplineSummary = useMemo(() => {
+    const counts = new Map();
+    for (const tool of ordered) counts.set(tool.category, (counts.get(tool.category) || 0) + 1);
+    return [...counts.entries()].map(([name, count]) => `${name} ${count}`).join(" · ");
+  }, [ordered]);
+
   const copyBand = useCallback(async (hex) => {
     const ok = await copyText(hex, `${hex} copied`);
     if (!ok) return;
@@ -392,9 +400,15 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           <div className="relative z-[1] mt-10 lg:mt-14">
             <div className="grid gap-16 pt-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-14 lg:pt-8">
               <div>
-                <Kicker tone="sage" style={{ letterSpacing: "0.2em" }}>
-                  Free utilities · no account · nothing to install
-                </Kicker>
+                {/* A printed running head: the promise set at one end, the edition
+                    marker at the other, with the rule drawing between them. */}
+                <div className="v2-slug">
+                  <Kicker tone="sage" className="v2-slug-label" style={{ letterSpacing: "0.2em" }}>
+                    Free utilities · no account · nothing to install
+                  </Kicker>
+                  <span className="v2-slug-rule" aria-hidden="true" />
+                  <span className="v2-slug-mark">Second Edition</span>
+                </div>
 
                 <h1 className="mt-7 whitespace-nowrap font-heading text-[clamp(2.35rem,5.6vw,5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)]">
                   <span className="v2-mask">
@@ -423,7 +437,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   </span>
                 </h1>
 
-                <p className="v2-muted mt-8 max-w-[44ch] text-[16px] leading-[1.9]">
+                <p className="v2-lede v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.9]">
                   Image, colour, password and code utilities that run in the tab you already have open.
                 </p>
 
@@ -436,9 +450,33 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   </Link>
                 </div>
 
-                <p className="v2-muted mt-12 font-highlight text-[10px] uppercase tracking-[0.24em]">
-                  {ordered.length} live tools · image, file share, vault · no account
-                </p>
+                {/* Setting copy: two ruled lines that state the shape of the
+                    issue. The index line is the way down to the contents page,
+                    and the ink line names the palette the whole cover is set in
+                    — it re-reads itself whenever the ink changes below. */}
+                <div className="v2-facts">
+                  <Link href="#index" className="v2-fact v2-fact-link">
+                    <span className="v2-fact-label">Index</span>
+                    <span className="v2-fact-lead" aria-hidden="true" />
+                    <span className="v2-fact-value">{disciplineSummary}</span>
+                    <span className="v2-fact-arrow" aria-hidden="true">
+                      ↓
+                    </span>
+                  </Link>
+
+                  <div className="v2-fact">
+                    <span className="v2-fact-label">Ink</span>
+                    <span className="v2-fact-lead" aria-hidden="true" />
+                    <span className="v2-fact-value">
+                      <span className="v2-fact-swatches" aria-hidden="true">
+                        {theme.bands.map((band) => (
+                          <i key={band} style={{ backgroundColor: band }} />
+                        ))}
+                      </span>
+                      {theme.name}
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* ---------- the three we lead with, running in a window ---------- */}
@@ -1147,6 +1185,150 @@ const CSS = `
   font-style: italic;
   color: var(--v2-accent);
   animation: v2-swap-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ------------------------------------------- cover running head + setting copy */
+.v2-slug {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.7rem, 1.8vw, 1.15rem);
+}
+/* Re-inked with the cover: the primitive's sage hex is the default ink's accent,
+   so the other three inks need the token rather than the fixed colour. */
+.v2-slug-label {
+  color: var(--v2-accent);
+}
+.v2-slug-rule {
+  flex: 1 1 2rem;
+  height: 1px;
+  min-width: 1.5rem;
+  background: color-mix(in srgb, var(--v2-ink) 26%, transparent);
+}
+.v2-slug-mark {
+  flex: 0 0 auto;
+  font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--v2-ink) 48%, transparent);
+}
+
+/* The opening letter is set larger and in the accent, the way a printed page
+   starts a paragraph. ::first-letter keeps the sentence intact for screen
+   readers — nothing is split in the markup. */
+.v2-lede::first-letter {
+  float: left;
+  font-family: var(--font-heading);
+  font-size: 3.3em;
+  line-height: 0.78;
+  padding-right: 0.09em;
+  margin-top: 0.05em;
+  color: var(--v2-accent);
+}
+
+.v2-facts {
+  margin-top: clamp(2.25rem, 4vw, 3rem);
+  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 18%, transparent);
+}
+.v2-fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(0.6rem, 1.4vw, 1rem);
+  padding-block: 0.72rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
+}
+.v2-fact-label {
+  flex: 0 0 auto;
+  font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
+  transition: color 220ms ease;
+}
+.v2-fact-lead {
+  flex: 1 1 auto;
+  align-self: center;
+  height: 6px;
+  min-width: 1.25rem;
+  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-ink) 30%, transparent) 1px, transparent 1.1px);
+  background-size: 6px 6px;
+  background-repeat: repeat-x;
+  transition: opacity 220ms ease;
+}
+.v2-fact-value {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--v2-ink) 88%, transparent);
+}
+.v2-fact-swatches {
+  display: inline-flex;
+  gap: 2px;
+}
+.v2-fact-swatches i {
+  display: block;
+  width: 5px;
+  height: 13px;
+  border-radius: 1px;
+}
+.v2-fact-arrow {
+  flex: 0 0 auto;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--v2-accent);
+  opacity: 0;
+  transform: translate3d(0, -5px, 0);
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.v2-fact-link {
+  color: inherit;
+  transition: padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.v2-fact-link:hover,
+.v2-fact-link:focus-visible {
+  padding-inline: 0 0.7rem;
+}
+.v2-fact-link:hover .v2-fact-label,
+.v2-fact-link:focus-visible .v2-fact-label {
+  color: var(--v2-accent);
+}
+.v2-fact-link:hover .v2-fact-lead,
+.v2-fact-link:focus-visible .v2-fact-lead {
+  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-accent) 70%, transparent) 1.2px, transparent 1.3px);
+}
+.v2-fact-link:hover .v2-fact-arrow,
+.v2-fact-link:focus-visible .v2-fact-arrow {
+  opacity: 1;
+  transform: none;
+}
+.v2-fact-link:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 4px;
+}
+/* Below the small breakpoint the rule and the edition marker would wrap into a
+   stray line, so the running head falls back to the plain kicker. */
+@media (max-width: 640px) {
+  .v2-slug-rule,
+  .v2-slug-mark {
+    display: none;
+  }
+
+  /* The discipline breakdown is the longest value here; at phone widths it drops
+     to its own line and a size down rather than pushing the row wide. */
+  .v2-fact-value {
+    flex: 1 1 100%;
+    font-size: 0.84rem;
+  }
+  .v2-fact-lead {
+    min-width: 0.75rem;
+  }
 }
 
 .v2-stamp {
