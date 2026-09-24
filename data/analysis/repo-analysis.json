@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T09:17:50.168Z",
+  "generatedAt": "2026-09-24T09:45:39.023Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -62,11 +62,11 @@
     "low": 3
   },
   "totals": {
-    "files": 205,
-    "lines": 39142,
+    "files": 206,
+    "lines": 39227,
     "pages": 40,
     "apiRoutes": 27,
-    "clientComponents": 44,
+    "clientComponents": 45,
     "unreachableFiles": 2,
     "unreachableLines": 298,
     "unusedDeps": 0,
@@ -88,9 +88,9 @@
     },
     {
       "area": "components",
-      "files": 49,
-      "lines": 14829,
-      "client": 34
+      "files": 50,
+      "lines": 14914,
+      "client": 35
     },
     {
       "area": "lib",
@@ -125,7 +125,7 @@
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1965,
+      "lines": 1918,
       "client": true
     },
     {
@@ -204,14 +204,14 @@
       "client": false
     },
     {
+      "path": "components/tools/ToolSidebar.jsx",
+      "lines": 480,
+      "client": true
+    },
+    {
       "path": "app/api/image-downloader/route.js",
       "lines": 464,
       "client": false
-    },
-    {
-      "path": "components/tools/ToolSidebar.jsx",
-      "lines": 430,
-      "client": true
     },
     {
       "path": "app/pro-tips/[topic]/[tip]/page.jsx",
@@ -856,7 +856,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 48,
+      "importedIn": 49,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -1155,8 +1155,8 @@
     "rawImgTags": 15,
     "nextImageImports": 12,
     "dangerousHtml": 26,
-    "useClientFiles": 44,
-    "totalFiles": 205,
+    "useClientFiles": 45,
+    "totalFiles": 206,
     "evalUsage": 0
   },
   "boundaryFiles": [
@@ -1720,7 +1720,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 223 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 220 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",
