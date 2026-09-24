@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T10:32:43.991Z",
+  "generatedAt": "2026-09-24T11:00:17.981Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -62,8 +62,8 @@
     "low": 3
   },
   "totals": {
-    "files": 207,
-    "lines": 39386,
+    "files": 208,
+    "lines": 40047,
     "pages": 40,
     "apiRoutes": 27,
     "clientComponents": 46,
@@ -112,8 +112,8 @@
     },
     {
       "area": "scripts",
-      "files": 3,
-      "lines": 1305,
+      "files": 4,
+      "lines": 1966,
       "client": 0
     }
   ],
@@ -179,6 +179,11 @@
       "client": false
     },
     {
+      "path": "scripts/filedrops-php-selftest.mjs",
+      "lines": 661,
+      "client": false
+    },
+    {
       "path": "app/tools/password-generator/page.jsx",
       "lines": 603,
       "client": true
@@ -211,11 +216,6 @@
     {
       "path": "app/api/image-downloader/route.js",
       "lines": 464,
-      "client": false
-    },
-    {
-      "path": "app/pro-tips/[topic]/[tip]/page.jsx",
-      "lines": 427,
       "client": false
     }
   ],
@@ -1148,6 +1148,7 @@
   ],
   "envDocsDrift": {
     "usedButUndocumented": [
+      "FD_DEBUG",
       "NODE_ENV",
       "RATE_LIMIT_DEBUG",
       "SANITY_API_TOKEN",
@@ -1159,13 +1160,13 @@
   },
   "hygiene": {
     "eslintDisableComments": 14,
-    "consoleLogs": 7,
+    "consoleLogs": 27,
     "todos": 3,
     "rawImgTags": 15,
     "nextImageImports": 12,
     "dangerousHtml": 26,
     "useClientFiles": 46,
-    "totalFiles": 207,
+    "totalFiles": 208,
     "evalUsage": 0
   },
   "boundaryFiles": [

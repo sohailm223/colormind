@@ -63,8 +63,9 @@ Thumbs.db
 /back_16Sep.zip
 /lib.zip
 
-# Separately deployed integrations; keep local but outside the app repository.
-/hostinger-filedrops/
+# Separately deployed integrations. The FileDrops PHP store is the deploy copy
+# for filedrop.colormind.space, so it is tracked; only its runtime data is not.
+/hostinger-filedrops/filedrops-storage/
 /chrome-extension/
 
 # Framework/tooling caches
