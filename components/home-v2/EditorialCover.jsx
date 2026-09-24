@@ -25,8 +25,8 @@ import { homeFaqs } from "@/data/homeFaqs";
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
  * stamp and two ink washes that follow the pointer. The cover leads with the
  * three flagship tools rather than colour swatches — running inside a mock
- * browser window whose tabs switch between them — and the tips index near the
- * foot swaps discipline without leaving the page.
+ * browser window that carries them as its own tabs — and the tips index near
+ * the foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -441,40 +441,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   </Link>
                 </div>
 
-                {/* The header on the window is set by this list, and only by this
-                    list. It docks under the app bar as the cover scrolls, so the
-                    window on the right stays one tap from any of the three. */}
-                <div className="v2-switch">
-                  <div className="v2-switch-head">
-                    <span className="v2-switch-title">Lead tools</span>
-                    <span className="v2-switch-rule" aria-hidden="true" />
-                    <span className="v2-switch-count">{pad(flagships.length)}</span>
-                  </div>
-
-                  <div className="v2-switch-list" role="group" aria-label="Show a tool in the window">
-                    {flagships.map((tool, index) => {
-                      const isOn = tool.slug === previewTool?.slug;
-                      return (
-                        <button
-                          key={tool.slug}
-                          type="button"
-                          aria-pressed={isOn}
-                          onClick={() => setPreviewSlug(tool.slug)}
-                          onMouseEnter={() => setPreviewSlug(tool.slug)}
-                          onFocus={() => setPreviewSlug(tool.slug)}
-                          className={`v2-switch-item${isOn ? " is-on" : ""}`}
-                        >
-                          <span className="v2-switch-num">{pad(index + 1)}</span>
-                          <span className="v2-switch-body">
-                            <span className="v2-switch-name">{tool.label}</span>
-                            <span className="v2-switch-role">{tool.role}</span>
-                          </span>
-                          <span className="v2-switch-dot" aria-hidden="true" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
               </div>
 
               {/* ---------- the three we lead with, running in a window ---------- */}
@@ -485,6 +451,29 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                     <span className="h-1.5 w-1.5 motion-safe:animate-ping rounded-full bg-[var(--v2-accent)]" />
                     Live preview
                   </span>
+                </div>
+
+                {/* The window's own tabs, the way a browser carries them: all
+                    three tools in one strip, the open one joined to the page
+                    below. This is the only control that sets what the window
+                    shows, and the window is the only place it belongs. */}
+                <div className="v2-tabs" role="group" aria-label="Show a tool in the window">
+                  {flagships.map((tool, index) => {
+                    const isOn = tool.slug === previewTool?.slug;
+                    return (
+                      <button
+                        key={tool.slug}
+                        type="button"
+                        aria-pressed={isOn}
+                        onClick={() => setPreviewSlug(tool.slug)}
+                        onFocus={() => setPreviewSlug(tool.slug)}
+                        className={`v2-tab${isOn ? " is-on" : ""}`}
+                      >
+                        <span className="v2-tab-num" aria-hidden="true">{pad(index + 1)}</span>
+                        <span className="v2-tab-name">{tool.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* one frame behind the real one — keeps inside the container */}
@@ -1118,8 +1107,8 @@ const CSS = `
 
 /* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
-  /* clip rather than hidden: it still contains the drifting washes, but it
-     does not make a scroll container, so the switcher below can dock. */
+  /* clip rather than hidden: it still contains the drifting washes, and it does
+     not make the hero a scroll container. */
   overflow: clip;
 }
 .v2-wash {
@@ -1188,130 +1177,88 @@ const CSS = `
   animation: v2-swap-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ------------------------------------------------ the docked tool switcher */
-.v2-switch {
-  margin-top: clamp(2rem, 3.6vw, 2.9rem);
-}
-/* Where the window sits beside it, the switcher docks under the app bar and
-   rides down the column, so the control for the window is always in reach. */
-@media (min-width: 1024px) {
-  .v2-switch {
-    position: sticky;
-    top: 6.75rem;
-  }
-}
-.v2-switch-head {
+/* ------------------------------------------------ the window's tab strip */
+.v2-tabs {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-bottom: -1px;
+  padding-left: 1.1rem;
+  position: relative;
+  z-index: 1;
 }
-.v2-switch-title,
-.v2-switch-count {
+.v2-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.95rem 0.7rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
   font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
+  transition: color 240ms ease, background-color 240ms ease, border-color 240ms ease;
 }
-.v2-switch-title {
-  font-size: 10.5px;
-  letter-spacing: 0.26em;
+.v2-tab:hover,
+.v2-tab:focus-visible {
+  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
 }
-.v2-switch-count {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  font-variant-numeric: tabular-nums;
-}
-.v2-switch-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  min-width: 1.25rem;
-  background: color-mix(in srgb, var(--v2-ink) 18%, transparent);
-}
-.v2-switch-list {
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 20%, transparent);
-}
-.v2-switch-item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.8rem 0.7rem 0.8rem 0.6rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  border-left: 2px solid transparent;
-  text-align: left;
-  transition: background-color 240ms ease, border-color 240ms ease;
-}
-.v2-switch-item:hover,
-.v2-switch-item:focus-visible {
-  background: color-mix(in srgb, var(--v2-ink) 3%, transparent);
-}
-.v2-switch-item.is-on {
-  border-left-color: var(--v2-accent);
-  background: color-mix(in srgb, var(--v2-accent) 8%, transparent);
-}
-.v2-switch-item:focus-visible {
+.v2-tab:focus-visible {
   outline: 2px solid var(--v2-accent);
   outline-offset: -2px;
 }
-.v2-switch-num {
-  flex: 0 0 auto;
-  font-family: var(--font-highlight);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+.v2-tab-num {
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--v2-ink) 42%, transparent);
+  color: color-mix(in srgb, var(--v2-ink) 40%, transparent);
   transition: color 240ms ease;
 }
-.v2-switch-item.is-on .v2-switch-num {
-  color: var(--v2-accent);
-}
-.v2-switch-body {
+.v2-tab-name {
   min-width: 0;
-  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.v2-switch-name {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: clamp(1.02rem, 1.5vw, 1.28rem);
-  line-height: 1.2;
-  letter-spacing: -0.008em;
+/* The open tab is joined to the window: same edge, same paper behind it. */
+.v2-tab.is-on {
+  border-color: color-mix(in srgb, var(--v2-ink) 18%, transparent);
+  background: color-mix(in srgb, var(--v2-ink) 3%, var(--v2-paper));
   color: var(--v2-ink);
-  transition: color 240ms ease;
 }
-.v2-switch-item.is-on .v2-switch-name {
-  font-style: italic;
+.v2-tab.is-on .v2-tab-num {
   color: var(--v2-accent);
-}
-.v2-switch-role {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--v2-ink) 58%, transparent);
-}
-.v2-switch-dot {
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 30%, transparent);
-  transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
-}
-.v2-switch-item.is-on .v2-switch-dot {
-  border-color: var(--v2-accent);
-  background: var(--v2-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v2-accent) 18%, transparent);
 }
 
-/* Phones: the rows tighten to a compact control — no role line, a shorter
-   press each — rather than three paragraphs above the window. */
-@media (max-width: 640px) {
-  .v2-switch-role {
+/* Phones: the strip keeps the three names whole. It scrolls sideways like a
+   browser's tab strip rather than truncating a label to "Image Optim…". */
+@media (max-width: 560px) {
+  .v2-tabs {
+    gap: 0.25rem;
+    padding-left: 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v2-tabs::-webkit-scrollbar {
     display: none;
   }
-  .v2-switch-item {
-    min-height: 48px;
-    padding-block: 0.55rem;
+  .v2-tab {
+    flex: 0 0 auto;
+    padding: 0.55rem 0.7rem 0.6rem;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .v2-tab-name {
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .v2-tab-num {
+    display: none;
   }
 }
 

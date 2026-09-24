@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T11:00:17.981Z",
+  "generatedAt": "2026-09-24T12:09:29.704Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -63,7 +63,7 @@
   },
   "totals": {
     "files": 208,
-    "lines": 40047,
+    "lines": 39994,
     "pages": 40,
     "apiRoutes": 27,
     "clientComponents": 46,
@@ -89,7 +89,7 @@
     {
       "area": "components",
       "files": 51,
-      "lines": 15073,
+      "lines": 15020,
       "client": 36
     },
     {
@@ -125,7 +125,7 @@
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1949,
+      "lines": 1896,
       "client": true
     },
     {
@@ -1730,7 +1730,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 227 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 225 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",
