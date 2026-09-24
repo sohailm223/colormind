@@ -250,7 +250,7 @@ export default function Header() {
             : "absolute top-0 border-transparent bg-transparent"
         }`}
       >
-        <div className="grid h-[calc(3.5rem+env(safe-area-inset-top))] w-full grid-cols-[1fr_auto] items-center gap-4 px-4 pt-[env(safe-area-inset-top)] sm:h-[76px] sm:px-6 sm:pt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8 2xl:px-12">
+        <div className="grid h-[calc(3.5rem+env(safe-area-inset-top))] w-full grid-cols-[1fr_auto] items-center gap-3 px-3 pt-[env(safe-area-inset-top)] sm:h-[76px] sm:gap-4 sm:px-6 sm:pt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8 2xl:px-12">
           {/* LEFT: Tools nav */}
           <nav className="hidden min-w-0 items-center gap-0.5 lg:flex 2xl:gap-1" aria-label="Tools navigation">
             <div
@@ -468,7 +468,7 @@ export default function Header() {
             aria-label="ColorMind home"
           >
             <div className="transition-transform duration-300 hover:scale-105">
-              <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-13 w-auto" priority />
+              <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
             </div>
           </Magnetic>
 
@@ -503,8 +503,8 @@ export default function Header() {
             </div>
           </div>
 
-          {/* MOBILE: search + menu */}
-          <div className="flex items-center gap-1 justify-self-end lg:hidden">
+          {/* MOBILE: search + account + menu */}
+          <div className="flex items-center gap-0.5 justify-self-end lg:hidden">
             <button
               type="button"
               onClick={goToSearch}
@@ -513,6 +513,9 @@ export default function Header() {
             >
               <Search className="h-4.5 w-4.5" />
             </button>
+
+            {/* Login when signed out, the profile picture when signed in. */}
+            <AccountDropdown compact size="sm" />
 
             <Sheet>
               <SheetTrigger asChild>

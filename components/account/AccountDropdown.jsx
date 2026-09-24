@@ -32,9 +32,10 @@ function InitialAvatar({ name = "Account" }) {
   );
 }
 
-function AccountButton({ compact, open, user, onClick }) {
+function AccountButton({ compact, size, open, user, onClick }) {
   const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Account";
   const imageUrl = user?.imageUrl;
+  const small = compact && size === "sm";
 
   return (
     <button
@@ -43,10 +44,14 @@ function AccountButton({ compact, open, user, onClick }) {
       aria-haspopup="menu"
       aria-expanded={open}
       className={`group inline-flex items-center rounded-full bg-white text-slate-900 ring-1 ring-slate-200 transition hover:ring-primary/40 ${
-        compact ? "h-11 w-11 justify-center p-1" : "h-11 gap-2 px-2.5 pr-3 shadow-sm"
+        compact
+          ? small
+            ? "h-10 w-10 justify-center"
+            : "h-11 w-11 justify-center p-1"
+          : "h-11 gap-2 px-2.5 pr-3 shadow-sm"
       }`}
     >
-      <span className="block h-9 w-9 overflow-hidden rounded-full bg-primary/10">
+      <span className={`block overflow-hidden rounded-full bg-primary/10 ${small ? "h-8 w-8" : "h-9 w-9"}`}>
         {imageUrl ? (
           <Image src={imageUrl} alt="" width={36} height={36} className="h-full w-full object-cover" />
         ) : (
@@ -63,7 +68,20 @@ function AccountButton({ compact, open, user, onClick }) {
   );
 }
 
-function AccountDropdownWithClerk({ compact = false, align = "right", onNavigate }) {
+/* Where the menu hangs depends on what the control is pinned to: the tools rail
+   opens it to the right, the phone bars drop it under the bar they sit in, and
+   the wide header keeps it tucked under the button. */
+function panelPlacement(compact, align) {
+  if (compact && align === "left") {
+    return "absolute left-0 top-[calc(100%+10px)] w-[260px]";
+  }
+  if (compact) {
+    return "fixed right-3 top-[calc(4.25rem+env(safe-area-inset-top))] w-[min(280px,calc(100vw-1.5rem))] lg:absolute lg:right-0 lg:top-[calc(100%+10px)] lg:w-[260px]";
+  }
+  return "absolute right-0 top-[calc(100%+10px)] w-[260px]";
+}
+
+function AccountDropdownWithClerk({ compact = false, size = "md", align = "right", onNavigate }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const { user } = useUser();
@@ -83,7 +101,11 @@ function AccountDropdownWithClerk({ compact = false, align = "right", onNavigate
         <SignInButton mode="modal">
           <button
             type="button"
-            className={compact ? "grid h-11 w-11 place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200" : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"}
+            className={
+              compact
+                ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200`
+                : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"
+            }
             aria-label="Login"
           >
             <LogIn className="h-4 w-4" />
@@ -94,13 +116,17 @@ function AccountDropdownWithClerk({ compact = false, align = "right", onNavigate
 
       <SignedIn>
         <div ref={ref} className="relative">
-          <AccountButton compact={compact} open={open} user={user} onClick={() => setOpen((value) => !value)} />
+          <AccountButton
+            compact={compact}
+            size={size}
+            open={open}
+            user={user}
+            onClick={() => setOpen((value) => !value)}
+          />
           {open && (
             <div
               role="menu"
-              className={`absolute top-[calc(100%+10px)] z-[999] w-[260px] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-950/15 ${
-                align === "left" ? "left-0" : "right-0"
-              }`}
+              className={`z-[999] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-950/15 ${panelPlacement(compact, align)}`}
             >
               <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
                 <span className="block h-10 w-10 overflow-hidden rounded-full bg-primary/10">
@@ -153,13 +179,17 @@ function AccountDropdownWithClerk({ compact = false, align = "right", onNavigate
   );
 }
 
-export default function AccountDropdown({ compact = false, align = "right", onNavigate }) {
+export default function AccountDropdown({ compact = false, size = "md", align = "right", onNavigate }) {
   if (!clerkEnabled) {
     return (
       <Link
         href="/login"
         onClick={onNavigate}
-        className={compact ? "grid h-11 w-11 place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200" : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"}
+        className={
+          compact
+            ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200`
+            : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"
+        }
         aria-label="Login"
       >
         <LogIn className="h-4 w-4" />
@@ -168,5 +198,5 @@ export default function AccountDropdown({ compact = false, align = "right", onNa
     );
   }
 
-  return <AccountDropdownWithClerk compact={compact} align={align} onNavigate={onNavigate} />;
+  return <AccountDropdownWithClerk compact={compact} size={size} align={align} onNavigate={onNavigate} />;
 }

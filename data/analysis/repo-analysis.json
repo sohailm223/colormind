@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T10:16:09.000Z",
+  "generatedAt": "2026-09-24T10:32:43.991Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -63,7 +63,7 @@
   },
   "totals": {
     "files": 207,
-    "lines": 39339,
+    "lines": 39386,
     "pages": 40,
     "apiRoutes": 27,
     "clientComponents": 46,
@@ -89,7 +89,7 @@
     {
       "area": "components",
       "files": 51,
-      "lines": 15026,
+      "lines": 15073,
       "client": 36
     },
     {
@@ -190,7 +190,7 @@
     },
     {
       "path": "components/header/Header.jsx",
-      "lines": 594,
+      "lines": 597,
       "client": true
     },
     {
@@ -205,7 +205,7 @@
     },
     {
       "path": "components/tools/ToolSidebar.jsx",
-      "lines": 480,
+      "lines": 494,
       "client": true
     },
     {
@@ -1729,7 +1729,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 226 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 227 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",

@@ -132,8 +132,8 @@ function ToolRow({ tool, active, compact = false, onClick }) {
   );
 }
 
-function AccountControl({ compact = false }) {
-  return <AccountDropdown compact={compact} align={compact ? "left" : "right"} />;
+function AccountControl({ compact = false, size = "md", align }) {
+  return <AccountDropdown compact={compact} size={size} align={align || (compact ? "left" : "right")} />;
 }
 
 export default function ToolSidebar() {
@@ -366,11 +366,24 @@ export default function ToolSidebar() {
         </div>
       </aside>
 
-      <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
-        <Link href="/" className="flex items-center gap-2" aria-label="ColorMind home">
-          <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="text-sm font-semibold text-slate-950">ColorMind</span>
+      <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
+        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="ColorMind home">
+          <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 flex-none object-contain" />
+          <span className="truncate text-sm font-semibold text-slate-950">ColorMind</span>
         </Link>
+
+        <div className="flex flex-none items-center gap-0.5">
+        {/* The tools bar is this page's header, so search and the account live
+            here too rather than only inside the menu sheet. */}
+        <Link
+          href="/search"
+          aria-label="Go to search"
+          className="grid h-10 w-10 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.05] hover:text-primary"
+        >
+          <Search className="h-4.5 w-4.5" />
+        </Link>
+
+        <AccountControl compact size="sm" align="right" />
 
         <Sheet>
           <SheetTrigger asChild>
@@ -436,6 +449,7 @@ export default function ToolSidebar() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
 
       <nav
