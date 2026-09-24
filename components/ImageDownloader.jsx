@@ -216,7 +216,10 @@ export default function ImageDownloader() {
       <section className={`relative mx-auto ${hasStarted ? "max-w-7xl px-4 pt-12 md:px-6 md:pt-16" : "max-w-[1540px] px-5 py-12 md:px-10 lg:px-16 xl:px-20"}`}>
         {!hasStarted && (
           <div className="relative flex min-h-[calc(100vh-6rem)] flex-col justify-center gap-14 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-3xl lg:w-[41%]">
+            {/* Phones: heading, then the panel, then the supporting detail — the
+                copy column opens up below lg so the order can change. */}
+            <div className="contents max-w-3xl lg:block lg:w-[41%]">
+              <div className="order-1 min-w-0">
               <div className="inline-flex items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
                 <ImageIcon className="h-4 w-4" />
                 Browser-first downloader
@@ -224,6 +227,9 @@ export default function ImageDownloader() {
               <h1 className="tool-startup-title mt-10 max-w-3xl text-slate-950">
                 Download images without digging through source.
               </h1>
+              </div>
+
+              <div className="order-3 min-w-0">
               <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-600">
                 Paste a public page URL, preview every discovered image, then download exactly what you need.
               </p>
@@ -253,8 +259,9 @@ export default function ImageDownloader() {
                 ))}
               </div>
             </div>
+            </div>
 
-            <div className="relative lg:w-[56%]">
+            <div className="order-2 relative lg:w-[56%]">
               <div className="overflow-hidden rounded-[1.65rem] bg-white/72 ring-1 ring-slate-200/90 backdrop-blur-xl">
                 <div className="flex h-20 items-center justify-between border-b border-slate-200/80 px-7">
                   <span className="hidden items-center gap-3 sm:flex">

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import PageTitleHeader from "@/components/PageTitleHeader";
+import PageTitleHeader, { PAGE_TITLE_DESCRIPTION_CLASS } from "@/components/PageTitleHeader";
 
 
 const badges = [
@@ -94,15 +94,23 @@ export default function OptimizerHero({
     >
 
       <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-3xl lg:w-[44%]">
-          <PageTitleHeader
-            eyebrow="Free browser-first optimizer"
-            mainTitle=" Free image compressor online."
-            title=" Compress JPG, PNG & WebP images {{online for free.}}"
-            description=" Reduce image file sizes without noticeable quality loss. Upload JPG, PNG,
-  JPEG, or WebP files, choose your quality, and download optimized images in
-  seconds."
-          />
+        {/* Phones: heading, then the dropzone, then the supporting detail. The
+            copy column opens up below lg so the order can change; at lg the
+            children fall back into the two columns. */}
+        <div className="contents max-w-3xl lg:block lg:w-[44%]">
+          <div className="order-1 min-w-0">
+            <PageTitleHeader
+              eyebrow="Free browser-first optimizer"
+              mainTitle=" Free image compressor online."
+              title=" Compress JPG, PNG & WebP images {{online for free.}}"
+            />
+          </div>
+
+          <div className="order-3 min-w-0">
+          <p className={PAGE_TITLE_DESCRIPTION_CLASS}>
+            Reduce image file sizes without noticeable quality loss. Upload JPG, PNG, JPEG, or WebP
+            files, choose your quality, and download optimized images in seconds.
+          </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             {badges.map(([Icon, label]) => (
@@ -135,9 +143,10 @@ export default function OptimizerHero({
               </div>
             ))}
           </div>
+          </div>
         </div>
 
-        <div className="relative lg:w-[54%]">
+        <div className="order-2 relative lg:w-[54%]">
           <div className="overflow-hidden rounded-[1.65rem] ring-1 bg-[#FCF9F7] ring-slate-200/90 backdrop-blur">
             <div className="flex h-16 items-center justify-between  px-6">
               <div className="flex items-center gap-4">

@@ -563,7 +563,9 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
         }`}
       >
         {!hasStarted && (
-          <div className="relative py-2 md:pr-8">
+          <div className="contents lg:block relative py-2 md:pr-8">
+            {/* Phones: heading, then the converter, then the supporting detail. */}
+            <div className="order-1 min-w-0">
             <div className="inline-flex items-center gap-3 rounded-full border border-primary/25 bg-white/75 px-5 py-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary backdrop-blur">
               <ArrowRightLeft className="h-4 w-4" />
               No install, no account
@@ -571,6 +573,9 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               <h1 className="tool-startup-title mt-8 max-w-2xl text-slate-950">
               Convert {inputLabel} to {outputLabel}, free.
             </h1>
+            </div>
+
+            <div className="order-3 min-w-0">
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
               Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.
             </p>
@@ -594,9 +599,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 </div>
               ))}
             </div>
+            </div>
           </div>
         )}
-        <div className={`${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl"}`}>
+        <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl"}`}>
           {!hasStarted ? (
             <>
               <div className="flex items-center justify-between border-b border-primary/20 px-6 py-5">

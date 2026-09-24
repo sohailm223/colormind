@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T09:45:39.023Z",
+  "generatedAt": "2026-09-24T10:16:09.000Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -62,11 +62,11 @@
     "low": 3
   },
   "totals": {
-    "files": 206,
-    "lines": 39227,
+    "files": 207,
+    "lines": 39339,
     "pages": 40,
     "apiRoutes": 27,
-    "clientComponents": 45,
+    "clientComponents": 46,
     "unreachableFiles": 2,
     "unreachableLines": 298,
     "unusedDeps": 0,
@@ -88,9 +88,9 @@
     },
     {
       "area": "components",
-      "files": 50,
-      "lines": 14914,
-      "client": 35
+      "files": 51,
+      "lines": 15026,
+      "client": 36
     },
     {
       "area": "lib",
@@ -125,7 +125,7 @@
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1918,
+      "lines": 1949,
       "client": true
     },
     {
@@ -145,7 +145,7 @@
     },
     {
       "path": "components/ImageConverter.jsx",
-      "lines": 1289,
+      "lines": 1295,
       "client": true
     },
     {
@@ -184,18 +184,18 @@
       "client": true
     },
     {
+      "path": "components/ImageDownloader.jsx",
+      "lines": 599,
+      "client": true
+    },
+    {
       "path": "components/header/Header.jsx",
       "lines": 594,
       "client": true
     },
     {
-      "path": "components/ImageDownloader.jsx",
-      "lines": 592,
-      "client": true
-    },
-    {
       "path": "components/ColorPaletteExplorer.jsx",
-      "lines": 535,
+      "lines": 541,
       "client": true
     },
     {
@@ -758,7 +758,16 @@
       "name": "@radix-ui/react-slot",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 36,
+      "weightKb": 56,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
+      "name": "@radix-ui/react-tabs",
+      "kind": "runtime",
+      "importedIn": 1,
+      "weightKb": 251,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -892,7 +901,7 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 35,
+      "importedIn": 36,
       "weightKb": 311,
       "installed": true,
       "unused": false,
@@ -1155,8 +1164,8 @@
     "rawImgTags": 15,
     "nextImageImports": 12,
     "dangerousHtml": 26,
-    "useClientFiles": 45,
-    "totalFiles": 206,
+    "useClientFiles": 46,
+    "totalFiles": 207,
     "evalUsage": 0
   },
   "boundaryFiles": [
@@ -1720,7 +1729,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 220 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 226 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",

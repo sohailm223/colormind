@@ -1,6 +1,6 @@
 "use client";
 
-import PageTitleHeader from "@/components/PageTitleHeader";
+import PageTitleHeader, { PAGE_TITLE_DESCRIPTION_CLASS } from "@/components/PageTitleHeader";
 import { Lock } from "lucide-react";
 
 export function ToolHeroShell({
@@ -19,14 +19,21 @@ export function ToolHeroShell({
   return (
     <section className={`relative bg-[#f6f3ee] overflow-hidden px-4 py-10 text-slate-950 md:px-10 md:pl-[100px] md:py-12 lg:px-14 xl:px-16 ${className}`}>
       <div className={`relative mx-auto flex container flex-col gap-8 lg:flex-row lg:items-center lg:justify-between ${contentClassName}`}>
-        <div className="max-w-3xl lg:w-[44%]">
-          <PageTitleHeader
-            eyebrow={eyebrow}
-            mainTitle={mainTitle || title}
-            title={title}
-            description={description}
-            icon={icon}
-          />
+        {/* On a phone the copy column opens up, so the tool sits directly under
+            the heading and the supporting detail follows it. At lg the same
+            children fall back into the two-column layout. */}
+        <div className="contents max-w-3xl lg:block lg:w-[44%]">
+          <div className="order-1 min-w-0">
+            <PageTitleHeader
+              eyebrow={eyebrow}
+              mainTitle={mainTitle || title}
+              title={title}
+              icon={icon}
+            />
+          </div>
+
+          <div className="order-3 min-w-0">
+          {description ? <p className={PAGE_TITLE_DESCRIPTION_CLASS}>{description}</p> : null}
 
           {badges.length ? (
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
@@ -57,9 +64,10 @@ export function ToolHeroShell({
               ))}
             </div>
           ) : null}
+          </div>
         </div>
 
-        <div className={`relative lg:w-[54%] ${panelClassName}`}>{children}</div>
+        <div className={`order-2 relative lg:w-[54%] ${panelClassName}`}>{children}</div>
       </div>
     </section>
   );

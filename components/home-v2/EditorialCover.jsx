@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -397,7 +398,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   Free utilities · no account · nothing to install
                 </Kicker>
 
-                <h1 className="mt-7 whitespace-nowrap font-heading text-[clamp(2.35rem,5.6vw,5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+                {/* Phones: the headline is sized to the screen and spans the full
+                    width of the column (no nowrap, so nothing can be clipped off
+                    the side). From sm up it is the old fixed-scale headline. */}
+                <h1 className="mt-7 w-full font-heading text-[min(16vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)] sm:whitespace-nowrap sm:text-[clamp(2.35rem,5.6vw,5rem)]">
                   <span className="v2-mask">
                     <span className="v2-mask-inner">Ten tools.</span>
                   </span>
@@ -775,8 +779,32 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
               </p>
             </div>
 
-            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14">
-              <nav className="lg:sticky lg:top-[110px] lg:self-start" aria-label="Pro tip disciplines">
+            <Tabs
+              value={activeTip.slug}
+              onValueChange={setTipSlug}
+              className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14"
+            >
+              <div className="lg:sticky lg:top-[110px] lg:self-start">
+                {/* Phones get the six shelves as a tab strip: the notes are on the
+                    first screen instead of six ruled rows below the fold. The
+                    desktop column keeps the ruled list. */}
+                <TabsList
+                  aria-label="Pro tip disciplines"
+                  className="-mx-0.5 flex w-full gap-2 overflow-x-auto pb-1 thin-scroll lg:hidden"
+                >
+                  {tipCategories.map((category) => (
+                    <TabsTrigger
+                      key={category.slug}
+                      value={category.slug}
+                      className="shrink-0 rounded-full border border-white/15 px-4 py-2.5 font-highlight text-[11px] uppercase tracking-[0.16em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)] data-[state=active]:border-transparent data-[state=active]:bg-[var(--v2-paper)] data-[state=active]:text-[var(--v2-ink)]"
+                    >
+                      {category.name}
+                      <span className="opacity-60">{category.count}</span>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+
+                <nav className="hidden lg:block" aria-label="Pro tip disciplines">
                 {tipCategories.map((category) => {
                   const isOn = category.slug === activeTip.slug;
                   return (
@@ -820,8 +848,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   );
                 })}
                 <div className="border-t border-white/10" />
+                </nav>
 
-                <p className="mt-6 max-w-[36ch] text-[14px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                <div className="mt-6">
+                <p className="max-w-[36ch] text-[14px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                   {activeTip.summary}
                 </p>
                 <a
@@ -830,9 +860,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 >
                   {activeTip.name} knowledge base ↗
                 </a>
-              </nav>
+                </div>
+              </div>
 
-              <div key={activeTip.slug} className="grid gap-5">
+              <TabsContent value={activeTip.slug} className="mt-0 grid gap-5 focus-visible:outline-none">
                 {/* ---------------- one long read */}
                 {activeTip.tips[0] ? (
                   <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
@@ -902,8 +933,8 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 >
                   Browse the knowledge base
                 </a>
-              </div>
-            </div>
+              </TabsContent>
+            </Tabs>
           </div>
         </section>
       ) : null}
