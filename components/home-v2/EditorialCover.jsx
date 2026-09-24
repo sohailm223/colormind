@@ -964,9 +964,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <Link href="/blog" className="v2-foot-link">
               Blog
             </Link>
-            <Link href="/analysis" className="v2-foot-link">
-              Site analysis
-            </Link>
             <Link href="/contact" className="v2-foot-link">
               Contact
             </Link>
