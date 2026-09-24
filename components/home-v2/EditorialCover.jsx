@@ -394,7 +394,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       <span className="v2-grain" aria-hidden="true" />
 
       {/* ------------------------------------------------ nameplate + cover */}
-      <section ref={heroRef} className="v2-hero relative z-[1] pt-[76px]">
+      <section ref={heroRef} className="v2-hero relative z-[1] pt-14 sm:pt-[76px]">
         <div className={SHELL}>
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">

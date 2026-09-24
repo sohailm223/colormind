@@ -27,6 +27,7 @@ import {
 import AccountDropdown from "@/components/account/AccountDropdown";
 
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import AppTabBar from "@/components/app/AppTabBar";
 import { LIVE_TOOLS } from "@/data/tools";
 import { categoryHref } from "@/lib/toolsDirectory";
 import { getRecentToolSlugs, rememberRecentTool } from "@/lib/toolActivity";
@@ -346,7 +347,7 @@ export default function ToolSidebar() {
         </div>
       </aside>
 
-      <div className="fixed inset-x-0 top-0 z-[80] flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xl md:hidden">
+      <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
         <Link href="/" className="flex items-center gap-2" aria-label="ColorMind home">
           <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 object-contain" />
           <span className="text-sm font-semibold text-slate-950">ColorMind</span>
@@ -418,34 +419,11 @@ export default function ToolSidebar() {
         </Sheet>
       </div>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200 bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden"
-        aria-label="Quick tools"
-      >
-        <div className="flex gap-2 overflow-x-auto thin-scroll">
-          {[
-            { href: "/tools", name: "Tools", Icon: Grid2X2, active: pathname === "/tools" },
-            ...LIVE_TOOLS.slice(0, 8).map((tool) => ({
-              href: tool.href,
-              name: tool.name.replace("Image ", ""),
-              Icon: iconFor(tool),
-              active: isActiveTool(pathname, tool),
-            })),
-          ].map(({ name, href, Icon, active }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition ${
-                active ? "bg-primary text-white" : "text-slate-500 hover:bg-primary/10 hover:text-primary"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              <span className="max-w-[64px] truncate">{name}</span>
-            </Link>
-          ))}
-        </div>
-      </nav>
+      {/* The same tab bar the rest of the site uses, so the chrome does not
+          change shape when a tool opens. Picking a specific tool happens in the
+          Tools sheet above. */}
+      <AppTabBar />
+
     </>
   );
 }

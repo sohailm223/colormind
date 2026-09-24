@@ -22,6 +22,10 @@ import "@fontsource-variable/inter-tight";
 import "@fontsource/courier-prime/latin-400.css";
 import "@fontsource/courier-prime/latin-700.css";
 
+/* The light surface every page is printed on — the same value the CSS uses for
+   the body. Kept here so the browser chrome and the page agree. */
+const PAPER = "#fbfaf7";
+
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
 const toolCatalogId = `${SITE_URL}/tools#catalog`;
@@ -180,8 +184,30 @@ const jsonLdGraph = {
   ],
 };
 
+/*
+ * Phones get app treatment rather than a shrunken page: the layout runs under
+ * the notch (viewportFit cover) and the tab bar pads itself with the home
+ * indicator inset. themeColor tints the browser chrome to the paper the site is
+ * set on, so an installed ColorMind looks like one surface.
+ */
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PAPER },
+    { media: "(prefers-color-scheme: dark)", color: PAPER },
+  ],
+  colorScheme: "light",
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,

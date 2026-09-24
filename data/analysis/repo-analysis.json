@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T09:02:36.806Z",
+  "generatedAt": "2026-09-24T09:17:50.168Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -63,7 +63,7 @@
   },
   "totals": {
     "files": 205,
-    "lines": 39131,
+    "lines": 39142,
     "pages": 40,
     "apiRoutes": 27,
     "clientComponents": 44,
@@ -83,13 +83,13 @@
     {
       "area": "app",
       "files": 90,
-      "lines": 15651,
+      "lines": 15677,
       "client": 10
     },
     {
       "area": "components",
       "files": 49,
-      "lines": 14844,
+      "lines": 14829,
       "client": 34
     },
     {
@@ -210,7 +210,7 @@
     },
     {
       "path": "components/tools/ToolSidebar.jsx",
-      "lines": 452,
+      "lines": 430,
       "client": true
     },
     {
@@ -1720,7 +1720,7 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": true,
-          "detail": ".next/server/app/index.html = 218 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 223 KB (limit 250 KB)"
         }
       ],
       "status": "resolved",

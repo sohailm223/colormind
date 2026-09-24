@@ -250,7 +250,7 @@ export default function Header() {
             : "absolute top-0 border-transparent bg-transparent"
         }`}
       >
-        <div className="grid h-[76px] w-full grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8 2xl:px-12">
+        <div className="grid h-[calc(3.5rem+env(safe-area-inset-top))] w-full grid-cols-[1fr_auto] items-center gap-4 px-4 pt-[env(safe-area-inset-top)] sm:h-[76px] sm:px-6 sm:pt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8 2xl:px-12">
           {/* LEFT: Tools nav */}
           <nav className="hidden min-w-0 items-center gap-0.5 lg:flex 2xl:gap-1" aria-label="Tools navigation">
             <div

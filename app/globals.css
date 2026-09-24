@@ -299,6 +299,13 @@
   html {
     font-size: 16px;
     text-size-adjust: 100%;
+    /* An in-page jump (#index, a heading anchor) must clear the fixed header
+       and, on a phone, the tab bar at the foot. */
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 5.5rem;
+    /* The page itself does not rubber-band past its ends or trigger the
+       browser's pull-to-refresh — the same restraint an installed app has. */
+    overscroll-behavior-y: none;
   }
 
   * {
@@ -330,6 +337,36 @@
   select,
   textarea {
     touch-action: manipulation;
+  }
+
+  /*
+   * Touch behaviour. A phone should feel pressed, not hovered: on a device
+   * with no pointer, tap targets answer with a press state, lists scroll with
+   * their own momentum, and the tab bar cannot be text-selected by a stray
+   * long press.
+   */
+  @media (hover: none) {
+    a,
+    button,
+    [role="button"],
+    summary {
+      /* Nothing "lifts" on touch — there is no pointer to leave, so the lifted
+         state would stick until the next tap elsewhere. */
+      transition-duration: 120ms;
+    }
+
+    .app-tabbar,
+    .app-tabbar * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
+
+  /* Press feedback for every tap target, at app speed. */
+  a:active,
+  button:active,
+  [role="button"]:active {
+    transition-duration: 60ms;
   }
 
   :where(a, button, input, select, textarea, summary):focus-visible {
