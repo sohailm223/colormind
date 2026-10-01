@@ -1,6 +1,20 @@
 import { SITE_URL } from "@/lib/site";
 
 export default function robots() {
+  const privatePaths = [
+    "/studio",
+    "/api/",
+    "/analysis",
+    "/login",
+    "/signup",
+    "/reset-password",
+    "/profile",
+    "/search",
+    "/tools/filedrops/",
+    "/tools/password-generator/saved",
+    "/tools/colorlens/saved-palettes",
+  ];
+
   const allowedAiCrawlers = [
     "GPTBot",
     "ChatGPT-User",
@@ -17,12 +31,12 @@ export default function robots() {
       {
         userAgent: "*",
         allow: "/",
-        // Authoring surface and API endpoints: nothing for a crawler here.
-        disallow: ["/studio", "/api/", "/analysis"],
+        disallow: privatePaths,
       },
       ...allowedAiCrawlers.map((userAgent) => ({
         userAgent,
         allow: "/",
+        disallow: privatePaths,
       })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

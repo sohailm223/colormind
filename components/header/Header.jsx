@@ -73,8 +73,6 @@ const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer"].filter(
 );
 
 const FIRST_CATEGORY = TOOL_CATEGORY_ORDER[0] || "Tools";
-const firstToolSlug = (category) => TOOL_GROUPS[category]?.[0]?.slug || "";
-
 function CategoryIcon({ category, className = "h-4 w-4" }) {
   const Icon = TOOL_CATEGORY_META[category]?.icon || LayoutGrid;
   return <Icon className={className} />;
@@ -149,15 +147,12 @@ export default function Header() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [searchLaunching, setSearchLaunching] = useState(false);
   const [shelfCategory, setShelfCategory] = useState(FIRST_CATEGORY);
-  const [previewSlug, setPreviewSlug] = useState(firstToolSlug(FIRST_CATEGORY));
 
   const openShelf = (category) => {
     setShelfCategory(category);
-    setPreviewSlug(firstToolSlug(category));
   };
 
   const shelfTools = TOOL_GROUPS[shelfCategory] || [];
-  const previewTool = shelfTools.find((tool) => tool.slug === previewSlug) || shelfTools[0];
 
   const openToolsMenu = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -279,16 +274,16 @@ export default function Header() {
 
               {toolsOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(1080px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(940px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
                   role="menu"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <span className="absolute -top-3 left-0 h-3 w-full" aria-hidden="true" />
 
-                  <div className="grid grid-cols-[274px_minmax(0,1fr)]">
+                  <div className="grid grid-cols-[248px_minmax(0,1fr)]">
                     {/* -------- rail: disciplines -------- */}
                     <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
-                      <p className="font-highlight text-[10px] uppercase tracking-[0.28em] text-[#a8c48a]">The toolbox</p>
+                      <p className="font-highlight text-sm uppercase tracking-normal text-[var(--brand-primary-soft)]">The toolbox</p>
                       <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
                         Ten tools,
                         <br />
@@ -379,48 +374,29 @@ export default function Header() {
                         </span>
                       </div>
 
-                      <div key={shelfCategory} className="grid flex-1 grid-cols-[minmax(0,1fr)_196px] gap-5 animate-in fade-in slide-in-from-bottom-1 duration-300">
-                        <div className="grid content-start gap-1">
-                          {shelfTools.map((tool) => (
+                      <div key={shelfCategory} className="relative flex-1 overflow-hidden rounded-[1.35rem] bg-white/[0.035] p-2 animate-in fade-in slide-in-from-bottom-1 duration-300">
+                        <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-9 font-heading text-[8rem] leading-none text-white/[0.025]">
+                          {String(TOOL_CATEGORY_ORDER.indexOf(shelfCategory) + 1).padStart(2, "0")}
+                        </span>
+                        <div className="relative grid content-start gap-1 sm:grid-cols-2">
+                          {shelfTools.map((tool, index) => (
                             <Link
                               key={tool.slug}
                               href={tool.href}
                               role="menuitem"
                               onClick={() => setToolsOpen(false)}
-                              onMouseEnter={() => setPreviewSlug(tool.slug)}
-                              onFocus={() => setPreviewSlug(tool.slug)}
-                              className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.07]"
+                              className="group flex min-h-[88px] items-start gap-3 rounded-[1rem] px-3 py-3 transition-colors duration-200 hover:bg-white/[0.08]"
                             >
-                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#a8c48a] transition-colors duration-200 group-hover:bg-[#a8c48a] group-hover:text-[#0e0d0b]">
-                                <CategoryIcon category={tool.category} className="h-4 w-4" />
+                              <span className="font-highlight text-sm tabular-nums text-[var(--brand-primary-soft)]/60 transition-colors group-hover:text-[var(--brand-primary-soft)]">
+                                {String(index + 1).padStart(2, "0")}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[13.5px] font-semibold text-[#f4f1ea]">{tool.name}</span>
-                                <span className="mt-0.5 block truncate text-[11.5px] text-white/45">{tool.summary}</span>
+                                <span className="mt-1 block line-clamp-2 text-[12px] leading-5 text-white/45">{tool.summary}</span>
                               </span>
                               <MoveUpRight className="h-4 w-4 shrink-0 text-white/25 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a8c48a]" />
                             </Link>
                           ))}
-                        </div>
-
-                        {/* live preview of whatever the pointer is on */}
-                        <div className="relative hidden min-h-[212px] overflow-hidden rounded-2xl bg-white/[0.05] sm:block">
-                          {previewTool?.image ? (
-                            <Image
-                              key={previewTool.image}
-                              src={previewTool.image}
-                              alt=""
-                              fill
-                              sizes="196px"
-                              className="object-cover animate-in fade-in duration-300"
-                            />
-                          ) : null}
-                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0e0d0b] via-[#0e0d0b]/60 to-transparent p-3.5">
-                            <span className="block text-[11.5px] font-semibold text-white">{previewTool?.name}</span>
-                            <span className="mt-0.5 block font-highlight text-[9px] uppercase tracking-[0.16em] text-[#a8c48a]">
-                              {previewTool?.category}
-                            </span>
-                          </span>
                         </div>
                       </div>
 

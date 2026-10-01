@@ -30,6 +30,7 @@ const TIP_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "About", href: "/about" },
+  { label: "FAQs", href: "/faqs" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
@@ -78,9 +79,7 @@ export default function Footer({ recentPosts = [] }) {
         {/* ------------------------------------------------------ masthead */}
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-end lg:gap-14">
           <div className="min-w-0">
-            <p className="font-highlight text-[10px] uppercase tracking-[0.32em] text-[var(--ft-sage)]">
-              Colophon
-            </p>
+
             <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
               ColorMind
               <span className="text-[var(--ft-sage)]">.space</span>
@@ -114,22 +113,7 @@ export default function Footer({ recentPosts = [] }) {
         </div>
 
         {/* the wordmark, quietly, for the crawlers and the eye */}
-        <Link
-          href="/"
-          aria-label={`${SITE_NAME} home`}
-          className="mt-12 inline-flex items-center gap-3"
-        >
-          <Image
-            src="/logo.png"
-            alt={SITE_NAME}
-            width={176}
-            height={48}
-            className="h-7 w-auto brightness-0 invert opacity-70"
-          />
-          <span className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--ft-paper)]/50">
-            {SITE_NAME}
-          </span>
-        </Link>
+
 
         {/* ------------------------------------------------------- index */}
         <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">

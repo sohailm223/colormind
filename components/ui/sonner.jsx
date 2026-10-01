@@ -28,9 +28,9 @@ export function Toaster(props) {
           icon: "mt-0.5 shrink-0 [&_svg]:h-4 [&_svg]:w-4",
           content: "min-w-0 flex-1",
           actionButton:
-            "ml-2 shrink-0 rounded-lg bg-slate-950 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-white",
+            "ml-2 shrink-0 rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-bold text-white",
           cancelButton:
-            "ml-2 shrink-0 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-slate-600",
+            "ml-2 shrink-0 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-600",
           success: "[&_[data-icon]]:text-[var(--brand-primary)]",
           error: "[&_[data-icon]]:text-red-600",
           warning: "[&_[data-icon]]:text-amber-600",

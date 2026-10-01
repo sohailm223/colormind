@@ -109,7 +109,7 @@ export default async function BlogPage({ searchParams }) {
       className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32"
       style={{
         "--nk-ink": "#151310",
-        "--nk-primary": "#6c7960",
+        "--nk-primary": "var(--brand-primary)",
         "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
       }}
     >

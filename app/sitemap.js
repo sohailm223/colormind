@@ -33,6 +33,7 @@ export default async function sitemap() {
     entry(`${SITE_URL}/blog`, 0.85, "daily"),
     entry(`${SITE_URL}/pro-tips`, 0.85, "weekly"),
     entry(`${SITE_URL}/about`, 0.75, "monthly"),
+    entry(`${SITE_URL}/faqs`, 0.75, "monthly"),
     entry(`${SITE_URL}/contact`, 0.7, "monthly"),
     entry(`${SITE_URL}/privacy`, 0.45, "yearly"),
     entry(`${SITE_URL}/terms`, 0.45, "yearly"),

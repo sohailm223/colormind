@@ -60,7 +60,7 @@ export default function BlogSection({ posts = [] }) {
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Kicker tone="sage">{lead.category?.title || "Journal"}</Kicker>
                 <span aria-hidden="true" className="h-px w-8 bg-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)]" />
-                <span className="v2-muted font-highlight text-[10px] uppercase tracking-[0.2em]">
+                <span className="v2-muted font-highlight text-sm uppercase tracking-normal">
                   {formatDate(lead.publishedAt)}
                   {lead.readingTime ? ` · ${lead.readingTime} min read` : ""}
                 </span>
@@ -82,7 +82,7 @@ export default function BlogSection({ posts = [] }) {
                 {rest.map((post) => (
                   <li key={post.slug} className="border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] first:border-t-0">
                     <Link href={`/blog/${post.slug}`} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-4 py-5">
-                      <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_42%,transparent)]">
+                      <span className="font-highlight text-sm uppercase tracking-normal text-[color-mix(in_srgb,var(--v2-ink)_42%,transparent)]">
                         {formatDate(post.publishedAt)}
                       </span>
                       <span>
@@ -104,7 +104,7 @@ export default function BlogSection({ posts = [] }) {
 
               <Link
                 href="/blog"
-                className="mt-6 inline-flex w-fit items-center border-b border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] pb-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-[color:var(--v2-ink)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+                className="mt-6 inline-flex w-fit items-center border-b border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] pb-1 font-highlight text-sm uppercase tracking-normal text-[color:var(--v2-ink)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
               >
                 Read the blog
               </Link>
@@ -118,7 +118,7 @@ export default function BlogSection({ posts = [] }) {
             </p>
             <Link
               href="/blog"
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] px-5 py-2.5 font-highlight text-[10px] uppercase tracking-[0.2em] text-[color:var(--v2-ink)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] px-5 py-2.5 font-highlight text-sm uppercase tracking-normal text-[color:var(--v2-ink)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
             >
               Open the blog
               <span aria-hidden="true">↗</span>

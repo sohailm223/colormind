@@ -5,6 +5,7 @@ import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import SiteChrome from "@/components/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
+import ScrollDiscoveryToast from "@/components/ScrollDiscoveryToast";
 import Footer from "@/components/footer/Footer";
 import { getBlogPosts } from "@/lib/blog/service";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -28,7 +29,11 @@ const PAPER = "#fbfaf7";
 
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
+const homepageId = `${SITE_URL}/#webpage`;
 const toolCatalogId = `${SITE_URL}/tools#catalog`;
+const toolkitServiceId = `${SITE_URL}/#developer-toolkit-service`;
+const softwareId = `${SITE_URL}/#software`;
+const faqPageId = `${SITE_URL}/faqs#faq`;
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -39,6 +44,13 @@ const websiteJsonLd = {
   description: SITE_DESCRIPTION,
   publisher: { "@id": organizationId },
   inLanguage: "en-US",
+  hasPart: [
+    { "@id": homepageId },
+    { "@id": toolCatalogId },
+    { "@id": `${SITE_URL}/blog#collection` },
+    { "@id": `${SITE_URL}/pro-tips#collection` },
+    { "@id": faqPageId },
+  ],
   about: [
     "Browser-based creative tools",
     "Image optimization",
@@ -63,6 +75,12 @@ const organizationJsonLd = {
   image: `${SITE_URL}/og-main.png`,
   email: SITE_EMAIL,
   description: SITE_DESCRIPTION,
+  brand: {
+    "@type": "Brand",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+  },
   contactPoint: {
     "@type": "ContactPoint",
     email: SITE_EMAIL,
@@ -92,7 +110,7 @@ const organizationJsonLd = {
 const softwareJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "@id": `${SITE_URL}/#software`,
+  "@id": softwareId,
   name: SITE_NAME,
   applicationCategory: "WebApplication",
   operatingSystem: "Web",
@@ -115,7 +133,7 @@ const softwareJsonLd = {
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "@id": `${SITE_URL}/#developer-toolkit-service`,
+  "@id": toolkitServiceId,
   name: "Browser-based developer and image workflow tools",
   serviceType: "Online developer tools and image workflow utilities",
   provider: { "@id": organizationId },
@@ -172,11 +190,32 @@ const homeBreadcrumbJsonLd = {
   ],
 };
 
+const homePageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": homepageId,
+  url: SITE_URL,
+  name: `${SITE_NAME} browser tools`,
+  description: SITE_DESCRIPTION,
+  isPartOf: { "@id": websiteId },
+  about: { "@id": organizationId },
+  breadcrumb: { "@id": `${SITE_URL}/#breadcrumb` },
+  primaryImageOfPage: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/og-main.png`,
+    width: 1200,
+    height: 630,
+  },
+  mainEntity: [{ "@id": softwareId }, { "@id": toolkitServiceId }],
+  inLanguage: "en-US",
+};
+
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
     websiteJsonLd,
     organizationJsonLd,
+    homePageJsonLd,
     softwareJsonLd,
     serviceJsonLd,
     ...serviceEntitiesJsonLd,
@@ -299,6 +338,7 @@ export default async function RootLayout({ children }) {
     <>
       <SpeedInsights />
       <SiteChrome footer={<Footer recentPosts={recentPosts} />}>{children}</SiteChrome>
+      <ScrollDiscoveryToast />
       <Toaster />
       <Analytics />
     </>

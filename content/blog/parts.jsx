@@ -12,16 +12,16 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 export function ArticleCta({ eyebrow, title, body, href, label }) {
   return (
-    <div className="relative my-14 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] text-[#f6f3ee]">
+    <div className="article-stat-callout relative my-14 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] !text-[#f6f3ee]">
       <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl" />
       <div className="relative px-6 py-9 md:px-10 md:py-11">
-        <span className="inline-flex items-center gap-2 font-highlight text-xs uppercase tracking-[0.2em] text-[#b6c5a4]">
+        <span className="inline-flex items-center gap-2 font-highlight text-xs uppercase tracking-[0.2em] !text-[#b6c5a4]">
           <CheckCircle2 className="h-4 w-4" /> {eyebrow}
         </span>
-        <h3 className="mt-5 max-w-xl font-heading text-[clamp(1.8rem,4.4vw,2.7rem)] font-normal leading-[1.05] text-[#f6f3ee]">
+        <h3 className="mt-5 max-w-xl font-heading text-[clamp(1.8rem,4.4vw,2.7rem)] font-normal leading-[1.05] !text-[#f6f3ee]">
           {title}
         </h3>
-        <p className="mt-4 max-w-lg text-base leading-7 text-[#f6f3ee]/70">{body}</p>
+        <p className="mt-4 max-w-lg text-base leading-7 !text-[#f6f3ee]/75">{body}</p>
         <Link
           href={href}
           className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#f6f3ee] px-6 py-3 text-sm font-bold !text-[#151310] !no-underline transition hover:bg-[#b6c5a4]"
@@ -94,19 +94,19 @@ export function CompareTable({ head, rows, highlightColumn = 0 }) {
 
 export function StatCallout({ eyebrow, figure, note }) {
   return (
-    <div className="relative my-10 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] px-6 py-8 text-[#f6f3ee] md:px-9 md:py-10">
+    <div className="article-stat-callout relative my-10 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] px-6 py-8 !text-[#f6f3ee] md:px-9 md:py-10">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
       />
-      <span className="relative font-highlight text-xs uppercase tracking-[0.24em] text-[#b6c5a4]">
+      <span className="relative font-highlight text-xs uppercase tracking-[0.24em] !text-[#b6c5a4]">
         {eyebrow}
       </span>
-      <p className="relative mt-4 max-w-xl font-highlight text-xl leading-relaxed text-[#f6f3ee] md:text-2xl">
+      <p className="relative mt-4 max-w-xl font-highlight text-xl leading-relaxed !text-[#f6f3ee] md:text-2xl">
         {figure}
       </p>
       {note ? (
-        <p className="relative mt-3 max-w-xl text-sm leading-6 text-[#f6f3ee]/70">{note}</p>
+        <p className="relative mt-3 max-w-xl text-sm leading-6 !text-[#f6f3ee]/75">{note}</p>
       ) : null}
     </div>
   );

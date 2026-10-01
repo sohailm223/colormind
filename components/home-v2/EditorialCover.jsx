@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -388,13 +387,13 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       <span className="v2-grain" aria-hidden="true" />
 
       {/* ------------------------------------------------ nameplate + cover */}
-      <section ref={heroRef} className="v2-hero relative z-[1] pt-14 sm:pt-[76px] lg:min-h-[100svh]">
+      <section ref={heroRef} className="v2-hero relative z-[1] pb-12 pt-14 sm:pt-[76px] lg:pb-16">
         <div className={SHELL}>
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
             <div className="grid gap-16 pt-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-14 lg:pt-8">
               <div>
-                <Kicker tone="sage" style={{ letterSpacing: "0.2em" }}>
+                <Kicker tone="sage">
                   Free utilities · no account · nothing to install
                 </Kicker>
 
@@ -768,30 +767,34 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
               </p>
             </div>
 
-            <Tabs
-              value={activeTip.slug}
-              onValueChange={setTipSlug}
-              className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14"
-            >
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14">
               <div className="lg:sticky lg:top-[110px] lg:self-start">
                 {/* Phones get the six shelves as a tab strip: the notes are on the
                     first screen instead of six ruled rows below the fold. The
                     desktop column keeps the ruled list. */}
-                <TabsList
+                <div
                   aria-label="Pro tip disciplines"
+                  role="tablist"
                   className="-mx-0.5 flex w-full gap-2 overflow-x-auto pb-1 thin-scroll lg:hidden"
                 >
                   {tipCategories.map((category) => (
-                    <TabsTrigger
+                    <button
                       key={category.slug}
-                      value={category.slug}
-                      className="shrink-0 rounded-full border border-white/15 px-4 py-2.5 font-highlight text-[11px] uppercase tracking-[0.16em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)] data-[state=active]:border-transparent data-[state=active]:bg-[var(--v2-paper)] data-[state=active]:text-[var(--v2-ink)]"
+                      type="button"
+                      role="tab"
+                      aria-selected={category.slug === activeTip.slug}
+                      onClick={() => setTipSlug(category.slug)}
+                      className={`shrink-0 rounded-full border px-4 py-2.5 font-highlight text-sm uppercase tracking-normal transition-colors ${
+                        category.slug === activeTip.slug
+                          ? "border-transparent bg-[var(--v2-paper)] text-[var(--v2-ink)]"
+                          : "border-white/15 text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]"
+                      }`}
                     >
                       {category.name}
                       <span className="opacity-60">{category.count}</span>
-                    </TabsTrigger>
+                    </button>
                   ))}
-                </TabsList>
+                </div>
 
                 <nav className="hidden lg:block" aria-label="Pro tip disciplines">
                 {tipCategories.map((category) => {
@@ -852,7 +855,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 </div>
               </div>
 
-              <TabsContent value={activeTip.slug} className="mt-0 grid gap-5 focus-visible:outline-none">
+              <div key={activeTip.slug} role="tabpanel" className="mt-0 grid gap-5 focus-visible:outline-none">
                 {/* ---------------- one long read */}
                 {activeTip.tips[0] ? (
                   <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
@@ -922,14 +925,17 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 >
                   Browse the knowledge base
                 </a>
-              </TabsContent>
-            </Tabs>
+              </div>
+            </div>
           </div>
         </section>
       ) : null}
 
       {/* ------------------------------------------------ questions */}
-      <section id="questions" className="v2-section relative z-[1] scroll-mt-28">
+      <section
+        id="questions"
+        className="v2-section relative z-[1] scroll-mt-28 bg-[color-mix(in_srgb,var(--v2-accent)_10%,var(--v2-paper))]"
+      >
         <div className={SHELL}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
@@ -944,7 +950,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             </p>
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20">
+          <div className="grid gap-10 rounded-[2rem] bg-[color-mix(in_srgb,var(--v2-paper)_86%,transparent)] p-6 shadow-[0_24px_70px_color-mix(in_srgb,var(--v2-ink)_7%,transparent)] sm:p-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20 lg:p-10">
             <div className="lg:sticky lg:top-[110px] lg:self-start">
               <dl className="grid gap-5">
                 <div>
@@ -961,9 +967,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 </div>
               </dl>
 
-              <Link href="/contact" className="v2-btn v2-btn-ghost mt-8 inline-flex">
-                Ask something else
-              </Link>
+              <div className="mt-8 flex flex-wrap gap-5">
+                <Link href="/faqs" className="v2-btn inline-flex">View all FAQs</Link>
+                <Link href="/contact" className="v2-btn v2-btn-ghost inline-flex">Ask something else</Link>
+              </div>
             </div>
 
             <FaqColumn faqs={homeFaqs} columns={2} />
@@ -974,31 +981,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       {/* ------------------------------------------------ the blog */}
       <BlogSection posts={posts} />
 
-      {/* ------------------------------------------------ colophon */}
-      <section className="relative z-[1] pb-14 pt-[var(--v2-gutter,2.6rem)]">
-        <div className={SHELL}>
-          <span className="font-highlight text-[10px] uppercase tracking-[0.34em] text-[color-mix(in_srgb,var(--v2-ink)_50%,transparent)]">
-            Colophon
-          </span>
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
-            <Link href="/tools" className="v2-foot-link">
-              All {ordered.length} tools
-            </Link>
-            <Link href="/pro-tips" className="v2-foot-link">
-              Pro tips
-            </Link>
-            <Link href="/blog" className="v2-foot-link">
-              Blog
-            </Link>
-            <Link href="/contact" className="v2-foot-link">
-              Contact
-            </Link>
-          </div>
-          <p className="v2-muted mt-8 text-[12px] tracking-[0.02em]">
-            Set in Courier Prime and the body face · printed in the browser · no cookies, no ads.
-          </p>
-        </div>
-      </section>
     </div>
   );
 }
@@ -1014,6 +996,10 @@ const CSS = `
   --v2-gutter: clamp(2.5rem, 3.2vw, 2.75rem);
   font-family: var(--font-body);
   transition: background-color 640ms ease, color 640ms ease;
+}
+.v2-root [class~="text-[11px]"] {
+  font-size: 14px !important;
+  letter-spacing: 0 !important;
 }
 .v2-grain {
   position: absolute;
