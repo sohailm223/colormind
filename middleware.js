@@ -5,11 +5,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
 
-/* Clerk's handler runs after the limiter, so a throttled request never reaches
-   the app or the auth work. */
-const withClerk = clerkMiddleware(async () => NextResponse.next());
-
-export default function middleware(request, event) {
+function handleApiRequest(request) {
   const limited = checkRateLimit(request);
 
   if (limited) {
@@ -32,12 +28,17 @@ export default function middleware(request, event) {
     );
   }
 
-  if (!clerkEnabled) {
-    return NextResponse.next();
-  }
-
-  return withClerk(request, event);
+  return NextResponse.next();
 }
+
+/* Compose Clerk once at module level. Calling a clerkMiddleware handler from
+   inside another exported middleware can trigger repeated dev-proxy rewrites;
+   each rewrite consumes another limiter point until every API returns 429. */
+const middleware = clerkEnabled
+  ? clerkMiddleware((_auth, request) => handleApiRequest(request))
+  : handleApiRequest;
+
+export default middleware;
 
 export const config = {
   // Every API route, so the limiter covers new endpoints without edits.

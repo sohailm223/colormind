@@ -2,7 +2,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_URL } from "@/lib/site";
 import { NAMED_COLOURS, makeColourSlug } from "@/lib/colorLens";
 import { conversionSlugs } from "@/lib/imageConversions";
-import { getBlogCategorySlugs, getBlogPosts } from "@/lib/blog/service";
+import { getBlogPosts } from "@/lib/blog/service";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
 import { getBlogTags } from "@/lib/blog/tags";
@@ -77,8 +77,10 @@ export default async function sitemap() {
     ),
   );
 
-  const blogCategoryRoutes = (await getBlogCategorySlugs())
-    .map((category) => category?.slug || category)
+  /* Only publish category archives that contain a live article. Empty Sanity
+     categories are valid editorial drafts, but should not become orphaned,
+     indexable pages. */
+  const blogCategoryRoutes = [...new Set(blogPosts.map((post) => post.category?.slug))]
     .filter(Boolean)
     .map((slug) => entry(`${SITE_URL}/blog/category/${slug}`, 0.7, "weekly"));
 
