@@ -25,7 +25,7 @@ export const metadata = {
     "xkcd colour survey",
     "colour chart",
   ],
-  alternates: { canonical: "/tools/colorlens/colours" },
+  alternates: { canonical: `${SITE_URL}/tools/colorlens/colours` },
   openGraph: {
     title: "Colour Names with HEX Codes — Full List | ColorMind",
     description:

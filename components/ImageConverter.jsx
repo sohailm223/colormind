@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Autoplay, FreeMode } from "swiper/modules";
@@ -720,7 +721,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 </div>
 
                 <div className="pointer-events-none absolute -right-10 bottom-5 hidden w-48 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.12)] xl:block">
-                  <img src="/1.webp" alt="" className="h-40 w-full rounded-xl object-cover" />
+                  <Image src="/1.webp" alt="Decorative image conversion preview" width={192} height={160} sizes="192px" className="h-40 w-full rounded-xl object-cover" />
                   <p className="mt-4 text-xl font-semibold text-slate-950">Images -&gt; {outputLabel}</p>
                   <p className="mt-1 text-sm font-medium text-primary">Ready after upload</p>
                 </div>
@@ -832,7 +833,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     }`}
                     aria-label={`Select ${fileObj.file.name}`}
                   >
-                    <img src={fileObj.preview} alt="" className="h-full w-full object-cover" />
+                    <Image src={fileObj.preview} alt={`${fileObj.file.name} preview`} width={160} height={160} sizes="64px" unoptimized className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -880,9 +881,13 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     </span>
                   </div>
                   <div className="flex min-h-[360px] items-center justify-center rounded-2xl bg-white">
-                    <img
+                    <Image
                       src={selectedConvertedFile?.objectUrl || selectedFile.preview}
                       alt={selectedFile.file.name}
+                      width={1200}
+                      height={800}
+                      sizes="(max-width: 1024px) 100vw, 720px"
+                      unoptimized
                       className="max-h-[560px] w-full rounded-xl object-contain"
                     />
                   </div>
@@ -982,7 +987,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                         }`}
                       >
                         <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                          <img src={fileObj.preview} alt="" className="h-full w-full object-cover" />
+                          <Image src={fileObj.preview} alt={`${fileObj.file.name} thumbnail`} width={48} height={48} sizes="48px" unoptimized className="h-full w-full object-cover" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-bold text-slate-950">{fileObj.file.name}</span>
@@ -1198,9 +1203,13 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                         </div>
                       </div>
                     ) : convertedFile.objectUrl ? (
-                      <img
+                      <Image
                         src={convertedFile.objectUrl}
                         alt={convertedFile.convertedName}
+                        width={640}
+                        height={400}
+                        sizes="(max-width: 768px) 100vw, 320px"
+                        unoptimized
                         className="h-40 w-full object-cover"
                       />
                     ) : (

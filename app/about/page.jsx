@@ -25,7 +25,7 @@ export const metadata = {
     "developer productivity tools",
   ],
   alternates: {
-    canonical: "/about",
+    canonical: `${SITE_URL}/about`,
   },
   openGraph: {
     title: `About ${SITE_NAME}`,

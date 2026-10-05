@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { UserProfile } from "@clerk/nextjs";
@@ -9,7 +10,7 @@ export const metadata = {
   title: "Account Workspace - ColorMind",
   description: "Manage your ColorMind account profile, saved palettes, password vault, and workspace shortcuts.",
   alternates: {
-    canonical: "/profile",
+    canonical: `${SITE_URL}/profile`,
   },
   robots: {
     index: false,

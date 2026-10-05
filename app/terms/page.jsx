@@ -23,7 +23,7 @@ export const metadata = {
     "developer tools acceptable use",
   ],
   alternates: {
-    canonical: "/terms",
+    canonical: `${SITE_URL}/terms`,
   },
   openGraph: {
     title: `Terms of Use | ${SITE_NAME}`,

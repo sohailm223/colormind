@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title:
     "Secure Password Generator With Custom Rules",
@@ -6,7 +8,7 @@ export const metadata = {
     "Generate strong random passwords with custom rules, copy them instantly, and optionally keep them in a local PIN-locked vault.",
 
   alternates: {
-    canonical: "/tools/password-generator",
+    canonical: `${SITE_URL}/tools/password-generator`,
   },
 
   keywords: [

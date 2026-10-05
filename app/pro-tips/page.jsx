@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 
 export const metadata = {
@@ -14,7 +15,7 @@ export const metadata = {
     "HTML accessibility tips",
   ],
   alternates: {
-    canonical: "/pro-tips",
+    canonical: `${SITE_URL}/pro-tips`,
   },
   openGraph: {
     title: "Developer Pro Tips | ColorMind.space",

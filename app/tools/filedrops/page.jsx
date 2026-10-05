@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import QRCode from "qrcode";
 import {
   AlertTriangle,
@@ -39,7 +40,14 @@ import { FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL } from "@/lib/filedr
 import { shouldChunk, uploadInChunks, uploadSingleShot } from "@/lib/filedropsUpload";
 
 const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
-const FILEDROPS_API_BASE = (process.env.NEXT_PUBLIC_FILEDROPS_API_BASE || "").replace(/\/+$/, "");
+/* Vercel's filesystem is temporary and separate function invocations are not
+   guaranteed to share it. Production therefore defaults to the durable
+   Hostinger store even when the public env variable was missed during a
+   deployment. Local development keeps using the built-in Next.js routes. */
+const FILEDROPS_API_BASE = (
+  process.env.NEXT_PUBLIC_FILEDROPS_API_BASE ||
+  (process.env.NODE_ENV === "production" ? "https://filedrop.colormind.space" : "")
+).replace(/\/+$/, "");
 const OWNER_STORAGE_KEY = "filedrops_owner_token";
 const RECEIVE_CODE_LENGTH = 6;
 
@@ -1118,9 +1126,13 @@ export default function FileDropsToolPage() {
                               <p className="mt-2 text-xs font-semibold text-slate-500">
                                 Point a phone camera at this and the files open on that device.
                               </p>
-                              <img
+                              <Image
                                 src={qrDataUrl}
                                 alt="FileDrop download QR code"
+                                width={168}
+                                height={168}
+                                sizes="168px"
+                                unoptimized
                                 className="mt-3 h-[168px] w-[168px] rounded-xl border border-slate-200 bg-white p-2"
                               />
                             </div>

@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title:
     "Bulk Image Downloader from Any Webpage",
@@ -6,7 +8,7 @@ export const metadata = {
     "Download images from webpage URLs. Use a bulk image downloader from URL to find, preview, select, and save public JPG, PNG, JPEG, and WebP images.",
 
   alternates: {
-    canonical: "/tools/image-downloader",
+    canonical: `${SITE_URL}/tools/image-downloader`,
   },
 
   keywords: [

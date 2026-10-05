@@ -19,7 +19,7 @@ export const metadata = {
     "color palette collection",
   ],
   alternates: {
-    canonical: "/tools/color-palette",
+    canonical: `${SITE_URL}/tools/color-palette`,
   },
   openGraph: {
     title,

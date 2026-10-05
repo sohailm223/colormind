@@ -57,7 +57,7 @@ export const metadata = {
     "side-by-side code comparison tool",
   ],
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   openGraph: {
     title: "ColorMind.space - Free Image, Color, Password and Developer Tools",

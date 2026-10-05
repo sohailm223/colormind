@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import report from "@/data/analysis/repo-analysis.json";
 import AnalysisDashboard from "./AnalysisDashboard";
 
@@ -13,7 +14,7 @@ export const metadata = {
   // Without this the page inherited the root canonical of "/", telling search
   // engines this document was the homepage.
   alternates: {
-    canonical: "/analysis",
+    canonical: `${SITE_URL}/analysis`,
   },
 };
 

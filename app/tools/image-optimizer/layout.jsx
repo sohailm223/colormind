@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: "Free Image Compressor – JPG, PNG & WebP",
 
@@ -5,7 +7,7 @@ export const metadata = {
     "Free online image compressor for JPG, PNG, JPEG, and WebP files. Reduce image size, control quality, and download optimized images in seconds.",
 
   alternates: {
-    canonical: "/tools/image-optimizer",
+    canonical: `${SITE_URL}/tools/image-optimizer`,
   },
 
   openGraph: {

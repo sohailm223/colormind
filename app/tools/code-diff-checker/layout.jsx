@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: "Free Code Diff Checker & Code Reviewer",
   description:
@@ -13,7 +15,7 @@ export const metadata = {
     "code reviewer tool",
   ],
   alternates: {
-    canonical: "/tools/code-diff-checker",
+    canonical: `${SITE_URL}/tools/code-diff-checker`,
   },
   openGraph: {
     title: "Free Code Diff Checker & Code Reviewer | ColorMind",

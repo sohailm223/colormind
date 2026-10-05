@@ -30,6 +30,7 @@ const TIP_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "About", href: "/about" },
+  { label: "Testimonials", href: "/testimonials" },
   { label: "FAQs", href: "/faqs" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy" },

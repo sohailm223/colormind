@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: {
     default: "Convert Image Online Free",
@@ -41,7 +43,7 @@ export const metadata = {
   },
 
   alternates: {
-    canonical: "/tools/image-converter",
+    canonical: `${SITE_URL}/tools/image-converter`,
   },
 };
 

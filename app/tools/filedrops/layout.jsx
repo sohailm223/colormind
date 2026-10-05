@@ -8,7 +8,7 @@ export const metadata = {
   title,
   description,
   alternates: {
-    canonical: "/tools/filedrops",
+    canonical: `${SITE_URL}/tools/filedrops`,
   },
   keywords: [
     "share files with expiring link",

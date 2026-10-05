@@ -37,7 +37,7 @@ export const metadata = {
   title: "Frequently Asked Questions",
   description:
     "Answers about ColorMind's free browser tools, privacy, accounts, image formats, FileDrops, saved work, and commercial use.",
-  alternates: { canonical: "/faqs" },
+  alternates: { canonical: `${SITE_URL}/faqs` },
   openGraph: {
     title: "Frequently Asked Questions | ColorMind.space",
     description: "Clear answers about ColorMind tools, privacy, accounts, files, and saved work.",

@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 15;
 
 const resolveImage = (image) =>
-  urlForImage(image)?.width(1200).height(800).quality(90).url() || image?.asset?.url || image?.url || "/optimizer-og.png";
+  urlForImage(image)?.width(1200).height(800).quality(82).url() || image?.asset?.url || image?.url || "/optimizer-og.png";
 
 const formatDate = (value) => new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
   return {
     title,
     description,
-    alternates: { canonical: `/blog/category/${category.slug}` },
+    alternates: { canonical: `${SITE_URL}/blog/category/${category.slug}` },
     openGraph: { title: `${title} | ColorMind.space`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
   };
 }

@@ -1,86 +1,73 @@
 import Link from "next/link";
-import { ArrowUpRight, Search } from "lucide-react";
-
+import { ArrowLeft, ArrowUpRight, Compass, MapPin, Route, Search } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
 
-/* ------------------------------------------------------------------ *
- * The 404.
- *
- * Before this, a missing URL returned the framework's default page: no <h1>,
- * the homepage's title, and nothing to do next. It now renders inside the site
- * chrome with a real heading, search, and the tools people most often want.
- * ------------------------------------------------------------------ */
-
 export const metadata = {
-  title: "Page not found",
-  description: "That page does not exist on ColorMind.space. Try a tool or search instead.",
+  title: "404 — Page not found",
+  description: "The requested ColorMind.space page could not be found.",
   robots: { index: false, follow: true },
 };
 
-const SHORTCUTS = LIVE_TOOLS.filter((tool) => tool.href).slice(0, 6);
+const shortcuts = LIVE_TOOLS.filter((tool) => tool.href).slice(0, 6);
 
 export default function NotFound() {
   return (
-    <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32">
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
-          404 · nothing at this address
-        </p>
+    <main className="min-h-screen bg-[#fbfaf7] px-4 pb-20 pt-24 text-slate-950 md:px-6 md:pt-28">
+      <section className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.25rem] bg-[#1c2118] p-3 text-white sm:p-4">
+        <div className="grid overflow-hidden rounded-[1.65rem] lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)]">
+          <div className="relative px-6 py-12 sm:px-10 md:py-16 lg:px-14">
+            <span aria-hidden="true" className="absolute -left-10 top-16 h-52 w-52 rounded-full bg-[var(--brand-primary)]/20 blur-3xl" />
+            <div className="relative">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary-soft)]">
+                <Compass className="h-3.5 w-3.5" /> 404 · off the map
+              </p>
+              <h1 className="mt-7 max-w-[12ch] font-heading text-[clamp(2.7rem,5.6vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em]">This route ends here.</h1>
+              <p className="mt-6 max-w-xl text-base leading-8 text-white/60">The page may have moved, changed its name, or never existed. Pick up the trail with search, or return to familiar ground.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><Search className="h-4 w-4" /> Search ColorMind</Link>
+                <Link href="/" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"><ArrowLeft className="h-4 w-4" /> Back home</Link>
+              </div>
+            </div>
+          </div>
 
-        <h1 className="mt-6 max-w-[22ch] font-heading text-[clamp(2.2rem,4.6vw,3.6rem)] font-normal leading-[1.0] tracking-[-0.03em]">
-          This page is not here — but the tools are.
-        </h1>
-
-        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
-          The link may be old, or the URL may have a typo. Everything below runs in the browser and
-          needs no account.
-        </p>
-
-        <div className="mt-9 flex flex-wrap gap-3">
-          <Link
-            href="/search"
-            className="inline-flex items-center gap-2 rounded-full bg-[#151310] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[#38402f]"
-          >
-            <Search className="h-3.5 w-3.5" />
-            Search the site
-          </Link>
-          <Link
-            href="/tools"
-            className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#6c7960_12%,#fbfaf7)] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#4f5a46] transition-colors hover:bg-[color-mix(in_srgb,#6c7960_20%,#fbfaf7)]"
-          >
-            All tools
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="relative m-2 min-h-[330px] overflow-hidden rounded-[1.4rem] bg-[#e7eadf] p-6 text-[#1c2118] sm:p-8 lg:m-0 lg:min-h-full lg:rounded-l-[2rem]">
+            <span aria-hidden="true" className="absolute -right-8 -top-14 font-heading text-[10rem] leading-none text-[#1c2118]/[0.055]">404</span>
+            <div className="relative flex h-full flex-col">
+              <div className="flex items-center justify-between gap-4 border-b border-[#1c2118]/10 pb-5">
+                <span className="font-heading text-2xl">Route report</span>
+                <Route className="h-5 w-5 text-[var(--brand-primary)]" />
+              </div>
+              <div className="flex flex-1 items-center py-8">
+                <ol className="w-full">
+                  <li className="relative flex gap-4 pb-8 after:absolute after:left-[9px] after:top-6 after:h-[calc(100%-1rem)] after:border-l after:border-dashed after:border-[#1c2118]/25">
+                    <span className="mt-1 h-5 w-5 shrink-0 rounded-full border-4 border-[#e7eadf] bg-[#1c2118] ring-1 ring-[#1c2118]/25" />
+                    <span><span className="block text-xs font-semibold uppercase tracking-[0.15em] text-[#1c2118]/45">Requested path</span><span className="mt-1 block font-mono text-sm">Unknown destination</span></span>
+                  </li>
+                  <li className="relative flex gap-4 pb-8 after:absolute after:left-[9px] after:top-6 after:h-[calc(100%-1rem)] after:border-l after:border-dashed after:border-[#1c2118]/25">
+                    <span className="mt-1 h-5 w-5 shrink-0 rounded-full border-4 border-[#e7eadf] bg-[var(--brand-primary)] ring-1 ring-[#1c2118]/20" />
+                    <span><span className="block text-xs font-semibold uppercase tracking-[0.15em] text-[#1c2118]/45">Status</span><span className="mt-1 block font-heading text-xl">No page at this address</span></span>
+                  </li>
+                  <li className="flex gap-4">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand-primary)]" />
+                    <span><span className="block text-xs font-semibold uppercase tracking-[0.15em] text-[#1c2118]/45">Nearest landmark</span><Link href="/tools" className="mt-1 inline-flex items-center gap-1 font-heading text-xl underline decoration-[#1c2118]/20 underline-offset-4 hover:text-[var(--brand-primary)]">All tools <ArrowUpRight className="h-4 w-4" /></Link></span>
+                  </li>
+                </ol>
+              </div>
+              <p className="border-t border-[#1c2118]/10 pt-5 text-xs leading-5 text-[#1c2118]/50">Nothing is broken on your device. This is simply a missing route.</p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <ul className="mt-14 grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-          {SHORTCUTS.map((tool, index) => (
-            <li key={tool.href}>
-              <Link
-                href={tool.href}
-                className="group flex items-baseline gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[color-mix(in_srgb,#6c7960_10%,#fbfaf7)]"
-              >
-                <span className="font-highlight text-[10px] text-slate-400 group-hover:text-[#5f6b55]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="text-[15px] text-slate-800 group-hover:text-[#4f5a46]">
-                  {tool.name.trim()}
-                </span>
-              </Link>
-            </li>
+      <section className="mx-auto max-w-7xl py-14 md:py-16">
+        <div className="flex items-end justify-between gap-6"><div><p className="text-sm font-semibold text-primary">Useful exits</p><h2 className="mt-2 font-heading text-3xl font-normal md:text-[2.15rem]">Try one of the tools.</h2></div><Link href="/tools" className="hidden items-center gap-2 text-sm font-semibold text-primary sm:inline-flex">All tools <ArrowUpRight className="h-4 w-4" /></Link></div>
+        <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shortcuts.map((tool, index) => (
+            <Link key={tool.href} href={tool.href} className="group flex min-h-[128px] items-start gap-4 rounded-[1.6rem] bg-white p-5 shadow-[0_10px_35px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.05] transition hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(15,23,42,0.1)]">
+              <span className="text-xs tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0"><span className="block font-heading text-2xl font-normal leading-none transition group-hover:text-primary">{tool.name.trim()}</span><span className="mt-3 block line-clamp-2 text-sm leading-6 text-slate-500">{tool.summary}</span></span><ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-primary" />
+            </Link>
           ))}
-        </ul>
-
-        <p className="mt-12 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
-          Or read the{" "}
-          <Link href="/blog" className="underline decoration-dotted underline-offset-4">
-            blog
-          </Link>{" "}
-          and{" "}
-          <Link href="/pro-tips" className="underline decoration-dotted underline-offset-4">
-            pro tips
-          </Link>
-        </p>
+        </div>
       </section>
     </main>
   );

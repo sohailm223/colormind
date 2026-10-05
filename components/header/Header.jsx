@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
 import {
   ChevronDown,
   Code2,
@@ -17,6 +16,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
+import MegaToolsMenu from "@/components/header/MegaToolsMenu";
 import { LIVE_TOOLS } from "@/data/tools";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,44 +78,11 @@ function CategoryIcon({ category, className = "h-4 w-4" }) {
   return <Icon className={className} />;
 }
 
-/* ---------------- Magnetic wrapper (GSAP) ---------------- */
-function useMagnetic(strength = 0.35) {
-  const ref = useRef(null);
-
-  const onMouseMove = useCallback(
-    (e) => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      gsap.to(el, {
-        x: x * strength,
-        y: y * strength,
-        duration: 0.5,
-        ease: "power3.out",
-      });
-    },
-    [strength]
-  );
-
-  const onMouseLeave = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
-  }, []);
-
-  return { ref, onMouseMove, onMouseLeave };
-}
-
-function Magnetic({ as: Tag = "div", strength = 0.35, className = "", children, ...props }) {
-  const { ref, onMouseMove, onMouseLeave } = useMagnetic(strength);
+/* Lightweight CSS motion keeps the global header out of the GSAP bundle. */
+function Magnetic({ as: Tag = "div", strength: _strength, className = "", children, ...props }) {
   return (
     <Tag
-      ref={ref}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      className={className}
+      className={`transition-transform duration-300 ease-out hover:-translate-y-0.5 ${className}`}
       {...props}
     >
       {children}
@@ -218,17 +185,6 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [toolsOpen]);
 
-  /* GSAP stagger reveal for mega menu items */
-  useEffect(() => {
-    if (!toolsOpen || !menuRef.current) return;
-    const items = menuRef.current.querySelectorAll("[data-menu-item]");
-    gsap.fromTo(
-      items,
-      { y: 14, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.45, stagger: 0.045, ease: "power3.out" }
-    );
-  }, [toolsOpen]);
-
   const goToSearch = () => {
     setSearchLaunching(true);
     setTimeout(() => router.push("/search"), 280);
@@ -272,7 +228,9 @@ export default function Header() {
                 </span>
               </Magnetic>
 
-              {toolsOpen && (
+              {toolsOpen && <MegaToolsMenu onNavigate={() => setToolsOpen(false)} />}
+
+              {false && toolsOpen && (
                 <div
                   className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(940px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
                   role="menu"

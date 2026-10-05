@@ -22,7 +22,7 @@ export const metadata = {
     "ColorMind partnerships",
   ],
   alternates: {
-    canonical: "/contact",
+    canonical: `${SITE_URL}/contact`,
   },
   openGraph: {
     title: `Contact ${SITE_NAME}`,

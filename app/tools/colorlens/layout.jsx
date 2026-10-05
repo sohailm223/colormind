@@ -19,7 +19,7 @@ export const metadata = {
     "ColorLens",
   ],
   alternates: {
-    canonical: "/tools/colorlens",
+    canonical: `${SITE_URL}/tools/colorlens`,
   },
   openGraph: {
     title,

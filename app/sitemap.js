@@ -5,6 +5,7 @@ import { conversionSlugs } from "@/lib/imageConversions";
 import { getBlogCategorySlugs, getBlogPosts } from "@/lib/blog/service";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
+import { getBlogTags } from "@/lib/blog/tags";
 
 /* ColourLens sub-pages that are indexable but had no sitemap entry. */
 const COLORLENS_SUB_ROUTES = [
@@ -19,7 +20,6 @@ export const revalidate = 3600;
 
 export default async function sitemap() {
   const blogPosts = await getBlogPosts();
-  const now = new Date();
   const entry = (url, priority, changeFrequency, lastModified) => ({
     url,
     priority,
@@ -33,6 +33,7 @@ export default async function sitemap() {
     entry(`${SITE_URL}/blog`, 0.85, "daily"),
     entry(`${SITE_URL}/pro-tips`, 0.85, "weekly"),
     entry(`${SITE_URL}/about`, 0.75, "monthly"),
+    entry(`${SITE_URL}/testimonials`, 0.72, "monthly"),
     entry(`${SITE_URL}/faqs`, 0.75, "monthly"),
     entry(`${SITE_URL}/contact`, 0.7, "monthly"),
     entry(`${SITE_URL}/privacy`, 0.45, "yearly"),
@@ -81,6 +82,10 @@ export default async function sitemap() {
     .filter(Boolean)
     .map((slug) => entry(`${SITE_URL}/blog/category/${slug}`, 0.7, "weekly"));
 
+  const blogTagRoutes = getBlogTags(blogPosts).map(({ slug }) =>
+    entry(`${SITE_URL}/blog/tag/${slug}`, 0.68, "weekly"),
+  );
+
   const proTipCategoryRoutes = proTipCategories.map((category) =>
     entry(`${SITE_URL}/pro-tips/${category.slug}`, 0.78, "weekly"),
   );
@@ -100,6 +105,7 @@ export default async function sitemap() {
     ...colourRoutes,
     ...blogRoutes,
     ...blogCategoryRoutes,
+    ...blogTagRoutes,
     ...proTipCategoryRoutes,
     ...proTipDetailRoutes,
   ];
@@ -113,9 +119,5 @@ export default async function sitemap() {
       if (seen.has(route.url)) return false;
       seen.add(route.url);
       return true;
-    })
-    .map((route) => ({
-      ...route,
-      lastModified: route.lastModified || now,
-    }));
+    });
 }

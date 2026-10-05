@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 
@@ -7,7 +8,7 @@ export const metadata = {
     "Reset your ColorMind account password for saved passwords, saved code, and saved colour palettes.",
   keywords: ["ColorMind reset password", "forgot ColorMind password", "ColorMind account recovery"],
   alternates: {
-    canonical: "/reset-password",
+    canonical: `${SITE_URL}/reset-password`,
   },
   robots: {
     index: false,

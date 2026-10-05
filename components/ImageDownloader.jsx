@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 import {
   ArrowDownToLine,
@@ -525,9 +526,12 @@ export default function ImageDownloader() {
                 }`}
               >
                 <div className="relative aspect-[4/3] bg-slate-100">
-                  <img
+                  <Image
                     src={image.url}
                     alt={image.alt || image.filename}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
+                    unoptimized
                     className="h-full w-full object-contain"
                     loading="lazy"
                     referrerPolicy="no-referrer"

@@ -1,6 +1,7 @@
 import { getBlogPosts } from "@/lib/blog/service";
 import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import SearchClient from "./SearchClient";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: "Search Tools, Guides and Pro Tips | ColorMind" },
@@ -14,7 +15,7 @@ export const metadata = {
     "ColorMind blog search",
   ],
   alternates: {
-    canonical: "/search",
+    canonical: `${SITE_URL}/search`,
   },
   robots: {
     index: false,
@@ -108,24 +109,32 @@ const toSearchItems = (posts) => [
   })),
 ];
 
-export default async function SearchPage() {
+export default async function SearchPage({ searchParams }) {
   const posts = await getBlogPosts();
   const items = toSearchItems(posts);
 
   return (
-    <main className="min-h-screen px-4 pb-20 pt-32 text-slate-950 md:px-6">
-      <section className="mx-auto max-w-5xl">
-        <p className="text-sm font-semibold text-primary">Search ColorMind</p>
-        <h1 className="mt-3 font-heading text-4xl leading-tight md:text-6xl">
-          Find tools, guides, and workflow tips.
-        </h1>
-        <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600">
-          Search across live utilities, upcoming tools, blog guides, and practical tips for image workflow, performance, and security.
-        </p>
-
-        <div className="mt-8">
-          <SearchClient items={items} />
+    <main className="min-h-screen bg-[#fbfaf7] pb-24 pt-24 text-slate-950 md:pt-28">
+      <section className="px-4 md:px-6">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.25rem] bg-[#1c2118] px-6 py-12 text-white sm:px-10 md:py-16 lg:px-14">
+          <span aria-hidden="true" className="absolute -right-16 -top-32 h-80 w-80 rounded-full bg-[var(--brand-primary)]/25 blur-3xl" />
+          <span aria-hidden="true" className="absolute bottom-0 right-[28%] h-32 w-32 rounded-full bg-[#d8edc5]/10 blur-2xl" />
+          <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end">
+            <div>
+              <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">Search ColorMind</p>
+              <h1 className="mt-4 max-w-[13ch] font-heading text-[clamp(3rem,6vw,5.75rem)] font-normal leading-[0.92] tracking-[-0.035em]">Find the right thing, faster.</h1>
+            </div>
+            <div className="lg:pb-1">
+              <p className="max-w-md text-base leading-7 text-white/65">Search tools, practical guides, and concise workflow tips from one place.</p>
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
+                <span>{LIVE_TOOLS.length} live tools</span><span>{posts.length} guides</span><span>{QUICK_TIPS.length} quick tips</span>
+              </div>
+            </div>
+          </div>
         </div>
+      </section>
+      <section className="px-4 md:px-6">
+        <div className="mx-auto -mt-1 max-w-7xl"><SearchClient items={items} initialQuery={typeof searchParams?.q === "string" ? searchParams.q : ""} /></div>
       </section>
     </main>
   );

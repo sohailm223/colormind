@@ -19,7 +19,7 @@ export const metadata = {
     "brand color palette generator",
   ],
   alternates: {
-    canonical: "/tools/palette-studio",
+    canonical: `${SITE_URL}/tools/palette-studio`,
   },
   openGraph: {
     title,

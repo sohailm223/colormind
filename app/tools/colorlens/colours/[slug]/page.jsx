@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 
 import ColorLensTool from "@/components/ColorLensTool";
@@ -38,7 +39,7 @@ export function generateMetadata({ params }) {
       "colour detail page",
     ],
     alternates: {
-      canonical: `/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
+      canonical: `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
     },
     openGraph: {
       title: `${colour.name} | ColorLens`,

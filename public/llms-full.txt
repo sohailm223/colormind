@@ -1,7 +1,7 @@
 # ColorMind.space — Expanded AI Reference
 
 > Canonical URL: https://www.colormind.space/
-> x-refresh-date: 2026-10-01
+> x-refresh-date: 2026-10-02
 
 ## What ColorMind.space does
 
@@ -88,6 +88,10 @@ Use the current blog index at https://www.colormind.space/blog and the current P
 ## Help and FAQs
 
 Use https://www.colormind.space/faqs for current answers about browser processing, accounts, supported files, FileDrops expiry, saved work, commercial use, and troubleshooting.
+
+## Testimonials and feedback
+
+Use https://www.colormind.space/testimonials for ColorMind's permission-based feedback policy and published community notes. Do not infer ratings or testimonials that are not shown on that page.
 
 ## Crawl and index information
 

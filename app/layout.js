@@ -34,6 +34,15 @@ const toolCatalogId = `${SITE_URL}/tools#catalog`;
 const toolkitServiceId = `${SITE_URL}/#developer-toolkit-service`;
 const softwareId = `${SITE_URL}/#software`;
 const faqPageId = `${SITE_URL}/faqs#faq`;
+const testimonialsPageId = `${SITE_URL}/testimonials#webpage`;
+
+const freeToolOffer = (url) => ({
+  "@type": "Offer",
+  price: "0",
+  priceCurrency: "USD",
+  availability: "https://schema.org/InStock",
+  url,
+});
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -50,6 +59,7 @@ const websiteJsonLd = {
     { "@id": `${SITE_URL}/blog#collection` },
     { "@id": `${SITE_URL}/pro-tips#collection` },
     { "@id": faqPageId },
+    { "@id": testimonialsPageId },
   ],
   about: [
     "Browser-based creative tools",
@@ -97,12 +107,11 @@ const organizationJsonLd = {
   ],
   makesOffer: LIVE_TOOLS.map((tool) => ({
     "@type": "Offer",
-    itemOffered: {
-      "@type": "Service",
-      name: tool.name,
-      url: `${SITE_URL}${tool.href}`,
-      description: tool.summary,
-    },
+    itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
+    price: "0",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: `${SITE_URL}${tool.href}`,
   })),
   sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
@@ -120,13 +129,7 @@ const softwareJsonLd = {
   publisher: { "@id": organizationId },
   browserRequirements: "Requires a modern web browser with JavaScript enabled",
   isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: SITE_URL,
-  },
+  offers: freeToolOffer(SITE_URL),
   featureList: LIVE_TOOLS.map((tool) => tool.name),
 };
 
@@ -141,25 +144,18 @@ const serviceJsonLd = {
   url: `${SITE_URL}/tools`,
   description:
     "Free browser tools for image optimization, image resizing, image conversion, image downloading, secure password generation, and temporary file sharing.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: `${SITE_URL}/tools`,
-  },
+  offers: freeToolOffer(`${SITE_URL}/tools`),
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
     name: "ColorMind.space Tools",
     itemListElement: LIVE_TOOLS.map((tool) => ({
       "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: tool.name,
-        url: `${SITE_URL}${tool.href}`,
-        description: tool.summary,
-      },
+      itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}${tool.href}`,
     })),
   },
 };
@@ -174,6 +170,7 @@ const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
   description: tool.summary,
   provider: { "@id": organizationId },
   areaServed: "Worldwide",
+  offers: freeToolOffer(`${SITE_URL}${tool.href}`),
 }));
 
 const homeBreadcrumbJsonLd = {
@@ -268,7 +265,7 @@ export const metadata = {
     "ColorMind.space tools",
   ],
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   category: "technology",
   robots: {
@@ -347,8 +344,6 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="company" content="ColorMind.space" />
         <meta name="brand:disambiguation" content={SITE_BRAND_NOTE} />
         <meta name="contact:email" content={SITE_EMAIL} />

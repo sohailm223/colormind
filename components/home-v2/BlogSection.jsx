@@ -49,7 +49,7 @@ export default function BlogSection({ posts = [] }) {
                 <span className="relative block aspect-[16/10] overflow-hidden rounded-[6px] bg-[color-mix(in_srgb,var(--v2-accent)_18%,var(--v2-paper))]">
                   <Image
                     src={resolveImage(lead.featuredImage)}
-                    alt=""
+                    alt={lead.featuredImage?.alt || lead.title}
                     fill
                     sizes="(min-width: 1024px) 560px, 100vw"
                     className="object-cover [filter:grayscale(1)_contrast(1.05)] [mix-blend-mode:multiply] transition-transform duration-500 group-hover:scale-[1.03]"

@@ -32,7 +32,7 @@ export function generateMetadata({ params }) {
       "developer toolkit",
     ],
     alternates: {
-      canonical: categoryHref(category),
+      canonical: `${SITE_URL}${categoryHref(category)}`,
     },
     openGraph: {
       title: `${meta.title} Tools | ColorMind.space`,

@@ -15,7 +15,7 @@ export const metadata = {
     "free color tools online",
   ],
   alternates: {
-    canonical: "/tools",
+    canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
     title: "All Tools | ColorMind.space",

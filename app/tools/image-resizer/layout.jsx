@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title:
     "Resize Image Online — Crop and Bulk Resize",
@@ -6,7 +8,7 @@ export const metadata = {
     "Resize images for Instagram, websites and product grids. Batch upload, presets or exact dimensions, rename files, export JPG, PNG or WebP.",
 
   alternates: {
-    canonical: "/tools/image-resizer",
+    canonical: `${SITE_URL}/tools/image-resizer`,
   },
 
   keywords: [

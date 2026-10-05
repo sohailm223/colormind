@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
+import Image from "next/image";
 import { SignInButton, useUser } from "@clerk/nextjs";
 import {
   Activity,
@@ -328,7 +329,7 @@ function VaultCard({ item, revealedPassword, onCopyUsername, onCopyPassword, onR
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f3f5f1] text-primary ring-1 ring-slate-200">
             {favicon ? (
-              <img src={favicon} alt="" className="h-6 w-6" onError={(event) => (event.currentTarget.style.display = "none")} />
+              <Image src={favicon} alt="" width={24} height={24} sizes="24px" unoptimized className="h-6 w-6" onError={(event) => (event.currentTarget.style.display = "none")} />
             ) : (
               <Globe2 className="h-5 w-5" />
             )}

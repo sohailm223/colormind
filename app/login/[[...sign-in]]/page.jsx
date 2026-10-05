@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
 import { ArrowLeft, ArrowRight, Code2, KeyRound, LockKeyhole, Palette, ShieldCheck } from "lucide-react";
 import { CLERK_APPEARANCE } from "@/lib/clerkAppearance";
+import { SITE_URL } from "@/lib/site";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -17,7 +18,7 @@ export const metadata = {
     "save color palettes",
   ],
   alternates: {
-    canonical: "/login",
+    canonical: `${SITE_URL}/login`,
   },
   robots: {
     index: false,

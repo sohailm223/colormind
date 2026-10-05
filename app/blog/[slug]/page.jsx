@@ -9,6 +9,7 @@ import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { SITE_URL } from "@/lib/site";
 import { getCodedBlogPost } from "@/content/blog";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
+import { tagToSlug } from "@/lib/blog/tags";
 
 export const revalidate = 15;
 
@@ -23,7 +24,7 @@ const isLocalImageUrl = (url) => typeof url === "string" && url.startsWith("/");
 
 const resolveImage = (image, width = 1400, height = 900) =>
   (isLocalImageUrl(image?.url) && image.url) ||
-  urlForImage(image)?.width(width).height(height).quality(90).url() ||
+  urlForImage(image)?.width(width).height(height).quality(82).url() ||
   image?.asset?.url ||
   image?.url ||
   image?._upload?.previewImage ||
@@ -31,7 +32,7 @@ const resolveImage = (image, width = 1400, height = 900) =>
 
 const resolveMetaImage = (image, width = 1200, height = 630) =>
   (isLocalImageUrl(image?.url) && image.url) ||
-  urlForImage(image)?.width(width).height(height).quality(90).url() ||
+  urlForImage(image)?.width(width).height(height).quality(82).url() ||
   image?.asset?.url ||
   image?.url ||
   "/og-main.png";
@@ -267,7 +268,7 @@ export async function generateMetadata({ params }) {
   if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
     return {
       alternates: {
-        canonical: "/blog/why-image-optimization-is-critical-for-fast-seo-growth",
+        canonical: `${SITE_URL}/blog/why-image-optimization-is-critical-for-fast-seo-growth`,
       },
       robots: {
         index: false,
@@ -304,7 +305,7 @@ export async function generateMetadata({ params }) {
     description: metaDescription,
     keywords,
     alternates: {
-      canonical: canonicalPath,
+      canonical: toAbsoluteUrl(canonicalPath),
     },
     openGraph: {
       title: ogTitle,
@@ -497,7 +498,7 @@ export default async function BlogPostPage({ params }) {
       <section className="px-4 pb-12 pt-10 md:px-6 md:pb-16 md:pt-12">
         <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:items-start lg:gap-12">
           {/* ------------------------------------------------ left rail */}
-          <aside className="space-y-6 lg:sticky lg:top-[104px] lg:max-h-[calc(100vh-136px)] lg:overflow-y-auto lg:pr-1 thin-scroll">
+          <aside className="space-y-5 lg:sticky lg:top-[104px]">
             <div>
               <p className="font-highlight text-sm uppercase tracking-normal text-slate-500">
                 Article map
@@ -525,33 +526,26 @@ export default async function BlogPostPage({ params }) {
               )}
             </div>
 
-            <div
-              className="relative overflow-hidden rounded-[1.5rem] p-5 shadow-[0_18px_46px_rgba(15,23,42,0.10)]"
-              style={{
-                background:
-                  "radial-gradient(circle at 105% -10%, color-mix(in srgb, var(--nk-primary) 34%, transparent), transparent 44%), linear-gradient(150deg, color-mix(in srgb, var(--nk-primary) 22%, #fbfaf7), color-mix(in srgb, var(--nk-primary) 8%, #fbfaf7))",
-              }}
-            >
-              <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 font-heading text-[7rem] leading-none text-primary/5">#</span>
+            <div className="relative overflow-hidden rounded-[1.5rem] bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] p-5">
               <div className="relative flex items-center justify-between gap-3">
-                <p className="rounded-full bg-[var(--nk-primary-ink)] px-3 py-1.5 font-highlight text-sm uppercase tracking-normal text-white">Filed under</p>
-                <span className="rounded-full bg-white/75 px-2.5 py-1 text-xs font-bold text-[var(--nk-primary-ink)] shadow-sm">{keywords.length || 1} topics</span>
+                <p className="font-highlight text-sm uppercase tracking-normal text-[var(--nk-primary-ink)]">Related topics</p>
+                <span className="text-xs font-semibold text-slate-500">{keywords.length || 1}</span>
               </div>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {(keywords.length > 0 ? keywords : [post.category?.title || "Field Note"]).map((keyword) => (
-                  <li
-                    key={keyword}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-white/90 px-3 py-2 text-sm font-semibold leading-tight text-[var(--nk-primary-ink)] shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:bg-white"
-                  >
-                    <span aria-hidden="true" className="text-primary/60">#</span>
-                    {keyword}
+                  <li key={keyword}>
+                    <Link href={`/blog/tag/${tagToSlug(keyword)}`} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold leading-tight text-[var(--nk-primary-ink)] transition hover:bg-[var(--nk-primary)] hover:text-white">
+                      <span aria-hidden="true">#</span>{keyword}
+                    </Link>
                   </li>
                 ))}
               </ul>
+              <Link href={`/blog/tag/${tagToSlug(keywords[0] || post.category?.title || "Field Note")}`} className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--nk-primary-ink)] underline decoration-primary/30 underline-offset-4">View related articles <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
 
-              <div className="my-5 h-px bg-primary/15" />
-              <p className="font-highlight text-sm uppercase tracking-normal text-slate-500">Share this note</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+            <div className="rounded-[1.5rem] bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.05]">
+              <p className="font-highlight text-sm uppercase tracking-normal text-slate-500">Share article</p>
+              <div className="mt-4 grid grid-cols-4 gap-2">
                 {shareLinks.map(({ label, href, Icon }) => (
                   <a
                     key={label}
@@ -560,7 +554,7 @@ export default async function BlogPostPage({ params }) {
                     rel={href.startsWith("mailto:") ? undefined : "noreferrer noopener"}
                     aria-label={label}
                     title={label}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/80 text-slate-600 shadow-sm transition-colors hover:bg-primary/15 hover:text-[var(--nk-primary-ink)]"
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-primary/5 text-slate-600 transition-colors hover:bg-primary/15 hover:text-[var(--nk-primary-ink)]"
                   >
                     <Icon className="h-3.5 w-3.5" />
                   </a>

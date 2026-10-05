@@ -23,7 +23,7 @@ export const metadata = {
     "ColorMind data handling",
   ],
   alternates: {
-    canonical: "/privacy",
+    canonical: `${SITE_URL}/privacy`,
   },
   openGraph: {
     title: `Privacy Policy | ${SITE_NAME}`,
@@ -40,7 +40,7 @@ export const metadata = {
   },
 };
 
-const UPDATED = "23 September 2026";
+const UPDATED = "2 October 2026";
 
 const SECTIONS = [
   { id: "short-version", title: "The short version" },
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
     name: "Privacy Policy",
     isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: { "@id": `${SITE_URL}/#organization` },
-    dateModified: "2026-09-23",
+    dateModified: "2026-10-02",
   };
 
   return (
@@ -93,6 +93,7 @@ export default function PrivacyPage() {
                   <li>The optimizer, converter and downloader do their encoding on our server, in memory. Files are returned to you and not written to storage.</li>
                   <li>FileDrops keeps the files you deliberately upload until the link expires or you delete the drop.</li>
                   <li>An account is only needed to save work. The Vault stores passwords encrypted; we never see them in plain text.</li>
+                  <li>Testimonial submissions send the review and contact details to our moderation inbox and store them in Sanity as pending.</li>
                   <li>No selling, renting or profiling of personal data, and no advertising cookies.</li>
                 </ul>
               </DarkBox>
@@ -205,7 +206,8 @@ export default function PrivacyPage() {
                 <li><strong>Vercel</strong> — hosting and edge delivery; sees request metadata including IP addresses.</li>
                 <li><strong>Google Tag Manager</strong> — tag delivery and analytics cookies.</li>
                 <li><strong>Clerk</strong> — account creation, sign-in and session management.</li>
-                <li><strong>Sanity</strong> — the content API behind the blog; read-only for visitors, and it never receives tool files.</li>
+                <li><strong>Sanity</strong> — the content API behind the blog and approved testimonials; testimonial forms create a private pending moderation record.</li>
+                <li><strong>Email provider</strong> — your review and contact details pass through our configured SMTP mailbox to deliver the moderation notification.</li>
                 <li><strong>Cloudflare R2</strong> — object storage for FileDrops once enabled on this deployment.</li>
               </ul>
               <p>
@@ -222,6 +224,7 @@ export default function PrivacyPage() {
                 <li><strong>Saved palettes, colours and vault entries</strong> — until you delete them.</li>
                 <li><strong>Server logs</strong> — a short, rolling window for security and abuse prevention.</li>
                 <li><strong>Email</strong> — for as long as it takes to answer, then archived for reference.</li>
+                <li><strong>Testimonial submissions</strong> — retained while pending moderation; approved entries remain until permission is withdrawn.</li>
               </ul>
             </DocSection>
 
