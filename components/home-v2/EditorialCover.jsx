@@ -400,9 +400,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   <span>Nothing uploaded</span>
                 </div>
 
-                <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+                <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
                   A small island<br />
-                  <span className="italic font-normal text-[var(--v2-accent)]">for your pixels.</span>
+                  <span className="italic font-normal text-[var(--v2-accent)]">for your projects.</span>
                 </h1>
 
                 <p className="v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-ink)_76%,transparent)]">
@@ -421,13 +421,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
 
               {/* ---------- the three we lead with, running in a window ---------- */}
               <div className="relative">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-5">
-                  <Kicker className="block">The three we lead with</Kicker>
-                  <span className="v2-muted inline-flex items-center gap-2 font-highlight text-[10px] uppercase tracking-[0.22em]">
-                    <span className="h-1.5 w-1.5 motion-safe:animate-ping rounded-full bg-[var(--v2-accent)]" />
-                    Live preview
-                  </span>
-                </div>
+                
 
                 {/* The window's own tabs, the way a browser carries them: all
                     three tools in one strip, the open one joined to the page
@@ -478,7 +472,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   <div
                     key={previewTool?.slug}
                     aria-hidden="true"
-                    className="relative grid min-h-[12.5rem] content-center motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[14rem] lg:p-6"
+                    className="relative grid min-h-[12.5rem] content-center motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[18rem] lg:p-6"
                   >
                     <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 motion-safe:animate-scan bg-gradient-to-b from-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] to-transparent" />
                     <ToolPreview slug={previewTool?.slug} />
@@ -531,12 +525,12 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           aria-hidden="true"
           className="pointer-events-none absolute -right-[10%] -top-[55%] h-[36rem] w-[36rem] rounded-full bg-[var(--v2-accent)] opacity-25 blur-3xl"
         />
-        <span
+        {/* <span
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-[26%] right-[0.5%] select-none font-heading text-[clamp(11rem,30vw,24rem)] leading-[0.8] tracking-[-0.05em] text-[var(--v2-accent)] opacity-[0.16]"
         >
           {STATS[0][0]}
-        </span>
+        </span> */}
 
         <div className={`${SHELL} relative`}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
@@ -557,19 +551,19 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <dl className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-4">
               {STATS.map(([value, label], index) => (
                 <div key={label} className="flex flex-col">
-                  <span
+                  {/* <span
                     aria-hidden="true"
                     className="font-highlight text-[10.5px] tracking-[0.24em] text-[color-mix(in_srgb,var(--v2-accent)_65%,var(--v2-paper))]"
                   >
                     {pad(index + 1)}
-                  </span>
+                  </span> */}
                   <dt className="mt-4 font-heading text-[clamp(3rem,6.4vw,5rem)] font-normal leading-[0.9] tracking-[-0.035em] text-[var(--v2-paper)]">
                     {value}
                   </dt>
                   <dd className="mt-5 max-w-[22ch] font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                     {label}
                   </dd>
-                  <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" />
+                  {/* <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" /> */}
                 </div>
               ))}
             </dl>
@@ -801,9 +795,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                         <span className={`font-heading text-[clamp(1.15rem,2vw,1.5rem)] leading-[1.1] tracking-[-0.015em] ${isOn ? "italic" : ""}`}>
                           {category.name}
                         </span>
-                        <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
+                        {/* <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
                           {category.count}
-                        </span>
+                        </span> */}
                       </span>
                       <span
                         aria-hidden="true"
@@ -914,40 +908,22 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
         className="v2-section relative z-[1] scroll-mt-28 bg-[color-mix(in_srgb,var(--v2-accent)_10%,var(--v2-paper))]"
       >
         <div className={SHELL}>
-          <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
-            <div>
+        
+
+          <div className="grid gap-10 rounded-[2rem]  px-6  sm:p-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20 lg:px-20">
+            <div className="lg:sticky lg:top-[110px] lg:self-start">
+             
+<div>
               <Kicker>The short answers</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-                Questions
+                Frequently Asked Questions
               </h2>
             </div>
-            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
+            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2 mt-5">
               Seven things people ask before they start. Still curious after these? The contact page reaches a person,
               not a ticket queue.
             </p>
-          </div>
-
-          <div className="grid gap-10 rounded-[2rem] bg-[color-mix(in_srgb,var(--v2-paper)_86%,transparent)] p-6 shadow-[0_24px_70px_color-mix(in_srgb,var(--v2-ink)_7%,transparent)] sm:p-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20 lg:p-10">
-            <div className="lg:sticky lg:top-[110px] lg:self-start">
-              <dl className="grid gap-5">
-                <div>
-                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-ink)]">07</dt>
-                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
-                    Questions answered here
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-accent)]">0</dt>
-                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
-                    Emails required to read them
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="mt-8 flex flex-wrap gap-5">
-                <Link href="/faqs" className="v2-btn inline-flex">View all FAQs</Link>
-                <Link href="/contact" className="v2-btn v2-btn-ghost inline-flex">Ask something else</Link>
-              </div>
+              
             </div>
 
             <FaqColumn faqs={homeFaqs} columns={2} />

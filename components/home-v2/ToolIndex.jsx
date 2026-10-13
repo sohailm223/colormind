@@ -192,9 +192,9 @@ export default function ToolIndex({ tools = [], active, onActivate, specimens = 
       {active ? (
         <div className="lg:sticky lg:top-[110px] lg:self-start">
           <article className="v2-plate" aria-live="polite">
-            <span className="v2-plate-num" aria-hidden="true">
+            {/* <span className="v2-plate-num" aria-hidden="true">
               {pad(activeIndex + 1)}
-            </span>
+            </span> */}
             <Numeral className="v2-plate-kicker">{active.category}</Numeral>
             <h3 className="v2-plate-name">{active.name}</h3>
             <p className="v2-plate-summary">{active.summary}</p>
