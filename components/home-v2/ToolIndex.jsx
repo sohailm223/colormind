@@ -153,7 +153,7 @@ export default function ToolIndex({ tools = [], active, onActivate, specimens = 
             <header className="v2-index-head">
               <h3 className="v2-index-head-name">{group.category}</h3>
               <span className="v2-index-rule" aria-hidden="true" />
-              <Numeral>{pad(group.tools.length)}</Numeral>
+              
             </header>
 
             <ol className="m-0 list-none p-0">
@@ -173,7 +173,7 @@ export default function ToolIndex({ tools = [], active, onActivate, specimens = 
                       aria-current={isActive ? "true" : undefined}
                       className={`v2-row${isActive ? " is-active" : ""}`}
                     >
-                      <Numeral className="v2-row-num">{pad(index + 1)}</Numeral>
+                      
                       <span className="v2-row-name">{tool.name}</span>
                       <span className="v2-lead" aria-hidden="true" />
                       <Numeral className="v2-row-address">{tool.slug}</Numeral>

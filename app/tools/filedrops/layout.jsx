@@ -42,7 +42,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space FileDrops Beta secure file sharing tool",
+        alt: "PixHolm.com FileDrops Beta secure file sharing tool",
       },
     ],
   },
@@ -57,3 +57,4 @@ export const metadata = {
 export default function Layout({ children }) {
   return children;
 }
+

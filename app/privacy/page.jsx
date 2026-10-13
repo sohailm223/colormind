@@ -14,13 +14,13 @@ import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 export const metadata = {
   title: { absolute: `Privacy Policy | ${SITE_NAME}` },
   description:
-    "What ColorMind.space collects, what stays in your browser, how FileDrops and the Vault store data, and how to have your data deleted.",
+    "What PixHolm.com collects, what stays in your browser, how FileDrops and the Vault store data, and how to have your data deleted.",
   keywords: [
-    "ColorMind privacy policy",
+    "PixHolm privacy policy",
     "image tools privacy",
     "browser tools privacy",
     "FileDrops privacy",
-    "ColorMind data handling",
+    "PixHolm data handling",
   ],
   alternates: {
     canonical: `${SITE_URL}/privacy`,
@@ -28,14 +28,14 @@ export const metadata = {
   openGraph: {
     title: `Privacy Policy | ${SITE_NAME}`,
     description:
-      "What ColorMind.space collects, what stays in your browser, and how to have your data deleted.",
+      "What PixHolm.com collects, what stays in your browser, and how to have your data deleted.",
     url: "/privacy",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} privacy policy` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Privacy Policy | ${SITE_NAME}`,
-    description: "How ColorMind.space handles browser tools, analytics, uploads, and contact messages.",
+    description: "How PixHolm.com handles browser tools, analytics, uploads, and contact messages.",
     images: ["/og-main.png"],
   },
 };
@@ -283,3 +283,4 @@ export default function PrivacyPage() {
     </main>
   );
 }
+

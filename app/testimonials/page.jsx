@@ -12,7 +12,7 @@ export const metadata = {
   alternates: { canonical: `${SITE_URL}/testimonials` },
   openGraph: {
     title: `Testimonials and Community Feedback | ${SITE_NAME}`,
-    description: "Honest, permission-based feedback from people using ColorMind tools.",
+    description: "Honest, permission-based feedback from people using PixHolm tools.",
     url: "/testimonials",
     type: "website",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} testimonials` }],
@@ -54,7 +54,7 @@ export default async function TestimonialsPage() {
       ...(testimonials.length ? [{
         "@type": "ItemList",
         "@id": reviewsId,
-        name: "Approved ColorMind testimonials",
+        name: "Approved PixHolm testimonials",
         numberOfItems: testimonials.length,
         itemListElement: testimonials.map((item, index) => ({
           "@type": "ListItem",
@@ -83,7 +83,7 @@ export default async function TestimonialsPage() {
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-primary-soft)]"><MessageSquareQuote className="h-4 w-4" /> Community notes</p>
               <h1 className="mt-5 max-w-[12ch] font-heading text-[clamp(3.1rem,7vw,6.5rem)] font-normal leading-[0.9] tracking-[-0.04em]">Good tools earn honest words.</h1>
             </div>
-            <p className="max-w-md text-base leading-8 text-white/65">This is where permission-based feedback from ColorMind users will live. We are collecting the first published notes now—and we would rather start truthfully than fill the page with invented praise.</p>
+            <p className="max-w-md text-base leading-8 text-white/65">This is where permission-based feedback from PixHolm users will live. We are collecting the first published notes now—and we would rather start truthfully than fill the page with invented praise.</p>
           </div>
         </div>
       </section>
@@ -115,11 +115,11 @@ export default async function TestimonialsPage() {
       <section className="px-4 md:px-6">
         <div className="mx-auto grid max-w-7xl gap-8 rounded-[2.25rem] bg-[#eef2e9] px-7 py-10 sm:px-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:py-12">
           <div>
-            <p className="text-sm font-semibold text-primary">Used a ColorMind tool?</p>
+            <p className="text-sm font-semibold text-primary">Used a PixHolm tool?</p>
             <h2 className="mt-3 font-heading text-4xl font-normal leading-tight">Tell us what worked—or what did not.</h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">Mention the tool, the job you were trying to finish, and whether we may publish your note. Feedback can remain private.</p>
           </div>
-          <a href={`mailto:${SITE_EMAIL}?subject=ColorMind%20feedback`} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1c2118] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary)]">Share feedback <ArrowUpRight className="h-4 w-4" /></a>
+          <a href={`mailto:${SITE_EMAIL}?subject=PixHolm%20feedback`} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1c2118] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary)]">Share feedback <ArrowUpRight className="h-4 w-4" /></a>
         </div>
       </section>
 
@@ -129,3 +129,4 @@ export default async function TestimonialsPage() {
     </main>
   );
 }
+

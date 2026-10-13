@@ -4,15 +4,15 @@ import SearchClient from "./SearchClient";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: { absolute: "Search Tools, Guides and Pro Tips | ColorMind" },
-  description: "Search ColorMind tools, blog guides, and quick workflow tips.",
+  title: { absolute: "Search Tools, Guides and Pro Tips | PixHolm" },
+  description: "Search PixHolm tools, blog guides, and quick workflow tips.",
   keywords: [
-    "search ColorMind tools",
+    "search PixHolm tools",
     "find image optimizer",
     "find image resizer",
     "developer tool search",
     "web performance tips search",
-    "ColorMind blog search",
+    "PixHolm blog search",
   ],
   alternates: {
     canonical: `${SITE_URL}/search`,
@@ -22,14 +22,14 @@ export const metadata = {
     follow: false,
   },
   openGraph: {
-    title: "Search ColorMind Tools and Guides",
-    description: "Search ColorMind.space tools, blog guides, quick tips, and workflow helpers.",
+    title: "Search PixHolm tools and Guides",
+    description: "Search PixHolm.com tools, blog guides, quick tips, and workflow helpers.",
     url: "/search",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind.space search" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm.com search" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Search ColorMind Tools and Guides",
+    title: "Search PixHolm tools and Guides",
     description: "Find image tools, password utilities, FileDrops, blogs, and pro tips.",
     images: ["/og-main.png"],
   },
@@ -121,7 +121,7 @@ export default async function SearchPage({ searchParams }) {
           <span aria-hidden="true" className="absolute bottom-0 right-[28%] h-32 w-32 rounded-full bg-[#d8edc5]/10 blur-2xl" />
           <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end">
             <div>
-              <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">Search ColorMind</p>
+              <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">Search PixHolm</p>
               <h1 className="mt-4 max-w-[13ch] font-heading text-[clamp(3rem,6vw,5.75rem)] font-normal leading-[0.92] tracking-[-0.035em]">Find the right thing, faster.</h1>
             </div>
             <div className="lg:pb-1">
@@ -139,3 +139,4 @@ export default async function SearchPage({ searchParams }) {
     </main>
   );
 }
+

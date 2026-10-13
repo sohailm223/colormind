@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata = {
   title: "Free Developer Tools Online",
   description:
-    "Browse every ColorMind tool: image optimization, resizing, conversion, colour discovery, passwords, code diffing and file sharing. Free, no signup.",
+    "Browse every PixHolm tool: image optimization, resizing, conversion, colour discovery, passwords, code diffing and file sharing. Free, no signup.",
   keywords: [
     "free developer tools online",
     "all-in-one web performance toolkit",
@@ -18,7 +18,7 @@ export const metadata = {
     canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
-    title: "All Tools | ColorMind.space",
+    title: "All Tools | PixHolm.com",
     description:
       "Explore free online tools for image workflows, colour systems, security, and developer productivity.",
     url: "/tools",
@@ -27,13 +27,13 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space tools directory",
+        alt: "PixHolm.com tools directory",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "All Tools | ColorMind.space",
+    title: "All Tools | PixHolm.com",
     description:
       "Explore free online tools for web developers, designers, and creators.",
     images: ["/og-main.png"],
@@ -44,7 +44,7 @@ export default function ToolsPage() {
   const liveToolsSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Live ColorMind Tools",
+    name: "Live PixHolm tools",
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -63,3 +63,4 @@ export default function ToolsPage() {
     </>
   );
 }
+

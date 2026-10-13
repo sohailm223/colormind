@@ -262,7 +262,7 @@ export async function generateStaticParams() {
 }
 
 const buildPostTitle = (title) =>
-  title.length <= 48 ? `${title} | ColorMind` : title;
+  title.length <= 48 ? `${title} | PixHolm` : title;
 
 export async function generateMetadata({ params }) {
   if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
@@ -289,7 +289,7 @@ export async function generateMetadata({ params }) {
   const seo = post.seo || {};
   const canonicalPath = seo.canonicalUrl || `/blog/${post.slug}`;
   const metaDescription = seo.metaDescription || post.excerpt;
-  const ogTitle = seo.openGraph?.title || `${post.title} | ColorMind.space`;
+  const ogTitle = seo.openGraph?.title || `${post.title} | PixHolm.com`;
   const ogDescription = seo.openGraph?.description || metaDescription;
   const ogImage = resolveMetaImage(seo.openGraph?.image || post.featuredImage, 1200, 630);
   const twitterTitle = seo.twitter?.title || ogTitle;
@@ -298,7 +298,7 @@ export async function generateMetadata({ params }) {
   const keywords = [seo.focusKeyword, ...(Array.isArray(seo.tags) ? seo.tags : [])].filter(Boolean);
 
   return {
-    // The layout template appends "| ColorMind"; titles that already run long
+    // The layout template appends "| PixHolm"; titles that already run long
     // (64+ characters) would be truncated in a SERP, so the brand is dropped
     // rather than the keyword.
     title: { absolute: buildPostTitle(post.title) },
@@ -380,7 +380,7 @@ export default async function BlogPostPage({ params }) {
     dateModified: post._updatedAt || post.publishedAt,
     author: {
       "@type": "Person",
-      name: post.author?.name || "ColorMind Team",
+      name: post.author?.name || "PixHolm Team",
     },
     image: [resolveMetaImage(post.featuredImage, 1200, 630)],
     description: metaDescription,
@@ -461,7 +461,7 @@ export default async function BlogPostPage({ params }) {
 
             <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-highlight text-sm uppercase tracking-normal text-slate-500">
               <span className="text-[var(--nk-primary-ink)]">
-                {post.author?.name || "ColorMind Team"}
+                {post.author?.name || "PixHolm Team"}
               </span>
               <span aria-hidden="true" className="h-px w-6 bg-slate-300" />
               <span>{formatDate(post.publishedAt)}</span>

@@ -16,7 +16,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata = {
   title: "Colour Names with HEX Codes — Full List",
   description:
-    "Every colour name ColorMind recognises: CSS named colours and XKCD survey colours with HEX, RGB, HSL and CMYK codes, closest matches and palettes for each.",
+    "Every colour name PixHolm recognises: CSS named colours and XKCD survey colours with HEX, RGB, HSL and CMYK codes, closest matches and palettes for each.",
   keywords: [
     "colour names list",
     "css named colours",
@@ -27,15 +27,15 @@ export const metadata = {
   ],
   alternates: { canonical: `${SITE_URL}/tools/colorlens/colours` },
   openGraph: {
-    title: "Colour Names with HEX Codes — Full List | ColorMind",
+    title: "Colour Names with HEX Codes — Full List | PixHolm",
     description:
       "Browse all 147 recognised colour names with hex codes, closest matches, contrast guidance and palettes.",
     url: "/tools/colorlens/colours",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind colour index" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour index" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Colour Names with HEX Codes — Full List | ColorMind",
+    title: "Colour Names with HEX Codes — Full List | PixHolm",
     description: "All 147 recognised colour names with hex codes and palettes.",
     images: ["/og-main.png"],
   },
@@ -177,3 +177,4 @@ export default function ColourIndexPage() {
     </main>
   );
 }
+

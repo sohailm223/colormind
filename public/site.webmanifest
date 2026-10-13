@@ -1,6 +1,6 @@
 {
-  "name": "ColorMind.space",
-  "short_name": "ColorMind",
+  "name": "PixHolm.com",
+  "short_name": "PixHolm",
   "description": "Free image, colour, file-sharing and security tools that run in the browser tab you already have open.",
   "start_url": "/",
   "display": "standalone",

@@ -28,7 +28,7 @@ import { copyText as copyToClipboard } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
-const HISTORY_KEY = "colormind-code-diff-history-v1";
+const HISTORY_KEY = "pixholm-code-diff-history-v1";
 
 const LANGUAGE_OPTIONS = [
   ["auto", "Auto detect"],
@@ -808,3 +808,4 @@ export default function CodeDiffChecker() {
     </main>
   );
 }
+

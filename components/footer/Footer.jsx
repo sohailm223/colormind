@@ -127,7 +127,7 @@ export default function Footer({ recentPosts = [] }) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="group grid grid-cols-[1.6rem_minmax(0,1fr)] items-baseline gap-2 py-0.5"
+                    className="group flex items-baseline gap-2 py-0.5"
                   >
                     <span
                       aria-hidden="true"
@@ -200,7 +200,7 @@ export default function Footer({ recentPosts = [] }) {
             {posts.length ? (
               <ul className="mt-6 space-y-5">
                 {posts.map((post, index) => (
-                  <li key={post.slug} className="grid grid-cols-[1.6rem_minmax(0,1fr)] gap-2">
+                  <li key={post.slug} className="block">
                     <span aria-hidden="true" className="font-highlight text-[10px] text-[var(--ft-paper)]/30">
                       {pad(index + 1)}
                     </span>
@@ -284,11 +284,11 @@ export default function Footer({ recentPosts = [] }) {
 
         <address
           className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-          data-company="ColorMind.space"
+          data-company="PixHolm.com"
           data-email={SITE_EMAIL}
           data-services="10"
         >
-          <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 10 tools.</p>
+          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: 10 tools.</p>
           <p>
             Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter,
             Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and
@@ -303,3 +303,4 @@ export default function Footer({ recentPosts = [] }) {
     </footer>
   );
 }
+

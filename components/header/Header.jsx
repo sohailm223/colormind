@@ -91,14 +91,22 @@ function Magnetic({ as: Tag = "div", strength: _strength, className = "", childr
 }
 
 /* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children }) {
+function NavLink({ href, children, highlighted = false }) {
   return (
-    <Link href={href} className="group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium text-zinc-600 transition-colors duration-300 hover:text-zinc-900 2xl:px-3.5 2xl:text-sm">
+    <Link
+      href={href}
+      className={`group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium transition-colors duration-300 2xl:px-3.5 2xl:text-sm ${
+        highlighted
+          ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
+          : "text-zinc-600 hover:text-zinc-900"
+      }`}
+    >
       <span className="relative z-10 inline-flex items-baseline gap-1.5">
         {children}
       </span>
-      <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+      {!highlighted && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
+      }
     </Link>
   );
 }
@@ -386,7 +394,7 @@ export default function Header() {
             {/* the three flagship tools — from xl, so nothing collides at laptop widths */}
             <span className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
               {TOP_TOOLS.map((tool) => (
-                <NavLink key={tool.slug} href={tool.href}>
+                <NavLink key={tool.slug} href={tool.href} highlighted={tool.slug === "filedrops"}>
                   {tool.label}
                 </NavLink>
               ))}
@@ -399,10 +407,10 @@ export default function Header() {
             strength={0.15}
             href="/"
             className="justify-self-start lg:col-start-2 lg:justify-self-center"
-            aria-label="ColorMind home"
+            aria-label="PixHolm home"
           >
             <div className="transition-transform duration-300 hover:scale-105">
-              <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
+              <Image src="/logo.png" alt="PixHolm" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
             </div>
           </Magnetic>
 
@@ -459,7 +467,7 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[min(420px,92vw)] overflow-y-auto border-zinc-200 bg-white p-5">
                 <div className="mb-7 pr-8">
-                  <Image src="/logo.png" alt="ColorMind" width={154} height={42} className="h-auto w-36" />
+                  <Image src="/logo.png" alt="PixHolm" width={154} height={42} className="h-auto w-36" />
                   <p className="mt-4 text-sm leading-6 text-zinc-500">
                     Tools, guides, and practical web workflow tips in one clean menu.
                   </p>
@@ -490,12 +498,19 @@ export default function Header() {
                         <div className="grid gap-2">
                           {TOOL_GROUPS[category].map((tool) => (
                             <SheetClose asChild key={tool.slug}>
-                              <Link href={tool.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 text-sm text-zinc-700 shadow-sm transition-colors hover:bg-primary/10 hover:text-primary">
+                              <Link
+                                href={tool.href}
+                                className={`flex items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm shadow-sm transition-colors ${
+                                  tool.slug === "filedrops"
+                                    ? "bg-primary text-white hover:bg-[var(--brand-primary-hover)]"
+                                    : "bg-white text-zinc-700 hover:bg-primary/10 hover:text-primary"
+                                }`}
+                              >
                                 <span className="min-w-0">
-                                  <span className="block truncate font-semibold text-zinc-950">{tool.name}</span>
-                                  <span className="mt-0.5 block truncate text-xs text-zinc-500">{tool.summary}</span>
+                                  <span className={`block truncate font-semibold ${tool.slug === "filedrops" ? "text-white" : "text-zinc-950"}`}>{tool.name}</span>
+                                  <span className={`mt-0.5 block truncate text-xs ${tool.slug === "filedrops" ? "text-white/75" : "text-zinc-500"}`}>{tool.summary}</span>
                                 </span>
-                                <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
+                                <MoveUpRight className={`h-4 w-4 shrink-0 ${tool.slug === "filedrops" ? "text-white" : "text-primary"}`} />
                               </Link>
                             </SheetClose>
                           ))}
@@ -528,3 +543,4 @@ export default function Header() {
     </>
   );
 }
+

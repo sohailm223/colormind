@@ -6,7 +6,7 @@ import SavedPalettesClient from "./SavedPalettesClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Saved Colour Palettes and Project Folders | ColorLens",
+  title: "Saved Colour Palettes and Project Folders | PixHolm",
   description: "Save colour palettes locally, organise them by project tag, and reuse palettes for websites, branding and social media.",
   keywords: ["saved colour palettes", "palette folders", "project colour palette", "brand palette organiser"],
   alternates: { canonical: `${SITE_URL}/tools/colorlens/saved-palettes` },

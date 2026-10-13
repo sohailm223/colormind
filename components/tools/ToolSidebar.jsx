@@ -220,8 +220,8 @@ export default function ToolSidebar() {
         onMouseLeave={() => setIsOpen(false)}
       >
         <div className="flex h-full flex-col items-center px-3 py-4">
-          <Link href="/" aria-label="ColorMind home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
-            <Image src="/icon.png" alt="ColorMind Logo" width={42} height={42} className="h-10 w-10 object-contain" />
+          <Link href="/" aria-label="PixHolm home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
+            <Image src="/icon.png" alt="PixHolm Logo" width={42} height={42} className="h-10 w-10 object-contain" />
           </Link>
 
           <button
@@ -255,9 +255,9 @@ export default function ToolSidebar() {
           <div className="flex h-full flex-col">
             <div className="border-b border-slate-200 bg-white px-5 pb-5 pt-4">
               <Link href="/" className="flex items-center gap-3">
-                <Image src="/icon.png" alt="ColorMind Logo" width={38} height={38} className="h-10 w-10 object-contain" />
+                <Image src="/icon.png" alt="PixHolm Logo" width={38} height={38} className="h-10 w-10 object-contain" />
                 <div className="min-w-0">
-                  <p className="truncate text-base font-black text-slate-950">ColorMind Space</p>
+                  <p className="truncate text-base font-black text-slate-950">PixHolm</p>
                   <p className="text-xs font-semibold text-slate-500">Creative utility suite</p>
                 </div>
               </Link>
@@ -367,9 +367,9 @@ export default function ToolSidebar() {
       </aside>
 
       <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
-        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="ColorMind home">
-          <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 flex-none object-contain" />
-          <span className="truncate text-sm font-semibold text-slate-950">ColorMind</span>
+        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="PixHolm home">
+          <Image src="/icon.png" alt="PixHolm" width={32} height={32} className="h-8 w-8 flex-none object-contain" />
+          <span className="truncate text-sm font-semibold text-slate-950">PixHolm</span>
         </Link>
 
         <div className="flex flex-none items-center gap-0.5">
@@ -491,3 +491,5 @@ export default function ToolSidebar() {
     </>
   );
 }
+
+

@@ -155,7 +155,7 @@ function AccountDropdownWithClerk({ compact = false, size = "md", align = "right
               )}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-black text-slate-950">{user?.fullName || "ColorMind Account"}</span>
+              <span className="block truncate text-sm font-black text-slate-950">{user?.fullName || "PixHolm Account"}</span>
               <span className="block truncate text-xs font-semibold text-slate-500">{user?.primaryEmailAddress?.emailAddress || "Signed in"}</span>
             </span>
           </div>
@@ -202,3 +202,4 @@ export default function AccountDropdown({ compact = false, size = "md", align = 
 
   return <AccountDropdownWithClerk compact={compact} size={size} align={align} onNavigate={onNavigate} />;
 }
+

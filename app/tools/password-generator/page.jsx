@@ -418,7 +418,7 @@ export default function PasswordGenerator() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">ColorMind Vault</p>
+                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">PixHolm Vault</p>
                 <h2 className="mt-2 text-3xl text-slate-950">Save password</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   Store this password in your account with the website, username, category, and notes.
@@ -440,7 +440,7 @@ export default function PasswordGenerator() {
                 <input
                   value={saveForm.websiteName}
                   onChange={(event) => updateSaveForm("websiteName", event.target.value)}
-                  placeholder="ColorMind"
+                  placeholder="PixHolm"
                   className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
                 />
               </label>
@@ -600,3 +600,4 @@ export default function PasswordGenerator() {
     </main>
   );
 }
+

@@ -37,7 +37,7 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
 
     description:
       "Resize images for Instagram, websites, ecommerce, and apps. Use presets, custom dimensions, fit or fill, filename edits, JPG, PNG, or WebP exports, and optimizer handoff.",
@@ -49,7 +49,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Image Resizer Tool by ColorMind.space",
+        alt: "Free Image Resizer Tool by PixHolm.com",
       },
     ],
   },
@@ -58,7 +58,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
 
     description:
       "Fast online image resizer with batch uploads, presets, custom dimensions, JPG, PNG, or WebP exports, and optimizer handoff.",
@@ -70,3 +70,4 @@ export const metadata = {
 export default function Layout({ children }) {
   return <>{children}</>;
 }
+

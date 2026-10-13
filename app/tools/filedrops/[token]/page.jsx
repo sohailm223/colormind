@@ -10,7 +10,7 @@ import { FILEDROPS_PREVIEW_MAX_BYTES, FILEDROPS_ZIP_MAX_BYTES, FILEDROPS_ZIP_MAX
 
 export const metadata = {
   title: "FileDrops Beta Download",
-  description: "Download files shared through a secure ColorMind.space FileDrops Beta link.",
+  description: "Download files shared through a secure PixHolm.com FileDrops Beta link.",
   keywords: [
     "FileDrops download",
     "temporary file download",

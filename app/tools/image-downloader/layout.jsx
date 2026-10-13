@@ -31,7 +31,7 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Bulk Image Downloader from Any Webpage | ColorMind.space",
+      "Bulk Image Downloader from Any Webpage | PixHolm.com",
 
     description:
       "Paste a public webpage URL and preview, select, and download original-quality images individually or as a ZIP file.",
@@ -43,7 +43,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Image Downloader Tool by ColorMind.space",
+        alt: "Free Image Downloader Tool by PixHolm.com",
       },
     ],
   },
@@ -52,7 +52,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Bulk Image Downloader from Any Webpage URL | ColorMind.space",
+      "Bulk Image Downloader from Any Webpage URL | PixHolm.com",
 
     description:
       "Extract and download original-quality images from any public webpage URL. Save single images or bulk download as ZIP instantly.",
@@ -64,3 +64,4 @@ export const metadata = {
 export default function ImageDownloaderLayout({ children }) {
   return children;
 }
+

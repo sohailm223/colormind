@@ -221,7 +221,7 @@ function ToolPreview({ slug }) {
         </div>
         <div className="mt-1 flex items-center justify-between gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--v2-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_75%,transparent)] px-3.5 py-3">
           <span className="truncate text-[12px] text-[color-mix(in_srgb,var(--v2-ink)_72%,transparent)]">
-            colormind.space/f/8Kq2Rt
+            PixHolm.com/f/8Kq2Rt
           </span>
           <span className="flex-none rounded-full bg-[var(--v2-ink)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[var(--v2-paper)]">
             Copy link
@@ -393,53 +393,30 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           <div className="relative z-[1] mt-10 lg:mt-14">
             <div className="grid gap-16 pt-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-14 lg:pt-8">
               <div>
-                <Kicker tone="sage">
-                  Free utilities · no account · nothing to install
-                </Kicker>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_16%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_85%,transparent)] px-3.5 py-1.5 font-highlight text-[11px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-ink)_75%,transparent)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--v2-accent)] ring-2 ring-[color-mix(in_srgb,var(--v2-accent)_35%,transparent)]" />
+                  <span>Browser-first</span>
+                  <span className="opacity-40">·</span>
+                  <span>Nothing uploaded</span>
+                </div>
 
-                {/* Phones: the headline is sized to the screen and spans the full
-                    width of the column (no nowrap, so nothing can be clipped off
-                    the side). From sm up it is the old fixed-scale headline. */}
-                <h1 className="mt-7 w-full font-heading text-[min(16vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)] sm:whitespace-nowrap sm:text-[clamp(2.35rem,5.6vw,5rem)]">
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner">Ten tools.</span>
-                  </span>
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
-                      <span className="relative inline-block">
-                        No account.
-                        <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                          <path d="M6 14C78 3 154 21 314 6" />
-                        </svg>
-                      </span>
-                    </span>
-                  </span>
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
-                      No{" "}
-                      <span className="v2-swap" aria-hidden="true">
-                        <span key={wordIndex} className="v2-swap-word">
-                          {ROTATING[wordIndex]}
-                        </span>
-                      </span>
-                      <span className="sr-only">No noise.</span>
-                    </span>
-                  </span>
+                <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5.6rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+                  A small island<br />
+                  <span className="italic font-normal text-[var(--v2-accent)]">for your pixels.</span>
                 </h1>
 
-                <p className="v2-muted mt-8 max-w-[44ch] text-[16px] leading-[1.9]">
-                  Image, colour, password and code utilities that run in the tab you already have open.
+                <p className="v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-ink)_76%,transparent)]">
+                  Creative browser tools for images, colour, and workflow — built to run on <strong className="font-semibold text-[color:var(--v2-ink)]">your device</strong>, not ours. No account. No file caps. Nothing to install.
                 </p>
 
                 <div className="mt-10 flex flex-wrap items-center gap-4">
                   <Link href="/tools/image-optimizer" className="v2-btn">
-                    Open the Image Optimizer
+                    Explore tools ↗
                   </Link>
                   <Link href="#index" className="v2-btn v2-btn-ghost">
-                    Read the index
+                    Browse directory
                   </Link>
                 </div>
-
               </div>
 
               {/* ---------- the three we lead with, running in a window ---------- */}
@@ -468,7 +445,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                         onFocus={() => setPreviewSlug(tool.slug)}
                         className={`v2-tab${isOn ? " is-on" : ""}`}
                       >
-                        <span className="v2-tab-num" aria-hidden="true">{pad(index + 1)}</span>
+                        
                         <span className="v2-tab-name">{tool.label}</span>
                       </button>
                     );
@@ -490,7 +467,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                     </span>
                     <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_6%,transparent)] px-2.5 py-1 font-highlight text-[10.5px] tracking-[0.04em] text-[color-mix(in_srgb,var(--v2-ink)_70%,transparent)]">
                       <span className="h-1.5 w-1.5 flex-none rounded-full bg-[var(--v2-accent)]" />
-                      colormind.space
+                      PixHolm.com
                       <em className="truncate font-normal not-italic text-[color:var(--v2-ink)]">{previewTool?.href}</em>
                     </span>
                     <span className="ml-auto font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
@@ -860,7 +837,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 {activeTip.tips[0] ? (
                   <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
                     <div className="flex flex-wrap items-center gap-3.5">
-                      <span className="font-highlight text-[12px] tracking-[0.12em] text-[var(--v2-accent)]">01</span>
+                      
                       <span className="rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_22%,transparent)] px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-paper)]">
                         {activeTip.tips[0].level}
                       </span>
@@ -1879,3 +1856,4 @@ const CSS = `
   }
 }
 `;
+

@@ -46,7 +46,7 @@ const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
    deployment. Local development keeps using the built-in Next.js routes. */
 const FILEDROPS_API_BASE = (
   process.env.NEXT_PUBLIC_FILEDROPS_API_BASE ||
-  (process.env.NODE_ENV === "production" ? "https://filedrop.colormind.space" : "")
+  (process.env.NODE_ENV === "production" ? "https://filedrop.PixHolm.com" : "")
 ).replace(/\/+$/, "");
 const OWNER_STORAGE_KEY = "filedrops_owner_token";
 const RECEIVE_CODE_LENGTH = 6;
@@ -66,12 +66,12 @@ function formatDate(ts) {
 
 function buildShareUrls(absoluteUrl) {
   const u = encodeURIComponent(absoluteUrl);
-  const text = encodeURIComponent("Shared via FileDrops on ColorMind.space");
+  const text = encodeURIComponent("Shared via FileDrops on PixHolm.com");
   return {
     whatsapp: `https://wa.me/?text=${text}%20${u}`,
     telegram: `https://t.me/share/url?url=${u}&text=${text}`,
     email: `mailto:?subject=${encodeURIComponent("FileDrops download")}&body=${encodeURIComponent(`Hi! Here's your download link: ${absoluteUrl}`)}`,
-    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent("FileDrops on ColorMind.space")}&url=${u}`,
+    x: `https://twitter.com/intent/tweet?text=${encodeURIComponent("FileDrops on PixHolm.com")}&url=${u}`,
   };
 }
 
@@ -1502,3 +1502,4 @@ export default function FileDropsToolPage() {
     </div>
   );
 }
+

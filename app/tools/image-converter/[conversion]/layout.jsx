@@ -32,7 +32,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Image Converter",
+        alt: "PixHolm Image Converter",
       },
     ],
   },

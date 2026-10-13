@@ -22,8 +22,8 @@ import { rememberToolHistory } from "@/lib/toolActivity";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
 const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/avif"];
-const ADV_KEY = "colormind_advanced_v1";
-const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
+const ADV_KEY = "pixholm_advanced_v1";
+const RESIZER_TO_OPTIMIZER_KEY = "pixholm-resized-images-v1";
 const DEFAULT_QUALITY = 0.82;
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const MAX_FILE_COUNT = 20;
@@ -944,7 +944,7 @@ export default function ImageOptimizer() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "colormind-optimized.zip";
+    a.download = "pixholm-optimized.zip";
     a.click();
     URL.revokeObjectURL(url);
 
@@ -2036,4 +2036,5 @@ export default function ImageOptimizer() {
     </>
   );
 }
+
 

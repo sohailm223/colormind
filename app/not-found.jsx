@@ -4,7 +4,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 
 export const metadata = {
   title: "404 — Page not found",
-  description: "The requested ColorMind.space page could not be found.",
+  description: "The requested PixHolm.com page could not be found.",
   robots: { index: false, follow: true },
 };
 
@@ -24,7 +24,7 @@ export default function NotFound() {
               <h1 className="mt-7 max-w-[12ch] font-heading text-[clamp(2.7rem,5.6vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em]">This route ends here.</h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-white/60">The page may have moved, changed its name, or never existed. Pick up the trail with search, or return to familiar ground.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><Search className="h-4 w-4" /> Search ColorMind</Link>
+                <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><Search className="h-4 w-4" /> Search PixHolm</Link>
                 <Link href="/" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"><ArrowLeft className="h-4 w-4" /> Back home</Link>
               </div>
             </div>
@@ -72,3 +72,4 @@ export default function NotFound() {
     </main>
   );
 }
+

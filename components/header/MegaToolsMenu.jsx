@@ -27,7 +27,7 @@ export default function MegaToolsMenu({ onNavigate }) {
 
       <div className="flex items-center justify-between gap-8 bg-[#1c2118] px-6 py-5 text-white">
         <div>
-          <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">ColorMind toolbox</p>
+          <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">PixHolm toolbox</p>
           <p className="mt-1 text-[13px] text-white/55">Choose a task and start immediately. No account required.</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -56,12 +56,23 @@ export default function MegaToolsMenu({ onNavigate }) {
               </div>
               <div className="space-y-1">
                 {groups[category].map((tool) => (
-                  <Link key={tool.slug} href={tool.href} data-menu-item role="menuitem" onClick={onNavigate} className="group flex min-h-[76px] items-start justify-between gap-2 rounded-2xl px-3 py-3 transition hover:bg-white hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                  <Link
+                    key={tool.slug}
+                    href={tool.href}
+                    data-menu-item
+                    role="menuitem"
+                    onClick={onNavigate}
+                    className={`group flex min-h-[76px] items-start justify-between gap-2 rounded-2xl px-3 py-3 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+                      tool.slug === "filedrops"
+                        ? "bg-primary text-white shadow-[0_10px_28px_rgba(15,23,42,0.12)] hover:bg-[var(--brand-primary-hover)]"
+                        : "hover:bg-white hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] focus-visible:bg-white"
+                    }`}
+                  >
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-bold leading-5 text-slate-900 transition-colors group-hover:text-primary">{tool.name}</span>
-                      <span className="mt-0.5 block line-clamp-2 text-[11px] leading-[1.45] text-slate-500">{tool.summary}</span>
+                      <span className={`block text-[13px] font-bold leading-5 transition-colors ${tool.slug === "filedrops" ? "text-white" : "text-slate-900 group-hover:text-primary"}`}>{tool.name}</span>
+                      <span className={`mt-0.5 block line-clamp-2 text-[11px] leading-[1.45] ${tool.slug === "filedrops" ? "text-white/75" : "text-slate-500"}`}>{tool.summary}</span>
                     </span>
-                    <MoveUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                    <MoveUpRight className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${tool.slug === "filedrops" ? "text-white" : "text-slate-300 group-hover:text-primary"}`} />
                   </Link>
                 ))}
               </div>
@@ -81,3 +92,4 @@ export default function MegaToolsMenu({ onNavigate }) {
     </div>
   );
 }
+

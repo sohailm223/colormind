@@ -21,12 +21,12 @@ export async function generateMetadata({ params }) {
   const category = await getBlogCategory(params.slug);
   if (!category) return { title: "Blog category" };
   const title = `${category.title} Articles`;
-  const description = category.description || `Read the latest ${category.title} guides and practical tutorials from ColorMind.`;
+  const description = category.description || `Read the latest ${category.title} guides and practical tutorials from PixHolm.`;
   return {
     title,
     description,
     alternates: { canonical: `${SITE_URL}/blog/category/${category.slug}` },
-    openGraph: { title: `${title} | ColorMind.space`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
+    openGraph: { title: `${title} | PixHolm.com`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
   };
 }
 

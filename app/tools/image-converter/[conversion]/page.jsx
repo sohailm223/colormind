@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
     ],
     alternates: { canonical },
     openGraph: {
-      title: `${pageTitle} | ColorMind`,
+      title: `${pageTitle} | PixHolm`,
       description,
       url: canonical,
       images: [
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${pageTitle} | ColorMind`,
+      title: `${pageTitle} | PixHolm`,
       description,
       images: ["/og-main.png"],
     },

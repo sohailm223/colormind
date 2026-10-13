@@ -30,7 +30,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Palette Studio color palette generator",
+        alt: "PixHolm Palette Studio color palette generator",
       },
     ],
   },
@@ -45,3 +45,4 @@ export const metadata = {
 export default function PaletteStudioLayout({ children }) {
   return children;
 }
+

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 18_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; ColorMindImageImport/1.0; +https://colormind.space)";
+const USER_AGENT = "Mozilla/5.0 (compatible; ColorMindImageImport/1.0; +https://PixHolm.com)";
 const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -208,3 +208,4 @@ export async function POST(request) {
     return jsonError(message, 400);
   }
 }
+

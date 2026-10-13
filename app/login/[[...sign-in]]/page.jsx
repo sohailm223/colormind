@@ -9,10 +9,10 @@ const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 export const metadata = {
   title: "Login - Save Passwords, Code and Colours",
   description:
-    "Login to ColorMind.space only when you want to save passwords, saved code snippets, or up to 5 free colour palettes.",
+    "Login to PixHolm.com only when you want to save passwords, saved code snippets, or up to 5 free colour palettes.",
   keywords: [
-    "ColorMind login",
-    "ColorMind Vault login",
+    "PixHolm login",
+    "PixHolm Vault login",
     "saved password vault",
     "save code snippets",
     "save color palettes",
@@ -25,14 +25,14 @@ export const metadata = {
     follow: true,
   },
   openGraph: {
-    title: "Login to ColorMind",
+    title: "Login to PixHolm",
     description: "Save passwords, code snippets, and up to 5 free colour palettes.",
     url: "/login",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind login" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm login" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Login to ColorMind",
+    title: "Login to PixHolm",
     description: "Save passwords, code snippets, and up to 5 free colour palettes.",
     images: ["/og-main.png"],
   },

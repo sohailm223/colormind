@@ -16,13 +16,13 @@ export const metadata = {
     description:
       "Compress JPG, PNG, JPEG, and WebP images for free. Reduce file size, control image quality, and download optimized images in seconds.",
     url: "/tools/image-optimizer",
-    siteName: "ColorMind.space",
+    siteName: "PixHolm.com",
     images: [
       {
         url: "/optimizer-og.png",
         width: 1200,
         height: 630,
-        alt: "Free image compressor online by ColorMind.space",
+        alt: "Free image compressor online by PixHolm.com",
       },
     ],
   },
@@ -39,3 +39,4 @@ export const metadata = {
 export default function Layout({ children }) {
   return <>{children}</>;
 }
+

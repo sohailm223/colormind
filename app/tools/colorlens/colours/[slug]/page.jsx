@@ -10,7 +10,7 @@ export function generateMetadata({ params }) {
     // Unknown slugs used to render a thin page with index,follow — an
     // unbounded space of empty URLs. They are 404s now.
     return {
-      title: "Colour not found | ColorLens",
+      title: "Colour not found | PixHolm",
       robots: { index: false, follow: true },
     };
   }
@@ -20,7 +20,7 @@ export function generateMetadata({ params }) {
    * were truncated in search results. Trim the phrase, and add the hex code
    * back only when the finished title still fits inside a SERP.
    */
-  const suffix = " | ColorLens";
+  const suffix = " | PixHolm";
   const withHex = `${colour.name} ${colour.hex} Colour Codes & Palettes`;
   const title =
     withHex.length + suffix.length <= 60
@@ -42,14 +42,14 @@ export function generateMetadata({ params }) {
       canonical: `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
     },
     openGraph: {
-      title: `${colour.name} | ColorLens`,
+      title: `${colour.name} | PixHolm`,
       description: `${colour.name} colour codes, similar shades, contrast guidance and palette ideas.`,
       url: `/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
       images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${colour.name} colour detail` }],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${colour.name} | ColorLens`,
+      title: `${colour.name} | PixHolm`,
       description: `${colour.hex} colour codes, similar shades and palettes.`,
       images: ["/og-main.png"],
     },

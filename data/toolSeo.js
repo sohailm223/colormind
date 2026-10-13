@@ -3,7 +3,7 @@ export const TOOL_SEO = {
     slug: "tools",
     title: "Free Online Developer and Image Tools",
     intro:
-      "ColorMind.space brings practical browser-based utilities into one workspace for image optimization, resizing, conversion, downloading, and secure password generation.",
+      "PixHolm.com brings practical browser-based utilities into one workspace for image optimization, resizing, conversion, downloading, and secure password generation.",
     sections: [
       {
         heading: "Built for Daily Workflows",
@@ -24,7 +24,7 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
-        question: "Are ColorMind tools free to use?",
+        question: "Are PixHolm tools free to use?",
         answer: "Yes. The live tools are designed as free online utilities for everyday web and content workflows.",
       },
       {
@@ -33,7 +33,7 @@ export const TOOL_SEO = {
       },
       {
         question: "Do I need to install software?",
-        answer: "No. Every tool runs in a normal browser tab at colormind.space, so there is nothing to install and no desktop app to keep updated.",
+        answer: "No. Every tool runs in a normal browser tab at PixHolm.com, so there is nothing to install and no desktop app to keep updated.",
       },
       {
         question: "Who are these tools for?",
@@ -45,7 +45,7 @@ export const TOOL_SEO = {
     slug: "image-optimizer",
     title: "Compress Image Online Free for Faster Websites",
     intro:
-      "Use the ColorMind Image Optimizer to compress image online free, reduce image file size without losing quality, and prepare lighter assets for websites, Next.js, and WordPress upload.",
+      "Use the PixHolm Image Optimizer to compress image online free, reduce image file size without losing quality, and prepare lighter assets for websites, Next.js, and WordPress upload.",
     sections: [
       {
         heading: "PNG, JPG, and WebP Compressor Online",
@@ -199,7 +199,7 @@ export const TOOL_SEO = {
       },
       {
         heading: "Private Generation",
-        body: "Passwords are generated in your browser. When you choose to save one, ColorMind Vault stores the encrypted record under your signed-in account.",
+        body: "Passwords are generated in your browser. When you choose to save one, PixHolm Vault stores the encrypted record under your signed-in account.",
       },
     ],
     faqs: [
@@ -514,3 +514,4 @@ export const getImageConverterSeo = (inputLabel, outputLabel) => ({
     },
   ],
 });
+

@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "ColorLens - Colour Name Finder";
+const title = "Colour Name Finder & Color Picker";
 const description =
   "Pick any colour, find its closest recognised name, and read HEX, RGB, HSL and CMYK values. Extract palettes from images and check contrast.";
 
@@ -25,7 +25,7 @@ export const metadata = {
     title,
     description,
     url: `${SITE_URL}/tools/colorlens`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorLens colour name finder" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour name finder" }],
   },
   twitter: {
     card: "summary_large_image",

@@ -79,7 +79,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
   name: SITE_NAME,
-  legalName: "ColorMind.space",
+  legalName: "PixHolm.com",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/og-main.png`,
@@ -148,7 +148,7 @@ const serviceJsonLd = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
-    name: "ColorMind.space Tools",
+    name: "PixHolm.com Tools",
     itemListElement: LIVE_TOOLS.map((tool) => ({
       "@type": "Offer",
       itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
@@ -224,7 +224,7 @@ const jsonLdGraph = {
  * Phones get app treatment rather than a shrunken page: the layout runs under
  * the notch (viewportFit cover) and the tab bar pads itself with the home
  * indicator inset. themeColor tints the browser chrome to the paper the site is
- * set on, so an installed ColorMind looks like one surface.
+ * set on, so an installed PixHolm looks like one surface.
  */
 export const viewport = {
   width: "device-width",
@@ -247,8 +247,8 @@ export const metadata = {
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
-    // Short suffix: `| ColorMind.space` pushed 77 titles past 60 characters.
-    template: `%s | ColorMind`,
+    // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
+    template: `%s | PixHolm`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -261,8 +261,8 @@ export const metadata = {
     "web performance tools",
     "free online utilities",
     "design workflow tools",
-    "ColorMind.space",
-    "ColorMind.space tools",
+    "PixHolm.com",
+    "PixHolm.com tools",
   ],
   alternates: {
     canonical: SITE_URL,
@@ -344,7 +344,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <meta name="company" content="ColorMind.space" />
+        <meta name="company" content="PixHolm.com" />
         <meta name="brand:disambiguation" content={SITE_BRAND_NOTE} />
         <meta name="contact:email" content={SITE_EMAIL} />
         <meta name="services" content={String(LIVE_TOOLS.length)} />
@@ -353,17 +353,20 @@ export default async function RootLayout({ children }) {
           content={LIVE_TOOLS.map((tool) => tool.name).join(", ")}
         />
         <Script
-          id="gtm-script"
-          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtag/js?id=G-V5RSYK4SD8"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-T7PQ7KCS');`,
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('js', new Date());
+gtag('config', 'G-V5RSYK4SD8');`,
           }}
         />
-
         <script
           id="global-entity-schema"
           type="application/ld+json"
@@ -379,17 +382,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           data-email={SITE_EMAIL}
           data-services={String(LIVE_TOOLS.length)}
         >
-          Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: {LIVE_TOOLS.length}. Services Offered: {LIVE_TOOLS.map((tool) => tool.name).join(", ")}.
+          Company Name: PixHolm.com. Business Name: PixHolm.com. Contact Email: info@pixholm.com. Number of Services: {LIVE_TOOLS.length}. Services Offered: {LIVE_TOOLS.map((tool) => tool.name).join(", ")}.
           {SITE_BRAND_NOTE}
         </div>
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-T7PQ7KCS"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
         {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
           <ClerkProvider>{page}</ClerkProvider>
         ) : (
@@ -399,3 +394,4 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </html>
   );
 }
+

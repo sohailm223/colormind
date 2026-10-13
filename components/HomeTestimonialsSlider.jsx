@@ -62,7 +62,7 @@ export default function HomeTestimonialsSlider({
             title="Useful enough {{to keep open.}}"
           />
           <p className="max-w-md text-base leading-relaxed text-slate-600 md:text-right">
-            Practical feedback from developers, designers, and creators who rely on ColorMind for daily asset, color, and security tasks.
+            Practical feedback from developers, designers, and creators who rely on PixHolm for daily asset, color, and security tasks.
           </p>
         </div>
       </div>
@@ -144,3 +144,4 @@ export default function HomeTestimonialsSlider({
     </section>
   );
 }
+

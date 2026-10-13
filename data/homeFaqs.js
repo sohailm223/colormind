@@ -7,9 +7,9 @@
 
 export const homeFaqs = [
   {
-    question: "What is ColorMind.space?",
+    question: "What is PixHolm.com?",
     answer:
-      "ColorMind.space is a collection of practical browser tools and developer tips for image workflows, generators, code utilities, SEO, and performance work.",
+      "PixHolm.com is a collection of practical browser tools and developer tips for image workflows, generators, code utilities, SEO, and performance work.",
   },
   {
     question: "Are the tools free to use?",
@@ -27,7 +27,7 @@ export const homeFaqs = [
       "Image, colour, password, and code tools work in your browser where possible. FileDrops is different because it creates temporary sharing links for files you intentionally upload.",
   },
   {
-    question: "Can I use ColorMind on mobile and tablet?",
+    question: "Can I use PixHolm on mobile and tablet?",
     answer:
       "Yes. The tools are designed to work across desktop, tablet, and mobile screens, with layouts that adapt to quick edits and focused workflows.",
   },
@@ -42,3 +42,5 @@ export const homeFaqs = [
       "Start with the image optimizer or resizer if you are preparing a website, Palette Studio or ColorLens for design work, and FileDrops when you need a temporary private handoff link.",
   },
 ];
+
+

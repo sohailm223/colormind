@@ -33,8 +33,8 @@ import { copyText } from "@/lib/clipboard";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const categories = ["Work", "Personal", "Finance", "Social", "Developer", "Client", "Other"];
-const VAULT_PIN_KEY = "colormind_vault_pin_hash";
-const VAULT_UNLOCKED_KEY = "colormind_vault_unlocked_until";
+const VAULT_PIN_KEY = "pixholm_vault_pin_hash";
+const VAULT_UNLOCKED_KEY = "pixholm_vault_unlocked_until";
 const VAULT_LOCK_MINUTES = 10;
 const emptyForm = {
   websiteName: "",
@@ -79,7 +79,7 @@ function getSecurityStatus(item, revealedPassword) {
 }
 
 async function hashPin(pin) {
-  const bytes = new TextEncoder().encode(`colormind-vault:${pin}`);
+  const bytes = new TextEncoder().encode(`pixholm-vault:${pin}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -104,7 +104,7 @@ function VaultDisabled({
           <div className="max-w-3xl">
           <p className="tool-startup-eyebrow w-fit">
             <LockKeyhole className="h-4 w-4" />
-            ColorMind Vault
+            PixHolm Vault
           </p>
           <h1 className="mt-6 max-w-3xl font-heading text-5xl leading-[0.92] text-slate-950 md:text-7xl">{title}</h1>
           <p className="mt-5 text-lg leading-8 text-slate-600">
@@ -206,7 +206,7 @@ function PasswordDialog({ mode, initialItem, existingItems, onClose, onSaved }) 
               {isEdit ? "Edit password" : "Add password"}
             </p>
             <h2 className="mt-2 font-heading text-3xl text-slate-950">
-              {isEdit ? "Update Vault item" : "Save to ColorMind Vault"}
+              {isEdit ? "Update Vault item" : "Save to PixHolm Vault"}
             </h2>
           </div>
           <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600">
@@ -676,7 +676,7 @@ function VaultApp() {
   if (!isLoaded) {
     return (
       <main className="relative bg-[#f6f3ee] min-h-screen px-4 py-20 text-slate-950">
-        <div className="mx-auto max-w-5xl text-lg font-semibold text-slate-600">Loading ColorMind Vault...</div>
+        <div className="mx-auto max-w-5xl text-lg font-semibold text-slate-600">Loading PixHolm Vault...</div>
       </main>
     );
   }
@@ -692,7 +692,7 @@ function VaultApp() {
             </Link>
             <p className="tool-startup-eyebrow mt-12 w-fit">
               <ShieldCheck className="h-4 w-4" />
-              ColorMind Vault
+              PixHolm Vault
             </p>
             <h1 className="mt-6 max-w-3xl font-heading text-5xl leading-[0.9] text-slate-950 md:text-7xl">
               Store and manage passwords securely.
@@ -788,7 +788,7 @@ function VaultApp() {
           <aside className="rounded-[2rem] bg-white/80 p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/80 backdrop-blur md:p-6">
             <p className="tool-startup-eyebrow w-fit">
               <LockKeyhole className="h-4 w-4" />
-              ColorMind Vault
+              PixHolm Vault
             </p>
             <h1 className="mt-6 max-w-sm font-heading text-5xl leading-[0.9] text-slate-950 md:text-6xl">
               Store and manage passwords securely.
@@ -954,3 +954,4 @@ export default function SavedPasswordsClient() {
   if (!clerkEnabled) return <VaultDisabled />;
   return <VaultApp />;
 }
+

@@ -16,9 +16,9 @@ import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } fr
 export const metadata = {
   title: { absolute: `About ${SITE_NAME} — Browser Tools for Web Workflows` },
   description:
-    "Learn about ColorMind.space, a practical toolkit for image workflows, developer utilities, web performance, and production-friendly pro tips.",
+    "Learn about PixHolm.com, a practical toolkit for image workflows, developer utilities, web performance, and production-friendly pro tips.",
   keywords: [
-    "about ColorMind.space",
+    "about PixHolm.com",
     "browser based developer tools",
     "image workflow tools",
     "web performance guides",
@@ -30,14 +30,14 @@ export const metadata = {
   openGraph: {
     title: `About ${SITE_NAME}`,
     description:
-      "Learn about ColorMind.space tools for image workflows, developer utilities, performance, and practical web guides.",
+      "Learn about PixHolm.com tools for image workflows, developer utilities, performance, and practical web guides.",
     url: "/about",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} about page` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `About ${SITE_NAME}`,
-    description: "Browser-based image, security, and developer workflow tools from ColorMind.space.",
+    description: "Browser-based image, security, and developer workflow tools from PixHolm.com.",
     images: ["/og-main.png"],
   },
 };
@@ -183,3 +183,4 @@ export default function AboutPage() {
     </main>
   );
 }
+

@@ -66,7 +66,7 @@ const downloadBlob = async (images) => {
   const disposition = response.headers.get("content-disposition") || "";
   const filename =
     disposition.match(/filename="([^"]+)"/)?.[1] ||
-    (images.length === 1 ? images[0].filename : "colormind-images.zip");
+    (images.length === 1 ? images[0].filename : "pixholm-images.zip");
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = objectUrl;
@@ -360,7 +360,7 @@ export default function ImageDownloader() {
               </div>
               <h2 className="text-2xl text-slate-950">Scan a webpage for images</h2>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">
-                Enter a public page URL. ColorMind lists discovered images so you can preview and download only what you need.
+                Enter a public page URL. PixHolm lists discovered images so you can preview and download only what you need.
               </p>
             </div>
           )}
@@ -600,3 +600,5 @@ export default function ImageDownloader() {
     </main>
   );
 }
+
+

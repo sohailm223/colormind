@@ -36,11 +36,11 @@ const allFaqs = [...homeFaqs, ...extraFaqs];
 export const metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers about ColorMind's free browser tools, privacy, accounts, image formats, FileDrops, saved work, and commercial use.",
+    "Answers about PixHolm's free browser tools, privacy, accounts, image formats, FileDrops, saved work, and commercial use.",
   alternates: { canonical: `${SITE_URL}/faqs` },
   openGraph: {
-    title: "Frequently Asked Questions | ColorMind.space",
-    description: "Clear answers about ColorMind tools, privacy, accounts, files, and saved work.",
+    title: "Frequently Asked Questions | PixHolm.com",
+    description: "Clear answers about PixHolm tools, privacy, accounts, files, and saved work.",
     url: "/faqs",
   },
 };
@@ -57,7 +57,7 @@ export default function FaqsPage() {
         url: canonicalUrl,
         name: "Frequently Asked Questions",
         description:
-          "Answers about ColorMind's browser tools, privacy, accounts, FileDrops, saved work, and commercial use.",
+          "Answers about PixHolm's browser tools, privacy, accounts, FileDrops, saved work, and commercial use.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#developer-toolkit-service` },
         breadcrumb: { "@id": breadcrumbId },
@@ -140,3 +140,4 @@ export default function FaqsPage() {
     </main>
   );
 }
+

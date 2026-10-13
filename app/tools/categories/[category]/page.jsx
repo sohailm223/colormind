@@ -27,7 +27,7 @@ export function generateMetadata({ params }) {
     keywords: [
       `${meta.title.toLowerCase()} tools`,
       `free ${meta.title.toLowerCase()} tools online`,
-      "ColorMind tools",
+      "PixHolm tools",
       "online creative tools",
       "developer toolkit",
     ],
@@ -35,7 +35,7 @@ export function generateMetadata({ params }) {
       canonical: `${SITE_URL}${categoryHref(category)}`,
     },
     openGraph: {
-      title: `${meta.title} Tools | ColorMind.space`,
+      title: `${meta.title} Tools | PixHolm.com`,
       description: meta.description,
       url: categoryHref(category),
       images: [
@@ -43,13 +43,13 @@ export function generateMetadata({ params }) {
           url: "/og-main.png",
           width: 1200,
           height: 630,
-          alt: `${meta.title} tools on ColorMind.space`,
+          alt: `${meta.title} tools on PixHolm.com`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${meta.title} Tools | ColorMind.space`,
+      title: `${meta.title} Tools | PixHolm.com`,
       description: meta.description,
       images: ["/og-main.png"],
     },

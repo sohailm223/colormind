@@ -41,7 +41,7 @@ export default function SearchClient({ items, initialQuery = "" }) {
       <div className="sticky top-20 z-20 rounded-[1.5rem] bg-white p-2 shadow-[0_18px_60px_rgba(15,23,42,0.13)] ring-1 ring-black/[0.05] md:top-24 md:rounded-[1.75rem]">
         <div className="flex min-h-[66px] items-center gap-3 rounded-[1.15rem] bg-[#f4f2ec] px-4 md:px-6">
           <Search className="h-5 w-5 shrink-0 text-primary" />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} autoFocus type="search" aria-label="Search ColorMind" placeholder="What do you want to do?" className="min-w-0 flex-1 bg-transparent text-base font-medium text-slate-950 outline-none placeholder:text-slate-400 md:text-lg" />
+          <input value={query} onChange={(event) => setQuery(event.target.value)} autoFocus type="search" aria-label="Search PixHolm" placeholder="What do you want to do?" className="min-w-0 flex-1 bg-transparent text-base font-medium text-slate-950 outline-none placeholder:text-slate-400 md:text-lg" />
           {query && <button type="button" onClick={() => setQuery("")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-slate-500 transition hover:text-slate-950" aria-label="Clear search"><X className="h-4 w-4" /></button>}
           <span className="hidden rounded-full bg-[#1c2118] px-4 py-2 text-xs font-semibold text-white sm:block">{results.length} found</span>
         </div>
@@ -100,3 +100,4 @@ export default function SearchClient({ items, initialQuery = "" }) {
     </div>
   );
 }
+

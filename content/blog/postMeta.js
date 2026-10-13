@@ -23,7 +23,7 @@ export const CODED_POST_META = {
     selectedTool: "image-optimizer",
     featuredImage: { url: "/1.webp", alt: "Image optimization workflow illustration" },
     category: { title: "Website Performance", slug: "website-performance" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "best free developer tools online",
       metaDescription:
@@ -69,7 +69,7 @@ export const CODED_POST_META = {
     selectedTool: "image-converter",
     featuredImage: { url: "/4.webp", alt: "Image format conversion illustration" },
     category: { title: "Image Optimization", slug: "image-optimization" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "best image formats for web",
       metaDescription:
@@ -120,7 +120,7 @@ export const CODED_POST_META = {
     selectedTool: "image-resizer",
     featuredImage: { url: "/2.webp", alt: "Image resizing workflow illustration" },
     category: { title: "Image Optimization", slug: "image-optimization" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "creative asset pipeline",
       metaDescription:
@@ -166,7 +166,7 @@ export const CODED_POST_META = {
     selectedTool: "code-diff-checker",
     featuredImage: { url: "/7.webp", alt: "Code diff review illustration" },
     category: { title: "SEO & AI Search", slug: "seo-and-ai-search" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "seo checklist for tool pages",
       metaDescription:
@@ -212,7 +212,7 @@ export const CODED_POST_META = {
     selectedTool: "image-optimizer",
     featuredImage: { url: "/1.webp", alt: "Image optimization performance illustration" },
     category: { title: "Website Performance", slug: "website-performance" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "image optimization seo",
       metaDescription:
@@ -257,7 +257,7 @@ export const CODED_POST_META = {
     readingTime: 6,
     selectedTool: "image-converter",
     category: { title: "Image Optimization", slug: "image-optimization" },
-    author: { name: "ColorMind Team" },
+    author: { name: "PixHolm Team" },
     seo: {
       focusKeyword: "png to webp",
       metaDescription:
@@ -280,3 +280,4 @@ export const CODED_SLUG_REDIRECTS = {
 };
 
 export const getCodedSlugRedirect = (slug) => CODED_SLUG_REDIRECTS[slug] || null;
+

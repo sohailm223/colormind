@@ -99,7 +99,7 @@ export function NumberedRows({ items, className = "" }) {
   return (
     <ol className={`space-y-9 ${className}`}>
       {items.map((item, index) => (
-        <li key={item.title} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4">
+        <li key={item.title} className="block">
           <span
             aria-hidden="true"
             className="font-heading text-2xl leading-none text-[var(--nk-primary-ink)]"
@@ -176,7 +176,7 @@ export function DocLayout({ sections, children }) {
 export function DocSection({ id, number, title, children }) {
   return (
     <section id={id} className="scroll-mt-32 py-8">
-      <div className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4">
+      <div className="block">
         <span
           aria-hidden="true"
           className="font-heading text-2xl leading-none text-[var(--nk-primary-ink)]"

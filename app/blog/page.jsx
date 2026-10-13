@@ -17,7 +17,7 @@ const POSTS_PER_PAGE = 10;
 export const metadata = {
   title: "Guides & Articles for Web Developers",
   description:
-    "Practical guides on image optimization, web performance, and shipping faster pages — written by the people who build the ColorMind tools.",
+    "Practical guides on image optimization, web performance, and shipping faster pages — written by the people who build the PixHolm tools.",
   keywords: [
     "free developer tools online",
     "best free image compression tools 2026",
@@ -31,7 +31,7 @@ export const metadata = {
     canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: "Guides & Articles for Web Developers | ColorMind.space",
+    title: "Guides & Articles for Web Developers | PixHolm.com",
     description:
       "Guides and tutorials on website performance, image optimization, and digital growth workflows.",
     url: "/blog",
@@ -40,7 +40,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind dispatch",
+        alt: "PixHolm dispatch",
       },
     ],
   },
@@ -124,7 +124,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "ColorMind Dispatch Articles",
+    name: "PixHolm Dispatch Articles",
     itemListElement: posts.map((post, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -222,7 +222,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
                   <span className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-highlight text-[10px] uppercase tracking-[0.16em] text-[#f6f3ee]/55">
                     <span>{formatDate(featured.publishedAt)}</span>
                     <span>{featured.readingTime} min read</span>
-                    <span>{featured.author?.name || "ColorMind Team"}</span>
+                    <span>{featured.author?.name || "PixHolm Team"}</span>
                   </span>
 
                   <span className="mt-7 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]">
@@ -461,3 +461,4 @@ export default async function BlogPage({ searchParams }) {
 
   return <BlogIndex searchParams={searchParams} />;
 }
+

@@ -45,7 +45,7 @@ const SUPPORTED_TYPES = new Set([
   "image/avif",
 ]);
 
-const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
+const RESIZER_TO_OPTIMIZER_KEY = "PixHolm-resized-images-v1";
 const OUTPUT_FORMATS = [
   { value: "jpg", label: "JPG", mime: "image/jpeg", ext: "jpg" },
   { value: "png", label: "PNG", mime: "image/png", ext: "png" },
@@ -1594,3 +1594,4 @@ export default function ImageResizer() {
     </>
   );
 }
+

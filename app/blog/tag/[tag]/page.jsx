@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   if (!tag) return {};
 
   const title = `${tag.label} Articles`;
-  const description = `Browse ${tag.count} ColorMind article${tag.count === 1 ? "" : "s"} about ${tag.label}.`;
+  const description = `Browse ${tag.count} PixHolm article${tag.count === 1 ? "" : "s"} about ${tag.label}.`;
   const canonical = `${SITE_URL}/blog/tag/${tag.slug}`;
 
   return {

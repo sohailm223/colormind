@@ -29,7 +29,7 @@ export default function GlobalError({ error, reset }) {
               opacity: 0.55,
             }}
           >
-            ColorMind.space
+            PixHolm.com
           </p>
           <h1
             style={{
@@ -68,3 +68,4 @@ export default function GlobalError({ error, reset }) {
     </html>
   );
 }
+
