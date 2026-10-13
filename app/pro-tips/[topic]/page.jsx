@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 import { getProTipCategories, getProTipCategory } from "@/lib/proTips/service";
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }) {
       category.slug === "css" ? "CSS gradient generator with code export" : null,
     ].filter(Boolean),
     alternates: {
-      canonical: `/pro-tips/${category.slug}`,
+      canonical: `${SITE_URL}/pro-tips/${category.slug}`,
     },
   };
 }

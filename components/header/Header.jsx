@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import gsap from "gsap";
 import {
   ChevronDown,
   Code2,
@@ -17,6 +16,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
+import MegaToolsMenu from "@/components/header/MegaToolsMenu";
 import { LIVE_TOOLS } from "@/data/tools";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,51 +73,16 @@ const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer"].filter(
 );
 
 const FIRST_CATEGORY = TOOL_CATEGORY_ORDER[0] || "Tools";
-const firstToolSlug = (category) => TOOL_GROUPS[category]?.[0]?.slug || "";
-
 function CategoryIcon({ category, className = "h-4 w-4" }) {
   const Icon = TOOL_CATEGORY_META[category]?.icon || LayoutGrid;
   return <Icon className={className} />;
 }
 
-/* ---------------- Magnetic wrapper (GSAP) ---------------- */
-function useMagnetic(strength = 0.35) {
-  const ref = useRef(null);
-
-  const onMouseMove = useCallback(
-    (e) => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      gsap.to(el, {
-        x: x * strength,
-        y: y * strength,
-        duration: 0.5,
-        ease: "power3.out",
-      });
-    },
-    [strength]
-  );
-
-  const onMouseLeave = useCallback(() => {
-    const el = ref.current;
-    if (!el) return;
-    gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1, 0.4)" });
-  }, []);
-
-  return { ref, onMouseMove, onMouseLeave };
-}
-
-function Magnetic({ as: Tag = "div", strength = 0.35, className = "", children, ...props }) {
-  const { ref, onMouseMove, onMouseLeave } = useMagnetic(strength);
+/* Lightweight CSS motion keeps the global header out of the GSAP bundle. */
+function Magnetic({ as: Tag = "div", strength: _strength, className = "", children, ...props }) {
   return (
     <Tag
-      ref={ref}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      className={className}
+      className={`transition-transform duration-300 ease-out hover:-translate-y-0.5 ${className}`}
       {...props}
     >
       {children}
@@ -126,14 +91,22 @@ function Magnetic({ as: Tag = "div", strength = 0.35, className = "", children, 
 }
 
 /* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children }) {
+function NavLink({ href, children, highlighted = false }) {
   return (
-    <Link href={href} className="group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium text-zinc-600 transition-colors duration-300 hover:text-zinc-900 2xl:px-3.5 2xl:text-sm">
+    <Link
+      href={href}
+      className={`group relative whitespace-nowrap px-3 py-2 text-[13px] font-medium transition-colors duration-300 2xl:px-3.5 2xl:text-sm ${
+        highlighted
+          ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
+          : "text-zinc-600 hover:text-zinc-900"
+      }`}
+    >
       <span className="relative z-10 inline-flex items-baseline gap-1.5">
         {children}
       </span>
-      <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+      {!highlighted && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
+      }
     </Link>
   );
 }
@@ -149,15 +122,12 @@ export default function Header() {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [searchLaunching, setSearchLaunching] = useState(false);
   const [shelfCategory, setShelfCategory] = useState(FIRST_CATEGORY);
-  const [previewSlug, setPreviewSlug] = useState(firstToolSlug(FIRST_CATEGORY));
 
   const openShelf = (category) => {
     setShelfCategory(category);
-    setPreviewSlug(firstToolSlug(category));
   };
 
   const shelfTools = TOOL_GROUPS[shelfCategory] || [];
-  const previewTool = shelfTools.find((tool) => tool.slug === previewSlug) || shelfTools[0];
 
   const openToolsMenu = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -223,17 +193,6 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [toolsOpen]);
 
-  /* GSAP stagger reveal for mega menu items */
-  useEffect(() => {
-    if (!toolsOpen || !menuRef.current) return;
-    const items = menuRef.current.querySelectorAll("[data-menu-item]");
-    gsap.fromTo(
-      items,
-      { y: 14, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.45, stagger: 0.045, ease: "power3.out" }
-    );
-  }, [toolsOpen]);
-
   const goToSearch = () => {
     setSearchLaunching(true);
     setTimeout(() => router.push("/search"), 280);
@@ -277,18 +236,20 @@ export default function Header() {
                 </span>
               </Magnetic>
 
-              {toolsOpen && (
+              {toolsOpen && <MegaToolsMenu onNavigate={() => setToolsOpen(false)} />}
+
+              {false && toolsOpen && (
                 <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(1080px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(940px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
                   role="menu"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <span className="absolute -top-3 left-0 h-3 w-full" aria-hidden="true" />
 
-                  <div className="grid grid-cols-[274px_minmax(0,1fr)]">
+                  <div className="grid grid-cols-[248px_minmax(0,1fr)]">
                     {/* -------- rail: disciplines -------- */}
                     <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
-                      <p className="font-highlight text-[10px] uppercase tracking-[0.28em] text-[#a8c48a]">The toolbox</p>
+                      <p className="font-highlight text-sm uppercase tracking-normal text-[var(--brand-primary-soft)]">The toolbox</p>
                       <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
                         Ten tools,
                         <br />
@@ -379,48 +340,29 @@ export default function Header() {
                         </span>
                       </div>
 
-                      <div key={shelfCategory} className="grid flex-1 grid-cols-[minmax(0,1fr)_196px] gap-5 animate-in fade-in slide-in-from-bottom-1 duration-300">
-                        <div className="grid content-start gap-1">
-                          {shelfTools.map((tool) => (
+                      <div key={shelfCategory} className="relative flex-1 overflow-hidden rounded-[1.35rem] bg-white/[0.035] p-2 animate-in fade-in slide-in-from-bottom-1 duration-300">
+                        <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-9 font-heading text-[8rem] leading-none text-white/[0.025]">
+                          {String(TOOL_CATEGORY_ORDER.indexOf(shelfCategory) + 1).padStart(2, "0")}
+                        </span>
+                        <div className="relative grid content-start gap-1 sm:grid-cols-2">
+                          {shelfTools.map((tool, index) => (
                             <Link
                               key={tool.slug}
                               href={tool.href}
                               role="menuitem"
                               onClick={() => setToolsOpen(false)}
-                              onMouseEnter={() => setPreviewSlug(tool.slug)}
-                              onFocus={() => setPreviewSlug(tool.slug)}
-                              className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.07]"
+                              className="group flex min-h-[88px] items-start gap-3 rounded-[1rem] px-3 py-3 transition-colors duration-200 hover:bg-white/[0.08]"
                             >
-                              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10 text-[#a8c48a] transition-colors duration-200 group-hover:bg-[#a8c48a] group-hover:text-[#0e0d0b]">
-                                <CategoryIcon category={tool.category} className="h-4 w-4" />
+                              <span className="font-highlight text-sm tabular-nums text-[var(--brand-primary-soft)]/60 transition-colors group-hover:text-[var(--brand-primary-soft)]">
+                                {String(index + 1).padStart(2, "0")}
                               </span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-[13.5px] font-semibold text-[#f4f1ea]">{tool.name}</span>
-                                <span className="mt-0.5 block truncate text-[11.5px] text-white/45">{tool.summary}</span>
+                                <span className="mt-1 block line-clamp-2 text-[12px] leading-5 text-white/45">{tool.summary}</span>
                               </span>
                               <MoveUpRight className="h-4 w-4 shrink-0 text-white/25 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a8c48a]" />
                             </Link>
                           ))}
-                        </div>
-
-                        {/* live preview of whatever the pointer is on */}
-                        <div className="relative hidden min-h-[212px] overflow-hidden rounded-2xl bg-white/[0.05] sm:block">
-                          {previewTool?.image ? (
-                            <Image
-                              key={previewTool.image}
-                              src={previewTool.image}
-                              alt=""
-                              fill
-                              sizes="196px"
-                              className="object-cover animate-in fade-in duration-300"
-                            />
-                          ) : null}
-                          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0e0d0b] via-[#0e0d0b]/60 to-transparent p-3.5">
-                            <span className="block text-[11.5px] font-semibold text-white">{previewTool?.name}</span>
-                            <span className="mt-0.5 block font-highlight text-[9px] uppercase tracking-[0.16em] text-[#a8c48a]">
-                              {previewTool?.category}
-                            </span>
-                          </span>
                         </div>
                       </div>
 
@@ -452,7 +394,7 @@ export default function Header() {
             {/* the three flagship tools — from xl, so nothing collides at laptop widths */}
             <span className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
               {TOP_TOOLS.map((tool) => (
-                <NavLink key={tool.slug} href={tool.href}>
+                <NavLink key={tool.slug} href={tool.href} highlighted={tool.slug === "filedrops"}>
                   {tool.label}
                 </NavLink>
               ))}
@@ -465,10 +407,10 @@ export default function Header() {
             strength={0.15}
             href="/"
             className="justify-self-start lg:col-start-2 lg:justify-self-center"
-            aria-label="ColorMind home"
+            aria-label="PixHolm home"
           >
             <div className="transition-transform duration-300 hover:scale-105">
-              <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
+              <Image src="/logo.png" alt="PixHolm" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
             </div>
           </Magnetic>
 
@@ -525,7 +467,7 @@ export default function Header() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[min(420px,92vw)] overflow-y-auto border-zinc-200 bg-white p-5">
                 <div className="mb-7 pr-8">
-                  <Image src="/logo.png" alt="ColorMind" width={154} height={42} className="h-auto w-36" />
+                  <Image src="/logo.png" alt="PixHolm" width={154} height={42} className="h-auto w-36" />
                   <p className="mt-4 text-sm leading-6 text-zinc-500">
                     Tools, guides, and practical web workflow tips in one clean menu.
                   </p>
@@ -556,12 +498,19 @@ export default function Header() {
                         <div className="grid gap-2">
                           {TOOL_GROUPS[category].map((tool) => (
                             <SheetClose asChild key={tool.slug}>
-                              <Link href={tool.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 text-sm text-zinc-700 shadow-sm transition-colors hover:bg-primary/10 hover:text-primary">
+                              <Link
+                                href={tool.href}
+                                className={`flex items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm shadow-sm transition-colors ${
+                                  tool.slug === "filedrops"
+                                    ? "bg-primary text-white hover:bg-[var(--brand-primary-hover)]"
+                                    : "bg-white text-zinc-700 hover:bg-primary/10 hover:text-primary"
+                                }`}
+                              >
                                 <span className="min-w-0">
-                                  <span className="block truncate font-semibold text-zinc-950">{tool.name}</span>
-                                  <span className="mt-0.5 block truncate text-xs text-zinc-500">{tool.summary}</span>
+                                  <span className={`block truncate font-semibold ${tool.slug === "filedrops" ? "text-white" : "text-zinc-950"}`}>{tool.name}</span>
+                                  <span className={`mt-0.5 block truncate text-xs ${tool.slug === "filedrops" ? "text-white/75" : "text-zinc-500"}`}>{tool.summary}</span>
                                 </span>
-                                <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
+                                <MoveUpRight className={`h-4 w-4 shrink-0 ${tool.slug === "filedrops" ? "text-white" : "text-primary"}`} />
                               </Link>
                             </SheetClose>
                           ))}
@@ -594,3 +543,4 @@ export default function Header() {
     </>
   );
 }
+

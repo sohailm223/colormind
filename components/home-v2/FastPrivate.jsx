@@ -110,9 +110,9 @@ export default function FastPrivate() {
                   className="block w-full border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] py-6 text-left transition-[padding] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v2-accent)] last:border-b"
                 >
                   <span className="flex items-baseline gap-4">
-                    <span className="font-highlight text-[11px] tracking-[0.22em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
+                    {/* <span className="font-highlight text-[11px] tracking-[0.22em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
                       {pillar.numeral}
-                    </span>
+                    </span> */}
                     <span
                       className={`font-highlight text-[10px] uppercase tracking-[0.3em] transition-colors duration-300 ${
                         isOn ? "text-[var(--v2-accent)]" : "text-[color-mix(in_srgb,var(--v2-ink)_50%,transparent)]"

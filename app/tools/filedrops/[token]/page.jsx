@@ -1,5 +1,7 @@
+import { SITE_URL } from "@/lib/site";
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { headers } from "next/headers";
 import { Clock3, Download, Eye, FileArchive, Shield } from "lucide-react";
 
@@ -8,7 +10,7 @@ import { FILEDROPS_PREVIEW_MAX_BYTES, FILEDROPS_ZIP_MAX_BYTES, FILEDROPS_ZIP_MAX
 
 export const metadata = {
   title: "FileDrops Beta Download",
-  description: "Download files shared through a secure ColorMind.space FileDrops Beta link.",
+  description: "Download files shared through a secure PixHolm.com FileDrops Beta link.",
   keywords: [
     "FileDrops download",
     "temporary file download",
@@ -16,7 +18,7 @@ export const metadata = {
     "private file transfer",
   ],
   alternates: {
-    canonical: "/tools/filedrops",
+    canonical: `${SITE_URL}/tools/filedrops`,
   },
   robots: {
     index: false,
@@ -86,8 +88,7 @@ function UnavailableState({ title, description, message, icon: Icon = Shield }) 
 
 function FilePreview({ file }) {
   if (file.previewKind === "image" && file.previewUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={file.previewUrl} alt={file.name} className="max-h-[520px] w-full rounded-[1.25rem] bg-slate-100 object-contain" />;
+    return <Image src={file.previewUrl} alt={`${file.name} preview`} width={1200} height={800} sizes="(max-width: 1024px) 100vw, 900px" unoptimized className="max-h-[520px] w-full rounded-[1.25rem] bg-slate-100 object-contain" />;
   }
 
   if (file.previewKind === "video" && file.previewUrl) {

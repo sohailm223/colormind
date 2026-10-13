@@ -6,7 +6,7 @@ import { apiVersion, dataset, projectId } from "./sanity/env";
 
 export default defineConfig({
   name: "default",
-  title: "ColorMind CMS",
+  title: "PixHolm CMS",
   projectId: projectId || "your-project-id",
   dataset,
   apiVersion,

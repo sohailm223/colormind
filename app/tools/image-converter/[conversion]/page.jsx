@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
   const { inputLabel, outputLabel } = conversion;
   const pageTitle = `Convert ${inputLabel} to ${outputLabel} Online — Free`;
   const description = `Convert ${inputLabel} to ${outputLabel} free and without an account. Batch conversion, quality control, transparency handled, up to 24 MB per file.`;
-  const canonical = `/tools/image-converter/${conversion.conversion}`;
+  const canonical = `${SITE_URL}/tools/image-converter/${conversion.conversion}`;
 
   return {
     title: pageTitle,
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }) {
     ],
     alternates: { canonical },
     openGraph: {
-      title: `${pageTitle} | ColorMind`,
+      title: `${pageTitle} | PixHolm`,
       description,
       url: canonical,
       images: [
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${pageTitle} | ColorMind`,
+      title: `${pageTitle} | PixHolm`,
       description,
       images: ["/og-main.png"],
     },

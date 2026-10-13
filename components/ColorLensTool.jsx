@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Check,
@@ -538,7 +539,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
                     className="h-16 overflow-hidden rounded-xl bg-slate-100 shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-0.5 hover:shadow-md"
                     aria-label={`Use sample image ${index + 1}`}
                   >
-                    <img src={src} alt="" className="h-full w-full object-cover" />
+                    <Image src={src} alt={`Color sampling example ${index + 1}`} width={160} height={64} sizes="160px" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </span>
@@ -810,9 +811,13 @@ function CompactImagePicker({ setHex }) {
       <h3 className="text-lg dark:text-white">Pick from image</h3>
       <div className="mt-3 overflow-hidden rounded-2xl bg-slate-100">
         {imageUrl ? (
-          <img
+          <Image
             src={imageUrl}
             alt="Uploaded colour source"
+            width={900}
+            height={480}
+            sizes="(max-width: 768px) 100vw, 420px"
+            unoptimized
             onLoad={drawImage}
             onClick={pickFromImage}
             className="h-48 w-full cursor-crosshair object-cover"

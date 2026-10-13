@@ -2,23 +2,24 @@ import Link from "next/link";
 import { SignUp } from "@clerk/nextjs";
 import { ArrowLeft, ArrowRight, Code2, KeyRound, LockKeyhole, Palette } from "lucide-react";
 import { CLERK_APPEARANCE } from "@/lib/clerkAppearance";
+import { SITE_URL } from "@/lib/site";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata = {
   title: "Create Account - Save Passwords, Code and Colours",
   description:
-    "Create a ColorMind account only for saving encrypted passwords, code snippets, and up to 5 free colour palettes.",
+    "Create a PixHolm account only for saving encrypted passwords, code snippets, and up to 5 free colour palettes.",
   keywords: [
-    "ColorMind signup",
-    "create ColorMind account",
-    "ColorMind Vault account",
+    "PixHolm signup",
+    "create PixHolm account",
+    "PixHolm Vault account",
     "save encrypted passwords",
     "save code snippets",
     "save colour palettes",
   ],
   alternates: {
-    canonical: "/signup",
+    canonical: `${SITE_URL}/signup`,
   },
   robots: {
     index: false,

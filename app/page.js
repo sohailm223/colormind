@@ -23,7 +23,7 @@ import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 export const metadata = {
   title: {
-    absolute: "ColorMind.space — 10 Free Online Tools, No Signup",
+    absolute: "PixHolm.com — 10 Free Online Tools, No Signup",
   },
   description:
     "Free browser tools for image optimization, resizing and conversion, colour work, passwords and file sharing — plus guides for shipping faster pages.",
@@ -57,10 +57,10 @@ export const metadata = {
     "side-by-side code comparison tool",
   ],
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   openGraph: {
-    title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
+    title: "PixHolm.com - Free Image, Color, Password and Developer Tools",
     description:
       "Free browser tools for image optimization, resizing, palettes, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
     url: "/",
@@ -69,20 +69,20 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space homepage",
+        alt: "PixHolm.com homepage",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ColorMind.space - Free Image, Color, Password and Developer Tools",
+    title: "PixHolm.com - Free Image, Color, Password and Developer Tools",
     description:
       "Free browser tools for image optimization, resizing, palettes, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
     images: ["/og-main.png"],
   },
   other: {
     "ai-summary":
-      "ColorMind.space is a free browser-based toolkit for image optimization, image resizing, image conversion, color palettes, ColorLens color naming, password generation, FileDrops file sharing, and code diff checking.",
+      "PixHolm.com is a free browser-based toolkit for image optimization, image resizing, image conversion, color palettes, ColorLens color naming, password generation, FileDrops file sharing, and code diff checking.",
     "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
@@ -133,7 +133,7 @@ export default async function HomeV2Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/#live-tool-list`,
-    name: "ColorMind.space Live Tools",
+    name: "PixHolm.com Live Tools",
     description:
       "A catalog of free browser-based tools for image optimization, resizing, conversion, color palettes, password generation, file sharing, and code comparison.",
     numberOfItems: LIVE_TOOLS.length,
@@ -177,3 +177,4 @@ export default async function HomeV2Page() {
     </>
   );
 }
+

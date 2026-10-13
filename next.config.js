@@ -9,7 +9,7 @@ const createNextConfig = (phase) => ({
   },
   /*
    * The Second Edition cover is the front page and lives at the root, so the
-   * URL people see is colormind.space. `/home-v2` was that page's original
+   * URL people see is pixholm.com. `/home-v2` was that page's original
    * address and now permanently (308) redirects here, which hands its signals
    * to the root. Reverting this move is a one-line change.
    */

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SignInButton, SignOutButton, SignedIn, SignedOut, useUser } from "@clerk/nextjs";
+import { SignOutButton, useUser } from "@clerk/nextjs";
 import {
   ChevronDown,
   KeyRound,
@@ -32,6 +32,36 @@ function InitialAvatar({ name = "Account" }) {
   );
 }
 
+const loginControlClass = (compact, size) =>
+  compact
+    ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-slate-950 text-white transition hover:bg-slate-800`
+    : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800";
+
+/*
+ * The login control is ours, not Clerk's.
+ *
+ * Clerk's <SignedOut> renders nothing until its client script has loaded and
+ * answered, so a header that leans on it has no account control at all in the
+ * served HTML — nothing to see on a slow network, nothing to click before the
+ * third-party script arrives, and nothing at all when it is blocked. This is a
+ * plain link to /login, which is a real route in this app, so the control is in
+ * every server-rendered page and always does something.
+ */
+function LoginControl({ compact, size, onNavigate }) {
+  return (
+    <Link
+      href="/login"
+      onClick={onNavigate}
+      aria-label="Login"
+      title="Login"
+      className={loginControlClass(compact, size)}
+    >
+      <LogIn className="h-4 w-4" />
+      {!compact && "Login"}
+    </Link>
+  );
+}
+
 function AccountButton({ compact, size, open, user, onClick }) {
   const name = user?.fullName || user?.primaryEmailAddress?.emailAddress || "Account";
   const imageUrl = user?.imageUrl;
@@ -43,6 +73,7 @@ function AccountButton({ compact, size, open, user, onClick }) {
       onClick={onClick}
       aria-haspopup="menu"
       aria-expanded={open}
+      aria-label="Account menu"
       className={`group inline-flex items-center rounded-full bg-white text-slate-900 ring-1 ring-slate-200 transition hover:ring-primary/40 ${
         compact
           ? small
@@ -84,7 +115,7 @@ function panelPlacement(compact, align) {
 function AccountDropdownWithClerk({ compact = false, size = "md", align = "right", onNavigate }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const { user } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -95,108 +126,80 @@ function AccountDropdownWithClerk({ compact = false, size = "md", align = "right
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
+  /* Signed out — or Clerk has not answered yet, which is every server render and
+     the whole of a slow first paint. Both show the login control. */
+  if (!isLoaded || !isSignedIn) {
+    return <LoginControl compact={compact} size={size} onNavigate={onNavigate} />;
+  }
+
   return (
-    <>
-      <SignedOut>
-        <SignInButton mode="modal">
-          <button
-            type="button"
-            className={
-              compact
-                ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200`
-                : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"
-            }
-            aria-label="Login"
-          >
-            <LogIn className="h-4 w-4" />
-            {!compact && "Login"}
-          </button>
-        </SignInButton>
-      </SignedOut>
+    <div ref={ref} className="relative">
+      <AccountButton
+        compact={compact}
+        size={size}
+        open={open}
+        user={user}
+        onClick={() => setOpen((value) => !value)}
+      />
+      {open && (
+        <div
+          role="menu"
+          className={`z-[999] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-950/15 ${panelPlacement(compact, align)}`}
+        >
+          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <span className="block h-10 w-10 overflow-hidden rounded-full bg-primary/10">
+              {user?.imageUrl ? (
+                <Image src={user.imageUrl} alt="" width={40} height={40} className="h-full w-full object-cover" />
+              ) : (
+                <InitialAvatar name={user?.fullName || "Account"} />
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-black text-slate-950">{user?.fullName || "PixHolm Account"}</span>
+              <span className="block truncate text-xs font-semibold text-slate-500">{user?.primaryEmailAddress?.emailAddress || "Signed in"}</span>
+            </span>
+          </div>
 
-      <SignedIn>
-        <div ref={ref} className="relative">
-          <AccountButton
-            compact={compact}
-            size={size}
-            open={open}
-            user={user}
-            onClick={() => setOpen((value) => !value)}
-          />
-          {open && (
-            <div
-              role="menu"
-              className={`z-[999] overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-950/15 ${panelPlacement(compact, align)}`}
-            >
-              <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-                <span className="block h-10 w-10 overflow-hidden rounded-full bg-primary/10">
-                  {user?.imageUrl ? (
-                    <Image src={user.imageUrl} alt="" width={40} height={40} className="h-full w-full object-cover" />
-                  ) : (
-                    <InitialAvatar name={user?.fullName || "Account"} />
-                  )}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-black text-slate-950">{user?.fullName || "ColorMind Account"}</span>
-                  <span className="block truncate text-xs font-semibold text-slate-500">{user?.primaryEmailAddress?.emailAddress || "Signed in"}</span>
-                </span>
-              </div>
+          <div className="mt-2 space-y-1">
+            {accountLinks.map(({ label, href, Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate?.();
+                }}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-primary/10 hover:text-primary"
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </Link>
+            ))}
+          </div>
 
-              <div className="mt-2 space-y-1">
-                {accountLinks.map(({ label, href, Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    role="menuitem"
-                    onClick={() => {
-                      setOpen(false);
-                      onNavigate?.();
-                    }}
-                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-primary/10 hover:text-primary"
-                  >
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </Link>
-                ))}
-              </div>
-
-              <div className="mt-2 border-t border-slate-100 pt-2">
-                <SignOutButton>
-                  <button
-                    type="button"
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign out
-                  </button>
-                </SignOutButton>
-              </div>
-            </div>
-          )}
+          <div className="mt-2 border-t border-slate-100 pt-2">
+            <SignOutButton>
+              <button
+                type="button"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign out
+              </button>
+            </SignOutButton>
+          </div>
         </div>
-      </SignedIn>
-    </>
+      )}
+    </div>
   );
 }
 
 export default function AccountDropdown({ compact = false, size = "md", align = "right", onNavigate }) {
   if (!clerkEnabled) {
-    return (
-      <Link
-        href="/login"
-        onClick={onNavigate}
-        className={
-          compact
-            ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200`
-            : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white"
-        }
-        aria-label="Login"
-      >
-        <LogIn className="h-4 w-4" />
-        {!compact && "Login"}
-      </Link>
-    );
+    return <LoginControl compact={compact} size={size} onNavigate={onNavigate} />;
   }
 
   return <AccountDropdownWithClerk compact={compact} size={size} align={align} onNavigate={onNavigate} />;
 }
+

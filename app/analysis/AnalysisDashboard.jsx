@@ -483,7 +483,7 @@ function FindingsTab({ findings, focusId }) {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem("colormind:analysis:reviewed");
+      const raw = window.localStorage.getItem("PixHolm:analysis:reviewed");
       if (raw) setReviewed(JSON.parse(raw));
     } catch {
       /* ignore */
@@ -501,7 +501,7 @@ function FindingsTab({ findings, focusId }) {
     setReviewed((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       try {
-        window.localStorage.setItem("colormind:analysis:reviewed", JSON.stringify(next));
+        window.localStorage.setItem("PixHolm:analysis:reviewed", JSON.stringify(next));
       } catch {
         /* ignore */
       }
@@ -1217,3 +1217,4 @@ export default function AnalysisDashboard({ report }) {
     </div>
   );
 }
+

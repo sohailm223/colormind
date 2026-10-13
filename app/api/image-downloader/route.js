@@ -14,7 +14,7 @@ const MAX_HEAD_CHECKS = 36;
 const FETCH_TIMEOUT_MS = 12_000;
 const IMAGE_TIMEOUT_MS = 2_500;
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; ColorMindImageDownloader/1.0; +https://colormind.space)";
+  "Mozilla/5.0 (compatible; ColorMindImageDownloader/1.0; +https://PixHolm.com)";
 
 const IMAGE_EXTENSIONS = /\.(avif|gif|jpe?g|png|svg|webp)(\?.*)?$/i;
 const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
@@ -461,3 +461,4 @@ export async function POST(request) {
     );
   }
 }
+

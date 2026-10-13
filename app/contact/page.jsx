@@ -13,27 +13,27 @@ import { SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Contact ${SITE_NAME} — Support and Partnerships` },
-  description: "Contact ColorMind.space about its online tools, guides, partnerships, or support.",
+  description: "Contact PixHolm.com about its online tools, guides, partnerships, or support.",
   keywords: [
-    "contact ColorMind.space",
-    "ColorMind support",
+    "contact PixHolm.com",
+    "PixHolm support",
     "developer tools support",
     "image tools feedback",
-    "ColorMind partnerships",
+    "PixHolm partnerships",
   ],
   alternates: {
-    canonical: "/contact",
+    canonical: `${SITE_URL}/contact`,
   },
   openGraph: {
     title: `Contact ${SITE_NAME}`,
-    description: "Contact ColorMind.space for tool feedback, support, partnerships, and guide corrections.",
+    description: "Contact PixHolm.com for tool feedback, support, partnerships, and guide corrections.",
     url: "/contact",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} contact page` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Contact ${SITE_NAME}`,
-    description: "Contact ColorMind.space about browser tools, guides, support, and partnerships.",
+    description: "Contact PixHolm.com about browser tools, guides, support, and partnerships.",
     images: ["/og-main.png"],
   },
 };
@@ -176,3 +176,4 @@ export default function ContactPage() {
     </main>
   );
 }
+

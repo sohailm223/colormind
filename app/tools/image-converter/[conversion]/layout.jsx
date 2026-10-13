@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: {
     default: "Convert Image Online Free",
@@ -30,7 +32,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Image Converter",
+        alt: "PixHolm Image Converter",
       },
     ],
   },
@@ -41,7 +43,7 @@ export const metadata = {
   },
 
   alternates: {
-    canonical: "/tools/image-converter",
+    canonical: `${SITE_URL}/tools/image-converter`,
   },
 };
 

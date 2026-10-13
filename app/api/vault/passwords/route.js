@@ -42,7 +42,7 @@ function validatePayload(payload, requirePassword = true) {
 function errorResponse(error) {
   const status = error?.status || 500;
   return NextResponse.json(
-    { ok: false, message: status === 401 ? "Sign in to use ColorMind Vault" : error.message || "Vault request failed" },
+    { ok: false, message: status === 401 ? "Sign in to use PixHolm Vault" : error.message || "Vault request failed" },
     { status },
   );
 }
@@ -115,3 +115,4 @@ export async function POST(request) {
     return errorResponse(error);
   }
 }
+

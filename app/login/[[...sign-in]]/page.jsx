@@ -2,36 +2,37 @@ import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
 import { ArrowLeft, ArrowRight, Code2, KeyRound, LockKeyhole, Palette, ShieldCheck } from "lucide-react";
 import { CLERK_APPEARANCE } from "@/lib/clerkAppearance";
+import { SITE_URL } from "@/lib/site";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata = {
   title: "Login - Save Passwords, Code and Colours",
   description:
-    "Login to ColorMind.space only when you want to save passwords, saved code snippets, or up to 5 free colour palettes.",
+    "Login to PixHolm.com only when you want to save passwords, saved code snippets, or up to 5 free colour palettes.",
   keywords: [
-    "ColorMind login",
-    "ColorMind Vault login",
+    "PixHolm login",
+    "PixHolm Vault login",
     "saved password vault",
     "save code snippets",
     "save color palettes",
   ],
   alternates: {
-    canonical: "/login",
+    canonical: `${SITE_URL}/login`,
   },
   robots: {
     index: false,
     follow: true,
   },
   openGraph: {
-    title: "Login to ColorMind",
+    title: "Login to PixHolm",
     description: "Save passwords, code snippets, and up to 5 free colour palettes.",
     url: "/login",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind login" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm login" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Login to ColorMind",
+    title: "Login to PixHolm",
     description: "Save passwords, code snippets, and up to 5 free colour palettes.",
     images: ["/og-main.png"],
   },

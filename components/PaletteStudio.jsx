@@ -153,7 +153,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     const blob = new Blob([JSON.stringify({ colors }, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "colormind-palette.json";
+    link.download = "pixholm-palette.json";
     link.click();
     URL.revokeObjectURL(link.href);
     rememberToolHistory("palette-studio", {
@@ -387,3 +387,4 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     </main>
   );
 }
+

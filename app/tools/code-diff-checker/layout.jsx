@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: "Free Code Diff Checker & Code Reviewer",
   description:
@@ -13,10 +15,10 @@ export const metadata = {
     "code reviewer tool",
   ],
   alternates: {
-    canonical: "/tools/code-diff-checker",
+    canonical: `${SITE_URL}/tools/code-diff-checker`,
   },
   openGraph: {
-    title: "Free Code Diff Checker & Code Reviewer | ColorMind",
+    title: "Free Code Diff Checker & Code Reviewer | PixHolm",
     description:
       "Compare code changes locally with side-by-side and inline diff views.",
     url: "/tools/code-diff-checker",
@@ -25,13 +27,13 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Code Diff Checker",
+        alt: "PixHolm Code Diff Checker",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Code Diff Checker & Code Reviewer | ColorMind",
+    title: "Free Code Diff Checker & Code Reviewer | PixHolm",
     description:
       "Compare code changes locally with side-by-side and inline diff views.",
     images: ["/og-main.png"],
@@ -41,3 +43,4 @@ export const metadata = {
 export default function CodeDiffCheckerLayout({ children }) {
   return children;
 }
+

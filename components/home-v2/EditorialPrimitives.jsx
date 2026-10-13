@@ -20,7 +20,7 @@ export function Kicker({ children, className = "", tone = "quiet", style }) {
 
   return (
     <span
-      className={`font-highlight text-[11px] uppercase leading-none tracking-[0.3em] ${tones[tone] || tones.quiet} ${className}`}
+      className={`font-highlight text-sm uppercase leading-none tracking-normal ${tones[tone] || tones.quiet} ${className}`}
       style={style}
     >
       {children}
@@ -30,7 +30,7 @@ export function Kicker({ children, className = "", tone = "quiet", style }) {
 
 export function Numeral({ children, className = "" }) {
   return (
-    <span className={`font-highlight text-[12px] tabular-nums tracking-[0.12em] text-[#6b6459] ${className}`}>
+    <span className={`font-highlight text-sm tabular-nums tracking-normal text-[#6b6459] ${className}`}>
       {children}
     </span>
   );

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24T11:00:17.981Z",
+  "generatedAt": "2026-10-13T10:57:35.981Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -34,12 +34,12 @@
     {
       "label": "Dependency audit",
       "command": "npm audit --json",
-      "status": "fail",
-      "detail": "47 advisories: 3 critical, 23 high, 19 moderate, 2 low — see the dependency findings for which ones a major upgrade is needed to clear."
+      "status": "pass",
+      "detail": "0 advisories: 0 critical, 0 high, 0 moderate, 0 low — see the dependency findings for which ones a major upgrade is needed to clear."
     }
   ],
   "repo": {
-    "name": "colormind-ai",
+    "name": "pixholm",
     "version": "0.1.0",
     "framework": "Next.js 14.2.35",
     "react": "^18",
@@ -55,102 +55,102 @@
       "verify"
     ]
   },
-  "healthScore": 74,
+  "healthScore": 78,
   "severityCounts": {
-    "medium": 3,
-    "high": 2,
+    "medium": 4,
+    "high": 1,
     "low": 3
   },
   "totals": {
-    "files": 208,
-    "lines": 40047,
-    "pages": 40,
-    "apiRoutes": 27,
-    "clientComponents": 46,
-    "unreachableFiles": 2,
-    "unreachableLines": 298,
-    "unusedDeps": 0,
-    "unusedDepWeightKb": 0,
+    "files": 225,
+    "lines": 42541,
+    "pages": 43,
+    "apiRoutes": 28,
+    "clientComponents": 49,
+    "unreachableFiles": 3,
+    "unreachableLines": 341,
+    "unusedDeps": 1,
+    "unusedDepWeightKb": 6111,
     "duplicatedHelperCopies": 41,
     "boundaries": 3,
-    "pagesWithCanonical": 30,
-    "rawImgTags": 15,
-    "nextImageImports": 12,
-    "rateLimitedRoutes": 27,
+    "pagesWithCanonical": 33,
+    "rawImgTags": 3,
+    "nextImageImports": 19,
+    "rateLimitedRoutes": 28,
     "bundleReaderRoutes": 10
   },
   "areaStats": [
     {
       "area": "app",
-      "files": 90,
-      "lines": 15677,
-      "client": 10
+      "files": 95,
+      "lines": 16303,
+      "client": 11
     },
     {
       "area": "components",
-      "files": 51,
-      "lines": 15073,
-      "client": 36
+      "files": 53,
+      "lines": 15150,
+      "client": 38
     },
     {
       "area": "lib",
-      "files": 34,
-      "lines": 3200,
+      "files": 37,
+      "lines": 3318,
       "client": 0
     },
     {
       "area": "data",
       "files": 6,
-      "lines": 2498,
+      "lines": 2501,
       "client": 0
     },
     {
       "area": "sanity",
-      "files": 13,
-      "lines": 1132,
+      "files": 14,
+      "lines": 1163,
       "client": 0
     },
     {
       "area": "scripts",
       "files": 4,
-      "lines": 1966,
+      "lines": 2044,
       "client": 0
     }
   ],
   "largestFiles": [
     {
       "path": "components/ImageOptimizerNew.jsx",
-      "lines": 2037,
+      "lines": 2041,
       "client": true
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 1949,
+      "lines": 1883,
       "client": true
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1597,
+      "lines": 1598,
       "client": true
     },
     {
       "path": "app/tools/filedrops/page.jsx",
-      "lines": 1493,
+      "lines": 1506,
       "client": true
     },
     {
       "path": "components/ColorLensTool.jsx",
-      "lines": 1353,
+      "lines": 1358,
       "client": true
     },
     {
       "path": "components/ImageConverter.jsx",
-      "lines": 1295,
+      "lines": 1304,
       "client": true
     },
     {
       "path": "app/analysis/AnalysisDashboard.jsx",
-      "lines": 1220,
+      "lines": 1221,
       "client": true
     },
     {
@@ -165,18 +165,13 @@
     },
     {
       "path": "app/tools/password-generator/saved/SavedPasswordsClient.jsx",
-      "lines": 956,
+      "lines": 958,
       "client": true
     },
     {
       "path": "components/CodeDiffChecker.jsx",
-      "lines": 811,
+      "lines": 812,
       "client": true
-    },
-    {
-      "path": "app/blog/[slug]/page.jsx",
-      "lines": 682,
-      "client": false
     },
     {
       "path": "scripts/filedrops-php-selftest.mjs",
@@ -184,18 +179,18 @@
       "client": false
     },
     {
-      "path": "app/tools/password-generator/page.jsx",
-      "lines": 603,
-      "client": true
+      "path": "app/blog/[slug]/page.jsx",
+      "lines": 636,
+      "client": false
     },
     {
       "path": "components/ImageDownloader.jsx",
-      "lines": 599,
+      "lines": 605,
       "client": true
     },
     {
-      "path": "components/header/Header.jsx",
-      "lines": 597,
+      "path": "app/tools/password-generator/page.jsx",
+      "lines": 604,
       "client": true
     },
     {
@@ -204,18 +199,23 @@
       "client": true
     },
     {
+      "path": "components/header/Header.jsx",
+      "lines": 532,
+      "client": true
+    },
+    {
       "path": "data/toolSeo.js",
-      "lines": 517,
+      "lines": 518,
       "client": false
     },
     {
       "path": "components/tools/ToolSidebar.jsx",
-      "lines": 494,
+      "lines": 496,
       "client": true
     },
     {
       "path": "app/api/image-downloader/route.js",
-      "lines": 464,
+      "lines": 465,
       "client": false
     }
   ],
@@ -571,7 +571,7 @@
     {
       "path": "app/api/image-downloader/route.js",
       "route": "/api/image-downloader",
-      "lines": 464,
+      "lines": 465,
       "methods": [
         "GET",
         "POST"
@@ -590,7 +590,7 @@
     {
       "path": "app/api/image-downloader/download/route.js",
       "route": "/api/image-downloader/download",
-      "lines": 193,
+      "lines": 194,
       "methods": [
         "POST"
       ],
@@ -608,7 +608,7 @@
     {
       "path": "app/api/image-from-url/route.js",
       "route": "/api/image-from-url",
-      "lines": 211,
+      "lines": 212,
       "methods": [
         "POST"
       ],
@@ -642,9 +642,27 @@
       "sizeGuard": false
     },
     {
+      "path": "app/api/testimonials/route.js",
+      "route": "/api/testimonials",
+      "lines": 66,
+      "methods": [
+        "POST"
+      ],
+      "forceDynamic": false,
+      "nodeRuntime": false,
+      "authGuard": false,
+      "zodLikeValidation": false,
+      "rateLimit": false,
+      "filesystem": false,
+      "sharp": false,
+      "formData": false,
+      "outboundFetch": false,
+      "sizeGuard": false
+    },
+    {
       "path": "app/api/vault/passwords/route.js",
       "route": "/api/vault/passwords",
-      "lines": 118,
+      "lines": 119,
       "methods": [
         "GET",
         "POST"
@@ -716,7 +734,17 @@
       "sizeGuard": false
     }
   ],
-  "unusedDeps": [],
+  "unusedDeps": [
+    {
+      "name": "gsap",
+      "kind": "runtime",
+      "importedIn": 0,
+      "weightKb": 6111,
+      "installed": true,
+      "unused": true,
+      "implicit": false
+    }
+  ],
   "dependencies": [
     {
       "name": "@clerk/nextjs",
@@ -785,7 +813,7 @@
       "name": "@sanity/vision",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 1752,
+      "weightKb": 1750,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -847,10 +875,10 @@
     {
       "name": "gsap",
       "kind": "runtime",
-      "importedIn": 1,
+      "importedIn": 0,
       "weightKb": 6111,
       "installed": true,
-      "unused": false,
+      "unused": true,
       "implicit": false
     },
     {
@@ -865,7 +893,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 49,
+      "importedIn": 54,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -890,6 +918,15 @@
       "implicit": false
     },
     {
+      "name": "nodemailer",
+      "kind": "runtime",
+      "importedIn": 1,
+      "weightKb": 1514,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
       "name": "qrcode",
       "kind": "runtime",
       "importedIn": 1,
@@ -901,7 +938,7 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 36,
+      "importedIn": 38,
       "weightKb": 311,
       "installed": true,
       "unused": false,
@@ -928,8 +965,8 @@
     {
       "name": "sanity",
       "kind": "runtime",
-      "importedIn": 11,
-      "weightKb": 37940,
+      "importedIn": 12,
+      "weightKb": 37933,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -955,7 +992,7 @@
     {
       "name": "sonner",
       "kind": "runtime",
-      "importedIn": 10,
+      "importedIn": 11,
       "weightKb": 170,
       "installed": true,
       "unused": false,
@@ -1028,12 +1065,17 @@
   "unreachable": [
     {
       "path": "components/HomeFaqAccordion.jsx",
-      "lines": 151,
+      "lines": 152,
       "dir": "components"
     },
     {
       "path": "components/HomeTestimonialsSlider.jsx",
-      "lines": 147,
+      "lines": 148,
+      "dir": "components"
+    },
+    {
+      "path": "components/ui/tabs.jsx",
+      "lines": 41,
       "dir": "components"
     }
   ],
@@ -1159,14 +1201,14 @@
     "documentedButUnused": []
   },
   "hygiene": {
-    "eslintDisableComments": 14,
-    "consoleLogs": 27,
+    "eslintDisableComments": 11,
+    "consoleLogs": 28,
     "todos": 3,
-    "rawImgTags": 15,
-    "nextImageImports": 12,
-    "dangerousHtml": 26,
-    "useClientFiles": 46,
-    "totalFiles": 208,
+    "rawImgTags": 3,
+    "nextImageImports": 19,
+    "dangerousHtml": 28,
+    "useClientFiles": 49,
+    "totalFiles": 225,
     "evalUsage": 0
   },
   "boundaryFiles": [
@@ -1397,12 +1439,12 @@
           "kind": "audit",
           "package": "next",
           "note": "npm audit reports no advisory for next",
-          "pass": false,
-          "detail": "next: critical advisory still open"
+          "pass": true,
+          "detail": "next: no advisory"
         }
       ],
-      "status": "open",
-      "openReason": "next: critical advisory still open"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "image-optimizer-duplicate",
@@ -1479,7 +1521,7 @@
           "value": 3,
           "note": "at most a couple of unreferenced files remain",
           "pass": true,
-          "detail": "unreachableFiles = 2 (need <= 3)"
+          "detail": "unreachableFiles = 3 (need <= 3)"
         }
       ],
       "status": "resolved",
@@ -1532,12 +1574,12 @@
           "op": "<=",
           "value": 0,
           "note": "nothing in package.json is unreferenced",
-          "pass": true,
-          "detail": "unusedDeps = 0 (need <= 0)"
+          "pass": false,
+          "detail": "unusedDeps = 1 (need <= 0)"
         }
       ],
-      "status": "resolved",
-      "openReason": ""
+      "status": "open",
+      "openReason": "unusedDeps = 1 (need <= 0)"
     },
     {
       "id": "no-error-boundaries",
@@ -1729,12 +1771,12 @@
           "file": ".next/server/app/index.html",
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
-          "pass": true,
-          "detail": ".next/server/app/index.html = 227 KB (limit 250 KB)"
+          "pass": false,
+          "detail": ".next/server/app/index.html = 304 KB (limit 250 KB)"
         }
       ],
-      "status": "resolved",
-      "openReason": ""
+      "status": "open",
+      "openReason": ".next/server/app/index.html = 304 KB (limit 250 KB)"
     },
     {
       "id": "route-duplication-filedrops",
@@ -1809,268 +1851,25 @@
           "kind": "audit",
           "package": "sanity",
           "note": "npm audit reports no advisory behind sanity",
-          "pass": false,
-          "detail": "sanity: moderate advisory still open"
+          "pass": true,
+          "detail": "sanity: no advisory"
         }
       ],
-      "status": "open",
-      "openReason": "sanity: moderate advisory still open"
+      "status": "resolved",
+      "openReason": ""
     }
   ],
   "findingsSummary": {
     "open": 8,
     "resolved": 12,
     "openBySeverity": {
-      "medium": 3,
-      "high": 2,
+      "medium": 4,
+      "high": 1,
       "low": 3
     }
   },
   "audit": {
-    "totals": {
-      "info": 0,
-      "low": 2,
-      "moderate": 19,
-      "high": 23,
-      "critical": 3,
-      "total": 47
-    },
-    "byPackage": {
-      "@architect/hydrate": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@architect/inventory": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@architect/utils": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@babel/core": {
-        "severity": "low",
-        "direct": false,
-        "count": 1
-      },
-      "@babel/plugin-transform-modules-systemjs": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "@next/eslint-plugin-next": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/cli": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/insert-menu": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/preview-url-secret": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/runtime-cli": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/ui": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/uuid": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/vision": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "@sanity/visual-editing": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "adm-zip": {
-        "severity": "high",
-        "direct": false,
-        "count": 3
-      },
-      "ajv": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "baseline-browser-mapping": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "brace-expansion": {
-        "severity": "high",
-        "direct": false,
-        "count": 12
-      },
-      "browserslist": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "decompress": {
-        "severity": "critical",
-        "direct": false,
-        "count": 3
-      },
-      "dompurify": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 14
-      },
-      "eslint-config-next": {
-        "severity": "high",
-        "direct": true,
-        "count": 0
-      },
-      "flatted": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "form-data": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "glob": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "js-yaml": {
-        "severity": "high",
-        "direct": false,
-        "count": 9
-      },
-      "json-2-csv": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "minimatch": {
-        "severity": "high",
-        "direct": false,
-        "count": 6
-      },
-      "nanoid": {
-        "severity": "high",
-        "direct": false,
-        "count": 5
-      },
-      "next": {
-        "severity": "critical",
-        "direct": true,
-        "count": 23
-      },
-      "next-sanity": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "picomatch": {
-        "severity": "high",
-        "direct": false,
-        "count": 4
-      },
-      "postcss": {
-        "severity": "high",
-        "direct": true,
-        "count": 4
-      },
-      "postcss-selector-parser": {
-        "severity": "low",
-        "direct": false,
-        "count": 1
-      },
-      "prismjs": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "react-refractor": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "refractor": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "sanity": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "sharp": {
-        "severity": "high",
-        "direct": true,
-        "count": 2
-      },
-      "styled-components": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "tar": {
-        "severity": "critical",
-        "direct": false,
-        "count": 6
-      },
-      "undici": {
-        "severity": "high",
-        "direct": false,
-        "count": 19
-      },
-      "uuid": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "valibot": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "vite": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "ws": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "yaml": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      }
-    }
+    "totals": {},
+    "byPackage": {}
   }
 }

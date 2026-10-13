@@ -32,8 +32,8 @@ module.exports = {
   				DEFAULT: 'hsl(var(--popover))',
   				foreground: 'hsl(var(--popover-foreground))'
   			},
-  			primary: {
-  				DEFAULT: '#6c7960',
+			primary: {
+				DEFAULT: 'var(--brand-primary)',
   				foreground: '#ffffff'
   			},
   			secondary: {

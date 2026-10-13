@@ -8,10 +8,31 @@
           "value": "colormind.space"
         }
       ],
-      "destination": "https://www.colormind.space/$1",
+      "destination": "https://www.pixholm.com/$1",
       "permanent": true
     },
-
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.colormind.space"
+        }
+      ],
+      "destination": "https://www.pixholm.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "pixholm.com"
+        }
+      ],
+      "destination": "https://www.pixholm.com/$1",
+      "permanent": true
+    },
     {
       "source": "/image-optimizer",
       "destination": "/tools/image-optimizer",

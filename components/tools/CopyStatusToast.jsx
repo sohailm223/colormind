@@ -29,9 +29,10 @@ export default function CopyStatusToast() {
       toast.success(message, { duration: 1600 });
     };
 
-    window.addEventListener("colormind:copy", onCopy);
-    return () => window.removeEventListener("colormind:copy", onCopy);
+    window.addEventListener("pixholm:copy", onCopy);
+    return () => window.removeEventListener("pixholm:copy", onCopy);
   }, []);
 
   return null;
 }
+

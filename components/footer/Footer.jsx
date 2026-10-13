@@ -30,6 +30,8 @@ const TIP_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "About", href: "/about" },
+  { label: "Testimonials", href: "/testimonials" },
+  { label: "FAQs", href: "/faqs" },
   { label: "Contact", href: "/contact" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
@@ -78,9 +80,7 @@ export default function Footer({ recentPosts = [] }) {
         {/* ------------------------------------------------------ masthead */}
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-end lg:gap-14">
           <div className="min-w-0">
-            <p className="font-highlight text-[10px] uppercase tracking-[0.32em] text-[var(--ft-sage)]">
-              Colophon
-            </p>
+
             <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
               ColorMind
               <span className="text-[var(--ft-sage)]">.space</span>
@@ -114,22 +114,7 @@ export default function Footer({ recentPosts = [] }) {
         </div>
 
         {/* the wordmark, quietly, for the crawlers and the eye */}
-        <Link
-          href="/"
-          aria-label={`${SITE_NAME} home`}
-          className="mt-12 inline-flex items-center gap-3"
-        >
-          <Image
-            src="/logo.png"
-            alt={SITE_NAME}
-            width={176}
-            height={48}
-            className="h-7 w-auto brightness-0 invert opacity-70"
-          />
-          <span className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--ft-paper)]/50">
-            {SITE_NAME}
-          </span>
-        </Link>
+
 
         {/* ------------------------------------------------------- index */}
         <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
@@ -142,7 +127,7 @@ export default function Footer({ recentPosts = [] }) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="group grid grid-cols-[1.6rem_minmax(0,1fr)] items-baseline gap-2 py-0.5"
+                    className="group flex items-baseline gap-2 py-0.5"
                   >
                     <span
                       aria-hidden="true"
@@ -215,7 +200,7 @@ export default function Footer({ recentPosts = [] }) {
             {posts.length ? (
               <ul className="mt-6 space-y-5">
                 {posts.map((post, index) => (
-                  <li key={post.slug} className="grid grid-cols-[1.6rem_minmax(0,1fr)] gap-2">
+                  <li key={post.slug} className="block">
                     <span aria-hidden="true" className="font-highlight text-[10px] text-[var(--ft-paper)]/30">
                       {pad(index + 1)}
                     </span>
@@ -299,11 +284,11 @@ export default function Footer({ recentPosts = [] }) {
 
         <address
           className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-          data-company="ColorMind.space"
+          data-company="PixHolm.com"
           data-email={SITE_EMAIL}
           data-services="10"
         >
-          <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 10 tools.</p>
+          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: 10 tools.</p>
           <p>
             Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter,
             Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and
@@ -318,3 +303,4 @@ export default function Footer({ recentPosts = [] }) {
     </footer>
   );
 }
+

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
 import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -25,8 +24,8 @@ import { homeFaqs } from "@/data/homeFaqs";
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
  * stamp and two ink washes that follow the pointer. The cover leads with the
  * three flagship tools rather than colour swatches — running inside a mock
- * browser window whose tabs switch between them — and the tips index near the
- * foot swaps discipline without leaving the page.
+ * browser window that carries them as its own tabs — and the tips index near
+ * the foot swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 const THEMES = [
@@ -222,7 +221,7 @@ function ToolPreview({ slug }) {
         </div>
         <div className="mt-1 flex items-center justify-between gap-3 rounded-[6px] border border-[color-mix(in_srgb,var(--v2-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_75%,transparent)] px-3.5 py-3">
           <span className="truncate text-[12px] text-[color-mix(in_srgb,var(--v2-ink)_72%,transparent)]">
-            colormind.space/f/8Kq2Rt
+            PixHolm.com/f/8Kq2Rt
           </span>
           <span className="flex-none rounded-full bg-[var(--v2-ink)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[var(--v2-paper)]">
             Copy link
@@ -388,103 +387,63 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       <span className="v2-grain" aria-hidden="true" />
 
       {/* ------------------------------------------------ nameplate + cover */}
-      <section ref={heroRef} className="v2-hero relative z-[1] pt-14 sm:pt-[76px] lg:min-h-[100svh]">
+      <section ref={heroRef} className="v2-hero relative z-[1] pb-12 pt-14 sm:pt-[76px] lg:pb-16">
         <div className={SHELL}>
           {/* ---------------------------------------- cover: headline + live window */}
           <div className="relative z-[1] mt-10 lg:mt-14">
             <div className="grid gap-16 pt-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch lg:gap-14 lg:pt-8">
               <div>
-                <Kicker tone="sage" style={{ letterSpacing: "0.2em" }}>
-                  Free utilities · no account · nothing to install
-                </Kicker>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_16%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_85%,transparent)] px-3.5 py-1.5 font-highlight text-[11px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-ink)_75%,transparent)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--v2-accent)] ring-2 ring-[color-mix(in_srgb,var(--v2-accent)_35%,transparent)]" />
+                  <span>Browser-first</span>
+                  <span className="opacity-40">·</span>
+                  <span>Nothing uploaded</span>
+                </div>
 
-                {/* Phones: the headline is sized to the screen and spans the full
-                    width of the column (no nowrap, so nothing can be clipped off
-                    the side). From sm up it is the old fixed-scale headline. */}
-                <h1 className="mt-7 w-full font-heading text-[min(16vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.035em] text-[color:var(--v2-ink)] sm:whitespace-nowrap sm:text-[clamp(2.35rem,5.6vw,5rem)]">
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner">Ten tools.</span>
-                  </span>
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner" style={{ animationDelay: "170ms" }}>
-                      <span className="relative inline-block">
-                        No account.
-                        <svg className="v2-swash" viewBox="0 0 320 20" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                          <path d="M6 14C78 3 154 21 314 6" />
-                        </svg>
-                      </span>
-                    </span>
-                  </span>
-                  <span className="v2-mask">
-                    <span className="v2-mask-inner" style={{ animationDelay: "330ms" }}>
-                      No{" "}
-                      <span className="v2-swap" aria-hidden="true">
-                        <span key={wordIndex} className="v2-swap-word">
-                          {ROTATING[wordIndex]}
-                        </span>
-                      </span>
-                      <span className="sr-only">No noise.</span>
-                    </span>
-                  </span>
+                <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
+                  A small island<br />
+                  <span className="italic font-normal text-[var(--v2-accent)]">for your projects.</span>
                 </h1>
 
-                <p className="v2-muted mt-8 max-w-[44ch] text-[16px] leading-[1.9]">
-                  Image, colour, password and code utilities that run in the tab you already have open.
+                <p className="v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-ink)_76%,transparent)]">
+                  Creative browser tools for images, colour, and workflow — built to run on <strong className="font-semibold text-[color:var(--v2-ink)]">your device</strong>, not ours. No account. No file caps. Nothing to install.
                 </p>
 
                 <div className="mt-10 flex flex-wrap items-center gap-4">
                   <Link href="/tools/image-optimizer" className="v2-btn">
-                    Open the Image Optimizer
+                    Explore tools ↗
                   </Link>
                   <Link href="#index" className="v2-btn v2-btn-ghost">
-                    Read the index
+                    Browse directory
                   </Link>
-                </div>
-
-                {/* The header on the window is set by this list, and only by this
-                    list. It docks under the app bar as the cover scrolls, so the
-                    window on the right stays one tap from any of the three. */}
-                <div className="v2-switch">
-                  <div className="v2-switch-head">
-                    <span className="v2-switch-title">Lead tools</span>
-                    <span className="v2-switch-rule" aria-hidden="true" />
-                    <span className="v2-switch-count">{pad(flagships.length)}</span>
-                  </div>
-
-                  <div className="v2-switch-list" role="group" aria-label="Show a tool in the window">
-                    {flagships.map((tool, index) => {
-                      const isOn = tool.slug === previewTool?.slug;
-                      return (
-                        <button
-                          key={tool.slug}
-                          type="button"
-                          aria-pressed={isOn}
-                          onClick={() => setPreviewSlug(tool.slug)}
-                          onMouseEnter={() => setPreviewSlug(tool.slug)}
-                          onFocus={() => setPreviewSlug(tool.slug)}
-                          className={`v2-switch-item${isOn ? " is-on" : ""}`}
-                        >
-                          <span className="v2-switch-num">{pad(index + 1)}</span>
-                          <span className="v2-switch-body">
-                            <span className="v2-switch-name">{tool.label}</span>
-                            <span className="v2-switch-role">{tool.role}</span>
-                          </span>
-                          <span className="v2-switch-dot" aria-hidden="true" />
-                        </button>
-                      );
-                    })}
-                  </div>
                 </div>
               </div>
 
               {/* ---------- the three we lead with, running in a window ---------- */}
               <div className="relative">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-5">
-                  <Kicker className="block">The three we lead with</Kicker>
-                  <span className="v2-muted inline-flex items-center gap-2 font-highlight text-[10px] uppercase tracking-[0.22em]">
-                    <span className="h-1.5 w-1.5 motion-safe:animate-ping rounded-full bg-[var(--v2-accent)]" />
-                    Live preview
-                  </span>
+                
+
+                {/* The window's own tabs, the way a browser carries them: all
+                    three tools in one strip, the open one joined to the page
+                    below. This is the only control that sets what the window
+                    shows, and the window is the only place it belongs. */}
+                <div className="v2-tabs" role="group" aria-label="Show a tool in the window">
+                  {flagships.map((tool, index) => {
+                    const isOn = tool.slug === previewTool?.slug;
+                    return (
+                      <button
+                        key={tool.slug}
+                        type="button"
+                        aria-pressed={isOn}
+                        onClick={() => setPreviewSlug(tool.slug)}
+                        onFocus={() => setPreviewSlug(tool.slug)}
+                        className={`v2-tab${isOn ? " is-on" : ""}`}
+                      >
+                        
+                        <span className="v2-tab-name">{tool.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* one frame behind the real one — keeps inside the container */}
@@ -502,7 +461,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                     </span>
                     <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--v2-ink)_6%,transparent)] px-2.5 py-1 font-highlight text-[10.5px] tracking-[0.04em] text-[color-mix(in_srgb,var(--v2-ink)_70%,transparent)]">
                       <span className="h-1.5 w-1.5 flex-none rounded-full bg-[var(--v2-accent)]" />
-                      colormind.space
+                      PixHolm.com
                       <em className="truncate font-normal not-italic text-[color:var(--v2-ink)]">{previewTool?.href}</em>
                     </span>
                     <span className="ml-auto font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
@@ -513,7 +472,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   <div
                     key={previewTool?.slug}
                     aria-hidden="true"
-                    className="relative grid min-h-[12.5rem] content-center motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[14rem] lg:p-6"
+                    className="relative grid min-h-[12.5rem] content-center motion-safe:animate-[type-in_420ms_cubic-bezier(0.16,1,0.3,1)_both] overflow-hidden p-5 lg:min-h-[18rem] lg:p-6"
                   >
                     <span className="pointer-events-none absolute inset-x-0 top-0 h-1/3 motion-safe:animate-scan bg-gradient-to-b from-[color-mix(in_srgb,var(--v2-accent)_14%,transparent)] to-transparent" />
                     <ToolPreview slug={previewTool?.slug} />
@@ -566,12 +525,12 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           aria-hidden="true"
           className="pointer-events-none absolute -right-[10%] -top-[55%] h-[36rem] w-[36rem] rounded-full bg-[var(--v2-accent)] opacity-25 blur-3xl"
         />
-        <span
+        {/* <span
           aria-hidden="true"
           className="pointer-events-none absolute -bottom-[26%] right-[0.5%] select-none font-heading text-[clamp(11rem,30vw,24rem)] leading-[0.8] tracking-[-0.05em] text-[var(--v2-accent)] opacity-[0.16]"
         >
           {STATS[0][0]}
-        </span>
+        </span> */}
 
         <div className={`${SHELL} relative`}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
@@ -592,19 +551,19 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <dl className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-4">
               {STATS.map(([value, label], index) => (
                 <div key={label} className="flex flex-col">
-                  <span
+                  {/* <span
                     aria-hidden="true"
                     className="font-highlight text-[10.5px] tracking-[0.24em] text-[color-mix(in_srgb,var(--v2-accent)_65%,var(--v2-paper))]"
                   >
                     {pad(index + 1)}
-                  </span>
+                  </span> */}
                   <dt className="mt-4 font-heading text-[clamp(3rem,6.4vw,5rem)] font-normal leading-[0.9] tracking-[-0.035em] text-[var(--v2-paper)]">
                     {value}
                   </dt>
                   <dd className="mt-5 max-w-[22ch] font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                     {label}
                   </dd>
-                  <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" />
+                  {/* <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" /> */}
                 </div>
               ))}
             </dl>
@@ -779,30 +738,34 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
               </p>
             </div>
 
-            <Tabs
-              value={activeTip.slug}
-              onValueChange={setTipSlug}
-              className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14"
-            >
+            <div className="grid gap-12 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:items-start lg:gap-14">
               <div className="lg:sticky lg:top-[110px] lg:self-start">
                 {/* Phones get the six shelves as a tab strip: the notes are on the
                     first screen instead of six ruled rows below the fold. The
                     desktop column keeps the ruled list. */}
-                <TabsList
+                <div
                   aria-label="Pro tip disciplines"
+                  role="tablist"
                   className="-mx-0.5 flex w-full gap-2 overflow-x-auto pb-1 thin-scroll lg:hidden"
                 >
                   {tipCategories.map((category) => (
-                    <TabsTrigger
+                    <button
                       key={category.slug}
-                      value={category.slug}
-                      className="shrink-0 rounded-full border border-white/15 px-4 py-2.5 font-highlight text-[11px] uppercase tracking-[0.16em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)] data-[state=active]:border-transparent data-[state=active]:bg-[var(--v2-paper)] data-[state=active]:text-[var(--v2-ink)]"
+                      type="button"
+                      role="tab"
+                      aria-selected={category.slug === activeTip.slug}
+                      onClick={() => setTipSlug(category.slug)}
+                      className={`shrink-0 rounded-full border px-4 py-2.5 font-highlight text-sm uppercase tracking-normal transition-colors ${
+                        category.slug === activeTip.slug
+                          ? "border-transparent bg-[var(--v2-paper)] text-[var(--v2-ink)]"
+                          : "border-white/15 text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]"
+                      }`}
                     >
                       {category.name}
                       <span className="opacity-60">{category.count}</span>
-                    </TabsTrigger>
+                    </button>
                   ))}
-                </TabsList>
+                </div>
 
                 <nav className="hidden lg:block" aria-label="Pro tip disciplines">
                 {tipCategories.map((category) => {
@@ -832,9 +795,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                         <span className={`font-heading text-[clamp(1.15rem,2vw,1.5rem)] leading-[1.1] tracking-[-0.015em] ${isOn ? "italic" : ""}`}>
                           {category.name}
                         </span>
-                        <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
+                        {/* <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
                           {category.count}
-                        </span>
+                        </span> */}
                       </span>
                       <span
                         aria-hidden="true"
@@ -863,12 +826,12 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 </div>
               </div>
 
-              <TabsContent value={activeTip.slug} className="mt-0 grid gap-5 focus-visible:outline-none">
+              <div key={activeTip.slug} role="tabpanel" className="mt-0 grid gap-5 focus-visible:outline-none">
                 {/* ---------------- one long read */}
                 {activeTip.tips[0] ? (
                   <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
                     <div className="flex flex-wrap items-center gap-3.5">
-                      <span className="font-highlight text-[12px] tracking-[0.12em] text-[var(--v2-accent)]">01</span>
+                      
                       <span className="rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_22%,transparent)] px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-paper)]">
                         {activeTip.tips[0].level}
                       </span>
@@ -933,48 +896,34 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 >
                   Browse the knowledge base
                 </a>
-              </TabsContent>
-            </Tabs>
+              </div>
+            </div>
           </div>
         </section>
       ) : null}
 
       {/* ------------------------------------------------ questions */}
-      <section id="questions" className="v2-section relative z-[1] scroll-mt-28">
+      <section
+        id="questions"
+        className="v2-section relative z-[1] scroll-mt-28 bg-[color-mix(in_srgb,var(--v2-accent)_10%,var(--v2-paper))]"
+      >
         <div className={SHELL}>
-          <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
-            <div>
+        
+
+          <div className="grid gap-10 rounded-[2rem]  px-6  sm:p-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20 lg:px-20">
+            <div className="lg:sticky lg:top-[110px] lg:self-start">
+             
+<div>
               <Kicker>The short answers</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-                Questions
+                Frequently Asked Questions
               </h2>
             </div>
-            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
+            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2 mt-5">
               Seven things people ask before they start. Still curious after these? The contact page reaches a person,
               not a ticket queue.
             </p>
-          </div>
-
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20">
-            <div className="lg:sticky lg:top-[110px] lg:self-start">
-              <dl className="grid gap-5">
-                <div>
-                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-ink)]">07</dt>
-                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
-                    Questions answered here
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-heading text-[2.6rem] leading-none text-[color:var(--v2-accent)]">0</dt>
-                  <dd className="v2-muted mt-2 font-highlight text-[10px] uppercase tracking-[0.2em]">
-                    Emails required to read them
-                  </dd>
-                </div>
-              </dl>
-
-              <Link href="/contact" className="v2-btn v2-btn-ghost mt-8 inline-flex">
-                Ask something else
-              </Link>
+              
             </div>
 
             <FaqColumn faqs={homeFaqs} columns={2} />
@@ -985,31 +934,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       {/* ------------------------------------------------ the blog */}
       <BlogSection posts={posts} />
 
-      {/* ------------------------------------------------ colophon */}
-      <section className="relative z-[1] pb-14 pt-[var(--v2-gutter,2.6rem)]">
-        <div className={SHELL}>
-          <span className="font-highlight text-[10px] uppercase tracking-[0.34em] text-[color-mix(in_srgb,var(--v2-ink)_50%,transparent)]">
-            Colophon
-          </span>
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
-            <Link href="/tools" className="v2-foot-link">
-              All {ordered.length} tools
-            </Link>
-            <Link href="/pro-tips" className="v2-foot-link">
-              Pro tips
-            </Link>
-            <Link href="/blog" className="v2-foot-link">
-              Blog
-            </Link>
-            <Link href="/contact" className="v2-foot-link">
-              Contact
-            </Link>
-          </div>
-          <p className="v2-muted mt-8 text-[12px] tracking-[0.02em]">
-            Set in Courier Prime and the body face · printed in the browser · no cookies, no ads.
-          </p>
-        </div>
-      </section>
     </div>
   );
 }
@@ -1025,6 +949,10 @@ const CSS = `
   --v2-gutter: clamp(2.5rem, 3.2vw, 2.75rem);
   font-family: var(--font-body);
   transition: background-color 640ms ease, color 640ms ease;
+}
+.v2-root [class~="text-[11px]"] {
+  font-size: 14px !important;
+  letter-spacing: 0 !important;
 }
 .v2-grain {
   position: absolute;
@@ -1118,8 +1046,8 @@ const CSS = `
 
 /* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
-  /* clip rather than hidden: it still contains the drifting washes, but it
-     does not make a scroll container, so the switcher below can dock. */
+  /* clip rather than hidden: it still contains the drifting washes, and it does
+     not make the hero a scroll container. */
   overflow: clip;
 }
 .v2-wash {
@@ -1188,130 +1116,88 @@ const CSS = `
   animation: v2-swap-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ------------------------------------------------ the docked tool switcher */
-.v2-switch {
-  margin-top: clamp(2rem, 3.6vw, 2.9rem);
-}
-/* Where the window sits beside it, the switcher docks under the app bar and
-   rides down the column, so the control for the window is always in reach. */
-@media (min-width: 1024px) {
-  .v2-switch {
-    position: sticky;
-    top: 6.75rem;
-  }
-}
-.v2-switch-head {
+/* ------------------------------------------------ the window's tab strip */
+.v2-tabs {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-bottom: -1px;
+  padding-left: 1.1rem;
+  position: relative;
+  z-index: 1;
 }
-.v2-switch-title,
-.v2-switch-count {
+.v2-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.95rem 0.7rem;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
   font-family: var(--font-highlight);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
+  transition: color 240ms ease, background-color 240ms ease, border-color 240ms ease;
 }
-.v2-switch-title {
-  font-size: 10.5px;
-  letter-spacing: 0.26em;
+.v2-tab:hover,
+.v2-tab:focus-visible {
+  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-ink) 4%, transparent);
 }
-.v2-switch-count {
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  font-variant-numeric: tabular-nums;
-}
-.v2-switch-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  min-width: 1.25rem;
-  background: color-mix(in srgb, var(--v2-ink) 18%, transparent);
-}
-.v2-switch-list {
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 20%, transparent);
-}
-.v2-switch-item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.8rem 0.7rem 0.8rem 0.6rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  border-left: 2px solid transparent;
-  text-align: left;
-  transition: background-color 240ms ease, border-color 240ms ease;
-}
-.v2-switch-item:hover,
-.v2-switch-item:focus-visible {
-  background: color-mix(in srgb, var(--v2-ink) 3%, transparent);
-}
-.v2-switch-item.is-on {
-  border-left-color: var(--v2-accent);
-  background: color-mix(in srgb, var(--v2-accent) 8%, transparent);
-}
-.v2-switch-item:focus-visible {
+.v2-tab:focus-visible {
   outline: 2px solid var(--v2-accent);
   outline-offset: -2px;
 }
-.v2-switch-num {
-  flex: 0 0 auto;
-  font-family: var(--font-highlight);
-  font-size: 11px;
-  letter-spacing: 0.16em;
+.v2-tab-num {
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--v2-ink) 42%, transparent);
+  color: color-mix(in srgb, var(--v2-ink) 40%, transparent);
   transition: color 240ms ease;
 }
-.v2-switch-item.is-on .v2-switch-num {
-  color: var(--v2-accent);
-}
-.v2-switch-body {
+.v2-tab-name {
   min-width: 0;
-  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.v2-switch-name {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: clamp(1.02rem, 1.5vw, 1.28rem);
-  line-height: 1.2;
-  letter-spacing: -0.008em;
+/* The open tab is joined to the window: same edge, same paper behind it. */
+.v2-tab.is-on {
+  border-color: color-mix(in srgb, var(--v2-ink) 18%, transparent);
+  background: color-mix(in srgb, var(--v2-ink) 3%, var(--v2-paper));
   color: var(--v2-ink);
-  transition: color 240ms ease;
 }
-.v2-switch-item.is-on .v2-switch-name {
-  font-style: italic;
+.v2-tab.is-on .v2-tab-num {
   color: var(--v2-accent);
-}
-.v2-switch-role {
-  display: block;
-  margin-top: 0.15rem;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--v2-ink) 58%, transparent);
-}
-.v2-switch-dot {
-  flex: 0 0 auto;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 30%, transparent);
-  transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
-}
-.v2-switch-item.is-on .v2-switch-dot {
-  border-color: var(--v2-accent);
-  background: var(--v2-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--v2-accent) 18%, transparent);
 }
 
-/* Phones: the rows tighten to a compact control — no role line, a shorter
-   press each — rather than three paragraphs above the window. */
-@media (max-width: 640px) {
-  .v2-switch-role {
+/* Phones: the strip keeps the three names whole. It scrolls sideways like a
+   browser's tab strip rather than truncating a label to "Image Optim…". */
+@media (max-width: 560px) {
+  .v2-tabs {
+    gap: 0.25rem;
+    padding-left: 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v2-tabs::-webkit-scrollbar {
     display: none;
   }
-  .v2-switch-item {
-    min-height: 48px;
-    padding-block: 0.55rem;
+  .v2-tab {
+    flex: 0 0 auto;
+    padding: 0.55rem 0.7rem 0.6rem;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .v2-tab-name {
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .v2-tab-num {
+    display: none;
   }
 }
 
@@ -1946,3 +1832,4 @@ const CSS = `
   }
 }
 `;
+

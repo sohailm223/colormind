@@ -1,9 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Sparkles } from "lucide-react";
+import { redirect } from "next/navigation";
+import { ArrowRight, BookOpen, Search, Sparkles, Wrench } from "lucide-react";
 import { getBlogPosts } from "@/lib/blog/service";
+import { getAllProTips } from "@/lib/proTips/service";
+import { LIVE_TOOLS } from "@/data/tools";
 import { urlForImage } from "@/lib/sanity/image";
 import { isSanityConfigured } from "@/sanity/env";
+import { getBlogTags, getPostTags, tagToSlug } from "@/lib/blog/tags";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 15;
 
@@ -12,7 +17,7 @@ const POSTS_PER_PAGE = 10;
 export const metadata = {
   title: "Guides & Articles for Web Developers",
   description:
-    "Practical guides on image optimization, web performance, and shipping faster pages — written by the people who build the ColorMind tools.",
+    "Practical guides on image optimization, web performance, and shipping faster pages — written by the people who build the PixHolm tools.",
   keywords: [
     "free developer tools online",
     "best free image compression tools 2026",
@@ -23,10 +28,10 @@ export const metadata = {
     "fix WordPress SEO issues",
   ],
   alternates: {
-    canonical: "/blog",
+    canonical: `${SITE_URL}/blog`,
   },
   openGraph: {
-    title: "Guides & Articles for Web Developers | ColorMind.space",
+    title: "Guides & Articles for Web Developers | PixHolm.com",
     description:
       "Guides and tutorials on website performance, image optimization, and digital growth workflows.",
     url: "/blog",
@@ -35,7 +40,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind dispatch",
+        alt: "PixHolm dispatch",
       },
     ],
   },
@@ -54,13 +59,19 @@ const isLocalImageUrl = (url) => typeof url === "string" && url.startsWith("/");
 
 const resolveImage = (image) =>
   (isLocalImageUrl(image?.url) && image.url) ||
-  urlForImage(image)?.width(1400).height(900).quality(90).url() ||
+  urlForImage(image)?.width(1400).height(900).quality(82).url() ||
   image?.asset?.url ||
   image?.url ||
   image?._upload?.previewImage ||
   "/optimizer-og.png";
 
-const getPageHref = (page) => (page <= 1 ? "/blog" : `/blog?page=${page}`);
+const getPageHref = (page, tagSlug = "") => {
+  const params = new URLSearchParams();
+  if (page > 1) params.set("page", String(page));
+  const query = params.toString();
+  const path = tagSlug ? `/blog/tag/${tagSlug}` : "/blog";
+  return query ? `${path}?${query}` : path;
+};
 
 const getKeywords = (post) =>
   [post?.seo?.focusKeyword, ...(Array.isArray(post?.seo?.tags) ? post.seo.tags : [])]
@@ -72,21 +83,39 @@ const getKeywords = (post) =>
 const DARK_BOX =
   "bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))]";
 
-export default async function BlogPage({ searchParams }) {
-  const posts = await getBlogPosts();
+export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLabel = "" }) {
+  const [allPosts, allProTips] = await Promise.all([getBlogPosts(), getAllProTips()]);
+  const activeTagSlug = tagToSlug(forcedTagSlug);
+  const knownTag = getBlogTags(allPosts).find((tag) => tag.slug === activeTagSlug);
+  const activeTag = forcedTagLabel || knownTag?.label || "";
+  const posts = activeTagSlug
+    ? allPosts.filter((post) => getPostTags(post).some((value) => tagToSlug(value) === activeTagSlug))
+    : allPosts;
   const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
   const requestedPage = Number(searchParams?.page || 1);
   const currentPage = Math.min(Math.max(Number.isFinite(requestedPage) ? requestedPage : 1, 1), totalPages);
   const pageStart = (currentPage - 1) * POSTS_PER_PAGE;
   const paginatedPosts = posts.slice(pageStart, pageStart + POSTS_PER_PAGE);
-  const featured = paginatedPosts[0] || posts[0];
-  const categoryCounts = posts.reduce((acc, post) => {
+  const featured = currentPage === 1 ? paginatedPosts[0] || null : null;
+  const listPosts = featured ? paginatedPosts.slice(1) : paginatedPosts;
+  const categoryCounts = allPosts.reduce((acc, post) => {
     const title = post.category?.title || "Field Note";
     const slug = post.category?.slug || "field-note";
     acc[slug] = { title, slug, count: (acc[slug]?.count || 0) + 1 };
     return acc;
   }, {});
   const categories = Object.values(categoryCounts);
+  const tipSeed = [...`${activeTagSlug}-${currentPage}`].reduce((sum, character) => sum + character.charCodeAt(0), 0);
+  const randomTips = [...allProTips]
+    .sort((a, b) => {
+      const score = (tip) => [...`${tip.slug}-${tipSeed}`].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) % 100003, 7);
+      return score(a) - score(b);
+    })
+    .slice(0, 3);
+  const recommendationNeedle = `${activeTag} ${featured?.category?.title || ""}`.toLowerCase();
+  const recommendedTool = LIVE_TOOLS.find((tool) =>
+    recommendationNeedle && `${tool.name} ${tool.category} ${tool.summary}`.toLowerCase().includes(recommendationNeedle.split(" ")[0]),
+  ) || LIVE_TOOLS[0];
   const showingLabel =
     posts.length > 0
       ? `Showing ${pageStart + 1}–${Math.min(pageStart + paginatedPosts.length, posts.length)} of ${posts.length} articles.`
@@ -95,12 +124,12 @@ export default async function BlogPage({ searchParams }) {
   const itemListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "ColorMind Dispatch Articles",
+    name: "PixHolm Dispatch Articles",
     itemListElement: posts.map((post, index) => ({
       "@type": "ListItem",
       position: index + 1,
       name: post.title,
-      url: `https://colormind.space/blog/${post.slug}`,
+      url: `${SITE_URL}/blog/${post.slug}`,
     })),
   };
 
@@ -109,7 +138,7 @@ export default async function BlogPage({ searchParams }) {
       className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32"
       style={{
         "--nk-ink": "#151310",
-        "--nk-primary": "#6c7960",
+        "--nk-primary": "var(--brand-primary)",
         "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
       }}
     >
@@ -119,44 +148,28 @@ export default async function BlogPage({ searchParams }) {
       />
 
       {/* ---------------------------------------------------- readout strip */}
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
+      <div className="mx-auto flex w-full max-w-6xl items-center px-4 py-5 md:px-6">
         <p className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
           <BookOpen className="h-3.5 w-3.5 text-[var(--nk-primary-ink)]" />
           Dispatch
-        </p>
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
-          {pad(posts.length)} articles
-          <span aria-hidden="true" className="px-2 text-slate-300">
-            /
-          </span>
-          {pad(categories.length)} topics
-          <span aria-hidden="true" className="px-2 text-slate-300">
-            /
-          </span>
-          {showingLabel.replace("Showing ", "")}
         </p>
       </div>
 
       {/* ------------------------------------------------------- masthead */}
       <section className="px-4 md:px-6">
         <div className="relative mx-auto w-full max-w-6xl overflow-hidden">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 right-0 hidden select-none font-heading text-[clamp(7rem,15vw,11rem)] leading-none tracking-[-0.05em] text-[var(--nk-primary-ink)] opacity-10 md:block"
-          >
-            {pad(posts.length)}
-          </span>
           <div className="relative max-w-3xl">
             <p className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
               <Sparkles className="h-3.5 w-3.5" />
               Editorial notes
             </p>
-            <h1 className="mt-6 font-heading text-[clamp(2.4rem,5.4vw,4.6rem)] font-normal leading-[0.98] tracking-[-0.03em]">
-              Practical notes for faster builds.
+            <h1 className="mt-6 max-w-[18ch] font-heading text-[clamp(2.25rem,4.6vw,4rem)] font-normal leading-[0.98] tracking-[-0.03em]">
+              {activeTag ? `Articles filed under ${activeTag}.` : "Practical notes for faster builds."}
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
-              Writing on performance, image workflows, SEO, and the small product decisions that
-              make a website feel sharper.
+              {activeTag
+                ? `A focused reading list selected from the tags attached to each article.`
+                : "Writing on performance, image workflows, SEO, and the small product decisions that make a website feel sharper."}
             </p>
             {!isSanityConfigured && (
               <p className="mt-6 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
@@ -209,7 +222,7 @@ export default async function BlogPage({ searchParams }) {
                   <span className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-highlight text-[10px] uppercase tracking-[0.16em] text-[#f6f3ee]/55">
                     <span>{formatDate(featured.publishedAt)}</span>
                     <span>{featured.readingTime} min read</span>
-                    <span>{featured.author?.name || "ColorMind Team"}</span>
+                    <span>{featured.author?.name || "PixHolm Team"}</span>
                   </span>
 
                   <span className="mt-7 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]">
@@ -225,7 +238,7 @@ export default async function BlogPage({ searchParams }) {
 
       {/* --------------------------------------------------------- topics */}
       {categories.length > 0 ? (
-        <section className="px-4 pt-10 md:px-6">
+        <section className="px-4 pt-10 md:px-6 lg:hidden">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2">
             <span className="mr-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
               Topics
@@ -246,7 +259,60 @@ export default async function BlogPage({ searchParams }) {
 
       {/* --------------------------------------------------------- the list */}
       <section className="px-4 py-10 md:px-6 md:py-12">
-        <div className="mx-auto w-full max-w-6xl">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-12">
+          <aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block">
+            <section className="rounded-[1.4rem] bg-primary/[0.07] p-5" aria-labelledby="blog-topics-heading">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="blog-topics-heading" className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">Topics</h2>
+                <span className="text-xs tabular-nums text-slate-400">{pad(categories.length)}</span>
+              </div>
+              <nav className="mt-4 space-y-1" aria-label="Blog topics">
+                <Link href="/blog" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-primary">
+                  All articles <span className="text-xs text-slate-400">{pad(allPosts.length)}</span>
+                </Link>
+                {categories.map((category) => (
+                  <Link key={category.slug} href={`/blog/category/${category.slug}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm leading-5 text-slate-600 transition hover:bg-white hover:text-primary">
+                    <span>{category.title}</span><span className="shrink-0 text-xs tabular-nums text-slate-400">{pad(category.count)}</span>
+                  </Link>
+                ))}
+              </nav>
+            </section>
+
+            <section className="rounded-[1.4rem] bg-white p-5 shadow-[0_10px_35px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.04]" aria-labelledby="blog-search-heading">
+              <h2 id="blog-search-heading" className="font-heading text-xl font-normal">Search the library</h2>
+              <form action="/search" className="mt-4 flex items-center gap-2 rounded-xl bg-[#f3f1eb] p-2">
+                <Search className="ml-1 h-4 w-4 shrink-0 text-primary" />
+                <input name="q" type="search" aria-label="Search articles" placeholder="Try WebP or SEO" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-slate-400" />
+                <button type="submit" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#1c2118] text-white" aria-label="Search"><ArrowRight className="h-3.5 w-3.5" /></button>
+              </form>
+            </section>
+
+            {randomTips.length > 0 ? (
+              <section className="rounded-[1.4rem] bg-[#f2eadb] p-5" aria-labelledby="random-tips-heading">
+                <h2 id="random-tips-heading" className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#765f2f]"><Sparkles className="h-3.5 w-3.5" /> Random tips</h2>
+                <div className="mt-4 space-y-4">
+                  {randomTips.map((tip) => (
+                    <Link key={`${tip.category?.slug}-${tip.slug}`} href={`/pro-tips/${tip.category?.slug || "next-js"}/${tip.slug}`} className="group block">
+                      <span className="block text-xs font-semibold text-[#765f2f]/60">{tip.category?.name || "Pro tip"}</span>
+                      <span className="mt-1 block text-sm font-semibold leading-5 text-slate-800 transition group-hover:text-[#765f2f]">{tip.title}</span>
+                    </Link>
+                  ))}
+                </div>
+                <Link href="/pro-tips" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#765f2f]">Browse all tips <ArrowRight className="h-3.5 w-3.5" /></Link>
+              </section>
+            ) : null}
+
+            {recommendedTool ? (
+              <Link href={recommendedTool.href} className="group block rounded-[1.4rem] bg-[#1c2118] p-5 text-white">
+                <span className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[#b6c5a4]"><Wrench className="h-3.5 w-3.5" /> Recommended tool</span>
+                <span className="mt-4 block font-heading text-2xl leading-tight">{recommendedTool.name.trim()}</span>
+                <span className="mt-3 block text-sm leading-6 text-white/60">{recommendedTool.summary}</span>
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#b6c5a4]">Open tool <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+              </Link>
+            ) : null}
+          </aside>
+
+          <div className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-7">
             <div className="min-w-0">
               <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
@@ -259,9 +325,9 @@ export default async function BlogPage({ searchParams }) {
             <p className="max-w-md text-sm leading-7 text-slate-600">{showingLabel}</p>
           </div>
 
-          {paginatedPosts.length > 0 ? (
+          {listPosts.length > 0 ? (
             <div className="space-y-2">
-              {paginatedPosts.map((post, index) => (
+              {listPosts.map((post, index) => (
                 <Link
                   key={post._id || post.slug}
                   href={`/blog/${post.slug}`}
@@ -281,7 +347,7 @@ export default async function BlogPage({ searchParams }) {
                       fill
                       className="object-cover transition duration-700 group-hover:scale-105"
                       sizes="(max-width: 640px) 92vw, 168px"
-                      priority={currentPage === 1 && index === 0}
+                      priority={!featured && index === 0}
                     />
                   </span>
 
@@ -318,7 +384,7 @@ export default async function BlogPage({ searchParams }) {
                 </Link>
               ))}
             </div>
-          ) : (
+          ) : posts.length === 0 ? (
             <div className="rounded-[1.5rem] bg-primary/5 px-6 py-14 text-center">
               <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
                 No posts yet
@@ -330,12 +396,16 @@ export default async function BlogPage({ searchParams }) {
                 Publish posts in Sanity Studio and they will appear here automatically.
               </p>
             </div>
+          ) : (
+            <div className="rounded-[1.5rem] bg-primary/5 px-6 py-10 text-center">
+              <p className="font-heading text-2xl font-normal">More field notes are on the way.</p>
+            </div>
           )}
 
           {totalPages > 1 ? (
             <nav className="mt-12 flex flex-wrap items-center justify-center gap-2" aria-label="Blog pagination">
               <Link
-                href={getPageHref(currentPage - 1)}
+                href={getPageHref(currentPage - 1, activeTagSlug)}
                 aria-disabled={currentPage === 1}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-highlight text-[10.5px] uppercase tracking-[0.16em] transition ${
                   currentPage === 1
@@ -349,7 +419,7 @@ export default async function BlogPage({ searchParams }) {
               {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
                 <Link
                   key={page}
-                  href={getPageHref(page)}
+                  href={getPageHref(page, activeTagSlug)}
                   aria-current={page === currentPage ? "page" : undefined}
                   className={`inline-flex h-10 w-10 items-center justify-center rounded-full font-highlight text-xs transition ${
                     page === currentPage
@@ -362,7 +432,7 @@ export default async function BlogPage({ searchParams }) {
               ))}
 
               <Link
-                href={getPageHref(currentPage + 1)}
+                href={getPageHref(currentPage + 1, activeTagSlug)}
                 aria-disabled={currentPage === totalPages}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 font-highlight text-[10.5px] uppercase tracking-[0.16em] transition ${
                   currentPage === totalPages
@@ -374,8 +444,21 @@ export default async function BlogPage({ searchParams }) {
               </Link>
             </nav>
           ) : null}
+          </div>
         </div>
       </section>
     </main>
   );
 }
+
+export default async function BlogPage({ searchParams }) {
+  const legacyTag = typeof searchParams?.tag === "string" ? searchParams.tag.trim() : "";
+  if (legacyTag) {
+    const slug = tagToSlug(legacyTag);
+    const page = Number(searchParams?.page || 1);
+    redirect(getPageHref(page, slug));
+  }
+
+  return <BlogIndex searchParams={searchParams} />;
+}
+

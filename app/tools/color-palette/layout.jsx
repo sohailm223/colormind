@@ -19,13 +19,13 @@ export const metadata = {
     "color palette collection",
   ],
   alternates: {
-    canonical: "/tools/color-palette",
+    canonical: `${SITE_URL}/tools/color-palette`,
   },
   openGraph: {
     title,
     description,
     url: `${SITE_URL}/tools/color-palette`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind color palette collections" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm color palette collections" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -38,3 +38,4 @@ export const metadata = {
 export default function ColorPaletteLayout({ children }) {
   return children;
 }
+

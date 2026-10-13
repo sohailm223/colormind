@@ -14,28 +14,28 @@ import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
 export const metadata = {
   title: { absolute: `Terms of Use | ${SITE_NAME}` },
   description:
-    "The terms for using ColorMind.space: acceptable use, your files and content, FileDrops beta limits, Vault responsibility, availability, and liability.",
+    "The terms for using PixHolm.com: acceptable use, your files and content, FileDrops beta limits, Vault responsibility, availability, and liability.",
   keywords: [
-    "ColorMind terms",
-    "ColorMind terms of use",
+    "PixHolm terms",
+    "PixHolm terms of use",
     "image tools terms",
     "FileDrops terms",
     "developer tools acceptable use",
   ],
   alternates: {
-    canonical: "/terms",
+    canonical: `${SITE_URL}/terms`,
   },
   openGraph: {
     title: `Terms of Use | ${SITE_NAME}`,
     description:
-      "Acceptable use, file handling, beta limits and liability for ColorMind.space tools and guides.",
+      "Acceptable use, file handling, beta limits and liability for PixHolm.com tools and guides.",
     url: "/terms",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} terms of use` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Terms of Use | ${SITE_NAME}`,
-    description: "Acceptable use terms for ColorMind.space browser tools and guides.",
+    description: "Acceptable use terms for PixHolm.com browser tools and guides.",
     images: ["/og-main.png"],
   },
 };
@@ -249,3 +249,4 @@ export default function TermsPage() {
     </main>
   );
 }
+

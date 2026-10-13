@@ -1,13 +1,14 @@
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 
 export const metadata = {
-  title: "Reset Password - ColorMind",
+  title: "Reset Password - PixHolm",
   description:
-    "Reset your ColorMind account password for saved passwords, saved code, and saved colour palettes.",
-  keywords: ["ColorMind reset password", "forgot ColorMind password", "ColorMind account recovery"],
+    "Reset your PixHolm Account password for saved passwords, saved code, and saved colour palettes.",
+  keywords: ["PixHolm reset password", "forgot PixHolm password", "PixHolm Account recovery"],
   alternates: {
-    canonical: "/reset-password",
+    canonical: `${SITE_URL}/reset-password`,
   },
   robots: {
     index: false,
@@ -115,3 +116,4 @@ export default function ResetPasswordPage() {
     </main>
   );
 }
+

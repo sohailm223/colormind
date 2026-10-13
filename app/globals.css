@@ -225,7 +225,7 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 158 84% 34%;
+    --primary: var( --brand-primary);
     --primary-foreground: 0 0% 100%;
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
@@ -251,7 +251,7 @@
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #94a3b8 #eef2f7;
+  scrollbar-color: var(--brand-primary) color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 /* Chrome, Edge, and Safari */
@@ -261,28 +261,27 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: #eef2f7;
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-  border-radius: 8px;
-  border: 2px solid #eef2f7;
+  background: var(--brand-primary);
+  border-radius: 999px;
+  border: 3px solid color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
   transition: background 0.3s ease;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+  background: var(--brand-primary-hover);
 }
 
 *::-webkit-scrollbar-thumb:active {
-  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+  background: var(--brand-primary-ink);
 }
 
 /* Scrollbar corner (where horizontal and vertical scrollbars meet) */
 *::-webkit-scrollbar-corner {
-  background: #eef2f7;
+  background: color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 /* Optional: Thinner scrollbar for smaller containers */
@@ -292,7 +291,7 @@
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  border: 1px solid #eef2f7;
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 @layer base {

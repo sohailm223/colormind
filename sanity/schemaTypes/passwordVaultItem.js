@@ -1,6 +1,6 @@
 const passwordVaultItem = {
   name: "passwordVaultItem",
-  title: "ColorMind Vault Password",
+  title: "PixHolm Vault Password",
   type: "document",
   fields: [
     {
@@ -101,3 +101,4 @@ const passwordVaultItem = {
 };
 
 export default passwordVaultItem;
+
