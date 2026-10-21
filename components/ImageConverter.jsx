@@ -560,27 +560,27 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
         className={`grid gap-5 px-4 md:px-6 ${
           hasStarted
             ? "max-w-none pb-28 pt-4 md:pt-5 lg:grid-cols-[300px_minmax(0,1fr)_360px] xl:grid-cols-[340px_minmax(0,1fr)_400px]"
-            : "mx-auto max-w-7xl pt-12 md:pt-16 lg:grid-cols-[40%_60%]"
+            : "mx-auto w-full max-w-4xl pt-12 md:pt-16"
         }`}
       >
         {!hasStarted && (
-          <div className="contents lg:block relative py-2 md:pr-8">
+          <div className="contents">
             {/* Phones: heading, then the converter, then the supporting detail. */}
-            <div className="order-1 min-w-0">
+            <div className="order-1 flex min-w-0 flex-col items-center text-center">
             <div className="inline-flex items-center gap-3 rounded-full border border-primary/25 bg-white/75 px-5 py-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary backdrop-blur">
               <ArrowRightLeft className="h-4 w-4" />
               No install, no account
             </div>
-              <h1 className="tool-startup-title mt-8 max-w-2xl text-slate-950">
+              <h1 className="tool-startup-title mx-auto mt-8 max-w-2xl text-center text-slate-950">
               Convert {inputLabel} to {outputLabel}, free.
             </h1>
             </div>
 
-            <div className="order-3 min-w-0">
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
+            <div className="order-3 flex min-w-0 flex-col items-center text-center">
+            <p className="mx-auto mt-7 max-w-xl text-center text-lg leading-8 text-slate-600">
               Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
               {["PNG <-> JPG", "WebP + AVIF output", "Batch convert", "Quality control"].map((item) => (
                 <span key={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/75 px-4 py-2 text-sm font-semibold text-slate-800 backdrop-blur">
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
@@ -588,13 +588,13 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 </span>
               ))}
             </div>
-            <div className="mt-12 grid max-w-2xl grid-cols-1 gap-5 border-t border-slate-200 pt-8 sm:grid-cols-3">
+            <div className="mt-12 grid w-full max-w-2xl grid-cols-1 gap-5 border-t border-slate-200 pt-8 sm:grid-cols-3">
               {[
                 [Lock, "Private in browser"],
                 [Shield, "Originals untouched"],
                 [Download, "ZIP download"],
               ].map(([Icon, label], index) => (
-                <div key={label} className={`flex items-center gap-3 ${index > 0 ? "sm:border-l sm:border-slate-200 sm:pl-5" : ""}`}>
+                <div key={label} className={`flex items-center justify-center gap-3 ${index > 0 ? "sm:border-l sm:border-slate-200 sm:pl-5" : ""}`}>
                   <Icon className="h-6 w-6 text-primary" />
                   <span className="text-sm font-semibold text-slate-700">{label}</span>
                 </div>
@@ -603,7 +603,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             </div>
           </div>
         )}
-        <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl"}`}>
+        <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 backdrop-blur-xl"}`}>
           {!hasStarted ? (
             <>
               <div className="flex items-center justify-between border-b border-primary/20 px-6 py-5">

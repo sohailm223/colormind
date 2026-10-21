@@ -213,28 +213,28 @@ export default function ImageDownloader() {
   };
 
   return (
-    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden text-slate-950">
+    <main className="tool-startup-bg relative min-h-screen overflow-hidden bg-[#f6f3ee] text-slate-950">
       <section className={`relative mx-auto ${hasStarted ? "max-w-7xl px-4 pt-12 md:px-6 md:pt-16" : "max-w-[1540px] px-5 py-12 md:px-10 lg:px-16 xl:px-20"}`}>
         {!hasStarted && (
-          <div className="relative flex min-h-[calc(100vh-6rem)] flex-col justify-center gap-14 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col items-center justify-center gap-10 text-center">
             {/* Phones: heading, then the panel, then the supporting detail — the
                 copy column opens up below lg so the order can change. */}
-            <div className="contents max-w-3xl lg:block lg:w-[41%]">
-              <div className="order-1 min-w-0">
+            <div className="contents">
+              <div className="order-1 flex min-w-0 flex-col items-center">
               <div className="inline-flex items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
                 <ImageIcon className="h-4 w-4" />
                 Browser-first downloader
               </div>
-              <h1 className="tool-startup-title mt-10 max-w-3xl text-slate-950">
+              <h1 className="tool-startup-title mx-auto mt-10 max-w-3xl text-center text-slate-950">
                 Download images without digging through source.
               </h1>
               </div>
 
-              <div className="order-3 min-w-0">
-              <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-600">
+              <div className="order-3 flex min-w-0 flex-col items-center">
+              <p className="mt-8 max-w-2xl text-center text-lg leading-8 text-slate-600">
                 Paste a public page URL, preview every discovered image, then download exactly what you need.
               </p>
-              <div className="mt-10 flex flex-wrap gap-3 text-sm font-black text-slate-700">
+              <div className="mt-10 flex flex-wrap justify-center gap-3 text-sm font-black text-slate-700">
                 {[
                   [Sparkles, "Original quality"],
                   [ImageIcon, "Preview first"],
@@ -247,13 +247,13 @@ export default function ImageDownloader() {
                   </span>
                 ))}
               </div>
-              <div className="mt-14 flex flex-col gap-6 border-t border-primary/20 pt-8 sm:flex-row">
+              <div className="mt-12 flex flex-col items-center gap-6 border-t border-primary/20 pt-8 sm:flex-row sm:justify-center">
                 {[
                   [Globe2, "Public pages only"],
                   [Search, "Preview before download"],
                   [ShieldCheck, "No account needed"],
                 ].map(([Icon, label], index) => (
-                  <div key={label} className={`min-w-[160px] ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-9" : ""}`}>
+                  <div key={label} className={`flex min-w-[160px] flex-col items-center text-center ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-9" : ""}`}>
                     <Icon className="mb-3 h-7 w-7 text-primary" strokeWidth={1.7} />
                     <p className="text-base font-black text-slate-800">{label}</p>
                   </div>
@@ -262,7 +262,7 @@ export default function ImageDownloader() {
             </div>
             </div>
 
-            <div className="order-2 relative lg:w-[56%]">
+            <div className="order-2 relative w-full text-left">
               <div className="overflow-hidden rounded-[1.65rem] bg-white/72 ring-1 ring-slate-200/90 backdrop-blur-xl">
                 <div className="flex h-20 items-center justify-between border-b border-slate-200/80 px-7">
                   <span className="hidden items-center gap-3 sm:flex">
@@ -328,7 +328,7 @@ export default function ImageDownloader() {
                 </div>
               </div>
 
-              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[560px] rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] md:block">
+              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[560px] rounded-[1.35rem] border border-slate-200 bg-white p-5 md:block">
                 <div className="flex flex-wrap items-center justify-between gap-5">
                   <div>
                     <p className="font-heading text-3xl text-slate-950">12 images found</p>
@@ -367,7 +367,7 @@ export default function ImageDownloader() {
 
           <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-medium text-white shadow-[0_14px_35px_rgba(108,121,96,0.22)] sm:h-14 sm:w-14 sm:text-xl">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-medium text-white sm:h-14 sm:w-14 sm:text-xl">
                 {hasStarted ? "1" : <Globe2 className="h-6 w-6" />}
               </span>
               <div className="min-w-0">
@@ -495,7 +495,7 @@ export default function ImageDownloader() {
 
       <section className="mx-auto mt-6 max-w-7xl px-4 md:px-6">
         {hasStarted && !images.length && !isScanning ? (
-          <div className="rounded-[1.5rem] border border-dashed border-emerald-200 bg-white p-10 shadow-[0_18px_55px_rgba(15,23,42,0.04)]">
+          <div className="rounded-[1.5rem] border border-dashed border-emerald-200 bg-white p-10">
             <div className="mx-auto flex max-w-xl items-center justify-center gap-8 text-left">
               <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-emerald-50 text-emerald-600">
                 <ScanSearch className="h-12 w-12" />

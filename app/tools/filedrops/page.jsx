@@ -101,7 +101,7 @@ function getRecentUrl(item) {
 function Panel({ children, className = "" }) {
   return (
     <section
-      className={`rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 ${className}`}
+      className={`rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-6 ${className}`}
     >
       {children}
     </section>
@@ -663,21 +663,21 @@ export default function FileDropsToolPage() {
       />
 
       {/* ------------------------------------------------ masthead */}
-      <header className="bg-[#fbfaf7] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-        <div className="mx-auto w-full max-w-[1540px]">
-          <div className="flex flex-wrap items-end justify-between gap-6 pb-7">
-            <div className="max-w-2xl">
+      <header className="tool-startup-bg bg-[#fbfaf7] px-4 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+        <div className="mx-auto w-full max-w-4xl">
+          <div className="flex flex-col items-center gap-7 pb-2 text-center">
+            <div className="flex max-w-3xl flex-col items-center">
               <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
                 <Shield className="h-3.5 w-3.5" />
                 Private file sharing
               </span>
-              <h1 className="mt-5 text-4xl leading-[1.05] text-slate-950 sm:text-5xl">
-                Share files with a private expiring link.
+              <h1 className="tool-startup-title mx-auto mt-6 max-w-3xl text-center text-slate-950">
+                FileDrops — share files with a private expiring link.
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-7 text-slate-500">
+              <p className="mx-auto mt-5 max-w-xl text-center text-base leading-7 text-slate-500">
                 Add files, choose how long the link should live, and send one address. Neither side needs an account.
               </p>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+              <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
                 {[
                   [UserRound, "No signup"],
                   [HardDrive, `Up to ${FILEDROPS_MAX_FILE_LABEL}`],
@@ -692,7 +692,7 @@ export default function FileDropsToolPage() {
               </div>
             </div>
 
-            <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
+            <div className="inline-flex rounded-full border border-slate-200 bg-white p-1">
               <button
                 type="button"
                 aria-pressed={!showHistory}
@@ -726,7 +726,7 @@ export default function FileDropsToolPage() {
 
       {/* ------------------------------------------------ workspace */}
       <main className="bg-[#fbfaf7] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="mx-auto grid w-full max-w-[1540px] gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className={`mx-auto flex w-full flex-col gap-4 sm:gap-6 ${showHistory ? "max-w-5xl" : "max-w-4xl"}`}>
           {!showHistory && (
             <>
               {/* ---------------- left: files, queue, link */}
@@ -758,7 +758,7 @@ export default function FileDropsToolPage() {
                         event.target.value = "";
                       }}
                     />
-                    <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
+                    <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white">
                       <Upload className="h-8 w-8 text-primary" />
                     </span>
                     <span className="mt-5 block text-lg font-black text-slate-950">
@@ -773,6 +773,53 @@ export default function FileDropsToolPage() {
                     </span>
                   </label>
                 </Panel>
+
+                {!drop?.publicUrl && (
+                <Panel>
+                  <PanelLabel icon={Clock3}>Link settings</PanelLabel>
+
+                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                    {[1, 5, 7].map((day) => (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => setExpiryDays(day)}
+                        disabled={uploading}
+                        aria-pressed={expiryDays === day}
+                        className={`h-11 rounded-lg text-xs font-black transition ${
+                          expiryDays === day
+                            ? "bg-white text-slate-950"
+                            : "text-slate-500 hover:text-slate-950"
+                        }`}
+                      >
+                        {day} {day === 1 ? "day" : "days"}
+                      </button>
+                    ))}
+                  </div>
+
+                  <p className="mt-3 text-xs font-semibold text-slate-500">
+                    Expires <span className="font-black text-slate-950">{expiryPreview}</span> · links stop after 3 downloads
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <MiniStat label="Files" value={files.length} />
+                    <MiniStat label="Total size" value={formatBytes(selectedBytes)} />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={generateUpload}
+                    disabled={uploading || !hasFiles}
+                    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[1rem] bg-slate-950 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                  >
+                    <Send className={`h-4 w-4 ${uploading ? "animate-pulse" : ""}`} />
+                    {uploading ? "Generating secure link..." : "Generate secure link"}
+                  </button>
+                  <p className="mt-3 text-xs font-semibold text-slate-400">
+                    {hasFiles ? "The link appears here the moment the upload finishes." : "Add at least one file to continue."}
+                  </p>
+                </Panel>
+                )}
 
                 {hasFiles && !drop?.publicUrl && (
                   <Panel>
@@ -965,51 +1012,6 @@ export default function FileDropsToolPage() {
               <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
                 {!drop?.publicUrl ? (
                   <>
-                    <Panel>
-                      <PanelLabel icon={Clock3}>Link settings</PanelLabel>
-
-                      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
-                        {[1, 5, 7].map((day) => (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() => setExpiryDays(day)}
-                            disabled={uploading}
-                            aria-pressed={expiryDays === day}
-                            className={`h-11 rounded-lg text-xs font-black transition ${
-                              expiryDays === day
-                                ? "bg-white text-slate-950 shadow-[0_6px_18px_rgba(15,23,42,0.08)]"
-                                : "text-slate-500 hover:text-slate-950"
-                            }`}
-                          >
-                            {day} {day === 1 ? "day" : "days"}
-                          </button>
-                        ))}
-                      </div>
-
-                      <p className="mt-3 text-xs font-semibold text-slate-500">
-                        Expires <span className="font-black text-slate-950">{expiryPreview}</span> · links stop after 3 downloads
-                      </p>
-
-                      <div className="mt-5 grid grid-cols-2 gap-3">
-                        <MiniStat label="Files" value={files.length} />
-                        <MiniStat label="Total size" value={formatBytes(selectedBytes)} />
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={generateUpload}
-                        disabled={uploading || !hasFiles}
-                        className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[1rem] bg-slate-950 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
-                      >
-                        <Send className={`h-4 w-4 ${uploading ? "animate-pulse" : ""}`} />
-                        {uploading ? "Generating secure link..." : "Generate secure link"}
-                      </button>
-                      <p className="mt-3 text-xs font-semibold text-slate-400">
-                        {hasFiles ? "The link appears here the moment the upload finishes." : "Add at least one file to continue."}
-                      </p>
-                    </Panel>
-
                     <Panel>
                       <PanelLabel icon={KeyRound}>Receive a drop</PanelLabel>
                       <p className="mt-3 text-sm font-semibold leading-6 text-slate-500">
@@ -1273,7 +1275,7 @@ export default function FileDropsToolPage() {
                             key={item.token}
                             onClick={() => setSelectedDrop(item)}
                             className={`grid w-full gap-3 border-t border-slate-200 px-5 py-4 text-left transition hover:bg-[#fbfaf7] md:grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] ${
-                              active ? "bg-[#fbfaf7] shadow-[inset_3px_0_0_#708060]" : ""
+                              active ? "bg-[#fbfaf7]" : ""
                             }`}
                           >
                             <span className="flex min-w-0 items-center gap-3">
@@ -1427,8 +1429,8 @@ export default function FileDropsToolPage() {
 
       {/* ------------------------------------------------ how it works */}
       <section className="bg-[#fbfaf7] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-        <div className="mx-auto w-full max-w-[1540px]">
-          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-8">
+        <div className="mx-auto w-full max-w-4xl">
+          <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <PanelLabel icon={ShieldCheck}>How it works</PanelLabel>
               <span className="text-xs font-semibold text-slate-400">

@@ -430,26 +430,26 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
 
         <div ref={contentTopRef} className="min-w-0 scroll-mt-24">
           <header className="mb-6 overflow-hidden rounded-[1.65rem] bg-[#FCF9F7] ring-1 ring-slate-200/90">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
+            <div className="flex flex-col items-center text-center">
               {/* Phones: heading, then the palette window, then the copy. */}
-              <div className="contents lg:block p-5 md:p-7">
-                <div className="order-1 min-w-0 p-5 md:p-7 lg:p-0">
+              <div className="contents">
+                <div className="order-1 flex min-w-0 flex-col items-center px-5 pt-7 md:px-7">
                 <div className="inline-flex w-fit items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
                   <Sparkles className="h-4 w-4" />
                   Color category
                 </div>
-                <h1 className="tool-startup-title mt-6 max-w-3xl text-slate-950">
+                <h1 className="tool-startup-title mx-auto mt-6 max-w-3xl text-center text-slate-950">
                   Palette rooms for every project mood.
                 </h1>
                 </div>
 
-                <div className="order-3 min-w-0 p-5 md:p-7 lg:p-0">
-                <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
+                <div className="order-3 flex min-w-0 flex-col items-center px-5 pb-7 md:px-7">
+                <p className="mx-auto mt-6 max-w-2xl text-center text-base leading-8 text-slate-600">
                   Browse 120+ curated palettes, filter by style or use case, copy CSS variables, and keep collections for websites, branding, social media, interiors, weddings, and campaigns.
                 </p>
                 </div>
               </div>
-              <div className="order-2 p-5 md:p-7">
+              <div className="order-2 w-full max-w-xl px-5 text-left md:px-7">
                 <ToolMockWindow icon={Shuffle} title="Palette Browser" status="120+ palettes">
                   <div className="relative m-5 min-h-48 overflow-hidden rounded-[1.5rem] bg-white p-3">
                     {(palettes[0]?.colors || ["#113847", "#4d5164", "#a97463", "#d9977b"]).map((color, index) => (
