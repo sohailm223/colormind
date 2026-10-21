@@ -12,6 +12,7 @@ const routes = [
   "/tools/password-generator/saved",
   "/tools/color-palette",
   "/tools/palette-studio",
+  "/tools/gradient-generator",
   "/tools/code-diff-checker",
   "/tools/colorlens/colours",
   "/tools/colorlens/colours/black",

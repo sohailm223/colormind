@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
-import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
+import { Kicker, SHELL } from "./EditorialPrimitives";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -12,7 +12,6 @@ import InkSpecimens from "./InkSpecimens";
 import Reveal from "./Reveal";
 import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
-import ToolIndex from "./ToolIndex";
 import { homeFaqs } from "@/data/homeFaqs";
 
 /* ------------------------------------------------------------------ *
@@ -72,9 +71,6 @@ const THEMES = [
 ];
 
 const CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design", "Text", "Tools"];
-
-/* The index plate is one dark surface carrying the active ink's primary
-   shade (see --v2-plate below), not a different hue per tool. */
 
 /* The three tools the desk leads with, in order. Copy stays close to what the
    tool records say the tools actually do. */
@@ -142,7 +138,7 @@ const REASONS = [
 const NOTES = [
   {
     caption: "Accounts",
-    body: "Ten tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
+    body: "Eleven tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
   },
   {
     caption: "Processing",
@@ -290,10 +286,9 @@ function ToolPreview({ slug }) {
   );
 }
 
-export default function EditorialCover({ tools = [], specimens = {}, tipCategories = [], posts = [] }) {
+export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
-  const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [copied, setCopied] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [previewSlug, setPreviewSlug] = useState(FLAGSHIP_META[0].slug);
@@ -323,7 +318,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
   const activeTip = tipCategories.find((category) => category.slug === tipSlug) || tipCategories[0];
   const previewTool = flagships.find((tool) => tool.slug === previewSlug) || flagships[0];
 
-  const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
 
 
   const copyBand = useCallback(async (hex) => {
@@ -368,15 +362,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
     };
   }, []);
 
-  /* One dark plate for every tool: the site's dark box carrying the active
-     ink's primary shade, and the shade lifted light enough to read on it. */
   const rootStyle = {
     "--v2-paper": theme.paper,
     "--v2-ink": theme.ink,
     "--v2-accent": theme.accent,
-    "--v2-plate": `color-mix(in srgb, ${theme.accent} 22%, #25251e)`,
-    "--v2-plate-ink": theme.paper,
-    "--v2-plate-shade": `color-mix(in srgb, ${theme.accent} 45%, ${theme.paper})`,
     backgroundColor: theme.paper,
     color: theme.ink,
   };
@@ -413,7 +402,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   <Link href="/tools/image-optimizer" className="v2-btn">
                     Explore tools ↗
                   </Link>
-                  <Link href="#index" className="v2-btn v2-btn-ghost">
+                  <Link href="/tools" className="v2-btn v2-btn-ghost">
                     Browse directory
                   </Link>
                 </div>
@@ -573,18 +562,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
 
       {/* ------------------------------------------------ fast + private */}
       <FastPrivate />
-
-      {/* ------------------------------------------------ the index */}
-      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
-        <div className={SHELL}>
-          <SectionHead
-            title="The Index"
-            aside="Hover a line, or walk it with ↑ ↓"
-            lede="Ten tools by discipline, each with the numbers that define it. The plate keeps pace with your pointer or the arrow keys."
-          />
-          <ToolIndex tools={ordered} specimens={specimens} active={active} onActivate={setActiveSlug} />
-        </div>
-      </section>
 
       {/* ------------------------------------------------ set the ink */}
       <section className="v2-section relative z-[1]">
@@ -1257,277 +1234,6 @@ const CSS = `
   color: var(--v2-accent);
 }
 
-/* The index: one line per tool, set as a contents page. Discipline running
-   heads carry the grouping, dot leaders carry the eye to the tool's address,
-   and the active line turns to the accent ink. */
-.v2-index-group + .v2-index-group {
-  margin-top: clamp(1.75rem, 3.4vw, 2.75rem);
-}
-.v2-index-head {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 0.15rem;
-}
-.v2-index-head-name {
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
-}
-.v2-index-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: color-mix(in srgb, var(--v2-ink) 16%, transparent);
-}
-.v2-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
-  padding-block: clamp(0.9rem, 1.8vw, 1.35rem);
-  color: var(--v2-ink);
-  transition: color 220ms ease, padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.v2-row-num {
-  flex: 0 0 2.1rem;
-}
-.v2-row-name {
-  flex: 0 1 auto;
-  font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 2.2vw, 1.8rem);
-  line-height: 1.15;
-  letter-spacing: -0.012em;
-}
-.v2-lead {
-  flex: 1 1 auto;
-  align-self: center;
-  height: 6px;
-  min-width: 1.5rem;
-  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-ink) 34%, transparent) 1.1px, transparent 1.2px);
-  background-size: 7px 6px;
-  background-repeat: repeat-x;
-  transition: opacity 220ms ease;
-}
-.v2-row-address {
-  flex: 0 0 auto;
-  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
-}
-.v2-row-arrow {
-  flex: 0 0 1.1rem;
-  font-size: 0.95rem;
-  color: var(--v2-accent);
-  opacity: 0;
-  transform: translate3d(-6px, 4px, 0);
-  transition: opacity 220ms ease, transform 220ms ease;
-}
-.v2-row:hover,
-.v2-row:focus-visible,
-.v2-row.is-active {
-  padding-inline: 0.7rem 0;
-  color: var(--v2-accent);
-}
-.v2-row:hover .v2-row-name,
-.v2-row:focus-visible .v2-row-name,
-.v2-row.is-active .v2-row-name {
-  font-style: italic;
-}
-.v2-row:hover .v2-lead,
-.v2-row:focus-visible .v2-lead,
-.v2-row.is-active .v2-lead {
-  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-accent) 70%, transparent) 1.2px, transparent 1.3px);
-}
-.v2-row:hover .v2-row-arrow,
-.v2-row:focus-visible .v2-row-arrow,
-.v2-row.is-active .v2-row-arrow {
-  opacity: 1;
-  transform: none;
-}
-.v2-row:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 4px;
-}
-
-/* One dark plate for the whole index, tinted with the current primary shade and
-   re-typeset whenever the reader changes ink. */
-.v2-plate {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 22rem;
-  padding: clamp(1.75rem, 3.4vw, 2.75rem);
-  border-radius: 4px;
-  background-color: var(--v2-plate);
-  color: var(--v2-plate-ink);
-  transition: background-color 420ms ease, color 420ms ease;
-}
-.v2-plate-num {
-  position: absolute;
-  top: -0.35em;
-  right: -0.04em;
-  font-family: var(--font-heading);
-  font-size: clamp(8rem, 17vw, 13rem);
-  line-height: 1;
-  color: var(--v2-plate-shade);
-  opacity: 0.3;
-}
-.v2-plate-kicker {
-  color: var(--v2-plate-shade);
-  opacity: 1;
-}
-.v2-plate-name {
-  margin: 2.6rem 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.v2-plate-summary {
-  margin: 0.9rem 0 0;
-  max-width: 32ch;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  opacity: 0.88;
-}
-.v2-plate-facts {
-  list-style: none;
-  margin: 1.4rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.55rem;
-}
-.v2-plate-facts li {
-  display: flex;
-  gap: 0.65rem;
-  align-items: baseline;
-  font-family: var(--font-highlight);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.86;
-}
-.v2-plate-facts li::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.7rem;
-  height: 1px;
-  background: var(--v2-plate-shade);
-  transform: translateY(-0.28em);
-}
-.v2-plate-material {
-  margin-top: 1.6rem;
-}
-.v2-plate-caption {
-  margin: 0.7rem 0 0;
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  opacity: 0.72;
-}
-.v2-plate-swatches {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr));
-  gap: 0.55rem;
-}
-.v2-plate-swatch {
-  display: block;
-  height: 3.1rem;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-ink) 22%, transparent);
-}
-.v2-plate-swatch-text {
-  display: grid;
-  margin-top: 0.4rem;
-  font-family: var(--font-highlight);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.v2-plate-swatch-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.v2-plate-swatch-hex {
-  opacity: 0.7;
-  text-transform: none;
-}
-.v2-plate-marks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.v2-plate-marks li {
-  padding: 0.42rem 0.72rem;
-  border-radius: 999px;
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--v2-plate-shade);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-shade) 42%, transparent);
-}
-.v2-plate-diff {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: 11px;
-  line-height: 1.7;
-  word-break: break-all;
-}
-.v2-plate-diff-row {
-  display: flex;
-  gap: 0.6rem;
-}
-.v2-plate-diff-row.is-minus {
-  opacity: 0.62;
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.v2-plate-diff-mark {
-  flex: 0 0 0.7rem;
-  color: var(--v2-plate-shade);
-}
-.v2-plate-secret {
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  letter-spacing: 0.05em;
-  word-break: break-all;
-}
-.v2-plate-secret-value {
-  color: var(--v2-plate-shade);
-}
-.v2-plate-link {
-  align-self: flex-start;
-  margin-top: 1.6rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-  text-decoration-color: color-mix(in srgb, var(--v2-plate-shade) 50%, transparent);
-  transition: opacity 200ms ease, text-decoration-color 200ms ease;
-}
-.v2-plate-link:hover {
-  opacity: 0.85;
-  text-decoration-color: var(--v2-plate-shade);
-}
-
 .v2-specimen {
   display: block;
   padding: 1.4rem;
@@ -1784,17 +1490,6 @@ const CSS = `
   to { opacity: 1; transform: none; }
 }
 
-/* On a phone the index drops the address column: the tool name and the leader
-   carry the line, and the plate below already says where the tool lives. */
-@media (max-width: 640px) {
-  .v2-row-address {
-    display: none;
-  }
-  .v2-plate-facts {
-    gap: 0.5rem;
-  }
-}
-
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
@@ -1821,9 +1516,6 @@ const CSS = `
     stroke-dashoffset: 0;
   }
   .v2-btn,
-  .v2-row,
-  .v2-lead,
-  .v2-plate-material,
   .v2-specimen,
   .v2-band,
     .v2-wash,

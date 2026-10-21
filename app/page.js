@@ -4,7 +4,6 @@ import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 import { SITE_URL } from "@/lib/site";
-import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition homepage — the primary front page.
@@ -23,7 +22,7 @@ import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 export const metadata = {
   title: {
-    absolute: "PixHolm.com — 10 Free Online Tools, No Signup",
+    absolute: `PixHolm.com — ${LIVE_TOOLS.length} Free Online Tools, No Signup`,
   },
   description:
     "Free browser tools for image optimization, resizing and conversion, colour work, passwords and file sharing — plus guides for shipping faster pages.",
@@ -170,7 +169,6 @@ export default async function HomeV2Page() {
       />
       <EditorialCover
         tools={LIVE_TOOLS}
-        specimens={getToolSpecimens()}
         tipCategories={tipCategories}
         posts={posts}
       />

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Blend,
   Code2,
   Crosshair,
   Download,
@@ -86,6 +87,12 @@ const toolVisuals = {
     tint: "bg-fuchsia-50 text-fuchsia-800",
     ring: "ring-fuchsia-200",
     short: "Browse palettes by mood, style, and use case.",
+  },
+  "gradient-generator": {
+    Icon: Blend,
+    tint: "bg-teal-50 text-teal-800",
+    ring: "ring-teal-200",
+    short: "Layer, animate, and export CSS gradients as code.",
   },
 };
 

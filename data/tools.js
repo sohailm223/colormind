@@ -102,10 +102,11 @@ export const TOOL_CATALOG = [
   {
     name: "Gradient Generator",
     slug: "gradient-generator",
-    href: null,
-    summary: "Build modern CSS gradients and export values instantly.",
-    category: "Design",
-    status: "coming-soon",
+    image: "/3.webp",
+    href: "/tools/gradient-generator",
+    summary: "Build layered linear, radial, conic, mesh, and aurora gradients with animation, then export CSS, Tailwind, SCSS, SVG, or HTML.",
+    category: "Color",
+    status: "live",
   },
 ];
 

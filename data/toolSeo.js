@@ -467,6 +467,84 @@ export const TOOL_SEO = {
       },
     ],
   },
+  "gradient-generator": {
+    slug: "gradient-generator",
+    title: "Free CSS Gradient Generator with Layers, Animation, and Code Export",
+    intro:
+      "Create linear, radial, conic, repeating, mesh, and aurora gradients in a visual studio with up to six blended layers, per-stop transparency, film grain, and animated motion. Start from 48 hand-built presets, fine-tune every colour stop, then copy production-ready CSS, Tailwind, SCSS, SVG, or a standalone HTML page.",
+    sections: [
+      {
+        heading: "Layered Gradient Studio",
+        body: "Stack up to six gradient layers with individual opacity and blend modes like screen, overlay, and soft-light. Mesh and aurora looks that usually need a design tool are just radial washes over a base layer, and every layer stays editable down to the last stop.",
+      },
+      {
+        heading: "48 Presets in Three Kinds",
+        body: "Browse Normal ramps for everyday UI, Creative families — Aurora, Mesh, Sunset, Ocean, Neon, Pastel, Earth, Cosmic, and Metal — for hero sections and brand moments, and Transparent fades, scrims, and vignettes designed to sit over photography.",
+      },
+      {
+        heading: "Animated Gradients Without the Boilerplate",
+        body: "Add pan, slide, hue-cycle, angle-sweep, or pulse motion with speed, easing, loop, and yoyo controls. The export writes the keyframes for you and includes a prefers-reduced-motion guard, so the motion you ship respects every visitor.",
+      },
+      {
+        heading: "CSS, Tailwind, SCSS, SVG, and HTML Export",
+        body: "Copy clean CSS with layered background-image values, a Tailwind arbitrary-value class with matching config keyframes, an SCSS mixin, a true SVG with CSS-accurate gradient geometry, or a complete HTML demo page. Share links carry the whole gradient in the URL.",
+      },
+      {
+        heading: "How to Make a CSS Gradient in Four Steps",
+        body: "One: pick a preset or start from two colours. Two: choose the gradient type — linear for directional ramps, radial for glows, conic for wheels and sweeps. Three: drag the stops and set each colour's position and transparency. Four: copy the CSS, Tailwind, SCSS, SVG, or HTML and paste it where it belongs. The preview is computed with the same values the export writes, so what you see is exactly what ships.",
+      },
+      {
+        heading: "Linear, Radial, Conic, and Repeating Gradients",
+        body: "A linear-gradient blends along a straight line at any angle and covers most UI backgrounds. A radial-gradient radiates from a centre point as a circle or ellipse — the right tool for spotlights and mesh blobs. A conic-gradient sweeps colours around a centre like a pie chart or a colour wheel. The repeating variants tile their stops, which turns two colours into stripes, rings, and sunbursts without any image files.",
+      },
+      {
+        heading: "Mesh Gradients, Aurora Effects, and Film Grain",
+        body: "Mesh gradients are layered radial washes whose edges fade to transparent and melt into the colours beneath them. Aurora effects use the same trick over a near-black base with screen blending, then drift slowly with the Pan animation. A little film grain (2–20%) breaks up the banding that smooth gradients show on cheap displays and gives flat colour a printed, tactile finish.",
+      },
+      {
+        heading: "Gradient Text, Transparent Fades, and Photo Overlays",
+        body: "Switch the preview surface to Text to clip the gradient into letterforms with background-clip: text. The Transparent presets are scrims, vignettes, and sheens with per-stop alpha, built to sit over photography so headlines stay readable. Because opacity is folded into each stop's own colour, fades never grey out the way gradients to transparent black do.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do I make a CSS gradient with this tool?",
+        answer: "Pick a preset or start from the starter gradient, choose a gradient type (linear, radial, conic, or a repeating variant), drag the colour stops, and edit colours in the picker. The Preview and code panel updates instantly — copy the CSS, Tailwind, SCSS, SVG, or HTML when it looks right.",
+      },
+      {
+        question: "Can I create mesh gradients?",
+        answer: "Yes. Mesh presets stack several soft radial layers over a base colour. You can build your own by adding radial layers, fading their outer stops to transparent, and blending them until the colour fields melt together.",
+      },
+      {
+        question: "Can the gradient be animated?",
+        answer: "Yes. Turn on Animate and choose Pan, Slide, Hue cycle, Angle sweep, or Pulse. Set the duration, easing, loop, and yoyo behaviour, and the exported code includes the keyframes plus a reduced-motion fallback.",
+      },
+      {
+        question: "Why is SVG disabled for conic gradients?",
+        answer: "SVG has no conic gradient primitive, so rather than exporting a shape that does not match the preview, the tool asks you to switch the layer to linear or radial — both of which export to SVG with the same geometry CSS uses.",
+      },
+      {
+        question: "Can I share a gradient I made?",
+        answer: "Yes. The Share button copies a link with every layer, stop, and the animation encoded in the URL. Anyone opening it lands on your exact gradient, ready to remix. Gradients you copy are also kept in the History menu on this device.",
+      },
+      {
+        question: "What is the CSS code for a gradient background?",
+        answer: "The simplest form is background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%); — an angle, then colour stops with positions. This generator writes that code for you, including layered background-image lists, blend modes, and animation keyframes when you use them.",
+      },
+      {
+        question: "How do I make gradient text in CSS?",
+        answer: "Apply the gradient as the element's background, then add -webkit-background-clip: text; background-clip: text; and color: transparent. The Text surface in the preview shows exactly how your gradient will look inside type, and the CSS export includes the text class when that surface is selected.",
+      },
+      {
+        question: "Can I use the exported gradient in Tailwind?",
+        answer: "Yes. The Tailwind export gives you an arbitrary-value class such as bg-[linear-gradient(135deg,#38BDF8_0%,#2563EB_100%)] for className, plus the matching keyframes and animation entries for your Tailwind config when the gradient is animated.",
+      },
+      {
+        question: "Are gradients from this generator free to use in commercial projects?",
+        answer: "Yes. The export is plain CSS, SVG, or HTML values generated from colours you chose. Use them in personal and commercial work — websites, apps, client projects — with no attribution required.",
+      },
+    ],
+  },
 };
 
 export const getImageConverterSeo = (inputLabel, outputLabel) => ({

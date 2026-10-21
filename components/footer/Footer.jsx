@@ -282,23 +282,6 @@ export default function Footer({ recentPosts = [] }) {
           </div>
         </div>
 
-        <address
-          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-          data-company="PixHolm.com"
-          data-email={SITE_EMAIL}
-          data-services="10"
-        >
-          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: 10 tools.</p>
-          <p>
-            Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter,
-            Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and
-            Color Palette.
-          </p>
-          <p>Browser extensions for the password Vault and a colour picker are in development on the front page.</p>
-          <p>
-            Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
-          </p>
-        </address>
       </div>
     </footer>
   );

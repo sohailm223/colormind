@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
+  Blend,
   BookOpen,
   ChevronRight,
   Clock3,
@@ -42,6 +43,7 @@ const TOOL_ICONS = {
   colorlens: Palette,
   "palette-studio": Sparkles,
   "color-palette": Palette,
+  "gradient-generator": Blend,
 };
 
 const CATEGORY_STYLES = {
