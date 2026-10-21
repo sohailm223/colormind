@@ -490,7 +490,7 @@ export default function ToolSeoContent({
         )}
         {/* Guide: full-width heading, then the sections as an editorial
             bento — a featured opening chapter, full-size headings, and
-            oversized watermark numerals instead of a plain numbered list. */}
+            instead of a plain numbered list. */}
         <div className="mt-4">
           <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
             Guide
@@ -514,18 +514,12 @@ export default function ToolSeoContent({
               return (
                 <article
                   key={section.heading}
-                  className={`relative overflow-hidden rounded-[1.5rem] bg-white/75 p-6 ring-1 ring-slate-200/80 md:p-7 ${
+                  className={`rounded-[1.5rem] bg-white/75 p-6 ring-1 ring-slate-200/80 md:p-7 ${
                     spansWide ? "md:col-span-2" : ""
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-4 right-3 select-none font-heading text-[5.5rem] leading-none text-primary/[0.08]"
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <div
-                    className={`relative ${
+                    className={`${
                       featured
                         ? "grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
                         : ""
