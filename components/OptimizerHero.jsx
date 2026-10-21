@@ -6,15 +6,15 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Download,
   Eye,
   FileImage,
   Link2,
   Loader2,
-  RotateCcw,
   Settings2,
   Share2,
   Sparkles,
-  Wand2,
+  Trash2,
 } from "lucide-react";
 
 /*
@@ -59,13 +59,14 @@ export default function OptimizerHero({
   onOutputFormatChange,
   onUrlImport,
   urlImporting = false,
+  recentFiles = [],
+  onClearRecentFiles,
 }) {
   const fileInputRef = useRef(null);
   const dragDepthRef = useRef(0);
   const [dragActive, setDragActive] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [shared, setShared] = useState(false);
-  const [loadingSample, setLoadingSample] = useState(false);
 
   const activePreset =
     QUALITY_PRESETS.reduce((best, preset) =>
@@ -114,28 +115,6 @@ export default function OptimizerHero({
 
   const openPicker = () => fileInputRef.current?.click();
 
-  /* "Surprise me" loads the bundled sample image through the same intake
-     path as a user file, so every downstream behaviour stays identical. */
-  const loadSample = async () => {
-    if (loadingSample) return;
-    setLoadingSample(true);
-    try {
-      const response = await fetch("/optimizer-og.png");
-      const blob = await response.blob();
-      const file = new File([blob], "sample-image.png", { type: blob.type || "image/png" });
-      onFilesSelected([file]);
-    } catch {
-      setLoadingSample(false);
-    }
-  };
-
-  const resetSettings = () => {
-    setImageUrl("");
-    onQualityChange?.(0.82);
-    onAutoOptimizeChange?.(true);
-    onOutputFormatChange?.("same");
-  };
-
   const shareTool = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -172,14 +151,6 @@ export default function OptimizerHero({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={loadSample} disabled={loadingSample} className={toolbarButton}>
-              {loadingSample ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <Wand2 className="h-4 w-4 text-primary" />}
-              Surprise me
-            </button>
-            <button type="button" onClick={resetSettings} className={toolbarButton}>
-              <RotateCcw className="h-4 w-4 text-primary" />
-              Reset
-            </button>
             <button type="button" onClick={shareTool} className={toolbarButton}>
               {shared ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4 text-primary" />}
               {shared ? "Link copied" : "Share"}
@@ -348,6 +319,69 @@ export default function OptimizerHero({
           Batch-optimize up to 20 images at once. Files are processed in your browser
           whenever possible and never stored.
         </p>
+
+        {/* ── recent files (this session's optimized results) ─────── */}
+        {recentFiles.length > 0 && (
+          <section className="mt-12" aria-label="Recent files">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="font-heading text-2xl text-slate-950">Recent files</h2>
+                <p className="mt-1 text-sm font-semibold text-slate-500">
+                  Optimized images from this session
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onClearRecentFiles}
+                className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs font-bold text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+              >
+                <Trash2 className="h-4 w-4" />
+                Clear all
+              </button>
+            </div>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {recentFiles.map((file) => (
+                <div
+                  key={file.key}
+                  className="flex items-center gap-3 rounded-[1.15rem] bg-white p-3 ring-1 ring-slate-200"
+                >
+                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#f6f3ee] text-primary ring-1 ring-slate-100">
+                    {file.url ? (
+                      // Blob URL of the optimized image itself.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={file.url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <FileImage className="h-5 w-5" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-slate-950" title={file.name}>
+                      {file.name}
+                    </span>
+                    <span className="mt-0.5 block font-highlight text-[11px] font-bold text-slate-500">
+                      {file.sizeLabel}
+                      {file.optimizedLabel ? (
+                        <>
+                          {"  →  "}
+                          <span className="text-primary">{file.optimizedLabel}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </span>
+                  <a
+                    href={file.url}
+                    download={file.downloadName || file.name}
+                    aria-label={`Download optimized ${file.name}`}
+                    title="Download optimized image"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-white transition hover:bg-primary/90"
+                  >
+                    <Download className="h-4 w-4" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </section>
   );

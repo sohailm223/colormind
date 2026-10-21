@@ -488,9 +488,9 @@ export default function ToolSeoContent({
             </p>
           </article>
         )}
-        {/* Guide: full-width heading, then the sections as numbered
-            editorial chapters — heading in full over a readable measure,
-            instead of two-column mini boxes beside a sticky title. */}
+        {/* Guide: full-width heading, then the sections as an editorial
+            bento — a featured opening chapter, full-size headings, and
+            oversized watermark numerals instead of a plain numbered list. */}
         <div className="mt-4">
           <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
             Guide
@@ -506,24 +506,46 @@ export default function ToolSeoContent({
             </p>
           )}
 
-          <div className="mt-10 border-t border-slate-900/10">
-            {sections.map((section, index) => (
-              <article
-                key={section.heading}
-                className="grid gap-3 border-b border-slate-900/10 py-8 md:py-10"
-              >
-                <p className="font-highlight text-sm font-bold tracking-[0.18em] text-primary">
-                  {String(index + 1).padStart(2, "0")}
-                  <span className="ml-3 inline-block h-px w-10 translate-y-[-3px] bg-primary/40" aria-hidden="true" />
-                </p>
-                <h3 className="w-full text-2xl leading-snug text-slate-950 md:text-[1.75rem]">
-                  {section.heading}
-                </h3>
-                <p className="max-w-4xl text-base leading-8 text-slate-600">
-                  {section.body}
-                </p>
-              </article>
-            ))}
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {sections.map((section, index) => {
+              const featured = index === 0;
+              const spansWide =
+                featured || (index === sections.length - 1 && sections.length % 2 === 0);
+              return (
+                <article
+                  key={section.heading}
+                  className={`relative overflow-hidden rounded-[1.5rem] bg-white/75 p-6 ring-1 ring-slate-200/80 md:p-7 ${
+                    spansWide ? "md:col-span-2" : ""
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-4 right-3 select-none font-heading text-[5.5rem] leading-none text-primary/[0.08]"
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div
+                    className={`relative ${
+                      featured
+                        ? "grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10"
+                        : ""
+                    }`}
+                  >
+                    <div>
+                      <p className="font-highlight text-xs font-bold tracking-[0.18em] text-primary">
+                        {String(index + 1).padStart(2, "0")}
+                      </p>
+                      <h3 className="mt-2.5 w-full text-xl leading-snug text-slate-950 md:text-2xl">
+                        {section.heading}
+                      </h3>
+                    </div>
+                    <p className="text-[15px] leading-7 text-slate-600 md:text-base md:leading-8">
+                      {section.body}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
 

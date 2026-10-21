@@ -186,6 +186,8 @@ export default function ImageOptimizer() {
   const handleFilesRef = useRef(null);
 
   const [showConfetti, setShowConfetti] = useState(false);
+  const [recentHistory, setRecentHistory] = useState([]);
+  const historySeenRef = useRef(new Set());
   const [keepAspectRatio, setKeepAspectRatio] = useState(true);
   const [removeMetadata, setRemoveMetadata] = useState(true);
   const [convertNextGen, setConvertNextGen] = useState(true);
@@ -204,6 +206,40 @@ export default function ImageOptimizer() {
   useEffect(() => {
     filesRef.current = files;
   }, [files]);
+
+  /* Recent-files history: snapshot every finished optimization (once per
+     result) so the landing screen can offer re-downloads after the
+     workspace is cleared — the "Recent files" row in the reference. */
+  useEffect(() => {
+    files.forEach((file) => {
+      if (file.status !== "done" || !file.optimizedBlob) return;
+      const key = `${file.id}:${file.optimizedSize}`;
+      if (historySeenRef.current.has(key)) return;
+      historySeenRef.current.add(key);
+      const ext = outputToExtension(mimeToOutput(file.optimizedBlob.type));
+      const downloadName = file.name.replace(/\.[a-z0-9]+$/i, "") + "." + ext;
+      setRecentHistory((prev) =>
+        [
+          {
+            key,
+            name: file.name,
+            downloadName,
+            sizeLabel: readable(file.size),
+            optimizedLabel: readable(file.optimizedSize || file.size),
+            url: URL.createObjectURL(file.optimizedBlob),
+          },
+          ...prev,
+        ].slice(0, 12),
+      );
+    });
+  }, [files]);
+
+  const clearRecentHistory = () => {
+    setRecentHistory((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.url));
+      return [];
+    });
+  };
 
   // worker pool
   const poolRef = useRef(null);
@@ -1125,15 +1161,17 @@ export default function ImageOptimizer() {
           onAutoOptimizeChange={setAutoOptimizeOnUpload}
           outputFormat={globalOutput}
           onOutputFormatChange={setGlobalOutput}
+          recentFiles={recentHistory}
+          onClearRecentFiles={clearRecentHistory}
           onUrlImport={importImageUrl}
           urlImporting={isImportingUrl}
         />
       ) : (
         <div className="grid min-h-screen gap-4 bg-[#fbfaf7] p-3 pb-28 text-slate-950 sm:gap-6 sm:p-5 sm:pb-28 lg:grid-cols-[340px_minmax(0,1fr)_320px] xl:grid-cols-[380px_minmax(0,1fr)_360px]">
         {/* Left Panel - Controls */}
-        <div className="flex min-h-0 flex-col rounded-[1.5rem] bg-white/55 backdrop-blur">
+        <div className="flex min-h-0 flex-col">
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-6">
+          <div className="flex-1 overflow-y-auto rounded-[1.5rem] bg-white p-4 ring-1 ring-slate-200 sm:p-6">
             {/* Upload Area - Drag Enabled */}
             <div 
               className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-primary " : ""}`}
@@ -1200,7 +1238,7 @@ export default function ImageOptimizer() {
                 {/* Presets */}
                 <div>
                   <label className="mb-3 block text-xs font-black uppercase tracking-wide text-slate-500">Optimization Preset</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-3 gap-2">
                     <button
                       onClick={() => {
                         setQuality(0.75);
@@ -1218,10 +1256,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-full px-3 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.75) < 0.01
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       Aggressive
@@ -1243,10 +1281,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-full px-3 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.82) < 0.01
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       Balanced
@@ -1268,10 +1306,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-full px-3 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.90) < 0.01
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       High
@@ -1316,7 +1354,7 @@ export default function ImageOptimizer() {
                 {/* Format */}
                 <div>
                   <label className="mb-3 block text-base font-black">Format</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => {
                         setGlobalOutput("same");
@@ -1336,10 +1374,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
                         globalOutput === "same"
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       Auto
@@ -1362,10 +1400,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
                         globalOutput === "jpg"
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       JPG
@@ -1388,10 +1426,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
                         globalOutput === "png"
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       PNG
@@ -1414,10 +1452,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
                         globalOutput === "webp"
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       WebP
@@ -1440,10 +1478,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      className={`rounded-full px-4 py-2.5 text-xs font-bold transition ${
                         globalOutput === "avif"
                           ? "bg-primary text-white"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-primary/40"
                       }`}
                     >
                       AVIF
@@ -1453,7 +1491,7 @@ export default function ImageOptimizer() {
 
                 {/* Options */}
                 <div className="space-y-2 sm:space-y-3 border-t border-slate-200 pt-3 sm:pt-5">
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#fbfaf7] px-3 py-2.5 ring-1 ring-slate-100 transition hover:ring-primary/30">
                     <input
                       type="checkbox"
                       checked={keepAspectRatio}
@@ -1462,7 +1500,7 @@ export default function ImageOptimizer() {
                     />
                     <span className="text-xs sm:text-sm">Aspect Ratio</span>
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#fbfaf7] px-3 py-2.5 ring-1 ring-slate-100 transition hover:ring-primary/30">
                     <input
                       type="checkbox"
                       checked={removeMetadata}
@@ -1471,7 +1509,7 @@ export default function ImageOptimizer() {
                     />
                     <span className="text-xs sm:text-sm">Remove Metadata</span>
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#fbfaf7] px-3 py-2.5 ring-1 ring-slate-100 transition hover:ring-primary/30">
                     <input
                       type="checkbox"
                       checked={convertNextGen}
@@ -1480,7 +1518,7 @@ export default function ImageOptimizer() {
                     />
                     <span className="text-xs sm:text-sm">Next-Gen Format</span>
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-[#fbfaf7] px-3 py-2.5 ring-1 ring-slate-100 transition hover:ring-primary/30">
                     <input
                       type="checkbox"
                       checked={autoOptimizeOnUpload}
@@ -1497,7 +1535,7 @@ export default function ImageOptimizer() {
         </div>
 
         {/* Center Panel - Preview & Files */}
-        <div className="min-h-0 rounded-[1.5rem] bg-white/55 p-5 backdrop-blur sm:p-6">
+        <div className="min-h-0 rounded-[1.5rem] bg-white p-5 ring-1 ring-slate-200 sm:p-6">
           {currentFile ? (
             <div className="space-y-6">
               {/* Preview Section */}
@@ -1585,19 +1623,19 @@ export default function ImageOptimizer() {
 
               {/* Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                <div className="rounded-2xl bg-[#fbfaf7] p-3 ring-1 ring-slate-100 sm:p-3.5">
                   <p className="text-xs text-slate-500">Original</p>
                   <p className="text-sm sm:text-base font-bold mt-1">{readable(currentFile.size)}</p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                <div className="rounded-2xl bg-[#fbfaf7] p-3 ring-1 ring-slate-100 sm:p-3.5">
                   <p className="text-xs text-slate-500">Format</p>
                   <p className="text-sm sm:text-base font-bold mt-1 text-primary">{mimeToOutput(currentFile.inputMime).toUpperCase()}</p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                <div className="rounded-2xl bg-[#fbfaf7] p-3 ring-1 ring-slate-100 sm:p-3.5">
                   <p className="text-xs text-slate-500">Optimized</p>
                   <p className="text-sm sm:text-base font-bold text-primary mt-1">{readable(currentFile.optimizedSize || currentFile.size)}</p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
+                <div className="rounded-2xl bg-[#fbfaf7] p-3 ring-1 ring-slate-100 sm:p-3.5">
                   <p className="text-xs text-slate-500">Saved</p>
                   <p className="text-sm sm:text-base font-bold text-primary mt-1">
                     {currentFile.optimizedSize ? Math.round((1 - currentFile.optimizedSize / currentFile.size) * 100) : 0}%
@@ -1609,7 +1647,7 @@ export default function ImageOptimizer() {
               {currentFile.status === "done" && (
                 <button
                   type="button"
-                  className="w-full rounded-2xl bg-primary px-4 py-5 text-sm font-black text-white hover:bg-primary/90 transition flex items-center justify-center gap-2"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-4 text-sm font-black text-white transition hover:bg-primary/90"
                   onClick={() => downloadSingle(currentFile.id)}
                 >
                   <Download className="h-4 w-4" />
@@ -1676,11 +1714,11 @@ export default function ImageOptimizer() {
         </div>
 
         {/* Right Sidebar - File Progress & Stats */}
-        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
+        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] bg-white p-5 ring-1 ring-slate-200 sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
           <div className="mb-7">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-heading text-xl text-slate-950">
-                Recent files
+                Files &amp; progress
               </h3>
               <button
                 type="button"
@@ -1693,7 +1731,7 @@ export default function ImageOptimizer() {
               </button>
             </div>
             <p className="mt-1.5 text-xs font-semibold text-slate-500">
-              Optimized images from this session · {optimizedCount} optimized, {processingCount} processing, {failedCount} failed
+              {optimizedCount} optimized · {processingCount} processing · {failedCount} failed
             </p>
           </div>
 
@@ -1708,10 +1746,10 @@ export default function ImageOptimizer() {
                 <div
                   key={f.id}
                   onClick={() => setCurrentIndex(i)}
-                  className={`w-full rounded-2xl border p-3 text-left transition ${
+                  className={`w-full cursor-pointer rounded-2xl p-3 text-left ring-1 transition ${
                     isActive
-                      ? "border-primary/35 bg-primary/10"
-                      : "border-slate-200 bg-slate-50/70 hover:border-primary/25 hover:bg-primary/5"
+                      ? "bg-primary/[0.07] ring-primary/35"
+                      : "bg-[#fbfaf7] ring-slate-200 hover:ring-primary/30"
                   }`}
                 >
                   <div className="flex gap-3">
@@ -1753,6 +1791,23 @@ export default function ImageOptimizer() {
                           {f.status === "done" && <CheckCircle2 className="h-4 w-4 text-primary" />}
                           {f.status === "optimizing" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                           {f.status === "error" && <AlertCircle className="h-4 w-4 text-red-500" />}
+                        </span>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                        <span>
+                          {f.status === "done"
+                            ? `${readable(f.size)} → ${readable(f.optimizedSize || f.size)}`
+                            : readable(f.size)}
+                        </span>
+                        {f.status === "done" && (
+                          <span className="font-bold text-primary">
+                            {savedPercent}% saved
+                          </span>
+                        )}
+                        {f.status === "error" && <span className="font-semibold text-red-500">Failed</span>}
+                        {f.status === "optimizing" && <span className="font-semibold text-primary">{f.progress || 0}%</span>}
+                        <span className="ml-auto flex shrink-0 items-center gap-1">
                           {f.status === "done" && (
                             <button
                               type="button"
@@ -1793,21 +1848,6 @@ export default function ImageOptimizer() {
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </span>
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
-                        <span>
-                          {f.status === "done"
-                            ? `${readable(f.size)} → ${readable(f.optimizedSize || f.size)}`
-                            : readable(f.size)}
-                        </span>
-                        {f.status === "done" && (
-                          <span className="font-bold text-primary">
-                            {savedPercent}% saved
-                          </span>
-                        )}
-                        {f.status === "error" && <span className="font-semibold text-red-500">Failed</span>}
-                        {f.status === "optimizing" && <span className="font-semibold text-primary">{f.progress || 0}%</span>}
                       </div>
 
                       {f.status === "optimizing" && (
@@ -1927,7 +1967,7 @@ export default function ImageOptimizer() {
             <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-3">
               <button
                 type="button"
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                className={`flex items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-black transition ${
                   isOptimizing
                     ? "cursor-not-allowed bg-primary/70 text-white"
                     : "cursor-pointer bg-primary text-white hover:bg-primary/90"
@@ -1941,7 +1981,7 @@ export default function ImageOptimizer() {
 
               <button
                 type="button"
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                className={`flex items-center justify-center gap-2 rounded-full px-4 py-3 text-xs font-black transition ${
                   isOptimizationComplete && optimizedCount > 0
                     ? "cursor-pointer bg-primary text-white hover:bg-primary/90"
                     : "cursor-not-allowed bg-slate-100 text-slate-400"
