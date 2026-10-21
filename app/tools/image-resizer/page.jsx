@@ -34,7 +34,7 @@ import { saveImageHandoff } from "@/lib/browserImageHandoff";
 import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
-import PageTitleHeader from "@/components/PageTitleHeader";
+import ResizerHero from "@/components/ResizerHero";
 import { AVIF_FORMAT, AVIF_FALLBACK_FORMAT, canEncodeAvif } from "@/lib/imageFormats";
 
 const SUPPORTED_TYPES = new Set([
@@ -57,6 +57,14 @@ const clampDimension = (value, fallback) => {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.max(16, Math.min(6000, Math.round(parsed)));
+};
+
+const formatBytes = (bytes) => {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const power = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  const value = bytes / 1024 ** power;
+  return `${value >= 100 || power === 0 ? Math.round(value) : value.toFixed(1)} ${units[power]}`;
 };
 
 const outputFormatToMime = (format) =>
@@ -245,6 +253,7 @@ const ImageCanvas = memo(function ImageCanvas({
   globalAutoFill,
   registerCanvas,
   initialFitMode = "fill",
+  onExport,
 }) {
   const canvasRef = useRef(null);
   const imgRef = useRef(null);
@@ -466,6 +475,7 @@ const ImageCanvas = memo(function ImageCanvas({
       link.download = getExportName(displayName, exportFormat, index + 1);
       link.href = url;
       link.click();
+      onExport?.({ blob, name: link.download, width: canvas.width, height: canvas.height });
       URL.revokeObjectURL(url);
     });
   };
@@ -641,6 +651,33 @@ export default function ImageResizer() {
 
   const canvasRefs = useRef([]);
 
+  /* Session history of resized exports, shown on the start screen the
+     way the optimizer shows its recent files. Snapshots keep their own
+     object URLs, so downloads survive Reset all. */
+  const [recentExports, setRecentExports] = useState([]);
+  const recordExport = useCallback((entry) => {
+    if (!entry?.blob || !entry?.name) return;
+    const url = URL.createObjectURL(entry.blob);
+    setRecentExports((prev) =>
+      [
+        {
+          key: `${Date.now()}-${entry.name}-${entry.blob.size}`,
+          name: entry.name,
+          downloadName: entry.name,
+          url,
+          sizeLabel: `${entry.width}×${entry.height} · ${formatBytes(entry.blob.size)}`,
+        },
+        ...prev,
+      ].slice(0, 12),
+    );
+  }, []);
+  const clearRecentExports = useCallback(() => {
+    setRecentExports((prev) => {
+      prev.forEach((file) => URL.revokeObjectURL(file.url));
+      return [];
+    });
+  }, []);
+
   const getAutoHeightForIndex = useCallback(
     (index) => {
       if (!autoHeight) return size.height;
@@ -714,10 +751,8 @@ export default function ImageResizer() {
     }
   }, [autoHeight, fileAspectRatios, files, size.width, sizeInputs.width, sourceAspectRatio]);
 
-  const importImageUrl = async (event) => {
-    event.preventDefault();
-    const value = imageUrl.trim();
-    if (!value || isImportingUrl) return;
+  const importImageUrlValue = async (value) => {
+    if (!value || isImportingUrl) return false;
 
     setImageUrlError("");
     setIsImportingUrl(true);
@@ -725,16 +760,23 @@ export default function ImageResizer() {
     try {
       const file = await imageUrlToFile(value);
       await processFiles([file], { source: "image-url" });
-      setImageUrl("");
       trackEvent("image_url_imported", {
         tool_slug: "image-resizer",
       });
+      return true;
     } catch (error) {
       setImageUrlError(error.message || "Could not import image URL");
+      return false;
     } finally {
       setIsImportingUrl(false);
       setIsReadingFiles(false);
     }
+  };
+
+  const importImageUrl = async (event) => {
+    event.preventDefault();
+    const imported = await importImageUrlValue(imageUrl.trim());
+    if (imported) setImageUrl("");
   };
 
   const handleUpload = async (event) => {
@@ -912,7 +954,9 @@ export default function ImageResizer() {
       const blob = await canvasToBlob(canvas, exportFormat);
       if (!blob) continue;
 
-      zip.file(getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1), blob);
+      const exportName = getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1);
+      zip.file(exportName, blob);
+      recordExport({ blob, name: exportName, width: canvas.width, height: canvas.height });
     }
 
     const blob = await zip.generateAsync({ type: "blob" });
@@ -1000,9 +1044,10 @@ export default function ImageResizer() {
         uploadTitle="Preparing images"
         uploadSubtitle="Reading dimensions and building your resize workspace."
       />
-      <div className="relative bg-[#f6f3ee] min-h-screen overflow-hidden pb-24 text-slate-950">
+      <div className={`relative min-h-screen overflow-hidden bg-[#f6f3ee] text-slate-950 ${hasFiles ? "pb-24" : "pb-16"}`}>
+      {hasFiles ? (
       <div className="relative grid min-h-screen w-full gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[300px_minmax(0,1fr)_320px] xl:grid-cols-[320px_minmax(0,1fr)_340px]">
-        <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+        <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
           <div
             className={`rounded-2xl border-2 border-dashed p-4 transition-colors ${
               dragActive
@@ -1298,30 +1343,20 @@ export default function ImageResizer() {
           </div>
         </aside>
 
-        <main className="flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200 bg-white/80 p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+        <main className="flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200 bg-white/80 p-4 backdrop-blur sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
           <div className="mb-5 flex flex-shrink-0 flex-wrap items-start justify-between gap-3">
-            {files.length ? (
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-primary">
-                  <Images className="h-4 w-4" />
-                  Preview
-                </p>
-                <h1 className="mt-2 text-2xl text-slate-950">
-                  Compare original and resized images
-                </h1>
-                <p className="mt-1 text-xs font-semibold text-slate-500">
-                  Each card exports at {size.width} x {size.height} px in {exportFormat.toUpperCase()}. Drag inside a canvas to reposition it.
-                </p>
-              </div>
-            ) : (
-              <PageTitleHeader
-                eyebrow="Free browser-first image resizer"
-                mainTitle="Image Resizer - Resize JPG, PNG, WebP Images Online for Free"
-                title="Perfect dimensions, without the {{resizing hassle.}}"
-                description="Choose the size, ratio, background and format on the left first. Every image you add lands already resized to that setup."
-                className="max-w-2xl"
-              />
-            )}
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-primary">
+                <Images className="h-4 w-4" />
+                Preview
+              </p>
+              <h1 className="mt-2 text-2xl text-slate-950">
+                Compare original and resized images
+              </h1>
+              <p className="mt-1 text-xs font-semibold text-slate-500">
+                Each card exports at {size.width} x {size.height} px in {exportFormat.toUpperCase()}. Drag inside a canvas to reposition it.
+              </p>
+            </div>
             <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
               <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
                 {size.width} x {size.height}px
@@ -1349,6 +1384,7 @@ export default function ImageResizer() {
                     globalAutoFill={autoFillTrigger}
                     registerCanvas={registerCanvas}
                     initialFitMode={startupFitMode}
+                    onExport={recordExport}
                   />
                 ))}
               </div>
@@ -1399,7 +1435,7 @@ export default function ImageResizer() {
           )}
         </main>
 
-          <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+          <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
             <RailGroup
               icon={Images}
               title="Uploaded files"
@@ -1524,6 +1560,26 @@ export default function ImageResizer() {
               </RailGroup>
           </aside>
       </div>
+      ) : (
+        <ResizerHero
+          onFilesSelected={(selected) => processFiles(selected)}
+          dragActive={dragActive}
+          size={size}
+          sizeInputs={sizeInputs}
+          onSizeInputChange={(field, value) =>
+            setSizeInputs((prev) => ({ ...prev, [field]: value }))
+          }
+          onApplySizeInputs={applySizeInputs}
+          presets={RESIZE_PRESETS}
+          onApplyPreset={applyPreset}
+          outputFormat={outputFormat}
+          onOutputFormatChange={setOutputFormat}
+          onUrlImport={importImageUrlValue}
+          urlImporting={isImportingUrl}
+          recentFiles={recentExports}
+          onClearRecentFiles={clearRecentExports}
+        />
+      )}
 
         {hasFiles && (
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-2.5 backdrop-blur">
