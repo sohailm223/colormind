@@ -18,7 +18,7 @@ import {
   Minimize2,
   Shield,
   Sparkles,
-  Stethoscope,
+  Activity,
   Palette,
 } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
@@ -27,7 +27,7 @@ const TOOL_ICONS = {
   "image-optimizer": Sparkles,
   "image-resizer": Minimize2,
   "image-downloader": ImageDown,
-  "image-doctor": Stethoscope,
+  "website-image-audit": Activity,
   "image-converter": FileImage,
   "password-generator": KeyRound,
   filedrops: Shield,
@@ -39,7 +39,7 @@ const TOOL_ICONS = {
 
 const RELATED_ORDER = {
   "image-optimizer": [
-    "image-doctor",
+    "website-image-audit",
     "image-resizer",
     "image-converter",
     "image-downloader",
@@ -58,7 +58,7 @@ const RELATED_ORDER = {
     "color-palette",
   ],
   "image-downloader": [
-    "image-doctor",
+    "website-image-audit",
     "image-optimizer",
     "image-resizer",
     "image-converter",
@@ -127,7 +127,7 @@ const RELATED_ORDER = {
     "image-optimizer",
     "image-resizer",
   ],
-  "image-doctor": [
+  "website-image-audit": [
     "image-optimizer",
     "image-converter",
     "image-resizer",
@@ -140,7 +140,7 @@ const RELATED_ORDER = {
 
 function inferSlug(title = "") {
   const normalized = title.toLowerCase();
-  if (normalized.includes("doctor")) return "image-doctor";
+  if (normalized.includes("pixvitals") || normalized.includes("audit")) return "website-image-audit";
   if (normalized.includes("optimizer")) return "image-optimizer";
   if (normalized.includes("resizer")) return "image-resizer";
   if (normalized.includes("downloader")) return "image-downloader";

@@ -1,10 +1,10 @@
 /*
- * Deterministic engine test for Website Image Doctor — no network involved.
+ * Deterministic engine test for PixVitals — no network involved.
  * A fake fetcher serves two fixture pages with known defects; the scan must
  * fire every expected rule, respect robots.txt, keep alt="" clean, and
  * never claim savings larger than the bytes that exist.
  *
- *   node scripts/test-image-doctor.mjs
+ *   node scripts/test-website-image-audit.mjs
  */
 
 import sharp from "sharp";

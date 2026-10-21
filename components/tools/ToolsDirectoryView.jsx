@@ -15,7 +15,7 @@ import {
   Search,
   Shield,
   Sparkles,
-  Stethoscope,
+  Activity,
   UploadCloud,
 } from "lucide-react";
 
@@ -95,11 +95,11 @@ const toolVisuals = {
     ring: "ring-teal-200",
     short: "Layer, animate, and export CSS gradients as code.",
   },
-  "image-doctor": {
-    Icon: Stethoscope,
+  "website-image-audit": {
+    Icon: Activity,
     tint: "bg-emerald-50 text-emerald-800",
     ring: "ring-emerald-200",
-    short: "Diagnose broken, bloated, and invisible website images.",
+    short: "Audit any site's images for SEO, speed, and quality.",
   },
 };
 

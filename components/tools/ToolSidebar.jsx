@@ -23,7 +23,7 @@ import {
   Search,
   Shield,
   Sparkles,
-  Stethoscope,
+  Activity,
   Wrench,
 } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
@@ -37,7 +37,7 @@ const TOOL_ICONS = {
   "image-optimizer": ImageIcon,
   "image-resizer": Maximize2,
   "image-downloader": Download,
-  "image-doctor": Stethoscope,
+  "website-image-audit": Activity,
   "image-converter": RefreshCw,
   "password-generator": KeyRound,
   filedrops: Shield,

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /*
- * Guest-tier Website Image Doctor scan (PRD §3 limits: 3 pages per scan).
+ * Guest-tier PixVitals website image audit (3 pages per scan).
  * The scan itself is bounded inside lib/imageDoctor/scan.js — byte caps,
  * per-request timeouts, a 55s overall deadline, SSRF validation on every
  * hop — and this route sits in the API rate limiter's heavy bucket.

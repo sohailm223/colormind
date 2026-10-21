@@ -138,9 +138,9 @@ const RELATED_CONTENT = {
     },
     {
       kicker: "Tool",
-      title: "Website Image Doctor",
+      title: "PixVitals Website Image Audit",
       description: "Not sure which images need work? Scan the site first and fix by evidence.",
-      href: "/tools/image-doctor",
+      href: "/tools/website-image-audit",
     },
   ],
   "image-resizer": [
@@ -184,9 +184,9 @@ const RELATED_CONTENT = {
     },
     {
       kicker: "Tool",
-      title: "Website Image Doctor",
+      title: "PixVitals Website Image Audit",
       description: "Audit the page's images for weight, dimensions, and missing alt text before downloading them.",
-      href: "/tools/image-doctor",
+      href: "/tools/website-image-audit",
     },
   ],
   "image-converter": [
@@ -209,7 +209,7 @@ const RELATED_CONTENT = {
       href: "/pro-tips/performance",
     },
   ],
-  "image-doctor": [
+  "website-image-audit": [
     {
       kicker: "Tool",
       title: "Image Optimizer",
@@ -356,7 +356,7 @@ const WORKFLOW_DETAILS = {
     trust: ["48 layered presets", "CSS-accurate SVG export", "Reduced-motion safe keyframes"],
     next: ["Copy CSS or Tailwind", "Share gradient link", "Reopen from copy history"],
   },
-  "image-doctor": {
+  "website-image-audit": {
     useCases: ["Site audits", "Core Web Vitals fixes", "Image SEO checks", "Client reports"],
     trust: ["Measured responses, not guesses", "Partial scans labelled honestly", "Untested checks never scored"],
     next: ["Fix heavy files in the Optimizer", "Convert to WebP", "Rescan to verify the improvement"],

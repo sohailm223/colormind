@@ -467,23 +467,23 @@ export const TOOL_SEO = {
       },
     ],
   },
-  "image-doctor": {
-    slug: "image-doctor",
-    title: "Website Image Doctor — Free Image Audit for Any Website",
+  "website-image-audit": {
+    slug: "website-image-audit",
+    title: "PixVitals — Website Image Audit Tool",
     intro:
-      "Enter any public website address and the Website Image Doctor fetches its pages and the actual image files they reference, then reports broken images, bloated transfers, wrong dimensions, missing alt text, and weak caching with byte-level evidence, an estimated saving for every fix, and separate Image Delivery, Image SEO, and Accessibility scorecards.",
+      "Enter any public website address and PixVitals renders its pages in a real browser, detects the platform — WordPress, Shopify, Wix, Squarespace, Webflow, Next.js, or plain HTML — and audits every image for SEO, speed, and quality: broken files, bloated transfers, wrong dimensions, missing alt text, lazy-loaded heroes, and weak caching, each with byte-level evidence, an estimated saving, and platform-specific fix instructions.",
     sections: [
       {
-        heading: "What the Website Image Doctor Checks",
-        body: "The scan runs more than twenty deterministic checks grouped into three assessed scorecards. Image Delivery covers broken images, files over 500 KB, images served several times larger than their display slot, missing width and height that cause layout shift, absent responsive variants, sizes attributes that disagree with their srcset, WebP and AVIF opportunities, lazy-loaded heroes, competing fetchpriority hints, weak cache headers, duplicate downloads, heavy animated GIFs, and SVGs carrying scripts. Image SEO covers missing alt attributes, placeholder alt text, meaningless filenames like IMG_0453.jpg, and structured-data images that no longer resolve. Accessibility covers image-only links with no accessible name.",
+        heading: "What the Website Image Audit Checks",
+        body: "The audit runs more than twenty checks grouped into scorecards for Image Delivery, Image SEO, Accessibility, and — when your pages are browser-rendered — Visual QA. Image Delivery covers broken images, files over 500 KB, images served several times larger than their display slot, missing width and height that cause layout shift, absent responsive variants, sizes attributes that disagree with their srcset, WebP and AVIF opportunities, lazy-loaded heroes, competing fetchpriority hints, weak cache headers, duplicate downloads, heavy animated GIFs, and SVGs carrying scripts. Image SEO covers missing alt attributes, placeholder alt text, meaningless filenames like IMG_0453.jpg, and structured-data images that no longer resolve. Accessibility covers image-only links with no accessible name.",
       },
       {
         heading: "How a Scan Works",
-        body: "Paste a URL and the doctor validates it, reads the site's robots.txt and sitemap, scans up to three pages (the guest limit), and then fetches the unique images those pages reference — content images, CSS backgrounds, and JSON-LD images included — to measure their real bytes, dimensions, format, and cache headers on the server. Nothing is uploaded from your device, and the scan typically finishes in ten to forty seconds. If a page fails or the image list hits the fetch cap, the report says so: a partial scan is always labelled partial.",
+        body: "Paste a URL and PixVitals validates it, reads robots.txt and the sitemap, detects the platform, and scans up to three pages (the guest limit). Each page is rendered in headless Chromium — scrolled so lazy loaders fire, with the real Largest Contentful Paint image identified — then every unique image (content images, CSS backgrounds, social-card and structured-data images, and media buried in Shopify/Wix/Next.js page data) is measured directly for bytes, dimensions, format, and cache headers. If a browser cannot run, a deep HTML and embedded-data extraction takes over and the report says which mode produced it. Nothing is uploaded from your device, and a partial scan is always labelled partial.",
       },
       {
         heading: "How to Read the Scorecards",
-        body: "Scores start at 100 and lose points per rule weighted by severity — critical 15, high 8, medium 3, low 1 — with repeat offenders discounted so one template bug cannot zero a site. Heuristic findings count at half weight and human-review items never move a score. Visual QA shows as not assessed rather than passing silently, because no browser screenshots are taken. These are PixHolm diagnostic scores: they are not Google scores, not Core Web Vitals measurements, and no tool can promise that fixing images will change rankings.",
+        body: "Scores start at 100 and lose points per rule weighted by severity — critical 15, high 8, medium 3, low 1 — with repeat offenders discounted so one template bug cannot zero a site. Heuristic findings count at half weight and human-review items never move a score. Visual QA is scored only when pages were actually rendered; otherwise it shows as not assessed rather than passing silently. These are PixVitals diagnostic scores: they are not Google scores, not Core Web Vitals measurements, and no tool can promise that fixing images will change rankings.",
       },
       {
         heading: "FAIL, WARN, and REVIEW",
@@ -491,24 +491,24 @@ export const TOOL_SEO = {
       },
       {
         heading: "Fixing What the Scan Finds",
-        body: "The report opens with a Fix These First list ranked by severity and estimated savings. Compress heavy files in the Image Optimizer, convert PNG and JPEG photos to WebP or AVIF with the Image Converter, and bring camera-resolution originals down to display size with the Image Resizer. For missing alt text the doctor offers a draft built from the filename and nearby heading — always marked needs review, because only a person who can see the image and knows its purpose should publish alt text. Export the full findings as CSV for a spreadsheet or JSON for tooling, or copy a plain-language summary for a client.",
+        body: "The report opens with a Fix These First list ranked by severity and estimated savings. Compress heavy files in the Image Optimizer, convert PNG and JPEG photos to WebP or AVIF with the Image Converter, and bring camera-resolution originals down to display size with the Image Resizer. For missing alt text PixVitals offers a draft built from the filename and nearby heading — always marked needs review, because only a person who can see the image and knows its purpose should publish alt text. Export the full findings as CSV for a spreadsheet or JSON for tooling, or copy a plain-language summary for a client.",
       },
       {
         heading: "What This Scan Cannot See",
-        body: "This is a static HTML scan with real network measurements — no browser is launched. Images injected by JavaScript after page load, true Largest Contentful Paint timing, actual rendered cropping, text sitting on top of busy photography, and whether a photo is on-topic all require screenshots and judgement, so the report lists them under Not Assessed instead of guessing. If your site renders images client-side, treat a clean score as a clean server response, not a clean bill of health, and pair this scan with a browser-based audit.",
+        body: "Even with a real browser, some judgement calls stay human. PixVitals scans a desktop viewport, so mobile-only crops and art direction are out of scope; text sitting on busy photography, whether a photo is on-topic, and how blurry an upscale feels to a person are listed under Not Assessed instead of guessed. If the browser could not run and the report used the static fallback, JavaScript-injected images and measured LCP join that list — the mode badge on every report tells you exactly which eyes the audit used.",
       },
       {
         heading: "Safety and Politeness",
-        body: "Only public web pages can be scanned. Addresses that resolve to private, loopback, link-local, or cloud-metadata IPs are refused, non-standard ports are blocked, every redirect is re-validated before it is followed, and both page weight and image downloads are capped — the same SSRF discipline any URL-fetching tool owes its host. Crawled links respect robots.txt, the scanner identifies itself in its user agent, and login-protected pages simply fail rather than being coaxed open. Scan history lives only in your browser.",
+        body: "Only public web pages can be scanned. Addresses that resolve to private, loopback, link-local, or cloud-metadata IPs are refused, non-standard ports are blocked, every redirect is re-validated before it is followed, and both page weight and image downloads are capped — the same SSRF discipline any URL-fetching tool owes its host. Crawled links respect robots.txt, every request — including every request the headless browser makes — is validated before it leaves, the scanner identifies itself in its user agent, and login-protected pages simply fail rather than being coaxed open. Scan history lives only in your browser.",
       },
       {
         heading: "Verify the Improvement",
-        body: "After shipping fixes, rescan the same address. If an earlier scan of that host is stored on this device, the report shows the change in health score, issue count, and measured image weight so you can confirm the work landed — with a reminder to compare page coverage before celebrating, because two scans of a changing site are not always looking at the same pages.",
+        body: "After shipping fixes, rescan the same address. If an earlier scan of that host is stored on this device, the report shows the change in PixVitals Score, issue count, and measured image weight so you can confirm the work landed — with a reminder to compare page coverage before celebrating, because two scans of a changing site are not always looking at the same pages.",
       },
     ],
     faqs: [
       {
-        question: "What does the Website Image Doctor check?",
+        question: "What does the PixVitals website image audit check?",
         answer:
           "More than twenty image checks across delivery, SEO, and accessibility: broken images, files over 500 KB, oversized dimensions, missing width and height, missing responsive variants, modern-format opportunities, lazy-loaded heroes, cache headers, duplicates, unsafe SVGs, missing or placeholder alt text, weak filenames, dead structured-data images, and image links with no accessible name.",
       },
@@ -518,19 +518,24 @@ export const TOOL_SEO = {
           "Yes, it is free with no signup. The guest scan covers up to three pages from the address you enter, discovered through the site's sitemap and internal links, and measures up to sixty unique images. Anything beyond those caps is counted and disclosed in the report's coverage notes rather than silently skipped.",
       },
       {
+        question: "Which website platforms does it support?",
+        answer:
+          "All of them. PixVitals detects WordPress (including WooCommerce), Shopify, Wix, Squarespace, Webflow, Framer, Next.js, Nuxt, Gatsby, Angular, Drupal, Magento, Joomla, BigCommerce, Ghost, single-page JavaScript apps, and plain HTML sites — then tailors extraction and fix instructions to that platform, for example WordPress lazy-load attributes, Shopify image_url sizing, or Wix Media Manager replacements.",
+      },
+      {
         question: "Does it render JavaScript like a real browser?",
         answer:
-          "No. This is a static HTML scan: pages and image files are fetched and measured directly. Images injected by JavaScript, true LCP timing, and screenshot-level visual QA are reported as not assessed — never as passes — so a good score means the delivered HTML and assets are healthy, not that every rendered pixel was inspected.",
+          "Yes. Pages are rendered in headless Chromium, scrolled so lazy-loaded galleries fire, and the real Largest Contentful Paint image is measured — which is what makes Wix sites and JavaScript apps auditable at all. If a browser cannot run in the scanning environment, a deep HTML and embedded-data extraction takes over, and the report labels its mode honestly either way.",
       },
       {
         question: "Are these Google or PageSpeed scores?",
         answer:
-          "No. The scorecards are PixHolm diagnostics that help you prioritize fixes. They correlate with the same fundamentals PageSpeed rewards — less weight, reserved layout space, modern formats — but they are not Google metrics, and no scan can guarantee rankings, traffic, or conversions.",
+          "No. The scorecards are PixVitals diagnostics that help you prioritize fixes. They correlate with the same fundamentals PageSpeed rewards — less weight, reserved layout space, modern formats — but they are not Google metrics, and no scan can guarantee rankings, traffic, or conversions.",
       },
       {
         question: "Why is an empty alt attribute not an error?",
         answer:
-          "Because alt equals empty string is the correct way to mark a decorative image, and screen readers skip it by design. The doctor only flags a completely missing alt attribute, and separately asks a human to review alt text that looks like a placeholder.",
+          "Because alt equals empty string is the correct way to mark a decorative image, and screen readers skip it by design. PixVitals only flags a completely missing alt attribute, and separately asks a human to review alt text that looks like a placeholder.",
       },
       {
         question: "Can I trust the suggested alt text?",

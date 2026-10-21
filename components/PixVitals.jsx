@@ -22,7 +22,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Stethoscope,
+  Activity,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
@@ -32,9 +32,10 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
-const HISTORY_KEY = "pixholm:image-doctor-history";
+const HISTORY_KEY = "pixholm:pixvitals-history";
+const LEGACY_HISTORY_KEY = "pixholm:image-doctor-history";
 const HISTORY_LIMIT = 6;
-const STAGES = ["Validating the URL", "Discovering pages", "Fetching images", "Running 20+ checks", "Scoring the report"];
+const STAGES = ["Validating the URL", "Detecting the platform", "Rendering pages & fetching images", "Running 20+ checks", "Scoring the report"];
 
 const CATEGORY_LABELS = {
   delivery: "Image Delivery",
@@ -170,10 +171,11 @@ function buildCsv(report) {
 
 function buildSummary(report) {
   const lines = [
-    `# Website Image Doctor — ${report.host}`,
+    `# PixVitals Website Image Audit — ${report.host}`,
     `Scanned ${new Date(report.scannedAt).toLocaleString()} · ${report.coverage.pagesScanned} page(s), ${report.coverage.uniqueImages} unique images · State: ${report.state}`,
+    `Platform: ${report.platform?.label || "Unknown"} · Mode: ${report.mode === "browser-rendered" ? "browser-rendered" : "static HTML + embedded data"}`,
     "",
-    `Health ${report.scores.health}/100 · Delivery ${report.scores.delivery} · SEO ${report.scores.seo} · Accessibility ${report.scores.a11y} · Visual QA: not assessed (needs browser screenshots)`,
+    `PixVitals Score ${report.scores.health}/100 · Delivery ${report.scores.delivery} · SEO ${report.scores.seo} · Accessibility ${report.scores.a11y} · Visual QA: ${typeof report.scores.visual === "number" ? `${report.scores.visual}` : "not assessed (needs a browser render)"}`,
     `Issues: ${report.totals.issues} (${report.totals.bySeverity.critical} critical, ${report.totals.bySeverity.high} high, ${report.totals.bySeverity.medium} medium, ${report.totals.bySeverity.low} low, ${report.totals.review} for human review)`,
     `Image weight measured: ${formatBytes(report.totals.totalBytes)} · Estimated savings: ${formatBytes(report.totals.estSavings)}`,
     "",
@@ -186,7 +188,7 @@ function buildSummary(report) {
   return lines.join("\n");
 }
 
-export default function ImageDoctor({ initialUrl = "" }) {
+export default function PixVitals({ initialUrl = "" }) {
   const [url, setUrl] = useState(initialUrl);
   const [scanning, setScanning] = useState(false);
   const [stage, setStage] = useState(0);
@@ -202,7 +204,8 @@ export default function ImageDoctor({ initialUrl = "" }) {
 
   useEffect(() => {
     try {
-      const parsed = JSON.parse(window.localStorage.getItem(HISTORY_KEY) || "[]");
+      const stored = window.localStorage.getItem(HISTORY_KEY) || window.localStorage.getItem(LEGACY_HISTORY_KEY) || "[]";
+      const parsed = JSON.parse(stored);
       if (Array.isArray(parsed)) setHistory(parsed.slice(0, HISTORY_LIMIT));
     } catch {
       /* corrupted storage is not worth a broken tool */
@@ -258,7 +261,7 @@ export default function ImageDoctor({ initialUrl = "" }) {
     }, 2600);
 
     try {
-      const response = await fetch("/api/image-doctor", {
+      const response = await fetch("/api/website-image-audit", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ url: target }),
@@ -269,8 +272,8 @@ export default function ImageDoctor({ initialUrl = "" }) {
       setSeverityFilter("all");
       setCategoryFilter("all");
       rememberScan(data);
-      rememberToolHistory("image-doctor", { label: `Scanned ${data.host}`, format: "scan" });
-      trackEvent("image_doctor_scan_complete", { host: data.host, health: data.scores.health });
+      rememberToolHistory("website-image-audit", { label: `Scanned ${data.host}`, format: "scan" });
+      trackEvent("pixvitals_scan_complete", { host: data.host, health: data.scores.health });
     } catch (scanError) {
       setError(scanError.message || "The scan could not be completed.");
     } finally {
@@ -323,7 +326,7 @@ export default function ImageDoctor({ initialUrl = "" }) {
   }, [report]);
 
   const copy = async (value, label, key) => {
-    await copyText(value, label, { tool_slug: "image-doctor", copy_type: key });
+    await copyText(value, label, { tool_slug: "website-image-audit", copy_type: key });
     setCopied(key);
     window.setTimeout(() => setCopied(""), 1400);
   };
@@ -335,23 +338,23 @@ export default function ImageDoctor({ initialUrl = "" }) {
         <header className="flex flex-wrap items-center justify-between gap-3 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-white ring-1 ring-slate-900/10">
-              <Stethoscope className="h-5 w-5" />
+              <Activity className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <h1 className="truncate font-heading text-xl leading-tight">Website Image Doctor</h1>
+              <h1 className="truncate font-heading text-xl leading-tight">PixVitals — Website Image Audit</h1>
               <p className="truncate text-xs font-semibold text-slate-500">
-                Find broken, bloated, and invisible images — with evidence.
+                Check any website&rsquo;s images for SEO, speed & quality — with evidence.
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-black text-slate-500 ring-1 ring-slate-200">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              Public pages only · SSRF-safe
+              WordPress · Shopify · Wix · Any site
             </span>
             <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-black text-slate-500 ring-1 ring-slate-200">
               <Gauge className="h-3.5 w-3.5 text-primary" />
-              Guest scan: 3 pages
+              Guest scan: 3 pages · SSRF-safe
             </span>
           </div>
         </header>
@@ -455,17 +458,25 @@ export default function ImageDoctor({ initialUrl = "" }) {
                   <h2 className="truncate font-heading text-lg leading-tight">{report.host}</h2>
                   <p className="mt-0.5 text-xs font-semibold text-slate-500">
                     {report.state === "PARTIAL" ? "Partial scan — coverage below" : "Scan complete"} ·{" "}
-                    {new Date(report.scannedAt).toLocaleString()} · {(report.durationMs / 1000).toFixed(1)}s · static HTML analysis
+                    {new Date(report.scannedAt).toLocaleString()} · {(report.durationMs / 1000).toFixed(1)}s
+                  </p>
+                  <p className="mt-2 flex flex-wrap gap-1.5">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-primary ring-1 ring-primary/20">
+                      {report.platform?.label || "HTML website"}
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-slate-600 ring-1 ring-slate-200">
+                      {report.mode === "browser-rendered" ? "Browser-rendered scan" : "Static + embedded-data scan"}
+                    </span>
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" variant="outline" onClick={() => copy(buildSummary(report), "Summary copied", "summary")} className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950">
                     {copied === "summary" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} Summary
                   </Button>
-                  <Button type="button" variant="outline" onClick={() => downloadBlob(buildCsv(report), `image-doctor-${report.host}.csv`, "text/csv")} className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950">
+                  <Button type="button" variant="outline" onClick={() => downloadBlob(buildCsv(report), `website-image-audit-${report.host}.csv`, "text/csv")} className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950">
                     <Download className="h-4 w-4" /> CSV
                   </Button>
-                  <Button type="button" variant="outline" onClick={() => downloadBlob(JSON.stringify(report, null, 2), `image-doctor-${report.host}.json`, "application/json")} className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950">
+                  <Button type="button" variant="outline" onClick={() => downloadBlob(JSON.stringify(report, null, 2), `website-image-audit-${report.host}.json`, "application/json")} className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950">
                     <FileJson className="h-4 w-4" /> JSON
                   </Button>
                 </div>
@@ -481,11 +492,11 @@ export default function ImageDoctor({ initialUrl = "" }) {
               ) : null}
 
               <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-                <ScoreRing large score={report.scores.health} label="PixHolm Health" sub="Composite of the three assessed scorecards" />
+                <ScoreRing large score={report.scores.health} label="PixVitals Score" sub="Average of the assessed scorecards" />
                 <ScoreRing score={report.scores.delivery} label="Image Delivery" />
                 <ScoreRing score={report.scores.seo} label="Image SEO" />
                 <ScoreRing score={report.scores.a11y} label="Accessibility" />
-                <ScoreRing score={null} label="Visual QA" sub="Not assessed — needs browser screenshots" />
+                <ScoreRing score={report.scores.visual} label="Visual QA" sub={typeof report.scores.visual === "number" ? "Measured from rendered layout" : "Not assessed — needs a browser render"} />
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
@@ -637,7 +648,8 @@ export default function ImageDoctor({ initialUrl = "" }) {
                       <p className="mt-2 truncate px-1 text-[11px] font-black text-slate-950" title={image.filename}>{image.filename || "image"}</p>
                       <p className="px-1 pb-1 font-highlight text-[10px] font-bold leading-4 text-slate-500">
                         {image.fetched ? (image.status >= 400 ? `HTTP ${image.status}` : `${formatBytes(image.bytes)}${image.width ? ` · ${image.width}×${image.height}` : ""}${image.format ? ` · ${image.format}` : ""}`) : "not fetched (cap)"}
-                        <br />alt: {image.altStates.join(", ")} · {image.pages.length} page{image.pages.length === 1 ? "" : "s"} · {image.issueCount} issue{image.issueCount === 1 ? "" : "s"}
+                        {image.renderedWidth ? <> · shown {image.renderedWidth}×{image.renderedHeight}px</> : null}
+                        <br />alt: {image.altStates.join(", ") || "n/a"} · {image.pages.length} page{image.pages.length === 1 ? "" : "s"} · {image.issueCount} issue{image.issueCount === 1 ? "" : "s"}{image.source ? ` · via ${image.source}` : ""}
                       </p>
                     </div>
                   ))}
@@ -687,9 +699,12 @@ export default function ImageDoctor({ initialUrl = "" }) {
             <article className="rounded-[1.6rem] bg-slate-950 p-5 text-white md:col-span-3">
               <h2 className="font-heading text-base leading-tight">Honest by design</h2>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">
-                This is a static-HTML scan with real image measurements: no browser is launched, so JavaScript-injected
-                images, true LCP timing, and screenshot-level visual QA are reported as <em>not assessed</em> — never
-                silently passed. Scores are PixHolm diagnostics, not Google metrics, and no scan can promise rankings.
+                PixVitals renders your pages in a real headless browser — scrolling to wake lazy loaders and
+                measuring the actual LCP image — so WordPress, Shopify, Wix, Squarespace, Webflow, Next.js and
+                JavaScript apps are all audited as visitors see them. If a browser cannot run, the scan falls back
+                to deep HTML + embedded-data extraction and says so on the report. Anything still unobservable is
+                listed as <em>not assessed</em>, never silently passed. Scores are PixVitals diagnostics, not
+                Google metrics, and no scan can promise rankings.
                 Public pages only: private networks, metadata endpoints, and login walls are refused by design, and
                 robots.txt is respected for crawled links.
               </p>
