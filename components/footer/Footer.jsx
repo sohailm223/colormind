@@ -120,7 +120,7 @@ export default function Footer({ recentPosts = [] }) {
         <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
           <nav aria-label="Tools">
             <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
-              The index
+              Free online tools
             </h3>
             <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
               {toolLinks.map((link, index) => (

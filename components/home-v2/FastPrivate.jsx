@@ -83,8 +83,8 @@ export default function FastPrivate() {
             </h2>
           </div>
           <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
-            Four decisions shape the engine: the work happens on your machine, the tools open without ceremony, nothing
-            is kept, and everything exports in a format you can ship.
+            Image and colour processing happens on your machine wherever possible, every tool opens instantly with no
+            signup, nothing is kept, and everything exports in a format you can ship.
           </p>
         </div>
 

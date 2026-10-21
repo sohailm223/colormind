@@ -72,6 +72,17 @@ const THEMES = [
 
 const CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design", "Text", "Tools"];
 
+/* Keyword headings for the tools-by-category directory below the hero. */
+const CATEGORY_TITLES = {
+  Image: "Image tools",
+  Color: "Colour tools",
+  Security: "Password & security tools",
+  Developer: "Developer tools",
+  Design: "Design tools",
+  Text: "Text tools",
+  Tools: "File & utility tools",
+};
+
 /* The three tools the desk leads with, in order. Copy stays close to what the
    tool records say the tools actually do. */
 const FLAGSHIP_META = [
@@ -97,14 +108,14 @@ const FLAGSHIP_META = [
 
 /* Only figures that are true of the shipped code, nothing aspirational. */
 const STATS = [
-  ["10", "Live tools, all free"],
+  ["12", "Live tools, all free"],
   ["4", "Disciplines: image, colour, security, code"],
   ["0", "Accounts needed to start"],
   ["256", "Bit key behind the password vault"],
 ];
 
 /* Last line of the masthead cycles through these after "No". */
-const ROTATING = ["noise.", "uploads.", "sign-ups.", "queues."];
+const ROTATING = ["noise.", "sign-ups.", "watermarks.", "queues."];
 
 const REASONS = [
   {
@@ -384,26 +395,28 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_16%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_85%,transparent)] px-3.5 py-1.5 font-highlight text-[11px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-ink)_75%,transparent)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--v2-accent)] ring-2 ring-[color-mix(in_srgb,var(--v2-accent)_35%,transparent)]" />
-                  <span>Browser-first</span>
+                  <span>Free online tools</span>
                   <span className="opacity-40">·</span>
-                  <span>Nothing uploaded</span>
+                  <span>No signup</span>
+                  <span className="opacity-40">·</span>
+                  <span>No install</span>
                 </div>
 
                 <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
-                  A small island<br />
-                  <span className="italic font-normal text-[var(--v2-accent)]">for your projects.</span>
+                  Free online tools<br />
+                  <span className="italic font-normal text-[var(--v2-accent)]">for images, colour &amp; files.</span>
                 </h1>
 
                 <p className="v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-ink)_76%,transparent)]">
-                  Creative browser tools for images, colour, and workflow — built to run on <strong className="font-semibold text-[color:var(--v2-ink)]">your device</strong>, not ours. No account. No file caps. Nothing to install.
+                  Compress, convert and resize images, create colour palettes and gradients, audit any website&rsquo;s images, generate strong passwords and share files with private expiring links. {ordered.length} free tools that run <strong className="font-semibold text-[color:var(--v2-ink)]">in your browser</strong> — no signup, no watermarks, nothing to install.
                 </p>
 
                 <div className="mt-10 flex flex-wrap items-center gap-4">
-                  <Link href="/tools/image-optimizer" className="v2-btn">
-                    Explore tools ↗
+                  <Link href="/tools" className="v2-btn">
+                    Explore free tools ↗
                   </Link>
-                  <Link href="/tools" className="v2-btn v2-btn-ghost">
-                    Browse directory
+                  <Link href="/tools/image-optimizer" className="v2-btn v2-btn-ghost">
+                    Compress an image
                   </Link>
                 </div>
               </div>
@@ -502,6 +515,43 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         </div>
       </div>
 
+      {/* ------------------------------------------------ tools by category */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            title="Free online tools, by category"
+            aside={`${ordered.length} tools · free · no signup`}
+            lede="Every tool below is free and needs no account. Image and colour work runs in your browser wherever possible — pick a category and start; most jobs finish in under a minute."
+          />
+          <div className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORY_ORDER.map((category) => {
+              const inCategory = ordered.filter((tool) => tool.category === category);
+              if (!inCategory.length) return null;
+              return (
+                <div key={category}>
+                  <h3 className="font-highlight text-[11px] uppercase tracking-[0.24em] text-[color:var(--v2-accent)]">
+                    {CATEGORY_TITLES[category] || `${category} tools`}
+                  </h3>
+                  <ul className="mt-6 grid gap-6">
+                    {inCategory.map((tool) => (
+                      <li key={tool.slug}>
+                        <Link
+                          href={tool.href}
+                          className="font-heading text-[1.15rem] leading-snug tracking-[-0.01em] text-[color:var(--v2-ink)] underline decoration-[color-mix(in_srgb,var(--v2-accent)_45%,transparent)] underline-offset-4 transition-colors hover:text-[var(--v2-accent)]"
+                        >
+                          {tool.name}
+                        </Link>
+                        <p className="v2-muted mt-1.5 text-[13.5px] leading-[1.7]">{tool.summary}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------ by the numbers
           The one band that turns the page over: the theme's own ink, tinted
           with its accent, so it re-inks with the reader's choice above. The
@@ -525,14 +575,14 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
               <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))]">
-                What the tools are, counted
+                PixHolm at a glance
               </span>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
-                By the numbers
+                Every tool free, no account needed
               </h2>
             </div>
             <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
-              No growth graph, no vanity metric — just the shape of the toolbox as it ships today.
+              Every number below is true of the tools as they ship today — free to use, no account, no watermarks.
             </p>
           </div>
 
@@ -567,9 +617,9 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            title="Set the ink"
-            aside="Live WCAG ratio, computed in your browser"
-            lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
+            title="Try a colour theme"
+            aside="Colour contrast, checked live"
+            lede="Every pair below is measured with live WCAG contrast maths. Pick one and this page re-themes itself — the same colour engine behind Palette Studio."
           />
           <InkSpecimens
             themes={THEMES}
@@ -587,9 +637,9 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            title="Notes from the desk"
-            aside="Three things that hold for every tool here"
-            lede="Short desk notes rather than endorsements — each one can be checked against the tools themselves."
+            title="Why people use PixHolm"
+            aside="Free, private, no signup"
+            lede="Three things that hold for every tool on this page — each one can be checked against the tools themselves."
           />
           <div className="grid gap-x-14 gap-y-16 lg:grid-cols-[1.35fr_1fr_1fr]">
             {NOTES.map((note, index) => (
@@ -623,13 +673,13 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
         <div className={SHELL}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
-              <Kicker>On the bench</Kicker>
+              <Kicker>Coming soon</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-                Two extensions, <em className="italic text-[color:var(--v2-accent)]">in the build</em>
+                Browser extensions, <em className="italic text-[color:var(--v2-accent)]">coming soon</em>
               </h2>
             </div>
             <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
-              Being written right now and not published yet — nothing to install today, no waitlist, no email capture.
+              Two free browser extensions are in development — nothing to install today, no waitlist, no email capture.
             </p>
           </div>
 
@@ -703,15 +753,15 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
             <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
               <div>
                 <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
-                  Notes from the knowledge base
+                  Guides &amp; tutorials
                 </span>
                 <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
-                  Pro tips, by discipline
+                  Image, colour &amp; code guides
                 </h2>
               </div>
               <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
-                Hand-written notes on the disciplines behind the tools — one long read and two short ones per shelf,
-                with the code printed as a terminal.
+                Practical guides on image compression, colour contrast, gradients and clean code — written to be
+                used alongside the tools, not skimmed.
               </p>
             </div>
 
@@ -891,14 +941,14 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
             <div className="lg:sticky lg:top-[110px] lg:self-start">
              
 <div>
-              <Kicker>The short answers</Kicker>
+              <Kicker>FAQ</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
                 Frequently Asked Questions
               </h2>
             </div>
             <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2 mt-5">
-              Seven things people ask before they start. Still curious after these? The contact page reaches a person,
-              not a ticket queue.
+              Quick answers about cost, privacy, file limits and accounts. Still curious? The contact page reaches
+              a person, not a ticket queue.
             </p>
               
             </div>
