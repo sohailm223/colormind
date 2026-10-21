@@ -136,7 +136,7 @@ function Stat({ label, value, highlight }) {
       <span className="text-xs text-slate-500">{label}</span>
       <span
         className={`text-sm font-medium ${
-          highlight ? "text-green-400" : "text-slate-700"
+          highlight ? "text-primary" : "text-slate-700"
         }`}
       >
         {value}
@@ -1123,6 +1123,8 @@ export default function ImageOptimizer() {
           onQualityChange={setQuality}
           autoOptimizeOnUpload={autoOptimizeOnUpload}
           onAutoOptimizeChange={setAutoOptimizeOnUpload}
+          outputFormat={globalOutput}
+          onOutputFormatChange={setGlobalOutput}
           onUrlImport={importImageUrl}
           urlImporting={isImportingUrl}
         />
@@ -1131,10 +1133,10 @@ export default function ImageOptimizer() {
         {/* Left Panel - Controls */}
         <div className="flex min-h-0 flex-col rounded-[1.5rem] bg-white/55 backdrop-blur">
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6">
+          <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:p-6">
             {/* Upload Area - Drag Enabled */}
             <div 
-              className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-emerald-400 " : ""}`}
+              className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-primary " : ""}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 setIsPageDragging(true);
@@ -1148,7 +1150,7 @@ export default function ImageOptimizer() {
                 }
               }}
             >
-              <label className="block cursor-pointer rounded-[1.35rem] border-2 border-dashed border-emerald-200 bg-emerald-50/20 p-6 text-center transition hover:border-emerald-400 hover:bg-emerald-50">
+              <label className="block cursor-pointer rounded-[1.35rem] border-2 border-dashed border-primary/25 bg-primary/5 p-6 text-center transition hover:border-primary hover:bg-primary/5">
                 <input
                   id="file-input-hero"
                   type="file"
@@ -1160,8 +1162,8 @@ export default function ImageOptimizer() {
                     e.target.value = "";
                   }}
                 />
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                  <Upload className="h-8 w-8 text-emerald-600" />
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <Upload className="h-8 w-8 text-primary" />
                 </div>
                 <p className="text-base font-black text-slate-950">Drag & Drop or Click</p>
                 <p className="mt-2 text-sm text-slate-500">JPG, PNG, WebP</p>
@@ -1178,7 +1180,7 @@ export default function ImageOptimizer() {
                 </div>
                 <div className="border-t border-slate-300/80 pt-4">
                   <p className="text-xs text-slate-500">Saved</p>
-                  <p className="mt-2 text-2xl font-black text-emerald-600">{netDeltaPercent}%</p>
+                  <p className="mt-2 text-2xl font-black text-primary">{netDeltaPercent}%</p>
                   <p className="text-xs text-slate-400">space saved</p>
                 </div>
                 <div className="border-t border-slate-300/80 pt-4">
@@ -1187,7 +1189,7 @@ export default function ImageOptimizer() {
                 </div>
                 <div className="border-t border-slate-300/80 pt-4">
                   <p className="text-xs text-slate-500">Optimized</p>
-                  <p className="mt-2 text-lg font-black text-emerald-600">{readable(totalOptimized)}</p>
+                  <p className="mt-2 text-lg font-black text-primary">{readable(totalOptimized)}</p>
                 </div>
               </div>
             )}
@@ -1218,7 +1220,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.75) < 0.01
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1243,7 +1245,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.82) < 0.01
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1268,7 +1270,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
                         Math.abs(quality - 0.90) < 0.01
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1281,7 +1283,7 @@ export default function ImageOptimizer() {
                 <div>
                   <div className="mb-3 flex items-center justify-between">
                     <span className="text-base font-black">Quality</span>
-                    <span className="text-sm font-black text-emerald-600">{Math.round(quality * 100)}%</span>
+                    <span className="text-sm font-black text-primary">{Math.round(quality * 100)}%</span>
                   </div>
                   <input
                     type="range"
@@ -1307,7 +1309,7 @@ export default function ImageOptimizer() {
                         }))
                       );
                     }}
-                    className="w-full accent-emerald-600"
+                    className="w-full accent-primary"
                   />
                 </div>
 
@@ -1336,7 +1338,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "same"
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1362,7 +1364,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "jpg"
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1388,7 +1390,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "png"
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1414,7 +1416,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "webp"
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1440,7 +1442,7 @@ export default function ImageOptimizer() {
                       }}
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "avif"
-                          ? "bg-emerald-600 text-white shadow-sm"
+                          ? "bg-primary text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
                       }`}
                     >
@@ -1456,7 +1458,7 @@ export default function ImageOptimizer() {
                       type="checkbox"
                       checked={keepAspectRatio}
                       onChange={(e) => setKeepAspectRatio(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="w-4 h-4 accent-primary"
                     />
                     <span className="text-xs sm:text-sm">Aspect Ratio</span>
                   </label>
@@ -1465,7 +1467,7 @@ export default function ImageOptimizer() {
                       type="checkbox"
                       checked={removeMetadata}
                       onChange={(e) => setRemoveMetadata(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="w-4 h-4 accent-primary"
                     />
                     <span className="text-xs sm:text-sm">Remove Metadata</span>
                   </label>
@@ -1474,7 +1476,7 @@ export default function ImageOptimizer() {
                       type="checkbox"
                       checked={convertNextGen}
                       onChange={(e) => setConvertNextGen(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="w-4 h-4 accent-primary"
                     />
                     <span className="text-xs sm:text-sm">Next-Gen Format</span>
                   </label>
@@ -1483,7 +1485,7 @@ export default function ImageOptimizer() {
                       type="checkbox"
                       checked={autoOptimizeOnUpload}
                       onChange={(e) => setAutoOptimizeOnUpload(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="w-4 h-4 accent-primary"
                     />
                     <span className="text-xs sm:text-sm">Auto Optimize</span>
                   </label>
@@ -1502,7 +1504,7 @@ export default function ImageOptimizer() {
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
                   <h2 className="flex items-center gap-2 text-xl">
-                    <FileImage className="h-5 w-5 text-emerald-600" />
+                    <FileImage className="h-5 w-5 text-primary" />
                     Preview
                   </h2>
                   {currentFile.meta?.width > 0 && currentFile.meta?.height > 0 && (
@@ -1513,7 +1515,7 @@ export default function ImageOptimizer() {
                 </div>
                 <div className="flex justify-center rounded-2xl bg-slate-50 p-4">
                   <div
-                    className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]"
+                    className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white"
                     style={{
                       width: `min(100%, ${previewWidth}px, calc(65vh * ${previewRatio}))`,
                     }}
@@ -1552,7 +1554,7 @@ export default function ImageOptimizer() {
                       </span>
                       <span className="text-right">
                         <span className="block text-slate-600">Optimized</span>
-                        <strong className="text-emerald-600">{readable(currentFile.optimizedSize || currentFile.size)}</strong>
+                        <strong className="text-primary">{readable(currentFile.optimizedSize || currentFile.size)}</strong>
                       </span>
                     </div>
                   </div>
@@ -1561,14 +1563,14 @@ export default function ImageOptimizer() {
 
               {/* Status & Progress */}
               {currentFile.status === "optimizing" && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:p-4">
+                <div className="rounded-xl border border-primary/25 bg-primary/5 p-3 sm:p-4">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                     <span className="text-xs sm:text-sm font-medium">{currentFile.message || "Optimizing..."}</span>
                   </div>
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-300"
+                      className="h-full bg-gradient-to-r from-primary to-primary transition-all duration-300"
                       style={{ width: `${currentFile.progress}%` }}
                     />
                   </div>
@@ -1589,15 +1591,15 @@ export default function ImageOptimizer() {
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
                   <p className="text-xs text-slate-500">Format</p>
-                  <p className="text-sm sm:text-base font-bold mt-1 text-emerald-600">{mimeToOutput(currentFile.inputMime).toUpperCase()}</p>
+                  <p className="text-sm sm:text-base font-bold mt-1 text-primary">{mimeToOutput(currentFile.inputMime).toUpperCase()}</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
                   <p className="text-xs text-slate-500">Optimized</p>
-                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">{readable(currentFile.optimizedSize || currentFile.size)}</p>
+                  <p className="text-sm sm:text-base font-bold text-primary mt-1">{readable(currentFile.optimizedSize || currentFile.size)}</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
                   <p className="text-xs text-slate-500">Saved</p>
-                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">
+                  <p className="text-sm sm:text-base font-bold text-primary mt-1">
                     {currentFile.optimizedSize ? Math.round((1 - currentFile.optimizedSize / currentFile.size) * 100) : 0}%
                   </p>
                 </div>
@@ -1607,7 +1609,7 @@ export default function ImageOptimizer() {
               {currentFile.status === "done" && (
                 <button
                   type="button"
-                  className="w-full rounded-2xl bg-emerald-600 px-4 py-5 text-sm font-black text-white hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-[0_18px_55px_rgba(5,150,105,0.22)]"
+                  className="w-full rounded-2xl bg-primary px-4 py-5 text-sm font-black text-white hover:bg-primary/90 transition flex items-center justify-center gap-2"
                   onClick={() => downloadSingle(currentFile.id)}
                 >
                   <Download className="h-4 w-4" />
@@ -1626,7 +1628,7 @@ export default function ImageOptimizer() {
                         onClick={() => setCurrentIndex(i)}
                         className={`text-left rounded-lg border overflow-hidden transition ${
                           i === currentIndex
-                            ? "border-emerald-400 bg-emerald-50"
+                            ? "border-primary bg-primary/5"
                             : "border-slate-200 bg-slate-50 hover:bg-slate-100"
                         }`}
                       >
@@ -1649,7 +1651,7 @@ export default function ImageOptimizer() {
                           <div className="flex-1 min-w-0 flex flex-col justify-between">
                             <div className="flex items-start justify-between gap-2">
                               <span className="truncate font-medium text-xs sm:text-sm flex-1">{f.name}</span>
-                              {f.status === "done" && <span className="text-emerald-400 flex-shrink-0">✓</span>}
+                              {f.status === "done" && <span className="text-primary flex-shrink-0">✓</span>}
                               {f.status === "optimizing" && <div className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse flex-shrink-0" />}
                               {f.status === "error" && <span className="text-red-400 flex-shrink-0">✕</span>}
                             </div>
@@ -1674,12 +1676,11 @@ export default function ImageOptimizer() {
         </div>
 
         {/* Right Sidebar - File Progress & Stats */}
-        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
+        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
           <div className="mb-7">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
-                <FileImage className="h-4 w-4 text-primary" />
-                Files & progress
+              <h3 className="font-heading text-xl text-slate-950">
+                Recent files
               </h3>
               <button
                 type="button"
@@ -1688,11 +1689,11 @@ export default function ImageOptimizer() {
                 aria-label="Remove all files"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Remove all
+                Clear all
               </button>
             </div>
-            <p className="mt-2 text-xs text-slate-500">
-              {optimizedCount} optimized, {processingCount} processing, {failedCount} failed
+            <p className="mt-1.5 text-xs font-semibold text-slate-500">
+              Optimized images from this session · {optimizedCount} optimized, {processingCount} processing, {failedCount} failed
             </p>
           </div>
 
@@ -1752,6 +1753,20 @@ export default function ImageOptimizer() {
                           {f.status === "done" && <CheckCircle2 className="h-4 w-4 text-primary" />}
                           {f.status === "optimizing" && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                           {f.status === "error" && <AlertCircle className="h-4 w-4 text-red-500" />}
+                          {f.status === "done" && (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                downloadSingle(f.id);
+                              }}
+                              className="grid h-7 w-7 place-items-center rounded-full bg-primary text-white transition hover:bg-primary/90"
+                              aria-label={`Download optimized ${f.name}`}
+                              title="Download optimized image"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(event) => {
@@ -1781,10 +1796,14 @@ export default function ImageOptimizer() {
                       </div>
 
                       <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
-                        <span>{readable(f.size)}</span>
+                        <span>
+                          {f.status === "done"
+                            ? `${readable(f.size)} → ${readable(f.optimizedSize || f.size)}`
+                            : readable(f.size)}
+                        </span>
                         {f.status === "done" && (
-                          <span className="font-semibold text-primary">
-                            {readable(f.optimizedSize || f.size)} · {savedPercent}% saved
+                          <span className="font-bold text-primary">
+                            {savedPercent}% saved
                           </span>
                         )}
                         {f.status === "error" && <span className="font-semibold text-red-500">Failed</span>}
@@ -1831,7 +1850,7 @@ export default function ImageOptimizer() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-black text-emerald-600">{performanceScore}</span>
+                    <span className="text-4xl font-black text-primary">{performanceScore}</span>
                     <span className="text-xs text-slate-500 mt-1">Score</span>
                   </div>
                 </div>
@@ -1840,19 +1859,19 @@ export default function ImageOptimizer() {
               {/* Metrics */}
               <div className="space-y-4 border-t border-slate-200 pt-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-[10px]">✓</div>
                   <span className="text-xs">Well Compressed</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-[10px]">✓</div>
                   <span className="text-xs">Optimized Size</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-[10px]">✓</div>
                   <span className="text-xs">Web Ready</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-[10px]">✓</div>
                   <span className="text-xs">CDN Compatible</span>
                 </div>
               </div>
@@ -1875,7 +1894,7 @@ export default function ImageOptimizer() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-2xl font-black text-emerald-600">95</span>
+                    <span className="text-2xl font-black text-primary">95</span>
                   </div>
                 </div>
                 <p className="text-center text-xs text-zinc-500 mt-2">/100</p>
@@ -1883,7 +1902,7 @@ export default function ImageOptimizer() {
 
               {/* Export Options */}
               <div className="border-t border-slate-200 pt-6 space-y-2">
-                <button className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-black text-emerald-700 hover:bg-emerald-100 transition flex items-center justify-center gap-2">
+                <button className="w-full rounded-xl border border-primary/25 bg-primary/5 px-3 py-3 text-xs font-black text-primary hover:bg-primary/10 transition flex items-center justify-center gap-2">
                   <Package className="h-3.5 w-3.5" />
                   Export Settings
                 </button>
@@ -1904,14 +1923,14 @@ export default function ImageOptimizer() {
         </aside>
 
         {files.length > 0 && (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-3 shadow-[0_-18px_55px_rgba(15,23,42,0.10)] backdrop-blur">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-3 backdrop-blur">
             <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-3">
               <button
                 type="button"
                 className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
                   isOptimizing
-                    ? "cursor-not-allowed bg-emerald-600/70 text-white"
-                    : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
+                    ? "cursor-not-allowed bg-primary/70 text-white"
+                    : "cursor-pointer bg-primary text-white hover:bg-primary/90"
                 }`}
                 onClick={optimizeAll}
                 disabled={isOptimizing}
@@ -1924,7 +1943,7 @@ export default function ImageOptimizer() {
                 type="button"
                 className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
                   isOptimizationComplete && optimizedCount > 0
-                    ? "cursor-pointer bg-primary text-white hover:bg-emerald-700"
+                    ? "cursor-pointer bg-primary text-white hover:bg-primary/90"
                     : "cursor-not-allowed bg-slate-100 text-slate-400"
                 }`}
                 onClick={downloadAllZip}
@@ -1957,7 +1976,7 @@ export default function ImageOptimizer() {
 
       {advancedOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
+          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="text-sm text-slate-950">Advanced Settings</h2>
               <button
@@ -1989,7 +2008,7 @@ export default function ImageOptimizer() {
                   type="checkbox"
                   checked={forceServer}
                   onChange={(e) => setForceServer(e.target.checked)}
-                  className="accent-blue-500 w-4 h-4"
+                  className="accent-primary w-4 h-4"
                 />
               </label>
 
@@ -2011,7 +2030,7 @@ export default function ImageOptimizer() {
                   type="checkbox"
                   checked={dontAskResize}
                   onChange={(e) => setDontAskResize(e.target.checked)}
-                  className="accent-blue-500 w-4 h-4"
+                  className="accent-primary w-4 h-4"
                 />
               </label>
             </div>
@@ -2024,7 +2043,7 @@ export default function ImageOptimizer() {
                 Cancel
               </button>
               <button
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-xs font-semibold text-slate-950 transition"
+                className="px-4 py-2 bg-primary hover:bg-primary/90 rounded text-xs font-semibold text-white transition"
                 onClick={saveAdvancedSettings}
               >
                 Save
