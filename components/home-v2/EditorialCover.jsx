@@ -138,7 +138,7 @@ const REASONS = [
 const NOTES = [
   {
     caption: "Accounts",
-    body: "Eleven tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
+    body: "Twelve tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
   },
   {
     caption: "Processing",

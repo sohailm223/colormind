@@ -13,6 +13,7 @@ const routes = [
   "/tools/color-palette",
   "/tools/palette-studio",
   "/tools/gradient-generator",
+  "/tools/image-doctor",
   "/tools/code-diff-checker",
   "/tools/colorlens/colours",
   "/tools/colorlens/colours/black",

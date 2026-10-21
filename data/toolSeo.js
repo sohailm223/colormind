@@ -467,6 +467,88 @@ export const TOOL_SEO = {
       },
     ],
   },
+  "image-doctor": {
+    slug: "image-doctor",
+    title: "Website Image Doctor — Free Image Audit for Any Website",
+    intro:
+      "Enter any public website address and the Website Image Doctor fetches its pages and the actual image files they reference, then reports broken images, bloated transfers, wrong dimensions, missing alt text, and weak caching with byte-level evidence, an estimated saving for every fix, and separate Image Delivery, Image SEO, and Accessibility scorecards.",
+    sections: [
+      {
+        heading: "What the Website Image Doctor Checks",
+        body: "The scan runs more than twenty deterministic checks grouped into three assessed scorecards. Image Delivery covers broken images, files over 500 KB, images served several times larger than their display slot, missing width and height that cause layout shift, absent responsive variants, sizes attributes that disagree with their srcset, WebP and AVIF opportunities, lazy-loaded heroes, competing fetchpriority hints, weak cache headers, duplicate downloads, heavy animated GIFs, and SVGs carrying scripts. Image SEO covers missing alt attributes, placeholder alt text, meaningless filenames like IMG_0453.jpg, and structured-data images that no longer resolve. Accessibility covers image-only links with no accessible name.",
+      },
+      {
+        heading: "How a Scan Works",
+        body: "Paste a URL and the doctor validates it, reads the site's robots.txt and sitemap, scans up to three pages (the guest limit), and then fetches the unique images those pages reference — content images, CSS backgrounds, and JSON-LD images included — to measure their real bytes, dimensions, format, and cache headers on the server. Nothing is uploaded from your device, and the scan typically finishes in ten to forty seconds. If a page fails or the image list hits the fetch cap, the report says so: a partial scan is always labelled partial.",
+      },
+      {
+        heading: "How to Read the Scorecards",
+        body: "Scores start at 100 and lose points per rule weighted by severity — critical 15, high 8, medium 3, low 1 — with repeat offenders discounted so one template bug cannot zero a site. Heuristic findings count at half weight and human-review items never move a score. Visual QA shows as not assessed rather than passing silently, because no browser screenshots are taken. These are PixHolm diagnostic scores: they are not Google scores, not Core Web Vitals measurements, and no tool can promise that fixing images will change rankings.",
+      },
+      {
+        heading: "FAIL, WARN, and REVIEW",
+        body: "Every finding carries a confidence label. FAIL means the problem was measured — a 404, a 2 MB transfer, an absent alt attribute. WARN means a heuristic fired, such as a first image marked lazy that may still sit below the fold. REVIEW means a person should decide: alt text that might be a placeholder, or declared dimensions that might be an intentional crop. The scan also keeps a missing alt attribute strictly separate from alt equals empty string, which is the correct markup for decorative images and is never reported as an error.",
+      },
+      {
+        heading: "Fixing What the Scan Finds",
+        body: "The report opens with a Fix These First list ranked by severity and estimated savings. Compress heavy files in the Image Optimizer, convert PNG and JPEG photos to WebP or AVIF with the Image Converter, and bring camera-resolution originals down to display size with the Image Resizer. For missing alt text the doctor offers a draft built from the filename and nearby heading — always marked needs review, because only a person who can see the image and knows its purpose should publish alt text. Export the full findings as CSV for a spreadsheet or JSON for tooling, or copy a plain-language summary for a client.",
+      },
+      {
+        heading: "What This Scan Cannot See",
+        body: "This is a static HTML scan with real network measurements — no browser is launched. Images injected by JavaScript after page load, true Largest Contentful Paint timing, actual rendered cropping, text sitting on top of busy photography, and whether a photo is on-topic all require screenshots and judgement, so the report lists them under Not Assessed instead of guessing. If your site renders images client-side, treat a clean score as a clean server response, not a clean bill of health, and pair this scan with a browser-based audit.",
+      },
+      {
+        heading: "Safety and Politeness",
+        body: "Only public web pages can be scanned. Addresses that resolve to private, loopback, link-local, or cloud-metadata IPs are refused, non-standard ports are blocked, every redirect is re-validated before it is followed, and both page weight and image downloads are capped — the same SSRF discipline any URL-fetching tool owes its host. Crawled links respect robots.txt, the scanner identifies itself in its user agent, and login-protected pages simply fail rather than being coaxed open. Scan history lives only in your browser.",
+      },
+      {
+        heading: "Verify the Improvement",
+        body: "After shipping fixes, rescan the same address. If an earlier scan of that host is stored on this device, the report shows the change in health score, issue count, and measured image weight so you can confirm the work landed — with a reminder to compare page coverage before celebrating, because two scans of a changing site are not always looking at the same pages.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What does the Website Image Doctor check?",
+        answer:
+          "More than twenty image checks across delivery, SEO, and accessibility: broken images, files over 500 KB, oversized dimensions, missing width and height, missing responsive variants, modern-format opportunities, lazy-loaded heroes, cache headers, duplicates, unsafe SVGs, missing or placeholder alt text, weak filenames, dead structured-data images, and image links with no accessible name.",
+      },
+      {
+        question: "Is the scan free, and how many pages does it cover?",
+        answer:
+          "Yes, it is free with no signup. The guest scan covers up to three pages from the address you enter, discovered through the site's sitemap and internal links, and measures up to sixty unique images. Anything beyond those caps is counted and disclosed in the report's coverage notes rather than silently skipped.",
+      },
+      {
+        question: "Does it render JavaScript like a real browser?",
+        answer:
+          "No. This is a static HTML scan: pages and image files are fetched and measured directly. Images injected by JavaScript, true LCP timing, and screenshot-level visual QA are reported as not assessed — never as passes — so a good score means the delivered HTML and assets are healthy, not that every rendered pixel was inspected.",
+      },
+      {
+        question: "Are these Google or PageSpeed scores?",
+        answer:
+          "No. The scorecards are PixHolm diagnostics that help you prioritize fixes. They correlate with the same fundamentals PageSpeed rewards — less weight, reserved layout space, modern formats — but they are not Google metrics, and no scan can guarantee rankings, traffic, or conversions.",
+      },
+      {
+        question: "Why is an empty alt attribute not an error?",
+        answer:
+          "Because alt equals empty string is the correct way to mark a decorative image, and screen readers skip it by design. The doctor only flags a completely missing alt attribute, and separately asks a human to review alt text that looks like a placeholder.",
+      },
+      {
+        question: "Can I trust the suggested alt text?",
+        answer:
+          "Treat it as a first draft. Suggestions are assembled from the image filename and the nearest heading, are labelled needs review, and should be checked against the actual image and its purpose on the page before publishing. Good alt text describes function and content, not keywords.",
+      },
+      {
+        question: "Why was my URL refused?",
+        answer:
+          "The scanner only visits public pages on standard web ports. Localhost, intranet names, private or link-local IP addresses, cloud metadata endpoints, URLs with embedded credentials, and pages behind a login are refused or fail by design — that boundary is what makes a public URL-fetching tool safe to operate.",
+      },
+      {
+        question: "Will scanning slow down or harm my website?",
+        answer:
+          "A scan is a handful of ordinary page and image requests with an identifying user agent, similar to a few visits. It never submits forms, clicks buttons, or writes anything to your server. Crawled links respect robots.txt, and the page you type in is scanned exactly as given.",
+      },
+    ],
+  },
   "gradient-generator": {
     slug: "gradient-generator",
     title: "Free CSS Gradient Generator with Layers, Animation, and Code Export",

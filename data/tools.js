@@ -27,6 +27,15 @@ export const TOOL_CATALOG = [
     status: "live",
   },
   {
+    name: "Website Image Doctor",
+    slug: "image-doctor",
+    image: "/3.webp",
+    href: "/tools/image-doctor",
+    summary: "Scan any public website for broken, oversized, and invisible images with evidence and a prioritized fix list.",
+    category: "Image",
+    status: "live",
+  },
+  {
     name: "Image Converter",
     slug: "image-converter",
     image: "/4.webp",

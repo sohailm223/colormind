@@ -251,7 +251,7 @@ export default function Header() {
                     <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
                       <p className="font-highlight text-sm uppercase tracking-normal text-[var(--brand-primary-soft)]">The toolbox</p>
                       <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
-                        Eleven tools,
+                        Twelve tools,
                         <br />
                         no detours.
                       </h2>

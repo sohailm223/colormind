@@ -136,6 +136,12 @@ const RELATED_CONTENT = {
       description: "Move heavy PNGs to WebP or AVIF for the biggest wins.",
       href: "/tools/image-converter/png-to-webp",
     },
+    {
+      kicker: "Tool",
+      title: "Website Image Doctor",
+      description: "Not sure which images need work? Scan the site first and fix by evidence.",
+      href: "/tools/image-doctor",
+    },
   ],
   "image-resizer": [
     {
@@ -176,6 +182,12 @@ const RELATED_CONTENT = {
       description: "Normalize a mixed bag of formats into one web-friendly set.",
       href: "/tools/image-converter/png-to-webp",
     },
+    {
+      kicker: "Tool",
+      title: "Website Image Doctor",
+      description: "Audit the page's images for weight, dimensions, and missing alt text before downloading them.",
+      href: "/tools/image-doctor",
+    },
   ],
   "image-converter": [
     {
@@ -194,6 +206,38 @@ const RELATED_CONTENT = {
       kicker: "Guide",
       title: "Performance pro tips",
       description: "Modern formats plus a budget: how the savings compound.",
+      href: "/pro-tips/performance",
+    },
+  ],
+  "image-doctor": [
+    {
+      kicker: "Tool",
+      title: "Image Optimizer",
+      description: "The scan found the heavy files — now compress them without losing visual quality.",
+      href: "/tools/image-optimizer",
+    },
+    {
+      kicker: "Tool",
+      title: "Image Converter",
+      description: "Move oversized PNG and JPEG files to WebP or AVIF, the formats the report recommends.",
+      href: "/tools/image-converter/png-to-webp",
+    },
+    {
+      kicker: "Tool",
+      title: "Image Resizer",
+      description: "Bring 4000px originals down to the dimensions the layout actually displays.",
+      href: "/tools/image-resizer",
+    },
+    {
+      kicker: "Guide",
+      title: "Use next/image for image optimization",
+      description: "Prevent the problems at the source with responsive, right-sized delivery in Next.js.",
+      href: "/pro-tips/next-js/next-image-optimization",
+    },
+    {
+      kicker: "Guide",
+      title: "Performance pro tips",
+      description: "LCP, asset budgets, and the Core Web Vitals payoffs of fixing image weight.",
       href: "/pro-tips/performance",
     },
   ],
@@ -312,6 +356,11 @@ const WORKFLOW_DETAILS = {
     trust: ["48 layered presets", "CSS-accurate SVG export", "Reduced-motion safe keyframes"],
     next: ["Copy CSS or Tailwind", "Share gradient link", "Reopen from copy history"],
   },
+  "image-doctor": {
+    useCases: ["Site audits", "Core Web Vitals fixes", "Image SEO checks", "Client reports"],
+    trust: ["Measured responses, not guesses", "Partial scans labelled honestly", "Untested checks never scored"],
+    next: ["Fix heavy files in the Optimizer", "Convert to WebP", "Rescan to verify the improvement"],
+  },
 };
 
 function getToolUrl(slug) {
@@ -352,27 +401,6 @@ export default function ToolSeoContent({
           })),
         }
       : null;
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${toolUrl}#product`,
-    name: title,
-    brand: {
-      "@type": "Brand",
-      name: SITE_NAME,
-    },
-    category: "Browser-based developer tool",
-    description: intro || `${title} by ${SITE_NAME}`,
-    url: toolUrl,
-    image: `${SITE_URL}/og-main.png`,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: toolUrl,
-    },
-  };
   const softwareApplicationSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -432,10 +460,6 @@ export default function ToolSeoContent({
 
   return (
     <section className="mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }}
