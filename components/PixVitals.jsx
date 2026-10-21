@@ -18,8 +18,6 @@ import {
   ImageOff,
   Info,
   Loader2,
-  Accessibility,
-  Search,
   ShieldCheck,
   Sparkles,
   Activity,
@@ -332,38 +330,58 @@ export default function PixVitals({ initialUrl = "" }) {
   };
 
   return (
-    <main className="bg-[#f6f3ee] text-slate-950">
+    <main className="tool-startup-bg bg-[#f6f3ee] text-slate-950">
       <section className="mx-auto flex w-full max-w-[1400px] flex-col px-4 pb-24 md:px-8 lg:px-10 lg:pb-16">
-        {/* ── toolbar ───────────────────────────────────────────────── */}
-        <header className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-primary text-white ring-1 ring-slate-900/10">
-              <Activity className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <h1 className="truncate font-heading text-xl leading-tight">PixVitals — Website Image Audit</h1>
-              <p className="truncate text-xs font-semibold text-slate-500">
-                Check any website&rsquo;s images for SEO, speed & quality — with evidence.
-              </p>
+        {/* ── centered hero, matching the other tools' startup screens ── */}
+        <header className={`relative mx-auto w-full max-w-4xl text-center ${report ? "pt-8" : "pt-12 md:pt-16"}`}>
+          <p className="tool-startup-eyebrow">
+            <Activity className="h-4 w-4" />
+            PixVitals · Free website image audit
+          </p>
+          <h1 className={`tool-startup-title mx-auto ${report ? "mt-4 text-3xl md:text-4xl" : "mt-6"}`}>
+            PixVitals — Website Image Audit
+          </h1>
+          <p className={`mx-auto max-w-2xl font-semibold leading-7 text-slate-500 ${report ? "mt-3 text-sm" : "mt-5 text-base md:text-lg md:leading-8"}`}>
+            Check any website&rsquo;s images for SEO, speed &amp; quality — WordPress, Shopify, Wix,
+            Squarespace, Next.js or plain HTML. Every issue comes with evidence and a fix.
+          </p>
+          {!report ? (
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-black text-slate-500">
+              {[
+                [ShieldCheck, "Public pages only"],
+                [Globe, "Rendered in a real browser"],
+                [Gauge, "Guest scan: 3 pages"],
+                [Check, "No signup"],
+              ].map(([Icon, label]) => (
+                <span key={label} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 ring-1 ring-slate-200">
+                  <Icon className="h-3.5 w-3.5 text-primary" />
+                  {label}
+                </span>
+              ))}
             </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-black text-slate-500 ring-1 ring-slate-200">
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              WordPress · Shopify · Wix · Any site
-            </span>
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11px] font-black text-slate-500 ring-1 ring-slate-200">
-              <Gauge className="h-3.5 w-3.5 text-primary" />
-              Guest scan: 3 pages · SSRF-safe
-            </span>
-          </div>
+          ) : null}
         </header>
 
         {/* ── scan form ─────────────────────────────────────────────── */}
-        <section className="rounded-[1.6rem] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04] sm:p-5">
+        <section className="relative mx-auto mt-8 w-full max-w-4xl overflow-hidden rounded-[1.65rem] bg-white/85 shadow-[0_24px_70px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/90 backdrop-blur-xl">
+          <div className="flex h-14 items-center justify-between border-b border-slate-200/80 px-5 sm:px-6">
+            <span className="hidden items-center gap-2 sm:flex" aria-hidden="true">
+              <span className="h-3 w-3 rounded-full bg-rose-400" />
+              <span className="h-3 w-3 rounded-full bg-amber-400" />
+              <span className="h-3 w-3 rounded-full bg-emerald-400" />
+            </span>
+            <span className="flex items-center gap-2.5">
+              <Activity className="h-5 w-5 text-primary" />
+              <span className="text-base font-black text-slate-950">PixVitals Scanner</span>
+            </span>
+            <span className="rounded-full bg-primary/10 px-3.5 py-1.5 text-[11px] font-black text-primary ring-1 ring-primary/15">
+              {scanning ? "Scanning…" : "Ready to scan"}
+            </span>
+          </div>
+          <div className={`px-5 sm:px-7 ${report ? "py-5" : "py-7 md:py-9"}`}>
           <form onSubmit={runScan} className="flex flex-col gap-3 sm:flex-row">
-            <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl bg-[#f6f3ee] px-4 ring-1 ring-slate-200 focus-within:ring-primary">
-              <Globe className="h-4 w-4 shrink-0 text-slate-400" />
+            <label className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-2xl bg-[#f6f3ee] px-4 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-primary/40">
+              <Globe className="h-5 w-5 shrink-0 text-slate-400" />
               <span className="sr-only">Website URL</span>
               <input
                 value={url}
@@ -378,7 +396,7 @@ export default function PixVitals({ initialUrl = "" }) {
             <Button
               type="submit"
               disabled={scanning || !url.trim()}
-              className="h-12 shrink-0 bg-primary px-7 text-xs font-black text-white hover:bg-primary/90"
+              className="h-14 shrink-0 bg-primary px-8 text-sm font-black text-white hover:bg-primary/90"
             >
               {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <HeartPulse className="h-4 w-4" />}
               {scanning ? "Scanning…" : report ? "Rescan" : "Run scan"}
@@ -447,6 +465,7 @@ export default function PixVitals({ initialUrl = "" }) {
               </button>
             </div>
           ) : null}
+          </div>
         </section>
 
         {report ? (
@@ -669,46 +688,82 @@ export default function PixVitals({ initialUrl = "" }) {
             </section>
           </>
         ) : (
-          /* ── pre-scan explainer ─────────────────────────────────── */
-          <section className="mt-3 grid gap-3 md:grid-cols-3">
-            {[
-              {
-                icon: Gauge,
-                title: "Delivery & performance",
-                body: "Broken images, multi-megabyte transfers, oversized dimensions, missing width/height, absent responsive variants, lazy-loaded heroes, weak caching, duplicate downloads, heavy GIFs, and unsafe SVGs — measured from real responses, with byte-level evidence.",
-              },
-              {
-                icon: Search,
-                title: "Image SEO",
-                body: "Missing alt attributes (kept distinct from decorative alt=\"\"), placeholder alt text, meaningless filenames, and structured-data images that no longer resolve. Draft alt suggestions are provided for human review — never auto-published.",
-              },
-              {
-                icon: Accessibility,
-                title: "Accessibility",
-                body: "Image-only links with no accessible name, plus alt decisions flagged for review. Anything that needs screenshots or judgement is labelled REVIEW and kept out of the scores.",
-              },
-            ].map(({ icon: Icon, title, body }) => (
-              <article key={title} className="rounded-[1.6rem] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ring-1 ring-slate-900/[0.04]">
-                <span className="grid h-10 w-10 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <h2 className="mt-3 font-heading text-base leading-tight">{title}</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
-              </article>
-            ))}
-            <article className="rounded-[1.6rem] bg-slate-950 p-5 text-white md:col-span-3">
-              <h2 className="font-heading text-base leading-tight">Honest by design</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">
-                PixVitals renders your pages in a real headless browser — scrolling to wake lazy loaders and
-                measuring the actual LCP image — so WordPress, Shopify, Wix, Squarespace, Webflow, Next.js and
-                JavaScript apps are all audited as visitors see them. If a browser cannot run, the scan falls back
-                to deep HTML + embedded-data extraction and says so on the report. Anything still unobservable is
-                listed as <em>not assessed</em>, never silently passed. Scores are PixVitals diagnostics, not
-                Google metrics, and no scan can promise rankings.
-                Public pages only: private networks, metadata endpoints, and login walls are refused by design, and
-                robots.txt is respected for crawled links.
-              </p>
-            </article>
+          /* ── how it works (pre-scan) ────────────────────────────── */
+          <section className="mx-auto mt-16 w-full max-w-6xl md:mt-20">
+            <div className="text-center">
+              <p className="text-[11px] font-black uppercase tracking-[0.26em] text-primary">How it works</p>
+              <h2 className="mt-3 font-heading text-3xl leading-tight text-slate-950 md:text-4xl">
+                From URL to fix list in four steps
+              </h2>
+            </div>
+
+            <ol className="relative mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              <span aria-hidden="true" className="absolute left-0 right-0 top-7 hidden border-t-2 border-dashed border-primary/25 lg:block" />
+              {[
+                {
+                  step: "01",
+                  title: "Paste any website URL",
+                  body: "WordPress, WooCommerce, Shopify, Wix, Squarespace, Webflow, Next.js or plain HTML — if it is public, PixVitals can audit it. No account, nothing installed.",
+                },
+                {
+                  step: "02",
+                  title: "We render it like a visitor",
+                  body: "A real headless browser loads up to 3 pages, scrolls so lazy galleries fire, detects your platform, and measures the actual LCP image and rendered sizes.",
+                },
+                {
+                  step: "03",
+                  title: "20+ checks with evidence",
+                  body: "Broken images, multi-megabyte files, missing alt text, wrong dimensions, weak caching, unsafe SVGs — every issue shows its proof and the bytes you could save.",
+                },
+                {
+                  step: "04",
+                  title: "Fix in order, then rescan",
+                  body: "Work the “Fix these first” list with PixHolm's free image tools, export the report as CSV or JSON, then rescan to verify your score actually improved.",
+                },
+              ].map(({ step, title, body }) => (
+                <li key={step} className="relative text-center lg:text-left">
+                  <span className="relative z-10 mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-slate-950 font-highlight text-base font-bold text-white shadow-[0_10px_24px_rgba(15,23,42,0.18)] lg:mx-0">
+                    {step}
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg leading-tight text-slate-950">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-14 grid gap-8 border-t border-slate-900/10 pt-10 md:grid-cols-3 md:gap-6">
+              {[
+                {
+                  title: "Delivery & speed",
+                  items: ["Broken & 404 images", "Oversized files and dimensions", "Lazy-loaded hero / LCP image", "Missing width & height (CLS)", "WebP / AVIF opportunities", "Weak cache headers"],
+                },
+                {
+                  title: "Image SEO",
+                  items: ["Missing alt attributes", "Placeholder alt text", "Meaningless filenames", "Dead og:image & JSON-LD images", "Duplicate image downloads"],
+                },
+                {
+                  title: "Accessibility & visual QA",
+                  items: ["Image links with no name", "Decorative images handled correctly", "Distorted aspect ratios", "Blurry upscaled images", "Script-carrying SVGs"],
+                },
+              ].map(({ title, items }) => (
+                <div key={title}>
+                  <h3 className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">{title}</h3>
+                  <ul className="mt-3.5 space-y-2">
+                    {items.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm font-semibold text-slate-700">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <p className="mx-auto mt-10 max-w-2xl text-center text-xs font-semibold leading-5 text-slate-400">
+              Scores are PixVitals diagnostics — not Google scores, and no audit can promise rankings.
+              Anything the scan could not observe is labelled “not assessed”, never silently passed.
+            </p>
           </section>
         )}
       </section>

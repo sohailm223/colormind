@@ -488,34 +488,40 @@ export default function ToolSeoContent({
             </p>
           </article>
         )}
-        <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
-          <div className="lg:sticky lg:top-8 lg:self-start">
-            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
-              Guide
+        {/* Guide: full-width heading, then the sections as numbered
+            editorial chapters — heading in full over a readable measure,
+            instead of two-column mini boxes beside a sticky title. */}
+        <div className="mt-4">
+          <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
+            Guide
+          </p>
+          <h2 className="mt-5 w-full text-3xl leading-[1.12] text-slate-950 md:text-5xl md:leading-[1.08]">
+            {title}
+          </h2>
+          {/* The intro is not repeated here when the Quick answer card above
+              already carries it; without a catalog entry it belongs here. */}
+          {intro && !currentTool && (
+            <p className="mt-5 max-w-3xl text-base leading-8 text-slate-600">
+              {intro}
             </p>
-            <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">
-              {title}
-            </h2>
-            {/* The intro is not repeated here: the Quick answer card above
-                already carries it, and printing the same paragraph twice on
-                one page is textbook thin-content padding. When there is no
-                Quick answer (no catalog entry), the intro belongs here. */}
-            {intro && !currentTool && (
-              <p className="mt-5 max-w-md text-base leading-8 text-slate-600">
-                {intro}
-              </p>
-            )}
-          </div>
+          )}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {sections.map((section) => (
+          <div className="mt-10 border-t border-slate-900/10">
+            {sections.map((section, index) => (
               <article
                 key={section.heading}
-                className="rounded-2xl   p-5 "
+                className="grid gap-3 border-b border-slate-900/10 py-8 md:py-10"
               >
-                {/* <span className="mb-5 block h-px w-14 bg-primary/35" /> */}
-                <h3 className="text-lg text-slate-950">{section.heading}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{section.body}</p>
+                <p className="font-highlight text-sm font-bold tracking-[0.18em] text-primary">
+                  {String(index + 1).padStart(2, "0")}
+                  <span className="ml-3 inline-block h-px w-10 translate-y-[-3px] bg-primary/40" aria-hidden="true" />
+                </p>
+                <h3 className="w-full text-2xl leading-snug text-slate-950 md:text-[1.75rem]">
+                  {section.heading}
+                </h3>
+                <p className="max-w-4xl text-base leading-8 text-slate-600">
+                  {section.body}
+                </p>
               </article>
             ))}
           </div>
