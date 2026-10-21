@@ -20,7 +20,19 @@ const createNextConfig = (phase) => ({
         destination: "/",
         permanent: true,
       },
+      {
+        /* PixVitals launched as "Website Image Doctor" at /tools/image-doctor;
+           the SEO-friendly address keeps every earlier link working. */
+        source: "/tools/image-doctor",
+        destination: "/tools/website-image-audit",
+        permanent: true,
+      },
     ];
+  },
+  experimental: {
+    /* PixVitals' optional headless-Chromium renderer ships a browser
+       binary; it must stay a runtime require, never a webpack bundle. */
+    serverComponentsExternalPackages: ["puppeteer-core", "@sparticuz/chromium"],
   },
   images: {
     remotePatterns: [

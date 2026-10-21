@@ -467,6 +467,171 @@ export const TOOL_SEO = {
       },
     ],
   },
+  "website-image-audit": {
+    slug: "website-image-audit",
+    title: "PixVitals — Website Image Audit Tool",
+    intro:
+      "Enter any public website address and PixVitals renders its pages in a real browser, detects the platform — WordPress, Shopify, Wix, Squarespace, Webflow, Next.js, or plain HTML — and audits every image for SEO, speed, and quality: broken files, bloated transfers, wrong dimensions, missing alt text, lazy-loaded heroes, and weak caching, each with byte-level evidence, an estimated saving, and platform-specific fix instructions.",
+    sections: [
+      {
+        heading: "What the Website Image Audit Checks",
+        body: "The audit runs more than twenty checks grouped into scorecards for Image Delivery, Image SEO, Accessibility, and — when your pages are browser-rendered — Visual QA. Image Delivery covers broken images, files over 500 KB, images served several times larger than their display slot, missing width and height that cause layout shift, absent responsive variants, sizes attributes that disagree with their srcset, WebP and AVIF opportunities, lazy-loaded heroes, competing fetchpriority hints, weak cache headers, duplicate downloads, heavy animated GIFs, and SVGs carrying scripts. Image SEO covers missing alt attributes, placeholder alt text, meaningless filenames like IMG_0453.jpg, and structured-data images that no longer resolve. Accessibility covers image-only links with no accessible name.",
+      },
+      {
+        heading: "How a Scan Works",
+        body: "Paste a URL and PixVitals validates it, reads robots.txt and the sitemap, detects the platform, and scans up to three pages (the guest limit). Each page is rendered in headless Chromium — scrolled so lazy loaders fire, with the real Largest Contentful Paint image identified — then every unique image (content images, CSS backgrounds, social-card and structured-data images, and media buried in Shopify/Wix/Next.js page data) is measured directly for bytes, dimensions, format, and cache headers. If a browser cannot run, a deep HTML and embedded-data extraction takes over and the report says which mode produced it. Nothing is uploaded from your device, and a partial scan is always labelled partial.",
+      },
+      {
+        heading: "How to Read the Scorecards",
+        body: "Scores start at 100 and lose points per rule weighted by severity — critical 15, high 8, medium 3, low 1 — with repeat offenders discounted so one template bug cannot zero a site. Heuristic findings count at half weight and human-review items never move a score. Visual QA is scored only when pages were actually rendered; otherwise it shows as not assessed rather than passing silently. These are PixVitals diagnostic scores: they are not Google scores, not Core Web Vitals measurements, and no tool can promise that fixing images will change rankings.",
+      },
+      {
+        heading: "FAIL, WARN, and REVIEW",
+        body: "Every finding carries a confidence label. FAIL means the problem was measured — a 404, a 2 MB transfer, an absent alt attribute. WARN means a heuristic fired, such as a first image marked lazy that may still sit below the fold. REVIEW means a person should decide: alt text that might be a placeholder, or declared dimensions that might be an intentional crop. The scan also keeps a missing alt attribute strictly separate from alt equals empty string, which is the correct markup for decorative images and is never reported as an error.",
+      },
+      {
+        heading: "Fixing What the Scan Finds",
+        body: "The report opens with a Fix These First list ranked by severity and estimated savings. Compress heavy files in the Image Optimizer, convert PNG and JPEG photos to WebP or AVIF with the Image Converter, and bring camera-resolution originals down to display size with the Image Resizer. For missing alt text PixVitals offers a draft built from the filename and nearby heading — always marked needs review, because only a person who can see the image and knows its purpose should publish alt text. Export the full findings as CSV for a spreadsheet or JSON for tooling, or copy a plain-language summary for a client.",
+      },
+      {
+        heading: "What This Scan Cannot See",
+        body: "Even with a real browser, some judgement calls stay human. PixVitals scans a desktop viewport, so mobile-only crops and art direction are out of scope; text sitting on busy photography, whether a photo is on-topic, and how blurry an upscale feels to a person are listed under Not Assessed instead of guessed. If the browser could not run and the report used the static fallback, JavaScript-injected images and measured LCP join that list — the mode badge on every report tells you exactly which eyes the audit used.",
+      },
+      {
+        heading: "Safety and Politeness",
+        body: "Only public web pages can be scanned. Addresses that resolve to private, loopback, link-local, or cloud-metadata IPs are refused, non-standard ports are blocked, every redirect is re-validated before it is followed, and both page weight and image downloads are capped — the same SSRF discipline any URL-fetching tool owes its host. Crawled links respect robots.txt, every request — including every request the headless browser makes — is validated before it leaves, the scanner identifies itself in its user agent, and login-protected pages simply fail rather than being coaxed open. Scan history lives only in your browser.",
+      },
+      {
+        heading: "Verify the Improvement",
+        body: "After shipping fixes, rescan the same address. If an earlier scan of that host is stored on this device, the report shows the change in PixVitals Score, issue count, and measured image weight so you can confirm the work landed — with a reminder to compare page coverage before celebrating, because two scans of a changing site are not always looking at the same pages.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What does the PixVitals website image audit check?",
+        answer:
+          "More than twenty image checks across delivery, SEO, and accessibility: broken images, files over 500 KB, oversized dimensions, missing width and height, missing responsive variants, modern-format opportunities, lazy-loaded heroes, cache headers, duplicates, unsafe SVGs, missing or placeholder alt text, weak filenames, dead structured-data images, and image links with no accessible name.",
+      },
+      {
+        question: "Is the scan free, and how many pages does it cover?",
+        answer:
+          "Yes, it is free with no signup. The guest scan covers up to three pages from the address you enter, discovered through the site's sitemap and internal links, and measures up to sixty unique images. Anything beyond those caps is counted and disclosed in the report's coverage notes rather than silently skipped.",
+      },
+      {
+        question: "Which website platforms does it support?",
+        answer:
+          "All of them. PixVitals detects WordPress (including WooCommerce), Shopify, Wix, Squarespace, Webflow, Framer, Next.js, Nuxt, Gatsby, Angular, Drupal, Magento, Joomla, BigCommerce, Ghost, single-page JavaScript apps, and plain HTML sites — then tailors extraction and fix instructions to that platform, for example WordPress lazy-load attributes, Shopify image_url sizing, or Wix Media Manager replacements.",
+      },
+      {
+        question: "Does it render JavaScript like a real browser?",
+        answer:
+          "Yes. Pages are rendered in headless Chromium, scrolled so lazy-loaded galleries fire, and the real Largest Contentful Paint image is measured — which is what makes Wix sites and JavaScript apps auditable at all. If a browser cannot run in the scanning environment, a deep HTML and embedded-data extraction takes over, and the report labels its mode honestly either way.",
+      },
+      {
+        question: "Are these Google or PageSpeed scores?",
+        answer:
+          "No. The scorecards are PixVitals diagnostics that help you prioritize fixes. They correlate with the same fundamentals PageSpeed rewards — less weight, reserved layout space, modern formats — but they are not Google metrics, and no scan can guarantee rankings, traffic, or conversions.",
+      },
+      {
+        question: "Why is an empty alt attribute not an error?",
+        answer:
+          "Because alt equals empty string is the correct way to mark a decorative image, and screen readers skip it by design. PixVitals only flags a completely missing alt attribute, and separately asks a human to review alt text that looks like a placeholder.",
+      },
+      {
+        question: "Can I trust the suggested alt text?",
+        answer:
+          "Treat it as a first draft. Suggestions are assembled from the image filename and the nearest heading, are labelled needs review, and should be checked against the actual image and its purpose on the page before publishing. Good alt text describes function and content, not keywords.",
+      },
+      {
+        question: "Why was my URL refused?",
+        answer:
+          "The scanner only visits public pages on standard web ports. Localhost, intranet names, private or link-local IP addresses, cloud metadata endpoints, URLs with embedded credentials, and pages behind a login are refused or fail by design — that boundary is what makes a public URL-fetching tool safe to operate.",
+      },
+      {
+        question: "Will scanning slow down or harm my website?",
+        answer:
+          "A scan is a handful of ordinary page and image requests with an identifying user agent, similar to a few visits. It never submits forms, clicks buttons, or writes anything to your server. Crawled links respect robots.txt, and the page you type in is scanned exactly as given.",
+      },
+    ],
+  },
+  "gradient-generator": {
+    slug: "gradient-generator",
+    title: "Free CSS Gradient Generator with Layers, Animation, and Code Export",
+    intro:
+      "Create linear, radial, conic, repeating, mesh, and aurora gradients in a visual studio with up to six blended layers, per-stop transparency, film grain, and animated motion. Start from 48 hand-built presets, fine-tune every colour stop, then copy production-ready CSS, Tailwind, SCSS, SVG, or a standalone HTML page.",
+    sections: [
+      {
+        heading: "Layered Gradient Studio",
+        body: "Stack up to six gradient layers with individual opacity and blend modes like screen, overlay, and soft-light. Mesh and aurora looks that usually need a design tool are just radial washes over a base layer, and every layer stays editable down to the last stop.",
+      },
+      {
+        heading: "48 Presets in Three Kinds",
+        body: "Browse Normal ramps for everyday UI, Creative families — Aurora, Mesh, Sunset, Ocean, Neon, Pastel, Earth, Cosmic, and Metal — for hero sections and brand moments, and Transparent fades, scrims, and vignettes designed to sit over photography.",
+      },
+      {
+        heading: "Animated Gradients Without the Boilerplate",
+        body: "Add pan, slide, hue-cycle, angle-sweep, or pulse motion with speed, easing, loop, and yoyo controls. The export writes the keyframes for you and includes a prefers-reduced-motion guard, so the motion you ship respects every visitor.",
+      },
+      {
+        heading: "CSS, Tailwind, SCSS, SVG, and HTML Export",
+        body: "Copy clean CSS with layered background-image values, a Tailwind arbitrary-value class with matching config keyframes, an SCSS mixin, a true SVG with CSS-accurate gradient geometry, or a complete HTML demo page. Share links carry the whole gradient in the URL.",
+      },
+      {
+        heading: "How to Make a CSS Gradient in Four Steps",
+        body: "One: pick a preset or start from two colours. Two: choose the gradient type — linear for directional ramps, radial for glows, conic for wheels and sweeps. Three: drag the stops and set each colour's position and transparency. Four: copy the CSS, Tailwind, SCSS, SVG, or HTML and paste it where it belongs. The preview is computed with the same values the export writes, so what you see is exactly what ships.",
+      },
+      {
+        heading: "Linear, Radial, Conic, and Repeating Gradients",
+        body: "A linear-gradient blends along a straight line at any angle and covers most UI backgrounds. A radial-gradient radiates from a centre point as a circle or ellipse — the right tool for spotlights and mesh blobs. A conic-gradient sweeps colours around a centre like a pie chart or a colour wheel. The repeating variants tile their stops, which turns two colours into stripes, rings, and sunbursts without any image files.",
+      },
+      {
+        heading: "Mesh Gradients, Aurora Effects, and Film Grain",
+        body: "Mesh gradients are layered radial washes whose edges fade to transparent and melt into the colours beneath them. Aurora effects use the same trick over a near-black base with screen blending, then drift slowly with the Pan animation. A little film grain (2–20%) breaks up the banding that smooth gradients show on cheap displays and gives flat colour a printed, tactile finish.",
+      },
+      {
+        heading: "Gradient Text, Transparent Fades, and Photo Overlays",
+        body: "Switch the preview surface to Text to clip the gradient into letterforms with background-clip: text. The Transparent presets are scrims, vignettes, and sheens with per-stop alpha, built to sit over photography so headlines stay readable. Because opacity is folded into each stop's own colour, fades never grey out the way gradients to transparent black do.",
+      },
+    ],
+    faqs: [
+      {
+        question: "How do I make a CSS gradient with this tool?",
+        answer: "Pick a preset or start from the starter gradient, choose a gradient type (linear, radial, conic, or a repeating variant), drag the colour stops, and edit colours in the picker. The Preview and code panel updates instantly — copy the CSS, Tailwind, SCSS, SVG, or HTML when it looks right.",
+      },
+      {
+        question: "Can I create mesh gradients?",
+        answer: "Yes. Mesh presets stack several soft radial layers over a base colour. You can build your own by adding radial layers, fading their outer stops to transparent, and blending them until the colour fields melt together.",
+      },
+      {
+        question: "Can the gradient be animated?",
+        answer: "Yes. Turn on Animate and choose Pan, Slide, Hue cycle, Angle sweep, or Pulse. Set the duration, easing, loop, and yoyo behaviour, and the exported code includes the keyframes plus a reduced-motion fallback.",
+      },
+      {
+        question: "Why is SVG disabled for conic gradients?",
+        answer: "SVG has no conic gradient primitive, so rather than exporting a shape that does not match the preview, the tool asks you to switch the layer to linear or radial — both of which export to SVG with the same geometry CSS uses.",
+      },
+      {
+        question: "Can I share a gradient I made?",
+        answer: "Yes. The Share button copies a link with every layer, stop, and the animation encoded in the URL. Anyone opening it lands on your exact gradient, ready to remix. Gradients you copy are also kept in the History menu on this device.",
+      },
+      {
+        question: "What is the CSS code for a gradient background?",
+        answer: "The simplest form is background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%); — an angle, then colour stops with positions. This generator writes that code for you, including layered background-image lists, blend modes, and animation keyframes when you use them.",
+      },
+      {
+        question: "How do I make gradient text in CSS?",
+        answer: "Apply the gradient as the element's background, then add -webkit-background-clip: text; background-clip: text; and color: transparent. The Text surface in the preview shows exactly how your gradient will look inside type, and the CSS export includes the text class when that surface is selected.",
+      },
+      {
+        question: "Can I use the exported gradient in Tailwind?",
+        answer: "Yes. The Tailwind export gives you an arbitrary-value class such as bg-[linear-gradient(135deg,#38BDF8_0%,#2563EB_100%)] for className, plus the matching keyframes and animation entries for your Tailwind config when the gradient is animated.",
+      },
+      {
+        question: "Are gradients from this generator free to use in commercial projects?",
+        answer: "Yes. The export is plain CSS, SVG, or HTML values generated from colours you chose. Use them in personal and commercial work — websites, apps, client projects — with no attribution required.",
+      },
+    ],
+  },
 };
 
 export const getImageConverterSeo = (inputLabel, outputLabel) => ({

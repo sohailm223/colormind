@@ -27,6 +27,15 @@ export const TOOL_CATALOG = [
     status: "live",
   },
   {
+    name: "PixVitals Image Audit",
+    slug: "website-image-audit",
+    image: "/3.webp",
+    href: "/tools/website-image-audit",
+    summary: "Audit any website's images for SEO, speed, and quality — WordPress, Shopify, Wix, or custom — with scores and a fix list.",
+    category: "Image",
+    status: "live",
+  },
+  {
     name: "Image Converter",
     slug: "image-converter",
     image: "/4.webp",
@@ -102,10 +111,11 @@ export const TOOL_CATALOG = [
   {
     name: "Gradient Generator",
     slug: "gradient-generator",
-    href: null,
-    summary: "Build modern CSS gradients and export values instantly.",
-    category: "Design",
-    status: "coming-soon",
+    image: "/3.webp",
+    href: "/tools/gradient-generator",
+    summary: "Build layered linear, radial, conic, mesh, and aurora gradients with animation, then export CSS, Tailwind, SCSS, SVG, or HTML.",
+    category: "Color",
+    status: "live",
   },
 ];
 

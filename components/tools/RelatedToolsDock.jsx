@@ -8,15 +8,17 @@ import {
   useTransform,
 } from "framer-motion";
 import { useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowDownToLine,
+  Blend,
   FileImage,
   ImageDown,
   KeyRound,
   Minimize2,
   Shield,
   Sparkles,
+  Activity,
   Palette,
 } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
@@ -25,16 +27,19 @@ const TOOL_ICONS = {
   "image-optimizer": Sparkles,
   "image-resizer": Minimize2,
   "image-downloader": ImageDown,
+  "website-image-audit": Activity,
   "image-converter": FileImage,
   "password-generator": KeyRound,
   filedrops: Shield,
   colorlens: Palette,
   "palette-studio": Sparkles,
   "color-palette": Palette,
+  "gradient-generator": Blend,
 };
 
 const RELATED_ORDER = {
   "image-optimizer": [
+    "website-image-audit",
     "image-resizer",
     "image-converter",
     "image-downloader",
@@ -53,6 +58,7 @@ const RELATED_ORDER = {
     "color-palette",
   ],
   "image-downloader": [
+    "website-image-audit",
     "image-optimizer",
     "image-resizer",
     "image-converter",
@@ -90,6 +96,7 @@ const RELATED_ORDER = {
   ],
   colorlens: [
     "palette-studio",
+    "gradient-generator",
     "color-palette",
     "image-optimizer",
     "image-resizer",
@@ -98,6 +105,7 @@ const RELATED_ORDER = {
   ],
   "color-palette": [
     "palette-studio",
+    "gradient-generator",
     "colorlens",
     "image-optimizer",
     "image-resizer",
@@ -105,22 +113,41 @@ const RELATED_ORDER = {
     "image-downloader",
   ],
   "palette-studio": [
+    "gradient-generator",
     "color-palette",
     "colorlens",
     "image-optimizer",
     "image-resizer",
     "image-converter",
   ],
+  "gradient-generator": [
+    "palette-studio",
+    "color-palette",
+    "colorlens",
+    "image-optimizer",
+    "image-resizer",
+  ],
+  "website-image-audit": [
+    "image-optimizer",
+    "image-converter",
+    "image-resizer",
+    "image-downloader",
+    "password-generator",
+    "filedrops",
+    "colorlens",
+  ],
 };
 
 function inferSlug(title = "") {
   const normalized = title.toLowerCase();
+  if (normalized.includes("pixvitals") || normalized.includes("audit")) return "website-image-audit";
   if (normalized.includes("optimizer")) return "image-optimizer";
   if (normalized.includes("resizer")) return "image-resizer";
   if (normalized.includes("downloader")) return "image-downloader";
   if (normalized.includes("converter")) return "image-converter";
   if (normalized.includes("password")) return "password-generator";
   if (normalized.includes("file")) return "filedrops";
+  if (normalized.includes("gradient")) return "gradient-generator";
   if (normalized.includes("palette studio")) return "palette-studio";
   if (normalized.includes("palette")) return "color-palette";
   if (normalized.includes("color") || normalized.includes("colour")) return "colorlens";
@@ -134,7 +161,6 @@ function DockItem({
   distance,
   magnification,
   baseItemSize,
-  onClick,
 }) {
   const ref = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -155,28 +181,26 @@ function DockItem({
   );
   const size = useSpring(targetSize, spring);
 
-  const handleKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onClick();
-    }
-  };
-
+  /* An anchor, not a button wired to a router: related tools are
+     navigation, and a crawler (or a middle-click) should find an href here.
+     The motion span inside carries the magnification the button used to. */
   return (
-    <motion.button
+    <Link
       ref={ref}
-      type="button"
-      style={{ width: size, height: size }}
+      href={tool.href}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocus={() => setIsHovered(true)}
       onBlur={() => setIsHovered(false)}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
-      className="group relative inline-flex shrink-0 items-center justify-center rounded-2xl bg-[#fbfaf7] text-primary outline-none transition hover:bg-white focus-visible:ring-2 focus-visible:ring-white/45"
+      className="group relative inline-flex shrink-0 outline-none"
       aria-label={`Open ${tool.name}`}
     >
-      <Icon className="h-[42%] w-[42%]" />
+      <motion.span
+        style={{ width: size, height: size }}
+        className="inline-flex items-center justify-center rounded-2xl bg-[#fbfaf7] text-primary transition hover:bg-white group-focus-visible:ring-2 group-focus-visible:ring-white/45"
+      >
+        <Icon className="h-[42%] w-[42%]" />
+      </motion.span>
       <AnimatePresence>
         {isHovered && (
           <motion.span
@@ -190,12 +214,11 @@ function DockItem({
           </motion.span>
         )}
       </AnimatePresence>
-    </motion.button>
+    </Link>
   );
 }
 
 export default function RelatedToolsDock({ currentSlug, title }) {
-  const router = useRouter();
   const mouseX = useMotionValue(Infinity);
   const spring = { mass: 0.1, stiffness: 150, damping: 12 };
   const baseItemSize = 52;
@@ -248,17 +271,15 @@ export default function RelatedToolsDock({ currentSlug, title }) {
                 distance={distance}
                 magnification={magnification}
                 baseItemSize={baseItemSize}
-                onClick={() => router.push(tool.href)}
               />
             ))}
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
             {relatedTools.map((tool, index) => (
-              <button
+              <Link
                 key={tool.slug}
-                type="button"
-                onClick={() => router.push(tool.href)}
+                href={tool.href}
                 className="group inline-flex items-center gap-2 text-left text-xs text-white/72 transition hover:text-white"
               >
                 <span className="h-px w-4 bg-white/35 transition group-hover:w-6 group-hover:bg-white" />
@@ -266,7 +287,7 @@ export default function RelatedToolsDock({ currentSlug, title }) {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 {tool.name}
-              </button>
+              </Link>
             ))}
           </div>
         </div>

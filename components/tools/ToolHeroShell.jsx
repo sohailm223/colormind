@@ -1,14 +1,35 @@
 "use client";
 
-import PageTitleHeader, { PAGE_TITLE_DESCRIPTION_CLASS } from "@/components/PageTitleHeader";
 import { Lock } from "lucide-react";
+
+/*
+ * Shared tool entry screen, PixVitals pattern: one centered column —
+ * eyebrow, visible H1, short description, trust chips, then the tool
+ * panel itself centered underneath. No left-copy/right-box split:
+ * the tool is the hero on every screen size. Text wrapped in {{ }}
+ * renders as the italic accent, same convention as PageTitleHeader.
+ */
+
+const renderTitle = (text) => {
+  if (!text) return null;
+  return text.split(/(\{\{.*?\}\})/g).map((part, index) => {
+    if (part.startsWith("{{") && part.endsWith("}}")) {
+      return (
+        <span key={index} className="italic text-primary">
+          {part.slice(2, -2)}
+        </span>
+      );
+    }
+    return <span key={index}>{part}</span>;
+  });
+};
 
 export function ToolHeroShell({
   eyebrow,
   title,
   mainTitle,
   description,
-  icon,
+  icon: Icon,
   badges = [],
   stats = [],
   children,
@@ -17,57 +38,57 @@ export function ToolHeroShell({
   panelClassName = "",
 }) {
   return (
-    <section className={`relative bg-[#f6f3ee] overflow-hidden px-4 py-10 text-slate-950 md:px-10 md:pl-[100px] md:py-12 lg:px-14 xl:px-16 ${className}`}>
-      <div className={`relative mx-auto flex container flex-col gap-8 lg:flex-row lg:items-center lg:justify-between ${contentClassName}`}>
-        {/* On a phone the copy column opens up, so the tool sits directly under
-            the heading and the supporting detail follows it. At lg the same
-            children fall back into the two-column layout. */}
-        <div className="contents max-w-3xl lg:block lg:w-[44%]">
-          <div className="order-1 min-w-0">
-            <PageTitleHeader
-              eyebrow={eyebrow}
-              mainTitle={mainTitle || title}
-              title={title}
-              icon={icon}
-            />
+    <section className={`tool-startup-bg relative overflow-hidden bg-[#f6f3ee] px-4 pb-16 pt-12 text-slate-950 md:pt-16 ${className}`}>
+      <div className={`relative mx-auto flex w-full max-w-4xl flex-col items-center text-center ${contentClassName}`}>
+        {eyebrow ? (
+          <p className="tool-startup-eyebrow">
+            {Icon ? <Icon className="h-4 w-4 shrink-0" /> : null}
+            {eyebrow}
+          </p>
+        ) : null}
+
+        <h1 className="tool-startup-title mx-auto mt-6">{renderTitle(mainTitle || title)}</h1>
+
+        {description ? (
+          <p className="mx-auto mt-5 max-w-2xl text-base font-medium leading-8 text-slate-600 md:text-lg">
+            {description}
+          </p>
+        ) : null}
+
+        {badges.length ? (
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-black text-slate-500">
+            {badges.map(([BadgeIcon, label]) => (
+              <span
+                key={label}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 ring-1 ring-slate-200"
+              >
+                {BadgeIcon ? <BadgeIcon className="h-3.5 w-3.5 text-primary" /> : null}
+                {label}
+              </span>
+            ))}
           </div>
+        ) : null}
 
-          <div className="order-3 min-w-0">
-          {description ? <p className={PAGE_TITLE_DESCRIPTION_CLASS}>{description}</p> : null}
+        <div className={`mt-10 w-full max-w-3xl text-left ${panelClassName}`}>{children}</div>
 
-          {badges.length ? (
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-              {badges.map(([Icon, label]) => (
-                <span
-                  key={label}
-                  className="inline-flex items-center gap-2 text-xs font-bold text-slate-500"
-                >
-                  {Icon ? <Icon className="h-4 w-4 text-primary" /> : null}
-                  {label}
-                </span>
-              ))}
-            </div>
-          ) : null}
-
-          {stats.length ? (
-            <div className="mt-8 flex flex-col gap-6 border-t border-slate-300/80 pt-6 sm:flex-row">
-              {stats.map(([label, value, Icon], index) => (
-                <div
-                  key={label}
-                  className={`min-w-[150px] ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-9" : ""}`}
-                >
-                  <p className="text-xs font-semibold text-slate-500">{label}</p>
-                  <p className="mt-3 text-3xl text-slate-950">
-                    {Icon ? <Icon className="h-9 w-9 text-slate-950" /> : value === "Locked" ? <Lock className="h-9 w-9 text-slate-950" /> : value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : null}
+        {stats.length ? (
+          <div className="mt-12 flex flex-wrap items-start justify-center gap-x-10 gap-y-6 border-t border-primary/15 pt-8">
+            {stats.map(([label, value, StatIcon]) => (
+              <div key={label} className="flex min-w-[130px] flex-col items-center text-center">
+                <p className="text-3xl text-slate-950">
+                  {StatIcon ? (
+                    <StatIcon className="h-8 w-8 text-slate-950" />
+                  ) : value === "Locked" ? (
+                    <Lock className="h-8 w-8 text-slate-950" />
+                  ) : (
+                    value
+                  )}
+                </p>
+                <p className="mt-2 text-xs font-semibold text-slate-500">{label}</p>
+              </div>
+            ))}
           </div>
-        </div>
-
-        <div className={`order-2 relative lg:w-[54%] ${panelClassName}`}>{children}</div>
+        ) : null}
       </div>
     </section>
   );
@@ -75,8 +96,8 @@ export function ToolHeroShell({
 
 export function ToolMockWindow({ icon: Icon, title, status, children, className = "", headerClassName = "" }) {
   return (
-    <div className={`overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.06)] ${className}`}>
-      <div className={`flex min-h-16 items-center justify-between gap-4 px-4 py-4 sm:px-6 ${headerClassName}`}>
+    <div className={`overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-slate-200 ${className}`}>
+      <div className={`flex min-h-16 items-center justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6 ${headerClassName}`}>
         <div className="flex items-center gap-4">
           {Icon ? <Icon className="h-7 w-7 text-primary" /> : null}
           <span className="text-base font-semibold text-slate-950">{title}</span>

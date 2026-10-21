@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
+  Blend,
   BookOpen,
   ChevronRight,
   Clock3,
@@ -22,6 +23,7 @@ import {
   Search,
   Shield,
   Sparkles,
+  Activity,
   Wrench,
 } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
@@ -35,6 +37,7 @@ const TOOL_ICONS = {
   "image-optimizer": ImageIcon,
   "image-resizer": Maximize2,
   "image-downloader": Download,
+  "website-image-audit": Activity,
   "image-converter": RefreshCw,
   "password-generator": KeyRound,
   filedrops: Shield,
@@ -42,6 +45,7 @@ const TOOL_ICONS = {
   colorlens: Palette,
   "palette-studio": Sparkles,
   "color-palette": Palette,
+  "gradient-generator": Blend,
 };
 
 const CATEGORY_STYLES = {

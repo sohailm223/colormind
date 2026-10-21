@@ -3,6 +3,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Blend,
   Code2,
   Crosshair,
   Download,
@@ -14,6 +15,7 @@ import {
   Search,
   Shield,
   Sparkles,
+  Activity,
   UploadCloud,
 } from "lucide-react";
 
@@ -86,6 +88,18 @@ const toolVisuals = {
     tint: "bg-fuchsia-50 text-fuchsia-800",
     ring: "ring-fuchsia-200",
     short: "Browse palettes by mood, style, and use case.",
+  },
+  "gradient-generator": {
+    Icon: Blend,
+    tint: "bg-teal-50 text-teal-800",
+    ring: "ring-teal-200",
+    short: "Layer, animate, and export CSS gradients as code.",
+  },
+  "website-image-audit": {
+    Icon: Activity,
+    tint: "bg-emerald-50 text-emerald-800",
+    ring: "ring-emerald-200",
+    short: "Audit any site's images for SEO, speed, and quality.",
   },
 };
 

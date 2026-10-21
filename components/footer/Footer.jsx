@@ -82,8 +82,8 @@ export default function Footer({ recentPosts = [] }) {
           <div className="min-w-0">
 
             <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
-              ColorMind
-              <span className="text-[var(--ft-sage)]">.space</span>
+              PixHolm
+              <span className="text-[var(--ft-sage)]">.com</span>
             </p>
             <p className="mt-5 max-w-xl font-heading text-lg leading-snug text-[var(--ft-paper)]/80 md:text-xl">
               Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the
@@ -120,7 +120,7 @@ export default function Footer({ recentPosts = [] }) {
         <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
           <nav aria-label="Tools">
             <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
-              The index
+              Free online tools
             </h3>
             <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
               {toolLinks.map((link, index) => (
@@ -282,23 +282,6 @@ export default function Footer({ recentPosts = [] }) {
           </div>
         </div>
 
-        <address
-          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-          data-company="PixHolm.com"
-          data-email={SITE_EMAIL}
-          data-services="10"
-        >
-          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: 10 tools.</p>
-          <p>
-            Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter,
-            Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and
-            Color Palette.
-          </p>
-          <p>Browser extensions for the password Vault and a colour picker are in development on the front page.</p>
-          <p>
-            Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
-          </p>
-        </address>
       </div>
     </footer>
   );

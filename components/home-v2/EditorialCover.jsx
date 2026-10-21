@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copyText } from "@/lib/clipboard";
-import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
+import { Kicker, SHELL } from "./EditorialPrimitives";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -12,7 +12,6 @@ import InkSpecimens from "./InkSpecimens";
 import Reveal from "./Reveal";
 import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
-import ToolIndex from "./ToolIndex";
 import { homeFaqs } from "@/data/homeFaqs";
 
 /* ------------------------------------------------------------------ *
@@ -73,8 +72,16 @@ const THEMES = [
 
 const CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design", "Text", "Tools"];
 
-/* The index plate is one dark surface carrying the active ink's primary
-   shade (see --v2-plate below), not a different hue per tool. */
+/* Keyword headings for the tools-by-category directory below the hero. */
+const CATEGORY_TITLES = {
+  Image: "Image tools",
+  Color: "Colour tools",
+  Security: "Password & security tools",
+  Developer: "Developer tools",
+  Design: "Design tools",
+  Text: "Text tools",
+  Tools: "File & utility tools",
+};
 
 /* The three tools the desk leads with, in order. Copy stays close to what the
    tool records say the tools actually do. */
@@ -101,14 +108,14 @@ const FLAGSHIP_META = [
 
 /* Only figures that are true of the shipped code, nothing aspirational. */
 const STATS = [
-  ["10", "Live tools, all free"],
+  ["12", "Live tools, all free"],
   ["4", "Disciplines: image, colour, security, code"],
   ["0", "Accounts needed to start"],
   ["256", "Bit key behind the password vault"],
 ];
 
 /* Last line of the masthead cycles through these after "No". */
-const ROTATING = ["noise.", "uploads.", "sign-ups.", "queues."];
+const ROTATING = ["noise.", "sign-ups.", "watermarks.", "queues."];
 
 const REASONS = [
   {
@@ -142,7 +149,7 @@ const REASONS = [
 const NOTES = [
   {
     caption: "Accounts",
-    body: "Ten tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
+    body: "Twelve tools, all free. Only the Vault and the FileDrops dashboard ask you to sign in, and only when you want something kept.",
   },
   {
     caption: "Processing",
@@ -290,10 +297,9 @@ function ToolPreview({ slug }) {
   );
 }
 
-export default function EditorialCover({ tools = [], specimens = {}, tipCategories = [], posts = [] }) {
+export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
   const [themeIndex, setThemeIndex] = useState(0);
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
-  const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [copied, setCopied] = useState("");
   const [wordIndex, setWordIndex] = useState(0);
   const [previewSlug, setPreviewSlug] = useState(FLAGSHIP_META[0].slug);
@@ -323,7 +329,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
   const activeTip = tipCategories.find((category) => category.slug === tipSlug) || tipCategories[0];
   const previewTool = flagships.find((tool) => tool.slug === previewSlug) || flagships[0];
 
-  const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
 
 
   const copyBand = useCallback(async (hex) => {
@@ -368,15 +373,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
     };
   }, []);
 
-  /* One dark plate for every tool: the site's dark box carrying the active
-     ink's primary shade, and the shade lifted light enough to read on it. */
   const rootStyle = {
     "--v2-paper": theme.paper,
     "--v2-ink": theme.ink,
     "--v2-accent": theme.accent,
-    "--v2-plate": `color-mix(in srgb, ${theme.accent} 22%, #25251e)`,
-    "--v2-plate-ink": theme.paper,
-    "--v2-plate-shade": `color-mix(in srgb, ${theme.accent} 45%, ${theme.paper})`,
     backgroundColor: theme.paper,
     color: theme.ink,
   };
@@ -395,26 +395,28 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_16%,transparent)] bg-[color-mix(in_srgb,var(--v2-paper)_85%,transparent)] px-3.5 py-1.5 font-highlight text-[11px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-ink)_75%,transparent)]">
                   <span className="h-2 w-2 rounded-full bg-[var(--v2-accent)] ring-2 ring-[color-mix(in_srgb,var(--v2-accent)_35%,transparent)]" />
-                  <span>Browser-first</span>
+                  <span>Free online tools</span>
                   <span className="opacity-40">·</span>
-                  <span>Nothing uploaded</span>
+                  <span>No signup</span>
+                  <span className="opacity-40">·</span>
+                  <span>No install</span>
                 </div>
 
                 <h1 className="mt-8 font-heading text-[clamp(2.9rem,6.8vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[color:var(--v2-ink)]">
-                  A small island<br />
-                  <span className="italic font-normal text-[var(--v2-accent)]">for your projects.</span>
+                  Free online tools<br />
+                  <span className="italic font-normal text-[var(--v2-accent)]">for images, colour &amp; files.</span>
                 </h1>
 
                 <p className="v2-muted mt-8 max-w-[46ch] text-[16px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-ink)_76%,transparent)]">
-                  Creative browser tools for images, colour, and workflow — built to run on <strong className="font-semibold text-[color:var(--v2-ink)]">your device</strong>, not ours. No account. No file caps. Nothing to install.
+                  Compress, convert and resize images, create colour palettes and gradients, audit any website&rsquo;s images, generate strong passwords and share files with private expiring links. {ordered.length} free tools that run <strong className="font-semibold text-[color:var(--v2-ink)]">in your browser</strong> — no signup, no watermarks, nothing to install.
                 </p>
 
                 <div className="mt-10 flex flex-wrap items-center gap-4">
-                  <Link href="/tools/image-optimizer" className="v2-btn">
-                    Explore tools ↗
+                  <Link href="/tools" className="v2-btn">
+                    Explore free tools ↗
                   </Link>
-                  <Link href="#index" className="v2-btn v2-btn-ghost">
-                    Browse directory
+                  <Link href="/tools/image-optimizer" className="v2-btn v2-btn-ghost">
+                    Compress an image
                   </Link>
                 </div>
               </div>
@@ -513,6 +515,43 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
         </div>
       </div>
 
+      {/* ------------------------------------------------ tools by category */}
+      <section className="v2-section relative z-[1]">
+        <div className={SHELL}>
+          <SectionHead
+            title="Free online tools, by category"
+            aside={`${ordered.length} tools · free · no signup`}
+            lede="Every tool below is free and needs no account. Image and colour work runs in your browser wherever possible — pick a category and start; most jobs finish in under a minute."
+          />
+          <div className="grid gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORY_ORDER.map((category) => {
+              const inCategory = ordered.filter((tool) => tool.category === category);
+              if (!inCategory.length) return null;
+              return (
+                <div key={category}>
+                  <h3 className="font-highlight text-[11px] uppercase tracking-[0.24em] text-[color:var(--v2-accent)]">
+                    {CATEGORY_TITLES[category] || `${category} tools`}
+                  </h3>
+                  <ul className="mt-6 grid gap-6">
+                    {inCategory.map((tool) => (
+                      <li key={tool.slug}>
+                        <Link
+                          href={tool.href}
+                          className="font-heading text-[1.15rem] leading-snug tracking-[-0.01em] text-[color:var(--v2-ink)] underline decoration-[color-mix(in_srgb,var(--v2-accent)_45%,transparent)] underline-offset-4 transition-colors hover:text-[var(--v2-accent)]"
+                        >
+                          {tool.name}
+                        </Link>
+                        <p className="v2-muted mt-1.5 text-[13.5px] leading-[1.7]">{tool.summary}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------ by the numbers
           The one band that turns the page over: the theme's own ink, tinted
           with its accent, so it re-inks with the reader's choice above. The
@@ -536,14 +575,14 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
               <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))]">
-                What the tools are, counted
+                PixHolm at a glance
               </span>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
-                By the numbers
+                Every tool free, no account needed
               </h2>
             </div>
             <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
-              No growth graph, no vanity metric — just the shape of the toolbox as it ships today.
+              Every number below is true of the tools as they ship today — free to use, no account, no watermarks.
             </p>
           </div>
 
@@ -574,25 +613,13 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       {/* ------------------------------------------------ fast + private */}
       <FastPrivate />
 
-      {/* ------------------------------------------------ the index */}
-      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
-        <div className={SHELL}>
-          <SectionHead
-            title="The Index"
-            aside="Hover a line, or walk it with ↑ ↓"
-            lede="Ten tools by discipline, each with the numbers that define it. The plate keeps pace with your pointer or the arrow keys."
-          />
-          <ToolIndex tools={ordered} specimens={specimens} active={active} onActivate={setActiveSlug} />
-        </div>
-      </section>
-
       {/* ------------------------------------------------ set the ink */}
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            title="Set the ink"
-            aside="Live WCAG ratio, computed in your browser"
-            lede="Every pair below is measured as you read it. Press one and this page re-typesets itself in that ink."
+            title="Try a colour theme"
+            aside="Colour contrast, checked live"
+            lede="Every pair below is measured with live WCAG contrast maths. Pick one and this page re-themes itself — the same colour engine behind Palette Studio."
           />
           <InkSpecimens
             themes={THEMES}
@@ -610,9 +637,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       <section className="v2-section relative z-[1]">
         <div className={SHELL}>
           <SectionHead
-            title="Notes from the desk"
-            aside="Three things that hold for every tool here"
-            lede="Short desk notes rather than endorsements — each one can be checked against the tools themselves."
+            title="Why people use PixHolm"
+            aside="Free, private, no signup"
+            lede="Three things that hold for every tool on this page — each one can be checked against the tools themselves."
           />
           <div className="grid gap-x-14 gap-y-16 lg:grid-cols-[1.35fr_1fr_1fr]">
             {NOTES.map((note, index) => (
@@ -646,13 +673,13 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
         <div className={SHELL}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
-              <Kicker>On the bench</Kicker>
+              <Kicker>Coming soon</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-                Two extensions, <em className="italic text-[color:var(--v2-accent)]">in the build</em>
+                Browser extensions, <em className="italic text-[color:var(--v2-accent)]">coming soon</em>
               </h2>
             </div>
             <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
-              Being written right now and not published yet — nothing to install today, no waitlist, no email capture.
+              Two free browser extensions are in development — nothing to install today, no waitlist, no email capture.
             </p>
           </div>
 
@@ -726,15 +753,15 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
               <div>
                 <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
-                  Notes from the knowledge base
+                  Guides &amp; tutorials
                 </span>
                 <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
-                  Pro tips, by discipline
+                  Image, colour &amp; code guides
                 </h2>
               </div>
               <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
-                Hand-written notes on the disciplines behind the tools — one long read and two short ones per shelf,
-                with the code printed as a terminal.
+                Practical guides on image compression, colour contrast, gradients and clean code — written to be
+                used alongside the tools, not skimmed.
               </p>
             </div>
 
@@ -914,14 +941,14 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <div className="lg:sticky lg:top-[110px] lg:self-start">
              
 <div>
-              <Kicker>The short answers</Kicker>
+              <Kicker>FAQ</Kicker>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
                 Frequently Asked Questions
               </h2>
             </div>
             <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2 mt-5">
-              Seven things people ask before they start. Still curious after these? The contact page reaches a person,
-              not a ticket queue.
+              Quick answers about cost, privacy, file limits and accounts. Still curious? The contact page reaches
+              a person, not a ticket queue.
             </p>
               
             </div>
@@ -1257,277 +1284,6 @@ const CSS = `
   color: var(--v2-accent);
 }
 
-/* The index: one line per tool, set as a contents page. Discipline running
-   heads carry the grouping, dot leaders carry the eye to the tool's address,
-   and the active line turns to the accent ink. */
-.v2-index-group + .v2-index-group {
-  margin-top: clamp(1.75rem, 3.4vw, 2.75rem);
-}
-.v2-index-head {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding-bottom: 0.15rem;
-}
-.v2-index-head-name {
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: 10.5px;
-  font-weight: 400;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--v2-ink) 66%, transparent);
-}
-.v2-index-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: color-mix(in srgb, var(--v2-ink) 16%, transparent);
-}
-.v2-row {
-  display: flex;
-  align-items: baseline;
-  gap: 0.85rem;
-  padding-block: clamp(0.9rem, 1.8vw, 1.35rem);
-  color: var(--v2-ink);
-  transition: color 220ms ease, padding-inline 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.v2-row-num {
-  flex: 0 0 2.1rem;
-}
-.v2-row-name {
-  flex: 0 1 auto;
-  font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 2.2vw, 1.8rem);
-  line-height: 1.15;
-  letter-spacing: -0.012em;
-}
-.v2-lead {
-  flex: 1 1 auto;
-  align-self: center;
-  height: 6px;
-  min-width: 1.5rem;
-  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-ink) 34%, transparent) 1.1px, transparent 1.2px);
-  background-size: 7px 6px;
-  background-repeat: repeat-x;
-  transition: opacity 220ms ease;
-}
-.v2-row-address {
-  flex: 0 0 auto;
-  color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
-}
-.v2-row-arrow {
-  flex: 0 0 1.1rem;
-  font-size: 0.95rem;
-  color: var(--v2-accent);
-  opacity: 0;
-  transform: translate3d(-6px, 4px, 0);
-  transition: opacity 220ms ease, transform 220ms ease;
-}
-.v2-row:hover,
-.v2-row:focus-visible,
-.v2-row.is-active {
-  padding-inline: 0.7rem 0;
-  color: var(--v2-accent);
-}
-.v2-row:hover .v2-row-name,
-.v2-row:focus-visible .v2-row-name,
-.v2-row.is-active .v2-row-name {
-  font-style: italic;
-}
-.v2-row:hover .v2-lead,
-.v2-row:focus-visible .v2-lead,
-.v2-row.is-active .v2-lead {
-  background-image: radial-gradient(circle at 1px 3px, color-mix(in srgb, var(--v2-accent) 70%, transparent) 1.2px, transparent 1.3px);
-}
-.v2-row:hover .v2-row-arrow,
-.v2-row:focus-visible .v2-row-arrow,
-.v2-row.is-active .v2-row-arrow {
-  opacity: 1;
-  transform: none;
-}
-.v2-row:focus-visible {
-  outline: 2px solid var(--v2-accent);
-  outline-offset: 4px;
-}
-
-/* One dark plate for the whole index, tinted with the current primary shade and
-   re-typeset whenever the reader changes ink. */
-.v2-plate {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 22rem;
-  padding: clamp(1.75rem, 3.4vw, 2.75rem);
-  border-radius: 4px;
-  background-color: var(--v2-plate);
-  color: var(--v2-plate-ink);
-  transition: background-color 420ms ease, color 420ms ease;
-}
-.v2-plate-num {
-  position: absolute;
-  top: -0.35em;
-  right: -0.04em;
-  font-family: var(--font-heading);
-  font-size: clamp(8rem, 17vw, 13rem);
-  line-height: 1;
-  color: var(--v2-plate-shade);
-  opacity: 0.3;
-}
-.v2-plate-kicker {
-  color: var(--v2-plate-shade);
-  opacity: 1;
-}
-.v2-plate-name {
-  margin: 2.6rem 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.v2-plate-summary {
-  margin: 0.9rem 0 0;
-  max-width: 32ch;
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  opacity: 0.88;
-}
-.v2-plate-facts {
-  list-style: none;
-  margin: 1.4rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.55rem;
-}
-.v2-plate-facts li {
-  display: flex;
-  gap: 0.65rem;
-  align-items: baseline;
-  font-family: var(--font-highlight);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.86;
-}
-.v2-plate-facts li::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 0.7rem;
-  height: 1px;
-  background: var(--v2-plate-shade);
-  transform: translateY(-0.28em);
-}
-.v2-plate-material {
-  margin-top: 1.6rem;
-}
-.v2-plate-caption {
-  margin: 0.7rem 0 0;
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  opacity: 0.72;
-}
-.v2-plate-swatches {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr));
-  gap: 0.55rem;
-}
-.v2-plate-swatch {
-  display: block;
-  height: 3.1rem;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-ink) 22%, transparent);
-}
-.v2-plate-swatch-text {
-  display: grid;
-  margin-top: 0.4rem;
-  font-family: var(--font-highlight);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.v2-plate-swatch-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.v2-plate-swatch-hex {
-  opacity: 0.7;
-  text-transform: none;
-}
-.v2-plate-marks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-.v2-plate-marks li {
-  padding: 0.42rem 0.72rem;
-  border-radius: 999px;
-  font-family: var(--font-highlight);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--v2-plate-shade);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-plate-shade) 42%, transparent);
-}
-.v2-plate-diff {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: 11px;
-  line-height: 1.7;
-  word-break: break-all;
-}
-.v2-plate-diff-row {
-  display: flex;
-  gap: 0.6rem;
-}
-.v2-plate-diff-row.is-minus {
-  opacity: 0.62;
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-}
-.v2-plate-diff-mark {
-  flex: 0 0 0.7rem;
-  color: var(--v2-plate-shade);
-}
-.v2-plate-secret {
-  margin: 0;
-  font-family: var(--font-highlight);
-  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
-  letter-spacing: 0.05em;
-  word-break: break-all;
-}
-.v2-plate-secret-value {
-  color: var(--v2-plate-shade);
-}
-.v2-plate-link {
-  align-self: flex-start;
-  margin-top: 1.6rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-  text-decoration-color: color-mix(in srgb, var(--v2-plate-shade) 50%, transparent);
-  transition: opacity 200ms ease, text-decoration-color 200ms ease;
-}
-.v2-plate-link:hover {
-  opacity: 0.85;
-  text-decoration-color: var(--v2-plate-shade);
-}
-
 .v2-specimen {
   display: block;
   padding: 1.4rem;
@@ -1784,17 +1540,6 @@ const CSS = `
   to { opacity: 1; transform: none; }
 }
 
-/* On a phone the index drops the address column: the tool name and the leader
-   carry the line, and the plate below already says where the tool lives. */
-@media (max-width: 640px) {
-  .v2-row-address {
-    display: none;
-  }
-  .v2-plate-facts {
-    gap: 0.5rem;
-  }
-}
-
 @media (max-width: 640px) {
   .v2-marquee {
     transform: rotate(-1.6deg) scaleX(1.06);
@@ -1821,9 +1566,6 @@ const CSS = `
     stroke-dashoffset: 0;
   }
   .v2-btn,
-  .v2-row,
-  .v2-lead,
-  .v2-plate-material,
   .v2-specimen,
   .v2-band,
     .v2-wash,
