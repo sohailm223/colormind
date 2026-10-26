@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { UserProfile } from "@clerk/nextjs";
@@ -6,10 +7,10 @@ import { ArrowLeft, Code2, KeyRound, Palette, Share2, ShieldCheck, Sparkles, Use
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata = {
-  title: "Account Workspace - ColorMind",
-  description: "Manage your ColorMind account profile, saved palettes, password vault, and workspace shortcuts.",
+  title: "Account Workspace - PixHolm",
+  description: "Manage your PixHolm Account profile, saved palettes, password vault, and workspace shortcuts.",
   alternates: {
-    canonical: "/profile",
+    canonical: `${SITE_URL}/profile`,
   },
   robots: {
     index: false,
@@ -59,8 +60,8 @@ export default function ProfilePage() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
           <aside>
-            <Link href="/" className="inline-flex" aria-label="ColorMind home">
-              <Image src="/logo.png" alt="ColorMind" width={176} height={48} className="h-10 w-auto" priority />
+            <Link href="/" className="inline-flex" aria-label="PixHolm home">
+              <Image src="/logo.png" alt="PixHolm" width={176} height={48} className="h-10 w-auto" priority />
             </Link>
             <p className="tool-startup-eyebrow mt-10 w-fit">
               <UserRound className="h-4 w-4" />

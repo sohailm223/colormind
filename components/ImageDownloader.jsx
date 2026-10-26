@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { toast } from "sonner";
 import {
   ArrowDownToLine,
   Check,
@@ -64,7 +66,7 @@ const downloadBlob = async (images) => {
   const disposition = response.headers.get("content-disposition") || "";
   const filename =
     disposition.match(/filename="([^"]+)"/)?.[1] ||
-    (images.length === 1 ? images[0].filename : "colormind-images.zip");
+    (images.length === 1 ? images[0].filename : "pixholm-images.zip");
   const objectUrl = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = objectUrl;
@@ -87,6 +89,14 @@ export default function ImageDownloader() {
   const [activeDownloadId, setActiveDownloadId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (error) toast.error(error);
+  }, [error]);
+
+  useEffect(() => {
+    if (notice) toast.warning(notice);
+  }, [notice]);
   const [pageUrl, setPageUrl] = useState("");
 
   const filteredImages = useMemo(() => {
@@ -203,11 +213,14 @@ export default function ImageDownloader() {
   };
 
   return (
-    <main className="tool-startup-bg relative min-h-screen overflow-hidden text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden text-slate-950">
       <section className={`relative mx-auto ${hasStarted ? "max-w-7xl px-4 pt-12 md:px-6 md:pt-16" : "max-w-[1540px] px-5 py-12 md:px-10 lg:px-16 xl:px-20"}`}>
         {!hasStarted && (
           <div className="relative flex min-h-[calc(100vh-6rem)] flex-col justify-center gap-14 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-3xl lg:w-[41%]">
+            {/* Phones: heading, then the panel, then the supporting detail — the
+                copy column opens up below lg so the order can change. */}
+            <div className="contents max-w-3xl lg:block lg:w-[41%]">
+              <div className="order-1 min-w-0">
               <div className="inline-flex items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
                 <ImageIcon className="h-4 w-4" />
                 Browser-first downloader
@@ -215,6 +228,9 @@ export default function ImageDownloader() {
               <h1 className="tool-startup-title mt-10 max-w-3xl text-slate-950">
                 Download images without digging through source.
               </h1>
+              </div>
+
+              <div className="order-3 min-w-0">
               <p className="mt-8 max-w-2xl text-lg leading-8 text-slate-600">
                 Paste a public page URL, preview every discovered image, then download exactly what you need.
               </p>
@@ -244,8 +260,9 @@ export default function ImageDownloader() {
                 ))}
               </div>
             </div>
+            </div>
 
-            <div className="relative lg:w-[56%]">
+            <div className="order-2 relative lg:w-[56%]">
               <div className="overflow-hidden rounded-[1.65rem] bg-white/72 ring-1 ring-slate-200/90 backdrop-blur-xl">
                 <div className="flex h-20 items-center justify-between border-b border-slate-200/80 px-7">
                   <span className="hidden items-center gap-3 sm:flex">
@@ -266,22 +283,10 @@ export default function ImageDownloader() {
                   <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/15">
                     <ScanSearch className="h-12 w-12" strokeWidth={1.55} />
                   </span>
-                  <h2 className="mt-8 text-3xl font-black text-slate-950">Find images on any public page</h2>
+                  <h2 className="mt-8 text-3xl text-slate-950">Find images on any public page</h2>
                   <p className="mt-4 text-lg font-semibold text-slate-500">
                     Paste a webpage link and we&apos;ll collect the visible images for you.
                   </p>
-
-                  {notice && (
-                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-amber-50 p-4 text-left text-sm text-amber-800 ring-1 ring-amber-200">
-                      {notice}
-                    </div>
-                  )}
-
-                  {error && (
-                    <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-red-50 p-4 text-left text-sm text-red-700 ring-1 ring-red-200">
-                      {error}
-                    </div>
-                  )}
 
                   <form onSubmit={scanWebsite} className="mx-auto mt-10 flex max-w-4xl flex-col gap-4 xl:flex-row">
                     <label className="relative block min-w-0 flex-1">
@@ -290,6 +295,8 @@ export default function ImageDownloader() {
                         value={url}
                         onChange={(event) => setUrl(event.target.value)}
                         placeholder="https://example.com/article"
+                        aria-label="Page URL"
+                        autoComplete="url"
                         className="h-20 w-full rounded-xl bg-white pl-16 pr-4 text-lg font-semibold text-slate-950 outline-none ring-1 ring-slate-200 placeholder:text-slate-400 focus:ring-2 focus:ring-primary/25"
                         type="url"
                         required
@@ -321,30 +328,16 @@ export default function ImageDownloader() {
                 </div>
               </div>
 
-              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[620px] rounded-[1.35rem] bg-white/88 p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ring-1 ring-slate-200/80 backdrop-blur md:block">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
-                  <div className="flex-1">
-                    <div className="mb-4 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-rose-400" />
-                      <span className="h-2 w-2 rounded-full bg-amber-400" />
-                      <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                    </div>
-                    <img src="/1.webp" alt="" className="h-24 w-full rounded-xl object-cover" />
-                    <div className="mt-4 h-2 w-4/5 rounded-full bg-slate-200" />
-                    <div className="mt-3 flex gap-3">
-                      <img src="/2.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                      <img src="/3.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                      <img src="/4.webp" alt="" className="h-24 flex-1 rounded-xl object-cover" />
-                    </div>
-                  </div>
-                  <div className="w-full border-primary/15 lg:w-56 lg:border-l lg:pl-7">
+              <div className="pointer-events-none mx-auto -mt-24 hidden max-w-[560px] rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.10)] md:block">
+                <div className="flex flex-wrap items-center justify-between gap-5">
+                  <div>
                     <p className="font-heading text-3xl text-slate-950">12 images found</p>
-                    <p className="mt-3 text-base font-semibold text-slate-500">Preview before downloading</p>
-                    <span className="mt-9 inline-flex h-14 items-center gap-3 rounded-xl bg-white px-5 text-sm font-black text-primary ring-1 ring-primary/25">
-                      View results
-                      <ChevronDown className="h-4 w-4 -rotate-90" />
-                    </span>
+                    <p className="mt-2 text-sm font-semibold text-slate-500">Preview before downloading</p>
                   </div>
+                  <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary/10 px-5 text-xs font-black uppercase tracking-[0.14em] text-primary">
+                    View results
+                    <ChevronDown className="h-4 w-4 -rotate-90" />
+                  </span>
                 </div>
               </div>
             </div>
@@ -353,18 +346,6 @@ export default function ImageDownloader() {
 
         {hasStarted && (
         <div>
-        {notice && (
-          <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-            {notice}
-          </div>
-        )}
-
-        {error && (
-          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
         <div className="rounded-[2rem] border border-slate-200 bg-white/90 p-4 sm:p-6 md:p-7">
           {!hasStarted && (
             <div className="mb-7 rounded-[1.35rem] border-2 border-dashed border-primary/20 bg-[#fbfaf7] p-7 text-center">
@@ -377,9 +358,9 @@ export default function ImageDownloader() {
                   <ScanSearch className="h-5 w-5" />
                 </span>
               </div>
-              <h2 className="text-2xl font-medium text-slate-950">Scan a webpage for images</h2>
+              <h2 className="text-2xl text-slate-950">Scan a webpage for images</h2>
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-500">
-                Enter a public page URL. ColorMind lists discovered images so you can preview and download only what you need.
+                Enter a public page URL. PixHolm lists discovered images so you can preview and download only what you need.
               </p>
             </div>
           )}
@@ -390,7 +371,7 @@ export default function ImageDownloader() {
                 {hasStarted ? "1" : <Globe2 className="h-6 w-6" />}
               </span>
               <div className="min-w-0">
-                <h2 className="text-2xl font-medium text-slate-950">{hasStarted ? "Start a new scan" : "Paste page URL"}</h2>
+                <h2 className="text-2xl text-slate-950">{hasStarted ? "Start a new scan" : "Paste page URL"}</h2>
                 <p className="mt-2 text-sm text-slate-500">
                   {images.length ? `${filteredImages.length} of ${images.length} images shown` : "Enter a public webpage URL to begin."}
                 </p>
@@ -433,6 +414,8 @@ export default function ImageDownloader() {
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
                 placeholder="https://example.com/page"
+                aria-label="Page URL"
+                autoComplete="url"
                 className="h-16 w-full rounded-xl border border-slate-200 bg-white pl-14 pr-4 text-base text-slate-950 outline-none placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                 type="url"
                 required
@@ -444,6 +427,7 @@ export default function ImageDownloader() {
               <Filter className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
               <select
                 value={type}
+                aria-label="Filter by file type"
                 onChange={(event) => setType(event.target.value)}
                 className="h-16 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-14 pr-10 text-sm text-slate-950 outline-none focus:border-emerald-300"
               >
@@ -517,7 +501,7 @@ export default function ImageDownloader() {
                 <ScanSearch className="h-12 w-12" />
               </span>
               <div>
-                <h2 className="text-xl font-medium text-slate-950">No scan yet</h2>
+                <h2 className="text-xl text-slate-950">No scan yet</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-500">
                   Scan a page to see available images here.
                 </p>
@@ -542,9 +526,12 @@ export default function ImageDownloader() {
                 }`}
               >
                 <div className="relative aspect-[4/3] bg-slate-100">
-                  <img
+                  <Image
                     src={image.url}
                     alt={image.alt || image.filename}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
+                    unoptimized
                     className="h-full w-full object-contain"
                     loading="lazy"
                     referrerPolicy="no-referrer"
@@ -568,7 +555,7 @@ export default function ImageDownloader() {
                 </div>
 
                 <div className="p-4">
-                  <h3 className="truncate text-sm font-medium text-slate-950">{image.filename}</h3>
+                  <h3 className="truncate text-sm text-slate-950">{image.filename}</h3>
                   <p className="mt-1 text-xs text-slate-500">
                     {formatBytes(image.size)} - {image.source}
                   </p>

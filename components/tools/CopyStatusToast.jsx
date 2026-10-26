@@ -1,30 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
+/**
+ * Bridges the global copy event onto the shadcn toast surface, so every
+ * copyText() call across the tools reports itself the same way.
+ */
 export default function CopyStatusToast() {
-  const [message, setMessage] = useState("");
-
   useEffect(() => {
     const onCopy = (event) => {
-      setMessage(event.detail?.label || "Copied");
-      window.clearTimeout(window.__colormindCopyToast);
-      window.__colormindCopyToast = window.setTimeout(() => setMessage(""), 1500);
+      const { label, copied } = event.detail || {};
+      const message = label || "Copied";
+
+      /*
+       * Browsers block clipboard writes in some embeds and on insecure
+       * origins. The copy helper reports that instead of staying silent, so
+       * say so rather than showing a confirmation that is not true.
+       */
+      if (copied === false) {
+        toast.error("Copy was blocked by the browser", {
+          description: `${message} — select the text and copy it manually.`,
+          duration: 3600,
+        });
+        return;
+      }
+
+      toast.success(message, { duration: 1600 });
     };
 
-    window.addEventListener("colormind:copy", onCopy);
-    return () => window.removeEventListener("colormind:copy", onCopy);
+    window.addEventListener("pixholm:copy", onCopy);
+    return () => window.removeEventListener("pixholm:copy", onCopy);
   }, []);
 
-  if (!message) return null;
-
-  return (
-    <div className="fixed bottom-24 left-1/2 z-[220] -translate-x-1/2 rounded-full bg-slate-950 px-4 py-3 text-sm font-black text-white shadow-[0_18px_55px_rgba(15,23,42,0.22)] md:bottom-8">
-      <span className="inline-flex items-center gap-2">
-        <Check className="h-4 w-4 text-lime-300" />
-        {message}
-      </span>
-    </div>
-  );
+  return null;
 }

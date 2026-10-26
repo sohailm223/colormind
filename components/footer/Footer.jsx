@@ -1,46 +1,40 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Check, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_BRAND_NOTE, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS } from "@/lib/site";
 
-const footerGroups = [
-  {
-    title: "Tools",
-    links: [
-      { label: "Image Optimizer", href: "/tools/image-optimizer" },
-      { label: "Image Resizer", href: "/tools/image-resizer" },
-      { label: "Image Downloader", href: "/tools/image-downloader" },
-      { label: "Image Converter", href: "/tools/image-converter/png-to-jpg" },
-      { label: "Password Generator", href: "/tools/password-generator" },
-      { label: "FileDrops Beta", href: "/tools/filedrops" },
-      { label: "Code Diff Checker", href: "/tools/code-diff-checker" },
-      { label: "ColorLens", href: "/tools/colorlens" },
-      { label: "Palette Studio", href: "/tools/palette-studio" },
-      { label: "Color Palette", href: "/tools/color-palette" },
-    ],
-  },
-  {
-    title: "Pro Tips",
-    links: [
-      { label: "Next.js", href: "/pro-tips" },
-      { label: "React", href: "/pro-tips/react" },
-      { label: "JavaScript", href: "/pro-tips/javascript" },
-      { label: "CSS", href: "/pro-tips/css" },
-      { label: "WordPress", href: "/pro-tips/wordpress" },
-      { label: "Performance", href: "/pro-tips/performance" },
-      { label: "HTML", href: "/pro-tips/html" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Blog", href: "/blog" },
-      { label: "Contact", href: "/contact" },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-    ],
-  },
+/* ------------------------------------------------------------------ *
+ * Footer.
+ *
+ * Dark, and set as a colophon rather than a link dump: an oversized
+ * wordmark carries the block, the tools print as a numbered index (the same
+ * grammar as the front page's index), and the reading columns sit beside it.
+ * Tailwind only; the only rules are painted spans, never borders.
+ * ------------------------------------------------------------------ */
+
+const toolLinks = LIVE_TOOLS.filter((tool) => tool.href).map((tool) => ({
+  label: tool.name.trim(),
+  href: tool.href,
+}));
+
+const TIP_LINKS = [
+  { label: "Next.js", href: "/pro-tips/next-js" },
+  { label: "React", href: "/pro-tips/react" },
+  { label: "JavaScript", href: "/pro-tips/javascript" },
+  { label: "CSS", href: "/pro-tips/css" },
+  { label: "WordPress", href: "/pro-tips/wordpress" },
+  { label: "Performance", href: "/pro-tips/performance" },
+  { label: "HTML", href: "/pro-tips/html" },
+];
+
+const COMPANY_LINKS = [
+  { label: "About", href: "/about" },
+  { label: "Testimonials", href: "/testimonials" },
+  { label: "FAQs", href: "/faqs" },
+  { label: "Contact", href: "/contact" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 const SOCIAL_ICONS = {
@@ -61,140 +55,236 @@ const SOCIAL_ICONS = {
   ),
 };
 
-export default function Footer() {
+
+/* The footer is dark, so the primary is lifted toward paper for text and
+   saved un-lifted for surfaces. */
+const SAGE = "#b6c5a4";
+const PAPER = "#f6f3ee";
+
+export default function Footer({ recentPosts = [] }) {
   const year = new Date().getFullYear();
+  const posts = Array.isArray(recentPosts) ? recentPosts.slice(0, 3) : [];
 
   return (
-    <footer className="relative z-10 overflow-hidden bg-[#f6f3ee] text-slate-950">
-      <div className="absolute inset-x-0 top-0 h-px bg-slate-200" />
-      <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[72rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+    <footer
+      className="relative z-10 overflow-hidden bg-[color-mix(in_srgb,#151310_88%,#6c7960)] text-[#f6f3ee]"
+      style={{ "--ft-sage": SAGE, "--ft-paper": PAPER }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 right-[-10%] h-80 w-80 rounded-full bg-[#6c7960] opacity-25 blur-3xl"
+      />
 
-      <div className="mx-auto max-w-7xl px-4 py-12 md:px-6 md:py-16">
-        <div className="relative">
-          {/* <div className="grid gap-8 border-b border-slate-300/80 pb-12 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.42em] text-primary">
-                Useful tools, without the drag
-              </p>
-              <h2 className="mt-5 max-w-2xl font-heading text-[clamp(2.75rem,5vw,4.8rem)] leading-[0.92] text-slate-950">
-                Open the toolkit.
-                <span className="block italic text-primary">Close the tabs.</span>
-              </h2>
-            </div>
+      <div className="relative mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-20">
+        {/* ------------------------------------------------------ masthead */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-end lg:gap-14">
+          <div className="min-w-0">
+
+            <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
+              PixHolm
+              <span className="text-[var(--ft-sage)]">.com</span>
+            </p>
+            <p className="mt-5 max-w-xl font-heading text-lg leading-snug text-[var(--ft-paper)]/80 md:text-xl">
+              Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the
+              browser.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-5 lg:items-end">
+            <p className="max-w-sm font-highlight text-[10.5px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
+              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB per file
+            </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/tools"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-slate-950"
+                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#151310] transition-colors hover:bg-[var(--ft-paper)]"
               >
-                Explore all tools
-                <ArrowRight className="h-4 w-4" />
+                All tools
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
                 href="/pro-tips"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/35 bg-white/70 px-6 text-sm font-bold text-primary transition hover:-translate-y-0.5 hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)] transition-colors hover:bg-white/20"
               >
-                Read Pro Tips
-                <Sparkles className="h-4 w-4" />
+                Pro tips
               </Link>
-            </div>
-          </div> */}
-
-          <div className="mt-14 grid gap-12 md:grid-cols-[1.15fr_2fr]">
-            <div className="max-w-xs">
-              <Link href="/" className="inline-flex items-center gap-3" aria-label={`${SITE_NAME} home`}>
-                <Image src="/logo.png" alt={SITE_NAME} width={176} height={48} className="h-10 w-auto" />
-              </Link>
-              <p className="mt-5 text-sm leading-6 text-slate-600">
-                One platform for the modern web workflow - practical tools and pro tips for creators and developers.
-              </p>
-              <p className="mt-3 text-xs leading-5 text-slate-500">
-                {SITE_BRAND_NOTE}
-              </p>
-              <a
-                href={`mailto:${SITE_EMAIL}`}
-                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:opacity-80"
-              >
-                <Mail className="h-4 w-4" />
-                {SITE_EMAIL}
-              </a>
-              <div className="mt-6 grid gap-2">
-                {["Browser-first where possible", "No signup for core tools", "FileDrops up to 5 GB"].map((item) => (
-                  <span key={item} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
-                    <Check className="h-4 w-4 text-primary" />
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-6 flex items-center gap-3 text-primary">
-                {SITE_SOCIAL_LINKS.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    aria-label={`ColorMind.space on ${item.label}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white transition hover:-translate-y-0.5 hover:bg-primary hover:text-white"
-                    rel="me noopener noreferrer"
-                    target="_blank"
-                  >
-                    {SOCIAL_ICONS[item.label]}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-10 sm:grid-cols-3">
-              {footerGroups.map((group) => (
-                <nav key={group.title} aria-label={group.title}>
-                  <h3 className="text-[10px] font-bold uppercase tracking-[0.42em] text-slate-500">
-                    {group.title}
-                  </h3>
-                  <ul className="mt-6 space-y-3">
-                    {group.links.map((link) => (
-                      <li key={`${group.title}-${link.label}`}>
-                        <Link
-                          href={link.href}
-                          className="group inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-primary"
-                        >
-                          {link.label}
-                          <span className="h-px w-0 bg-primary transition-all group-hover:w-5" />
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
             </div>
           </div>
-
-          <address
-            className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-            data-company="ColorMind.space"
-            data-email={SITE_EMAIL}
-            data-services="10"
-          >
-            <p>Company: ColorMind.space; Email: {SITE_EMAIL}; Services: 10 tools.</p>
-            <p>
-              Service list: Image Optimizer, Image Resizer, Image Downloader, Image Converter, Password Generator, FileDrops Beta, Code Diff Checker, ColorLens, Palette Studio, and Color Palette.
-            </p>
-            <p>
-              Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
-            </p>
-          </address>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-slate-300/80 pt-7 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p className="inline-flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            &copy; {year} {SITE_NAME}. All rights reserved.
+        {/* the wordmark, quietly, for the crawlers and the eye */}
+
+
+        {/* ------------------------------------------------------- index */}
+        <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
+          <nav aria-label="Tools">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              Free tools
+            </h3>
+            <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+              {toolLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="group flex items-baseline gap-2 py-0.5"
+                  >
+                    <span className="text-[13px] leading-6 text-[var(--ft-paper)]/65 transition-colors group-hover:text-[var(--ft-sage)]">
+                      {link.label}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="Pro tips">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              Pro tips
+            </h3>
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {TIP_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-paper)]/70 transition-colors hover:bg-white/15 hover:text-[var(--ft-paper)]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/pro-tips"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ft-sage)]/15 px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-sage)] transition-colors hover:bg-[var(--ft-sage)]/25"
+                >
+                  All tips
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              </li>
+            </ul>
+          </nav>
+
+          <nav aria-label="Company">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              Company
+            </h3>
+            <ul className="mt-6 space-y-2.5">
+              {COMPANY_LINKS.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    href={link.href}
+                    className="group inline-flex items-center gap-2 text-[13px] text-[var(--ft-paper)]/65 transition-colors hover:text-[var(--ft-sage)]"
+                  >
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className="h-px w-0 bg-[var(--ft-sage)] transition-all duration-300 group-hover:w-4"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav aria-label="From the blog">
+            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+              From the notebook
+            </h3>
+            {posts.length ? (
+              <ul className="mt-6 space-y-5">
+                {posts.map((post) => (
+                  <li key={post.slug} className="block">
+                    <Link href={`/blog/${post.slug}`} className="group min-w-0">
+                      <span className="block text-[13px] leading-6 text-[var(--ft-paper)]/70 transition-colors group-hover:text-[var(--ft-sage)]">
+                        {post.title}
+                      </span>
+                      <span className="mt-1 block font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/35">
+                        {post.category || "Blog"} · {post.readingTime || 5} min
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-6 text-[13px] leading-6 text-[var(--ft-paper)]/55">
+                Guides on image weight, colour systems and shipping faster pages.
+              </p>
+            )}
+            <Link
+              href="/blog"
+              className="group mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-sage)]"
+            >
+              All posts
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </nav>
+        </div>
+
+        {/* ------------------------------------------------------ contact */}
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-[1.75rem] bg-white/[0.05] px-6 py-6">
+          <a
+            href={`mailto:${SITE_EMAIL}`}
+            className="inline-flex items-center gap-2 text-sm text-[var(--ft-paper)]/80 transition-colors hover:text-[var(--ft-sage)]"
+          >
+            <Mail className="h-4 w-4 text-[var(--ft-sage)]" aria-hidden="true" />
+            {SITE_EMAIL}
+          </a>
+          <p className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--ft-paper)]/45">
+            No account needed to use any tool
           </p>
-          <div className="flex items-center gap-6">
-            <Link href="/privacy" className="transition hover:text-slate-950">
+          <div className="flex items-center gap-2">
+            {SITE_SOCIAL_LINKS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-label={`${SITE_NAME} on ${item.label}`}
+                rel="me noopener noreferrer"
+                target="_blank"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.07] text-[var(--ft-paper)]/80 transition-colors hover:bg-[var(--ft-sage)] hover:text-[#151310]"
+              >
+                {SOCIAL_ICONS[item.label]}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* --------------------------------------------------- bottom line */}
+        <div className="mt-8 flex flex-col gap-4 pb-10 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/40 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} {SITE_NAME} · printed in the browser
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/blog" className="transition hover:text-[var(--ft-paper)]">
+              Blog
+            </Link>
+            <Link href="/pro-tips" className="transition hover:text-[var(--ft-paper)]">
+              Pro tips
+            </Link>
+            <Link href="/privacy" className="transition hover:text-[var(--ft-paper)]">
               Privacy
             </Link>
-            <Link href="/terms" className="transition hover:text-slate-950">
+            <Link href="/terms" className="transition hover:text-[var(--ft-paper)]">
               Terms
+            </Link>
+            <Link href="/login" className="transition hover:text-[var(--ft-paper)]">
+              Login
             </Link>
           </div>
         </div>
+
+        <address
+          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
+          data-company="PixHolm.com"
+          data-email={SITE_EMAIL}
+          data-services={String(LIVE_TOOLS.length)}
+        >
+          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: {LIVE_TOOLS.length} tools.</p>
+          <p>Service list: {toolLinks.map((tool) => tool.label).join(", ")}.</p>
+          <p>Browser extensions for the password Vault and a colour picker are in development on the front page.</p>
+          <p>
+            Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
+          </p>
+        </address>
       </div>
     </footer>
   );

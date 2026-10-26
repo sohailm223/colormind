@@ -11,7 +11,7 @@ const MAX_DOWNLOADS = 50;
 const MAX_TOTAL_BYTES = 180 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 20_000;
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; ColorMindImageDownloader/1.0; +https://colormind.space)";
+  "Mozilla/5.0 (compatible; ColorMindImageDownloader/1.0; +https://PixHolm.com)";
 
 const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 
@@ -179,7 +179,7 @@ export async function POST(request) {
     return new NextResponse(archive, {
       headers: {
         "content-type": "application/zip",
-        "content-disposition": 'attachment; filename="colormind-images.zip"',
+        "content-disposition": 'attachment; filename="PixHolm-images.zip"',
         "cache-control": "no-store",
       },
     });

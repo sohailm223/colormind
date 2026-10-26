@@ -1,0 +1,47 @@
+# FileDrops store — Apache / LiteSpeed configuration for Hostinger.
+#
+# Uploads are sent as 4 MB chunks, so the settings below never have to cover a
+# 5 GB body. They do cover the single-request path and the endpoint preflight.
+
+# One preflight and one error guard in front of every endpoint.
+<IfModule mod_php.c>
+  php_value auto_prepend_file preflight-guard.php
+</IfModule>
+<IfModule mod_lsapi.c>
+  php_value auto_prepend_file preflight-guard.php
+</IfModule>
+
+# Room for a single-request upload and for the workspace's preflight.
+<IfModule mod_php.c>
+  php_value post_max_size 64M
+  php_value upload_max_filesize 64M
+  php_value max_execution_time 600
+  php_value max_input_time 600
+</IfModule>
+<IfModule mod_lsapi.c>
+  php_value post_max_size 64M
+  php_value upload_max_filesize 64M
+  php_value max_execution_time 600
+  php_value max_input_time 600
+</IfModule>
+
+# The storage folder is never served, whatever its name.
+RedirectMatch 404 (?i)/filedrops-storage(/|$)
+RedirectMatch 404 (?i)/_codes(/|$)
+RedirectMatch 404 (?i)/_owners(/|$)
+
+# Config and library files are not in the URL space.
+<FilesMatch "\.(json|part|meta)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# The API answers JSON; static behaviour would only confuse the browser.
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

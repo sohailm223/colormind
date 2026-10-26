@@ -14,13 +14,24 @@ import {
 
 import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { bestTextColour, cleanHex, contrastRatio } from "@/lib/colorLens";
+import { STARTER_PALETTE, paletteQueryString } from "@/lib/paletteParams";
 import { trackEvent } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
-const STARTER_PALETTE = ["#4f46e5", "#7c3aed", "#f97316", "#fef3c7", "#111827"];
 const HUES = [250, 268, 22, 158, 196, 332, 48, 104, 286, 12, 214, 74];
 const EXPORTS = ["CSS", "Tailwind", "SCSS"];
+
+/* Literal class names so Tailwind emits them for the shared-palette strip. */
+const SHARE_COLUMNS = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-3",
+  4: "sm:grid-cols-4",
+  5: "sm:grid-cols-5",
+  6: "sm:grid-cols-6",
+  7: "sm:grid-cols-7",
+  8: "sm:grid-cols-8",
+};
 
 const randomColor = (index = 0) => {
   const hue = HUES[Math.floor(Math.random() * HUES.length)];
@@ -45,19 +56,6 @@ function hslToHex(h, s, l) {
   return `#${[r, g, b].map((value) => Math.round((value + m) * 255).toString(16).padStart(2, "0")).join("")}`;
 }
 
-const parseColorsFromUrl = () => {
-  if (typeof window === "undefined") return STARTER_PALETTE;
-  const params = new URLSearchParams(window.location.search);
-  const value = params.get("colors");
-  if (!value) return STARTER_PALETTE;
-  const colors = value
-    .split(",")
-    .map((item) => cleanHex(item))
-    .filter(Boolean)
-    .slice(0, 8);
-  return colors.length >= 2 ? colors : STARTER_PALETTE;
-};
-
 const formatExport = (colors, mode) => {
   if (mode === "Tailwind") {
     return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n${colors.map((color, index) => `        palette${index + 1}: "${color}",`).join("\n")}\n      }\n    }\n  }\n};`;
@@ -81,22 +79,17 @@ function ContrastBadge({ a, b }) {
   );
 }
 
-export default function PaletteStudio() {
-  const [colors, setColors] = useState(STARTER_PALETTE);
-  const [locks, setLocks] = useState(() => STARTER_PALETTE.map(() => false));
+export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared = false }) {
+  const [colors, setColors] = useState(initialColors);
+  const [locks, setLocks] = useState(() => initialColors.map(() => false));
   const [exportMode, setExportMode] = useState("CSS");
   const [copied, setCopied] = useState("");
-
-  useEffect(() => {
-    const initialColors = parseColorsFromUrl();
-    setColors(initialColors);
-    setLocks(initialColors.map(() => false));
-  }, []);
+  /* A shared link opens the palette on its own; the studio is one click away. */
+  const [sharedView, setSharedView] = useState(shared);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const query = colors.map((color) => color.replace("#", "").toUpperCase()).join(",");
-    const nextUrl = `${window.location.pathname}?colors=${query}`;
+    const nextUrl = `${window.location.pathname}?colors=${paletteQueryString(colors)}`;
     window.history.replaceState(null, "", nextUrl);
   }, [colors]);
 
@@ -123,12 +116,31 @@ export default function PaletteStudio() {
   });
 
   const copy = async (value, label) => {
-    await copyText(value, label === "link" ? "Palette link copied" : label === "export" ? `${exportMode} copied` : "Palette colour copied", {
+    const message =
+      label === "link"
+        ? "Palette link copied"
+        : label === "export"
+          ? `${exportMode} copied`
+          : label === "all"
+            ? "All HEX values copied"
+            : "Palette colour copied";
+    const copyType =
+      label === "link" ? "share_url" : label === "export" ? exportMode.toLowerCase() : label === "all" ? "all_hex" : "hex";
+
+    await copyText(value, message, {
       tool_slug: "palette-studio",
-      copy_type: label === "link" ? "share_url" : label === "export" ? exportMode.toLowerCase() : "hex",
+      copy_type: copyType,
     });
     setCopied(label);
     setTimeout(() => setCopied(""), 1300);
+  };
+
+  const openStudio = () => {
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    setSharedView(false);
+    trackEvent("palette_studio_open_studio", { source: "shared_link" });
   };
 
   const updateColor = (index, value) => {
@@ -141,7 +153,7 @@ export default function PaletteStudio() {
     const blob = new Blob([JSON.stringify({ colors }, null, 2)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "colormind-palette.json";
+    link.download = "pixholm-palette.json";
     link.click();
     URL.revokeObjectURL(link.href);
     rememberToolHistory("palette-studio", {
@@ -154,8 +166,99 @@ export default function PaletteStudio() {
     });
   };
 
+  if (sharedView) {
+    const allHex = colors.map((color) => color.toUpperCase()).join(", ");
+    const columnClass = SHARE_COLUMNS[Math.min(colors.length, 8)] || "sm:grid-cols-5";
+
+    return (
+      <main className="flex min-h-[100svh] flex-col bg-[#f6f3ee] text-slate-950">
+        <header className="border-b border-slate-200/80 px-4 py-4 sm:px-6">
+          <div className="mx-auto flex w-full max-w-[1540px] flex-wrap items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Shuffle className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h1 className="text-base text-slate-950">
+                  Shared palette · {colors.length} colours
+                </h1>
+                <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                  Every swatch is filled to the screen edge. Tap one to copy its HEX.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copy(allHex, "all")}
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+              >
+                {copied === "all" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied === "all" ? "Copied" : "Copy all HEX"}
+              </button>
+              <button
+                type="button"
+                onClick={downloadJson}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+              >
+                <Download className="h-4 w-4" />
+                JSON
+              </button>
+              <button
+                type="button"
+                onClick={openStudio}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
+              >
+                <Shuffle className="h-4 w-4" />
+                Open in Studio
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* The palette is the page: full-height columns on desktop, stacked
+            viewport-filling bands on phones. */}
+        <div className={`grid flex-1 grid-cols-1 ${columnClass}`}>
+          {colors.map((color, index) => {
+            const text = bestTextColour(color);
+            return (
+              <button
+                key={`${color}-shared-${index}`}
+                type="button"
+                onClick={() => copy(color.toUpperCase(), color)}
+                title={`Copy ${color.toUpperCase()}`}
+                aria-label={`Copy ${color.toUpperCase()}`}
+                className="group relative flex min-h-[17svh] flex-col justify-between gap-4 overflow-hidden p-4 text-left transition sm:min-h-0 sm:p-5"
+                style={{ background: color, color: text }}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] backdrop-blur">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-black/10 opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {copied === color ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                  </span>
+                </span>
+
+                <span className="flex flex-wrap items-end justify-between gap-2">
+                  <span className="text-sm font-black uppercase tracking-[0.08em] sm:text-base">
+                    {color.toUpperCase()}
+                  </span>
+                  <span className="text-[11px] font-semibold opacity-70">
+                    {copied === color ? "Copied" : "Tap to copy"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-[#f6f3ee] text-slate-950">
+    <main className="bg-[#f6f3ee] text-slate-950">
       <ToolHeroShell
         eyebrow="Palette Studio"
         title="Generate palettes people can actually use."
@@ -202,6 +305,9 @@ export default function PaletteStudio() {
                         value={color.toUpperCase()}
                         onChange={(event) => updateColor(index, event.target.value)}
                         className="h-10 w-28 rounded-full bg-white/20 px-3 text-sm font-black uppercase outline-none backdrop-blur placeholder:text-current"
+                        maxLength={7}
+                        spellCheck={false}
+                        autoComplete="off"
                         aria-label={`Palette colour ${index + 1}`}
                       />
                       <button

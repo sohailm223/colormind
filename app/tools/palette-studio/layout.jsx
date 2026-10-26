@@ -19,7 +19,7 @@ export const metadata = {
     "brand color palette generator",
   ],
   alternates: {
-    canonical: "/tools/palette-studio",
+    canonical: `${SITE_URL}/tools/palette-studio`,
   },
   openGraph: {
     title,
@@ -30,7 +30,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind Palette Studio color palette generator",
+        alt: "PixHolm Palette Studio color palette generator",
       },
     ],
   },

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const comparisons = [
   ["Photo-heavy hero banner", "1.2 MB", "150–300 KB", "~80%"],
@@ -13,7 +12,7 @@ const comparisons = [
 const conversionSteps = [
   { title: "Open the converter", detail: "Launch the PNG to WebP workspace—no account or setup required." },
   { title: "Choose your PNG", detail: "Drag and drop the image or browse for it from your device." },
-  { title: "Convert locally", detail: "Your browser processes the image without sending it to a server." },
+  { title: "Convert", detail: "The converter encodes the image on our server, in memory, and returns the WebP." },
   { title: "Download and replace", detail: "Save the smaller WebP and use it in the same place as the original PNG." },
 ];
 
@@ -32,7 +31,7 @@ const faqs = [
   },
   {
     question: "Is there a size limit on the converter?",
-    answer: "The conversion runs in your browser, so the practical limit depends on your device's available memory instead of a server upload cap.",
+    answer: "Yes — 24 MB per file. Conversion runs on our server, in memory, and the result comes straight back rather than being stored.",
   },
 ];
 
@@ -67,12 +66,18 @@ export default function PngToWebpHowMuchSmaller() {
         visible quality loss. Switch to WebP&apos;s lossy mode and you&apos;re looking at 50–80% smaller,
         often with quality that remains indistinguishable at normal viewing sizes.
       </p>
-      <div className="article-stat-callout my-10">
-        <span className="font-highlight text-xs uppercase tracking-[0.24em] text-primary">Typical result</span>
-        <p className="mt-4 font-highlight text-xl leading-relaxed text-slate-950 md:text-2xl">
+      <div className="article-stat-callout relative my-10 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] px-6 py-8 text-[#f6f3ee] md:px-9 md:py-10">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
+        />
+        <span className="relative font-highlight text-xs uppercase tracking-[0.24em] text-[#b6c5a4]">
+          Typical result
+        </span>
+        <p className="relative mt-4 max-w-xl font-highlight text-xl leading-relaxed text-[#f6f3ee] md:text-2xl">
           A 1.2 MB PNG hero image can commonly become a 150–300 KB WebP.
         </p>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="relative mt-3 max-w-xl text-sm leading-6 text-[#f6f3ee]/70">
           That can be the difference between a page that feels immediate and one that makes a
           visitor wait.
         </p>
@@ -99,7 +104,7 @@ export default function PngToWebpHowMuchSmaller() {
       <div className="my-8 overflow-x-auto">
         <table className="w-full min-w-[620px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b-2 border-slate-950 font-highlight text-xs uppercase tracking-wide text-slate-950">
+            <tr className="font-highlight text-xs uppercase tracking-wide text-slate-950">
               <th className="py-4 pr-5">Image type</th>
               <th className="px-5 py-4">Typical PNG</th>
               <th className="px-5 py-4">Typical WebP</th>
@@ -108,7 +113,7 @@ export default function PngToWebpHowMuchSmaller() {
           </thead>
           <tbody>
             {comparisons.map(([type, png, webp, saving]) => (
-              <tr key={type} className="border-b border-slate-200">
+              <tr key={type}>
                 <td className="py-4 pr-5 font-semibold text-slate-950">{type}</td>
                 <td className="px-5 py-4 text-slate-500">{png}</td>
                 <td className="px-5 py-4 text-slate-700">{webp}</td>
@@ -163,37 +168,43 @@ export default function PngToWebpHowMuchSmaller() {
 
       <h2 id="convert-png-to-webp">How to convert PNG to WebP</h2>
       <p>Go from a heavy PNG to a production-ready WebP in four simple steps.</p>
-      <ol className="mt-10 grid !list-none gap-4 !pl-0 sm:grid-cols-2">
+      <ol className="mt-10 grid !list-none gap-8 !pl-0 sm:grid-cols-2">
         {conversionSteps.map((step, index) => (
-          <li key={step.title}>
-            <Card className="group h-full bg-brand-bg-soft transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_50px_-30px_rgba(15,23,42,0.35)]">
-              <CardHeader className="h-full p-6">
-                <span className="mb-7 flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-primary font-highlight text-xs text-white">0{index + 1}</span>
-                  <span className="h-px w-12 bg-primary/25 transition-all group-hover:w-20" />
-                </span>
-                <CardTitle className="text-[25px]">{step.title}</CardTitle>
-                <CardDescription className="pt-2 text-base leading-7">{step.detail}</CardDescription>
-              </CardHeader>
-            </Card>
+          <li key={step.title} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4">
+            <span className="font-heading text-2xl leading-none text-[var(--nk-primary-ink,#56604c)]">
+              0{index + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-heading text-[25px] font-normal leading-tight text-slate-950">
+                {step.title}
+              </span>
+              <span className="mt-3 block text-base leading-7 text-slate-600">{step.detail}</span>
+            </span>
           </li>
         ))}
       </ol>
 
-      <Card className="relative my-14 overflow-hidden bg-primary text-white">
-        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
+      <div className="relative my-14 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] text-[#f6f3ee]">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl" />
         <div className="relative px-6 py-9 md:px-10 md:py-11">
-          <span className="inline-flex items-center gap-2 font-highlight text-xs uppercase tracking-[0.2em] text-white/75">
+          <span className="inline-flex items-center gap-2 font-highlight text-xs uppercase tracking-[0.2em] text-[#b6c5a4]">
             <CheckCircle2 className="h-4 w-4" /> Browser-only conversion
           </span>
-          <h3 className="mt-5 max-w-xl !text-[clamp(2rem,5vw,3rem)] !font-normal !leading-[1.02] !text-white">See the size difference on your own image.</h3>
-          <p className="mt-4 max-w-lg !text-base !leading-7 !text-white/65">No signup, no watermark, and no server upload. Convert and compare the result in seconds.</p>
-          <Link href="/tools/image-converter/png-to-webp" className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-white px-6 py-3 text-sm font-bold !text-primary !no-underline transition hover:bg-slate-950 hover:!text-white">
+          <h3 className="mt-5 max-w-xl font-heading text-[clamp(2rem,5vw,3rem)] font-normal leading-[1.02] text-[#f6f3ee]">
+            See the size difference on your own image.
+          </h3>
+          <p className="mt-4 max-w-lg text-base leading-7 text-[#f6f3ee]/70">
+            No signup, no watermark, no stored copy. Convert and compare the result in seconds.
+          </p>
+          <Link
+            href="/tools/image-converter/png-to-webp"
+            className="group mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#f6f3ee] px-6 py-3 text-sm font-bold !text-[#151310] !no-underline transition hover:bg-[#b6c5a4]"
+          >
             Convert PNG to WebP free
             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
           </Link>
         </div>
-      </Card>
+      </div>
 
       <div id="faq">
         <ToolFaqAccordion faqs={faqs} title="PNG to WebP questions, answered." layout="article" />

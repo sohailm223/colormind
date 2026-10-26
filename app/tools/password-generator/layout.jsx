@@ -1,12 +1,14 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title:
-    "Secure Random Password Generator With Custom Rules",
+    "Secure Password Generator With Custom Rules",
 
   description:
-    "Use a secure random password generator with custom rules. Create strong passwords online free, copy instantly, and save passwords locally with project names and optional usernames.",
+    "Generate strong random passwords with custom rules, copy them instantly, and optionally keep them in a local PIN-locked vault.",
 
   alternates: {
-    canonical: "/tools/password-generator",
+    canonical: `${SITE_URL}/tools/password-generator`,
   },
 
   keywords: [
@@ -34,7 +36,7 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Secure Random Password Generator With Custom Rules | ColorMind.space",
+      "Secure Random Password Generator With Custom Rules | PixHolm.com",
 
     description:
       "Create secure passwords instantly with custom length, symbols, numbers, character options, instant copy, and browser-local saved password entries.",
@@ -46,7 +48,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Password Generator Tool by ColorMind.space",
+        alt: "Free Password Generator Tool by PixHolm.com",
       },
     ],
   },
@@ -55,7 +57,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Secure Random Password Generator | ColorMind.space",
+      "Secure Random Password Generator | PixHolm.com",
 
     description:
       "Generate strong passwords instantly with custom rules, instant copy, and browser-local saving by project name and username.",

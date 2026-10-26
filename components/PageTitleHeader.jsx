@@ -2,6 +2,10 @@
 
 import { Sparkles } from "lucide-react";
 
+/* Shared so a page can lift the description out of this block and set it below
+   the tool itself on phones without the type changing shape. */
+export const PAGE_TITLE_DESCRIPTION_CLASS = "mt-6 max-w-2xl text-base leading-8 text-slate-600";
+
 export default function PageTitleHeader({
   eyebrow = "",
   mainTitle = "",
@@ -70,7 +74,7 @@ export default function PageTitleHeader({
 
       {/* Description */}
       {description && (
-        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
+        <p className={PAGE_TITLE_DESCRIPTION_CLASS}>
           {description}
         </p>
       )}

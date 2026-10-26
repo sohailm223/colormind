@@ -1,11 +1,12 @@
+import { SITE_URL } from "@/lib/site";
 import SavedPasswordsClient from "./SavedPasswordsClient";
 
 export const metadata = {
-  title: "Password Vault - Store and Manage Passwords Securely",
+  title: "PixHolm Vault - Store and Manage Passwords Securely | PixHolm.com",
   description:
-    "Use ColorMind Vault to save encrypted website passwords to your account, copy usernames, reveal passwords securely, edit records, and manage favourites.",
+    "Use PixHolm Vault to save encrypted website passwords to your account, copy usernames, reveal passwords securely, edit records, and manage favourites.",
   alternates: {
-    canonical: "/tools/password-generator/saved",
+    canonical: `${SITE_URL}/tools/password-generator/saved`,
   },
   robots: {
     index: false,

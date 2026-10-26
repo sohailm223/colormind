@@ -1,7 +1,8 @@
+import { SITE_URL } from "@/lib/site";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 
 export const metadata = {
-  title: "Developer Pro Tips for Next.js, React, CSS, and Performance",
+  title: { absolute: "Developer Pro Tips | Next.js, React, CSS, Performance" },
   description:
     "Practical developer tips for Next.js, React, CSS, WordPress, HTML, and web performance.",
   keywords: [
@@ -14,18 +15,18 @@ export const metadata = {
     "HTML accessibility tips",
   ],
   alternates: {
-    canonical: "/pro-tips",
+    canonical: `${SITE_URL}/pro-tips`,
   },
   openGraph: {
-    title: "Developer Pro Tips | ColorMind.space",
+    title: "Developer Pro Tips | PixHolm.com",
     description:
       "Practical Next.js, React, CSS, WordPress, HTML, accessibility, and performance tips for production websites.",
     url: "/pro-tips",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorMind.space Pro Tips" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm.com Pro Tips" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Developer Pro Tips | ColorMind.space",
+    title: "Developer Pro Tips | PixHolm.com",
     description: "Browse practical web development tips for shipping better websites.",
     images: ["/og-main.png"],
   },

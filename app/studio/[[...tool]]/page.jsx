@@ -1,10 +1,24 @@
 "use client";
 
-import { NextStudio } from "next-sanity/studio";
-import config from "@/sanity.config";
+// aliased: the route also exports Next's `dynamic` segment config below
+import nextDynamic from "next/dynamic";
+
 import { isSanityConfigured } from "@/sanity/env";
 
 export const dynamic = "force-static";
+
+/* The editor UI is loaded on demand: unconfigured deployments render the setup
+   card below without ever requesting the 1.39 MB studio chunk, and the dev
+   server no longer compiles it just because the route was visited. The route
+   also carries noindex metadata (layout.jsx) and is disallowed in robots.txt. */
+const StudioClient = nextDynamic(() => import("@/components/studio/StudioClient"), {
+  ssr: false,
+  loading: () => (
+    <main className="flex min-h-screen items-center justify-center bg-[#050a14] text-sm text-white/70">
+      Loading the studio…
+    </main>
+  ),
+});
 
 export default function StudioPage() {
   if (!isSanityConfigured) {
@@ -26,5 +40,5 @@ NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01`}
     );
   }
 
-  return <NextStudio config={config} />;
+  return <StudioClient />;
 }

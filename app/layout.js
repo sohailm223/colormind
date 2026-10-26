@@ -4,29 +4,45 @@ import "./globals.css";
 import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import SiteChrome from "@/components/SiteChrome";
+import { Toaster } from "@/components/ui/sonner";
+import ScrollDiscoveryToast from "@/components/ScrollDiscoveryToast";
 import Footer from "@/components/footer/Footer";
+import { getBlogPosts } from "@/lib/blog/service";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
-import { Courier_Prime, Inter_Tight } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
+/*
+ * Typefaces are self-hosted from npm instead of next/font/google. The visual
+ * result is identical — same Inter Tight and Courier Prime files — but the app
+ * no longer fetches from fonts.googleapis.com at build time, which is what
+ * failed (and surfaced as the dev overlay's "1 error") in offline sandboxes.
+ * Satoshi and PP Editorial New were already served locally from public/fonts.
+ */
+import "@fontsource-variable/inter-tight";
+import "@fontsource/courier-prime/latin-400.css";
+import "@fontsource/courier-prime/latin-700.css";
 
-const highlightFont = Courier_Prime({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-highlight",
-  display: "swap",
-});
-
-const bodyFont = Inter_Tight({
-  subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-});
+/* The light surface every page is printed on — the same value the CSS uses for
+   the body. Kept here so the browser chrome and the page agree. */
+const PAPER = "#fbfaf7";
 
 const organizationId = `${SITE_URL}/#organization`;
 const websiteId = `${SITE_URL}/#website`;
+const homepageId = `${SITE_URL}/#webpage`;
 const toolCatalogId = `${SITE_URL}/tools#catalog`;
+const toolkitServiceId = `${SITE_URL}/#developer-toolkit-service`;
+const softwareId = `${SITE_URL}/#software`;
+const faqPageId = `${SITE_URL}/faqs#faq`;
+const testimonialsPageId = `${SITE_URL}/testimonials#webpage`;
+
+const freeToolOffer = (url) => ({
+  "@type": "Offer",
+  price: "0",
+  priceCurrency: "USD",
+  availability: "https://schema.org/InStock",
+  url,
+});
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -37,6 +53,14 @@ const websiteJsonLd = {
   description: SITE_DESCRIPTION,
   publisher: { "@id": organizationId },
   inLanguage: "en-US",
+  hasPart: [
+    { "@id": homepageId },
+    { "@id": toolCatalogId },
+    { "@id": `${SITE_URL}/blog#collection` },
+    { "@id": `${SITE_URL}/pro-tips#collection` },
+    { "@id": faqPageId },
+    { "@id": testimonialsPageId },
+  ],
   about: [
     "Browser-based creative tools",
     "Image optimization",
@@ -55,12 +79,18 @@ const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
   name: SITE_NAME,
-  legalName: "ColorMind.space",
+  legalName: "PixHolm.com",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/og-main.png`,
   email: SITE_EMAIL,
   description: SITE_DESCRIPTION,
+  brand: {
+    "@type": "Brand",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+  },
   contactPoint: {
     "@type": "ContactPoint",
     email: SITE_EMAIL,
@@ -77,12 +107,11 @@ const organizationJsonLd = {
   ],
   makesOffer: LIVE_TOOLS.map((tool) => ({
     "@type": "Offer",
-    itemOffered: {
-      "@type": "Service",
-      name: tool.name,
-      url: `${SITE_URL}${tool.href}`,
-      description: tool.summary,
-    },
+    itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
+    price: "0",
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: `${SITE_URL}${tool.href}`,
   })),
   sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
@@ -90,7 +119,7 @@ const organizationJsonLd = {
 const softwareJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "@id": `${SITE_URL}/#software`,
+  "@id": softwareId,
   name: SITE_NAME,
   applicationCategory: "WebApplication",
   operatingSystem: "Web",
@@ -100,20 +129,14 @@ const softwareJsonLd = {
   publisher: { "@id": organizationId },
   browserRequirements: "Requires a modern web browser with JavaScript enabled",
   isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: SITE_URL,
-  },
+  offers: freeToolOffer(SITE_URL),
   featureList: LIVE_TOOLS.map((tool) => tool.name),
 };
 
 const serviceJsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
-  "@id": `${SITE_URL}/#developer-toolkit-service`,
+  "@id": toolkitServiceId,
   name: "Browser-based developer and image workflow tools",
   serviceType: "Online developer tools and image workflow utilities",
   provider: { "@id": organizationId },
@@ -121,25 +144,18 @@ const serviceJsonLd = {
   url: `${SITE_URL}/tools`,
   description:
     "Free browser tools for image optimization, image resizing, image conversion, image downloading, secure password generation, and temporary file sharing.",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: `${SITE_URL}/tools`,
-  },
+  offers: freeToolOffer(`${SITE_URL}/tools`),
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
-    name: "ColorMind.space Tools",
+    name: "PixHolm.com Tools",
     itemListElement: LIVE_TOOLS.map((tool) => ({
       "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: tool.name,
-        url: `${SITE_URL}${tool.href}`,
-        description: tool.summary,
-      },
+      itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}${tool.href}`,
     })),
   },
 };
@@ -154,6 +170,7 @@ const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
   description: tool.summary,
   provider: { "@id": organizationId },
   areaServed: "Worldwide",
+  offers: freeToolOffer(`${SITE_URL}${tool.href}`),
 }));
 
 const homeBreadcrumbJsonLd = {
@@ -170,11 +187,32 @@ const homeBreadcrumbJsonLd = {
   ],
 };
 
+const homePageJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": homepageId,
+  url: SITE_URL,
+  name: `${SITE_NAME} browser tools`,
+  description: SITE_DESCRIPTION,
+  isPartOf: { "@id": websiteId },
+  about: { "@id": organizationId },
+  breadcrumb: { "@id": `${SITE_URL}/#breadcrumb` },
+  primaryImageOfPage: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/og-main.png`,
+    width: 1200,
+    height: 630,
+  },
+  mainEntity: [{ "@id": softwareId }, { "@id": toolkitServiceId }],
+  inLanguage: "en-US",
+};
+
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
     websiteJsonLd,
     organizationJsonLd,
+    homePageJsonLd,
     softwareJsonLd,
     serviceJsonLd,
     ...serviceEntitiesJsonLd,
@@ -182,12 +220,35 @@ const jsonLdGraph = {
   ],
 };
 
+/*
+ * Phones get app treatment rather than a shrunken page: the layout runs under
+ * the notch (viewportFit cover) and the tab bar pads itself with the home
+ * indicator inset. themeColor tints the browser chrome to the paper the site is
+ * set on, so an installed PixHolm looks like one surface.
+ */
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PAPER },
+    { media: "(prefers-color-scheme: dark)", color: PAPER },
+  ],
+  colorScheme: "light",
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
-    template: `%s | ${SITE_NAME}`,
+    // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
+    template: `%s | PixHolm`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -200,11 +261,11 @@ export const metadata = {
     "web performance tools",
     "free online utilities",
     "design workflow tools",
-    "ColorMind.space",
-    "ColorMind.space tools",
+    "PixHolm.com",
+    "PixHolm.com tools",
   ],
   alternates: {
-    canonical: "/",
+    canonical: SITE_URL,
   },
   category: "technology",
   robots: {
@@ -251,22 +312,39 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+/* Latest posts for the footer's blog column. Sanity reads are cached and fail
+   soft, so this never blocks a route — the footer falls back to its index link. */
+async function footerPosts() {
+  try {
+    const posts = await getBlogPosts(3);
+    return posts.map(({ slug, title, category, readingTime }) => ({
+      slug,
+      title,
+      category: category?.title || "Blog",
+      readingTime: readingTime || 5,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export default async function RootLayout({ children }) {
+  const recentPosts = await footerPosts();
+
   const page = (
     <>
       <SpeedInsights />
-      <SiteChrome footer={<Footer />}>{children}</SiteChrome>
+      <SiteChrome footer={<Footer recentPosts={recentPosts} />}>{children}</SiteChrome>
+      <ScrollDiscoveryToast />
+      <Toaster />
       <Analytics />
     </>
   );
 
   return (
-    <html lang="en" className={`${highlightFont.variable} ${bodyFont.variable}`}>
+    <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <meta name="company" content="ColorMind.space" />
-        <meta name="brand:disambiguation" content={SITE_BRAND_NOTE} />
+        <meta name="company" content="PixHolm.com" />
         <meta name="contact:email" content={SITE_EMAIL} />
         <meta name="services" content={String(LIVE_TOOLS.length)} />
         <meta
@@ -274,17 +352,20 @@ export default function RootLayout({ children }) {
           content={LIVE_TOOLS.map((tool) => tool.name).join(", ")}
         />
         <Script
-          id="gtm-script"
-          strategy="lazyOnload"
+          src="https://www.googletagmanager.com/gtag/js?id=G-V5RSYK4SD8"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="google-analytics"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-T7PQ7KCS');`,
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+window.gtag = gtag;
+gtag('js', new Date());
+gtag('config', 'G-V5RSYK4SD8');`,
           }}
         />
-
         <script
           id="global-entity-schema"
           type="application/ld+json"
@@ -293,24 +374,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </head>
 
       <body className="font-default min-h-screen flex flex-col bg-[#faf8f5] text-slate-950 antialiased">
-        <div
-          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
-          data-entity-profile="true"
-          data-company={SITE_NAME}
-          data-email={SITE_EMAIL}
-          data-services={String(LIVE_TOOLS.length)}
-        >
-          Company Name: ColorMind.space. Business Name: ColorMind.space. Contact Email: info@colormind.space. Number of Services: {LIVE_TOOLS.length}. Services Offered: {LIVE_TOOLS.map((tool) => tool.name).join(", ")}.
-          {SITE_BRAND_NOTE}
-        </div>
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-T7PQ7KCS"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
+        {/* The hidden 1px entity block that used to live here was removed on
+            2026-10-15. It existed to carry SITE_BRAND_NOTE — "not affiliated
+            with colormind.io" — a disambiguation the rename made unnecessary.
+            Its facts are already stated twice, correctly: in the JSON-LD
+            Organization graph above, and visibly in components/footer/Footer.jsx.
+            Keeping it meant shipping hidden text with no upside, an
+            accessibility defect (screen readers read the DOM, not the CSS),
+            and a hardcoded service count that went stale on every release. */}
         {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
           <ClerkProvider>{page}</ClerkProvider>
         ) : (

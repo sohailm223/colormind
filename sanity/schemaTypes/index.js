@@ -9,6 +9,7 @@ import fileDrop from "./fileDrop";
 import passwordVaultItem from "./passwordVaultItem";
 import savedColor from "./savedColor";
 import savedColorPalette from "./savedColorPalette";
+import testimonial from "./testimonial";
 
 export const schemaTypes = [
   post,
@@ -22,4 +23,5 @@ export const schemaTypes = [
   passwordVaultItem,
   savedColor,
   savedColorPalette,
+  testimonial,
 ];

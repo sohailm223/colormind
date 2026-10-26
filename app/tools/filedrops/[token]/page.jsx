@@ -1,13 +1,16 @@
+import { SITE_URL } from "@/lib/site";
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { headers } from "next/headers";
 import { Clock3, Download, Eye, FileArchive, Shield } from "lucide-react";
 
 import ExpiryCountdown from "@/components/filedrops/ExpiryCountdown";
+import { FILEDROPS_PREVIEW_MAX_BYTES, FILEDROPS_ZIP_MAX_BYTES, FILEDROPS_ZIP_MAX_LABEL } from "@/lib/filedropsLimits";
 
 export const metadata = {
   title: "FileDrops Beta Download",
-  description: "Download files shared through a secure ColorMind.space FileDrops Beta link.",
+  description: "Download files shared through a secure PixHolm.com FileDrops Beta link.",
   keywords: [
     "FileDrops download",
     "temporary file download",
@@ -15,7 +18,7 @@ export const metadata = {
     "private file transfer",
   ],
   alternates: {
-    canonical: "/tools/filedrops",
+    canonical: `${SITE_URL}/tools/filedrops`,
   },
   robots: {
     index: false,
@@ -85,8 +88,7 @@ function UnavailableState({ title, description, message, icon: Icon = Shield }) 
 
 function FilePreview({ file }) {
   if (file.previewKind === "image" && file.previewUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={file.previewUrl} alt={file.name} className="max-h-[520px] w-full rounded-[1.25rem] bg-slate-100 object-contain" />;
+    return <Image src={file.previewUrl} alt={`${file.name} preview`} width={1200} height={800} sizes="(max-width: 1024px) 100vw, 900px" unoptimized className="max-h-[520px] w-full rounded-[1.25rem] bg-slate-100 object-contain" />;
   }
 
   if (file.previewKind === "video" && file.previewUrl) {
@@ -104,6 +106,19 @@ function FilePreview({ file }) {
         title={file.name}
         className="h-[520px] w-full rounded-[1.25rem] bg-slate-100"
       />
+    );
+  }
+
+  if (file.previewKind !== "none" && !file.previewUrl) {
+    return (
+      <div className="grid min-h-[320px] place-items-center rounded-[1.25rem] bg-slate-50 p-8 text-center">
+        <div>
+          <FileArchive className="mx-auto h-14 w-14 text-slate-300" />
+          <p className="mt-4 text-sm font-semibold text-slate-500">
+            This file is {formatBytes(file.size)}, above the {Math.round(FILEDROPS_PREVIEW_MAX_BYTES / (1024 * 1024))} MB preview limit. Download it to open it.
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -139,6 +154,14 @@ export default async function FileDropsDownloadPage({ params }) {
   const maxDownloads = drop?.maxDownloads || 3;
   const totalDownloads = drop?.totalDownloads || 0;
   const downloadLimitReached = Boolean(drop?.downloadLimitReached || totalDownloads >= maxDownloads);
+  const singleFile = files.length === 1;
+  const bundleAsZip = !singleFile && totalBytes <= FILEDROPS_ZIP_MAX_BYTES;
+
+  const downloadSummary = singleFile
+    ? "Your file downloads straight from this link, in one stream, and a paused download can pick up where it stopped."
+    : bundleAsZip
+      ? `All ${files.length} files are bundled into one ZIP archive of ${formatBytes(totalBytes)}.`
+      : `These ${files.length} files total ${formatBytes(totalBytes)}, above the ${FILEDROPS_ZIP_MAX_LABEL} bundle limit. Each file downloads on its own from the list.`;
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#f6f3ee] pb-16 text-slate-950">
@@ -188,7 +211,7 @@ export default async function FileDropsDownloadPage({ params }) {
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
-                  <h2 className="mt-2 text-xl font-black text-slate-950">{primaryFile?.name || "Shared files"}</h2>
+                  <h2 className="mt-2 text-xl text-slate-950">{primaryFile?.name || "Shared files"}</h2>
                 </div>
                 {primaryFile?.previewUrl && (
                   <a
@@ -207,10 +230,19 @@ export default async function FileDropsDownloadPage({ params }) {
 
               {files.length > 1 && (
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {files.slice(1).map((file) => (
-                    <article key={file.id} className="rounded-2xl bg-slate-50 p-3">
-                      <div className="truncate text-sm font-black text-slate-950">{file.name}</div>
-                      <div className="mt-1 text-xs font-semibold text-slate-500">{formatBytes(file.size)} / {file.type || "unknown"}</div>
+                  {files.map((file) => (
+                    <article key={file.id} className="flex flex-col justify-between gap-3 rounded-2xl bg-slate-50 p-3">
+                      <div>
+                        <div className="truncate text-sm font-black text-slate-950">{file.name}</div>
+                        <div className="mt-1 text-xs font-semibold text-slate-500">{formatBytes(file.size)} / {file.type || "unknown"}</div>
+                      </div>
+                      <a
+                        href={file.downloadUrl || `/api/filedrops/download/${drop.token}/${file.id}`}
+                        className="inline-flex items-center gap-2 text-xs font-black text-primary transition hover:underline"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download this file
+                      </a>
                     </article>
                   ))}
                 </div>
@@ -226,21 +258,25 @@ export default async function FileDropsDownloadPage({ params }) {
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {downloadLimitReached
                     ? "This FileDrop has reached the maximum download limit."
-                    : "Multiple files are bundled as a ZIP archive. Single-file drops download directly."}
+                    : downloadSummary}
                 </p>
 
                 {downloadLimitReached ? (
                   <div className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-black leading-6 text-red-700">
                     Download limit reached. This link allows a maximum of {maxDownloads} downloads.
                   </div>
-                ) : (
+                ) : singleFile || bundleAsZip ? (
                   <Link
                     href={`/api/filedrops/download/${drop.token}`}
                     className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-black text-white transition hover:-translate-y-0.5"
                   >
                     <Download className="h-4 w-4" />
-                    Download All
+                    {singleFile ? "Download file" : "Download ZIP"}
                   </Link>
+                ) : (
+                  <div className="mt-5 rounded-2xl bg-white/85 p-4 text-sm font-black leading-6 text-slate-600">
+                    Use the download link beside each file in the list.
+                  </div>
                 )}
               </div>
 
@@ -253,6 +289,9 @@ export default async function FileDropsDownloadPage({ params }) {
                   <p>Expiry: {formatDate(drop.expiresAt)}</p>
                   <p>Status: Active</p>
                   <p>Download limit: {totalDownloads} of {maxDownloads} used</p>
+                  {files.length > 1 && !bundleAsZip ? (
+                    <p>Files downloaded one by one do not use the bundle allowance.</p>
+                  ) : null}
                   <p>Files are removed automatically after expiration.</p>
                 </div>
               </div>

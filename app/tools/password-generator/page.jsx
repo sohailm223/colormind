@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import {
   Check,
@@ -16,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 
-import InternalToolsLinks from "@/components/InternalToolsLinks";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { TOOL_SEO } from "@/data/toolSeo";
@@ -73,7 +73,6 @@ export default function PasswordGenerator() {
   const [copied, setCopied] = useState(false);
   const [activePreset, setActivePreset] = useState("standard");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [toast, setToast] = useState("");
   const [pulseKey, setPulseKey] = useState(0);
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveVisible, setSaveVisible] = useState(false);
@@ -98,8 +97,7 @@ export default function PasswordGenerator() {
     "Vault storage needs SANITY_API_WRITE_TOKEN in .env.local. Add the token, then restart the dev server.";
 
   const showToast = (message) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 2200);
+    toast.success(message);
   };
 
   const generate = (settings) => {
@@ -158,13 +156,13 @@ export default function PasswordGenerator() {
 
   const copyPassword = async (value = password) => {
     if (!value) return;
+    /* copyText() reports itself through the global copy toast - one notice. */
     await copyText(value, "Password copied", {
       tool_slug: "password-generator",
       copy_type: "generated_password",
       strength_bits: entropy,
     });
     setCopied(true);
-    showToast("Password copied");
     window.setTimeout(() => setCopied(false), 1500);
   };
 
@@ -410,7 +408,6 @@ export default function PasswordGenerator() {
 
       <section className="mx-auto mt-16 max-w-7xl px-0">
         <ToolSeoContent {...TOOL_SEO["password-generator"]} />
-        <InternalToolsLinks currentTool="password-generator" />
       </section>
 
       {saveOpen && (
@@ -421,8 +418,8 @@ export default function PasswordGenerator() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">ColorMind Vault</p>
-                <h2 className="mt-2 text-3xl font-semibold text-slate-950">Save password</h2>
+                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">PixHolm Vault</p>
+                <h2 className="mt-2 text-3xl text-slate-950">Save password</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   Store this password in your account with the website, username, category, and notes.
                 </p>
@@ -443,7 +440,7 @@ export default function PasswordGenerator() {
                 <input
                   value={saveForm.websiteName}
                   onChange={(event) => updateSaveForm("websiteName", event.target.value)}
-                  placeholder="ColorMind"
+                  placeholder="PixHolm"
                   className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-950 outline-none transition focus:border-primary"
                 />
               </label>
@@ -559,12 +556,6 @@ export default function PasswordGenerator() {
               </button>
             </div>
           </form>
-        </div>
-      )}
-
-      {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white shadow-2xl">
-          {toast}
         </div>
       )}
 

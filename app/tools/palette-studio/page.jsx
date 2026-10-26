@@ -1,12 +1,22 @@
 import PaletteStudio from "@/components/PaletteStudio";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { TOOL_SEO } from "@/data/toolSeo";
+import { STARTER_PALETTE, parsePaletteColors } from "@/lib/paletteParams";
 
-export default function PaletteStudioPage() {
+/*
+ * A `?colors=` link is someone sharing a palette, not opening the studio, so it
+ * paints only the palette. The parse happens here so the first render is right,
+ * and the studio's own reference comparison tells the two cases apart.
+ */
+export default function PaletteStudioPage({ searchParams }) {
+  const requested = typeof searchParams?.colors === "string" ? searchParams.colors : "";
+  const colors = parsePaletteColors(requested, STARTER_PALETTE);
+  const isShared = colors !== STARTER_PALETTE;
+
   return (
     <>
-      <PaletteStudio />
-      <ToolSeoContent {...TOOL_SEO["palette-studio"]} />
+      <PaletteStudio initialColors={colors} shared={isShared} />
+      {isShared ? null : <ToolSeoContent {...TOOL_SEO["palette-studio"]} />}
     </>
   );
 }

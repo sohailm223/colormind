@@ -1,7 +1,7 @@
 "use client";
 
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { toast } from "sonner";
 import JSZip from "jszip";
 import {
   Upload,
@@ -17,7 +17,11 @@ import {
   Unlock,
   Images,
   Zap,
-  ChevronRight,
+  ChevronDown,
+  SlidersHorizontal,
+  Grid3x3,
+  MoveVertical,
+  PaintBucket,
   CheckCircle2,
   Link2,
   Loader2,
@@ -31,23 +35,22 @@ import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import PageTitleHeader from "@/components/PageTitleHeader";
-const InternalToolsLinks = dynamic(
-  () => import("@/components/InternalToolsLinks"),
-  { loading: () => null }
-);
+import { AVIF_FORMAT, AVIF_FALLBACK_FORMAT, canEncodeAvif } from "@/lib/imageFormats";
 
 const SUPPORTED_TYPES = new Set([
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
+  "image/avif",
 ]);
 
-const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
+const RESIZER_TO_OPTIMIZER_KEY = "PixHolm-resized-images-v1";
 const OUTPUT_FORMATS = [
   { value: "jpg", label: "JPG", mime: "image/jpeg", ext: "jpg" },
   { value: "png", label: "PNG", mime: "image/png", ext: "png" },
   { value: "webp", label: "WebP", mime: "image/webp", ext: "webp" },
+  { value: "avif", label: "AVIF", mime: "image/avif", ext: "avif" },
 ];
 
 const clampDimension = (value, fallback) => {
@@ -159,6 +162,57 @@ const RESIZE_PRESETS = [
   { label: "Email Header", width: 1200, height: 600 },
   { label: "Portrait 9:16", width: 720, height: 1280 },
 ];
+
+const PRESET_KINDS = ["All", "Web", "Social", "Video", "Cover", "Icon", "Grid"];
+
+const RailGroup = ({
+  icon: Icon,
+  title,
+  meta,
+  defaultOpen = false,
+  children,
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <section className="border-t border-slate-200/80">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 py-3 text-left"
+      >
+        <span className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+          <Icon className="h-3.5 w-3.5 text-primary" />
+          {title}
+        </span>
+        <span className="flex items-center gap-2">
+          {meta ? (
+            <span className="text-[11px] font-semibold text-slate-400">{meta}</span>
+          ) : null}
+          <ChevronDown
+            className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
+          />
+        </span>
+      </button>
+      {open ? <div className="pb-4">{children}</div> : null}
+    </section>
+  );
+};
+
+/* Settings live under quiet captions, not collapsible boxes. */
+const RailSection = ({ icon: Icon, title, meta, children }) => (
+  <section className="border-t border-slate-200/80 pt-3">
+    <div className="mb-2.5 flex items-center justify-between gap-2">
+      <span className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+        <Icon className="h-3.5 w-3.5 text-primary" />
+        {title}
+      </span>
+      {meta ? <span className="text-[11px] font-semibold text-slate-400">{meta}</span> : null}
+    </div>
+    <div className="space-y-2">{children}</div>
+  </section>
+);
 
 const getPresetRatioStyle = (preset) => {
   const ratio = preset.width / preset.height;
@@ -381,17 +435,35 @@ const ImageCanvas = memo(function ImageCanvas({
     };
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    canEncodeAvif().then((ready) => {
+      if (!cancelled) setAvifReady(ready);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* The canvas does the work; the zoom slider and tools stay folded away
+     until someone asks for them. */
+  const [controlsOpen, setControlsOpen] = useState(false);
+
+  // AVIF only leaves the browser as AVIF when the browser can encode it.
+  const avifUnsupported = outputFormat === AVIF_FORMAT && avifReady === false;
+  const exportFormat = avifUnsupported ? AVIF_FALLBACK_FORMAT : outputFormat;
+
   const displaySize = getDisplaySize();
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    canvasToBlob(canvas, outputFormat).then((blob) => {
+    canvasToBlob(canvas, exportFormat).then((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = getExportName(displayName, outputFormat, index + 1);
+      link.download = getExportName(displayName, exportFormat, index + 1);
       link.href = url;
       link.click();
       URL.revokeObjectURL(url);
@@ -399,9 +471,8 @@ const ImageCanvas = memo(function ImageCanvas({
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-[1.35rem] border border-slate-200 bg-white/90 p-5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/35">
-      <span className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/5" />
-      <div className="mb-3 flex items-center justify-between">
+    <div className="flex flex-col rounded-[1.35rem] border border-slate-200 bg-white p-4 transition-colors hover:border-primary/30">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <FileImage className="h-4 w-4 flex-shrink-0 text-emerald-600" />
           <input
@@ -413,17 +484,33 @@ const ImageCanvas = memo(function ImageCanvas({
             }}
             onClick={(event) => event.currentTarget.select()}
             aria-label={`Rename ${file.name}`}
-            className="min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-1 py-1 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-200 hover:bg-slate-50 focus:border-emerald-300 focus:bg-white focus:ring-2 focus:ring-emerald-500/15"
+            className="min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-1 py-1 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-200 hover:bg-slate-50 focus:border-primary/40 focus:bg-white focus:ring-2 focus:ring-primary/15"
             title="Click to rename output file"
           />
         </div>
-        <span className="ml-2 rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
-          {width}x{height}
-        </span>
+        <div className="ml-2 flex flex-shrink-0 items-center gap-1.5">
+          <span className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">
+            {width}x{height}
+          </span>
+          <button
+            type="button"
+            onClick={() => setControlsOpen((open) => !open)}
+            aria-expanded={controlsOpen}
+            aria-label={controlsOpen ? "Hide resize controls" : "Show resize controls"}
+            title={controlsOpen ? "Hide resize controls" : "Show resize controls"}
+            className={`grid h-8 w-8 place-items-center rounded-lg transition ${
+              controlsOpen
+                ? "bg-primary text-white"
+                : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <div
-        className="relative mb-4 overflow-hidden rounded-2xl bg-slate-100 p-3 shadow-inner"
+        className="relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-[#fbfaf7] p-3"
         style={
           bgColor === "transparent"
             ? {
@@ -439,7 +526,7 @@ const ImageCanvas = memo(function ImageCanvas({
           ref={canvasRef}
           width={width}
           height={height}
-          className={`mx-auto cursor-move rounded-lg border border-slate-200 shadow-lg transition-colors hover:border-emerald-300 ${
+          className={`mx-auto cursor-move rounded-lg border border-slate-200 shadow-sm transition-colors hover:border-primary/40 ${
             bgColor === "transparent" ? "bg-transparent" : "bg-white"
           }`}
           style={{
@@ -450,7 +537,8 @@ const ImageCanvas = memo(function ImageCanvas({
         />
       </div>
 
-      <div className="space-y-3">
+      {controlsOpen ? (
+      <div className="mt-auto space-y-2.5">
         <div className="flex items-center gap-3">
           <input
             type="range"
@@ -470,7 +558,7 @@ const ImageCanvas = memo(function ImageCanvas({
           <button
             type="button"
             onClick={autoFit}
-            className="flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+            className="flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
             title="Fit to canvas"
             aria-label="Fit image to canvas"
           >
@@ -480,7 +568,7 @@ const ImageCanvas = memo(function ImageCanvas({
           <button
             type="button"
             onClick={autoFill}
-            className="flex h-11 items-center justify-center rounded-xl bg-primary text-white shadow-[0_12px_28px_rgba(80,104,68,0.22)] transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
+            className="flex h-9 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary/90"
             title="Fill canvas"
             aria-label="Fill canvas"
           >
@@ -493,7 +581,7 @@ const ImageCanvas = memo(function ImageCanvas({
               rotateRef.current += 90;
               scheduleDraw();
             }}
-            className="group flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
+            className="group flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
             title="Rotate 90 degrees"
             aria-label="Rotate image 90 degrees"
           >
@@ -503,7 +591,7 @@ const ImageCanvas = memo(function ImageCanvas({
           <button
             type="button"
             onClick={handleDownload}
-            className="flex h-11 items-center justify-center rounded-xl bg-primary text-white shadow-[0_12px_28px_rgba(80,104,68,0.22)] transition-all hover:-translate-y-0.5 hover:bg-emerald-700"
+            className="flex h-9 items-center justify-center rounded-lg bg-primary text-white transition hover:bg-primary/90"
             title="Download image"
             aria-label="Download resized image"
           >
@@ -511,6 +599,7 @@ const ImageCanvas = memo(function ImageCanvas({
           </button>
         </div>
       </div>
+      ) : null}
     </div>
   );
 });
@@ -523,12 +612,18 @@ export default function ImageResizer() {
   const [bgColor, setBgColor] = useState("#1a1a1a");
   const [lastSolidBgColor, setLastSolidBgColor] = useState("#1a1a1a");
   const [outputFormat, setOutputFormat] = useState("png");
+  const [presetFilter, setPresetFilter] = useState("All");
+  const [avifReady, setAvifReady] = useState(null);
   const [autoFillTrigger, setAutoFillTrigger] = useState(0);
   const [dragActive, setDragActive] = useState(false);
   const [isReadingFiles, setIsReadingFiles] = useState(false);
   const [isImportingUrl, setIsImportingUrl] = useState(false);
   const [imageUrl, setImageUrl] = useState("");
   const [imageUrlError, setImageUrlError] = useState("");
+
+  useEffect(() => {
+    if (imageUrlError) toast.error(imageUrlError);
+  }, [imageUrlError]);
   const [lockAspectRatio, setLockAspectRatio] = useState(false);
   const [autoHeight, setAutoHeight] = useState(false);
   const [startupFitMode, setStartupFitMode] = useState("fill");
@@ -538,6 +633,11 @@ export default function ImageResizer() {
   const dragDepthRef = useRef(0);
   const hasFiles = files.length > 0;
   const transparentBg = bgColor === "transparent";
+
+  // AVIF exports only leave the browser as AVIF when the browser can encode it,
+  // so every download path (single, ZIP, optimizer handoff) shares one format.
+  const avifUnsupported = outputFormat === AVIF_FORMAT && avifReady === false;
+  const exportFormat = avifUnsupported ? AVIF_FALLBACK_FORMAT : outputFormat;
 
   const canvasRefs = useRef([]);
 
@@ -561,7 +661,7 @@ export default function ImageResizer() {
       // Check which one was changed by comparing to current size
       const widthChanged = safeWidth !== size.width;
       const heightChanged = safeHeight !== size.height;
-      
+
       if (widthChanged && !heightChanged) {
         // Width was changed, adjust height to maintain aspect ratio
         safeHeight = Math.round(safeWidth / aspectRatio);
@@ -573,7 +673,7 @@ export default function ImageResizer() {
 
     setSize({ width: safeWidth, height: safeHeight });
     setSizeInputs({ width: String(safeWidth), height: String(safeHeight) });
-    
+
     // Update aspect ratio if not locked
     if (!lockAspectRatio && !autoHeight && safeHeight > 0) {
       setAspectRatio(safeWidth / safeHeight);
@@ -809,10 +909,10 @@ export default function ImageResizer() {
       const canvas = canvasRefs.current[i];
       if (!canvas) continue;
 
-      const blob = await canvasToBlob(canvas, outputFormat);
+      const blob = await canvasToBlob(canvas, exportFormat);
       if (!blob) continue;
 
-      zip.file(getExportName(fileNames[i] || files[i]?.name, outputFormat, i + 1), blob);
+      zip.file(getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1), blob);
     }
 
     const blob = await zip.generateAsync({ type: "blob" });
@@ -846,12 +946,12 @@ export default function ImageResizer() {
     for (let i = 0; i < canvasRefs.current.length; i += 1) {
       const canvas = canvasRefs.current[i];
       if (!canvas) continue;
-      const blob = await canvasToBlob(canvas, outputFormat);
+      const blob = await canvasToBlob(canvas, exportFormat);
       if (!blob) continue;
-      const name = getExportName(fileNames[i] || files[i]?.name, outputFormat, i + 1);
+      const name = getExportName(fileNames[i] || files[i]?.name, exportFormat, i + 1);
       payload.push({
         name,
-        type: blob.type || outputFormatToMime(outputFormat),
+        type: blob.type || outputFormatToMime(exportFormat),
         lastModified: Date.now(),
         blob,
       });
@@ -900,123 +1000,155 @@ export default function ImageResizer() {
         uploadTitle="Preparing images"
         uploadSubtitle="Reading dimensions and building your resize workspace."
       />
-      <div className="tool-startup-bg relative min-h-screen overflow-hidden pb-24 text-slate-950">
-        {hasFiles ? (
-        <div className="relative grid min-h-screen gap-4 p-3 sm:gap-6 sm:p-5 lg:grid-cols-[320px_minmax(0,1fr)_320px] xl:grid-cols-[360px_minmax(0,1fr)_360px]">
-          <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
-            <div
-              className={`rounded-[1.35rem] border-2 border-dashed p-6 text-center transition-all ${
-                dragActive
-                  ? "border-emerald-400 bg-emerald-50"
-                  : "border-emerald-200 bg-emerald-50/25 hover:border-emerald-400 hover:bg-emerald-50"
-              }`}
-              onDragEnter={handleDragEnter}
-              onDragLeave={handleDragLeave}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
+      <div className="relative bg-[#f6f3ee] min-h-screen overflow-hidden pb-24 text-slate-950">
+      <div className="relative grid min-h-screen w-full gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[300px_minmax(0,1fr)_320px] xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+        <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+          <div
+            className={`rounded-2xl border-2 border-dashed p-4 transition-colors ${
+              dragActive
+                ? "border-primary bg-primary/5"
+                : "border-slate-200 bg-[#fbfaf7] hover:border-primary/40"
+            }`}
+            onDragEnter={handleDragEnter}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+          >
+            <input
+              type="file"
+              multiple
+              accept=".jpg,.jpeg,.png,.webp,.avif"
+              onChange={handleUpload}
+              className="hidden"
+              id="fileInput"
+            />
+            <label htmlFor="fileInput" className="flex cursor-pointer items-center gap-3 text-left">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                <Upload className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-black text-slate-950">Add images</span>
+                <span className="block text-xs font-semibold text-slate-500">
+                  Drag, drop, paste or choose files
+                </span>
+              </span>
+            </label>
+            <p className="mt-3 text-[11px] font-semibold text-slate-400">
+              JPG · PNG · WebP · AVIF — resized in this tab
+            </p>
+          </div>
+
+          <form
+            onSubmit={importImageUrl}
+            className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pl-3"
+          >
+            <Link2 className="h-4 w-4 shrink-0 text-primary" />
+            <label className="sr-only" htmlFor="resizer-image-url-side">
+              Paste direct image URL
+            </label>
+            <input
+              id="resizer-image-url-side"
+              type="url"
+              value={imageUrl}
+              onChange={(event) => {
+                setImageUrl(event.target.value);
+                if (imageUrlError) setImageUrlError("");
+              }}
+              placeholder="...or paste an image URL"
+              className="h-9 min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-400"
+            />
+            <button
+              type="submit"
+              disabled={!imageUrl.trim() || isImportingUrl}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-[11px] font-black uppercase tracking-[0.12em] text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
             >
-              <input
-                type="file"
-                multiple
-                accept=".jpg,.jpeg,.png,.webp"
-                onChange={handleUpload}
-                className="hidden"
-                id="fileInput"
-              />
-              <label htmlFor="fileInput" className="block cursor-pointer">
-                <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-primary">
-                  <Upload className="h-8 w-8" />
-                </span>
-                <span className="block text-base font-black text-slate-950">
-                  Drag, Drop or Click
-                </span>
-                <span className="mt-1 block text-xs text-slate-500">JPG, PNG, WebP</span>
-                <span className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm">
-                  <FileImage className="h-3.5 w-3.5" />
-                  Choose Files
-                </span>
-              </label>
-            </div>
+              {isImportingUrl ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              Add
+            </button>
+          </form>
 
-            {hasFiles && (
-              <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white text-primary">
-                    <Images className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-950">
-                      {files.length} image{files.length > 1 ? "s" : ""} loaded
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Exporting as {outputFormat.toUpperCase()}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-4 w-4 text-slate-400" />
-                </div>
+          <div className="mt-4 space-y-4">
+
+            <RailSection
+              icon={Maximize2}
+              title="Size"
+              meta={`${size.width} x ${size.height}`}
+            >
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2">
+                <input
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  value={sizeInputs.width}
+                  onChange={(e) => {
+                    const newWidth = e.target.value;
+                    setSizeInputs((prev) => ({ ...prev, width: newWidth }));
+
+                    const parsedWidth = Number(newWidth);
+                    if (Number.isFinite(parsedWidth) && parsedWidth > 0) {
+                      if (autoHeight && sourceAspectRatio > 0) {
+                        const newHeight = Math.round(parsedWidth / sourceAspectRatio);
+                        setSizeInputs((prev) => ({ ...prev, height: String(newHeight) }));
+                      } else if (lockAspectRatio && aspectRatio > 0) {
+                        const newHeight = Math.round(parsedWidth / aspectRatio);
+                        setSizeInputs((prev) => ({ ...prev, height: String(newHeight) }));
+                      }
+                    }
+                  }}
+                  onBlur={applySizeInputs}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") applySizeInputs();
+                  }}
+                  placeholder="Width"
+                  aria-label="Width in pixels"
+                  className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950 outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/15"
+                />
+                <span className="text-sm font-semibold text-slate-400">x</span>
+                <input
+                  type="number"
+                  min="1"
+                  inputMode="numeric"
+                  value={sizeInputs.height}
+                  onChange={(e) => {
+                    if (autoHeight) return;
+                    const newHeight = e.target.value;
+                    setSizeInputs((prev) => ({ ...prev, height: newHeight }));
+
+                    if (lockAspectRatio && aspectRatio > 0) {
+                      const parsedHeight = Number(newHeight);
+                      if (Number.isFinite(parsedHeight) && parsedHeight > 0) {
+                        const newWidth = Math.round(parsedHeight * aspectRatio);
+                        setSizeInputs((prev) => ({ ...prev, width: String(newWidth) }));
+                      }
+                    }
+                  }}
+                  onBlur={applySizeInputs}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") applySizeInputs();
+                  }}
+                  placeholder="Height"
+                  aria-label="Height in pixels"
+                  disabled={autoHeight}
+                  className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950 outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/15 disabled:bg-[#fbfaf7] disabled:text-slate-400"
+                />
+                <span className="text-[11px] font-semibold text-slate-400">px</span>
               </div>
-            )}
 
-            <div className="mt-6 space-y-6">
-              <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <Maximize2 className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-black text-slate-700">Dimensions</span>
-                </div>
-                <label className="mb-2 block text-xs font-semibold text-slate-500">Custom Size</label>
-                <div className="grid grid-cols-[1fr_auto_1fr_auto] items-center gap-2">
-                  <input
-                    type="number"
-                    value={sizeInputs.width}
-                    onChange={(e) => {
-                      const newWidth = e.target.value;
-                      setSizeInputs((prev) => ({ ...prev, width: newWidth }));
-
-                      const parsedWidth = Number(newWidth);
-                      if (Number.isFinite(parsedWidth) && parsedWidth > 0) {
-                        if (autoHeight && sourceAspectRatio > 0) {
-                          const newHeight = Math.round(parsedWidth / sourceAspectRatio);
-                          setSizeInputs((prev) => ({ ...prev, height: String(newHeight) }));
-                        } else if (lockAspectRatio && aspectRatio > 0) {
-                          const newHeight = Math.round(parsedWidth / aspectRatio);
-                          setSizeInputs((prev) => ({ ...prev, height: String(newHeight) }));
-                        }
-                      }
-                    }}
-                    onBlur={applySizeInputs}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") applySizeInputs();
-                    }}
-                    placeholder="Width"
-                    className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15"
-                  />
-                  <span className="text-sm font-medium text-slate-500">x</span>
-                  <input
-                    type="number"
-                    value={sizeInputs.height}
-                    onChange={(e) => {
-                      if (autoHeight) return;
-                      const newHeight = e.target.value;
-                      setSizeInputs((prev) => ({ ...prev, height: newHeight }));
-
-                      if (lockAspectRatio && aspectRatio > 0) {
-                        const parsedHeight = Number(newHeight);
-                        if (Number.isFinite(parsedHeight) && parsedHeight > 0) {
-                          const newWidth = Math.round(parsedHeight * aspectRatio);
-                          setSizeInputs((prev) => ({ ...prev, width: String(newWidth) }));
-                        }
-                      }
-                    }}
-                    onBlur={applySizeInputs}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") applySizeInputs();
-                    }}
-                    placeholder="Height"
-                    disabled={autoHeight}
-                    className="min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-950 outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/15 disabled:bg-emerald-50 disabled:text-emerald-700"
-                  />
-                  <span className="text-xs text-slate-500">px</span>
-                </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleLockAspectRatio}
+                  aria-pressed={lockAspectRatio}
+                  aria-label="Lock aspect ratio"
+                  title="Lock aspect ratio"
+                  className={`grid h-9 w-9 place-items-center rounded-lg transition ${
+                    lockAspectRatio
+                      ? "bg-primary text-white"
+                      : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                  }`}
+                >
+                  {lockAspectRatio ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1029,163 +1161,180 @@ export default function ImageResizer() {
                       setSizeInputs({ width: String(width), height: String(height) });
                     }
                   }}
-                  className={`mt-3 flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition ${
+                  aria-pressed={autoHeight}
+                  aria-label="Auto height from source ratio"
+                  title="Auto height from source ratio"
+                  className={`grid h-9 w-9 place-items-center rounded-lg transition ${
                     autoHeight
-                      ? "bg-emerald-600 text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "bg-primary text-white"
+                      : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
                   }`}
                 >
-                  <span className="flex items-center gap-2">
-                    <Lock className="h-3.5 w-3.5" />
-                    Auto Height
-                  </span>
-                  <span>{sourceAspectRatio > 0 ? `${(1 / sourceAspectRatio).toFixed(2)}x` : "0.9x"}</span>
+                  <MoveVertical className="h-4 w-4" />
                 </button>
+                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-slate-400">
+                  {autoHeight ? "Height follows the source" : lockAspectRatio ? "Ratio locked" : "Free crop"}
+                </span>
               </div>
 
-              <div>
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-sm font-black text-slate-700">
-                    <Unlock className="h-4 w-4 text-primary" />
-                    Aspect Ratio
-                  </span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-bold text-primary">
-                    Popular
-                  </span>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[
-                    ["16:9", 16 / 9],
-                    ["1:1", 1],
-                    ["4:5", 4 / 5],
-                    ["9:16", 9 / 16],
-                  ].map(([label, ratio]) => (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => {
-                        const width = clampDimension(sizeInputs.width, size.width);
-                        const height = Math.round(width / ratio);
-                        setSize({ width, height });
-                        setSizeInputs({ width: String(width), height: String(height) });
-                        setAutoHeight(false);
-                        setLockAspectRatio(true);
-                      }}
-                      className={`rounded-lg px-2 py-2 text-xs font-bold transition ${
-                        Math.abs(aspectRatio - ratio) < 0.02
-                          ? "bg-primary text-white"
-                          : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <Palette className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-black text-slate-700">Canvas Background</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {[
+                  ["16:9", 16 / 9],
+                  ["1:1", 1],
+                  ["4:5", 4 / 5],
+                  ["9:16", 9 / 16],
+                ].map(([ratioLabel, ratio]) => (
                   <button
-                    type="button"
-                    onClick={() => setBgColor(lastSolidBgColor)}
-                    className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${
-                      transparentBg
-                        ? "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                        : "bg-primary text-white"
-                    }`}
-                  >
-                    Solid
-                  </button>
-                  <button
+                    key={ratioLabel}
                     type="button"
                     onClick={() => {
-                      if (!transparentBg) setLastSolidBgColor(bgColor);
-                      setBgColor("transparent");
+                      const width = clampDimension(sizeInputs.width, size.width);
+                      const height = Math.round(width / ratio);
+                      setSize({ width, height });
+                      setSizeInputs({ width: String(width), height: String(height) });
+                      setAutoHeight(false);
+                      setLockAspectRatio(true);
                     }}
-                    className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${
-                      transparentBg
+                    className={`h-8 rounded-lg text-[11px] font-black transition ${
+                      Math.abs(aspectRatio - ratio) < 0.02
                         ? "bg-primary text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"
                     }`}
                   >
-                    Transparent
+                    {ratioLabel}
                   </button>
-                </div>
+                ))}
+              </div>
+            </RailSection>
+
+
+            <RailSection
+              icon={Palette}
+              title="Background"
+              meta={transparentBg ? "Transparent" : lastSolidBgColor.toUpperCase()}
+            >
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBgColor(lastSolidBgColor)}
+                  aria-pressed={!transparentBg}
+                  aria-label="Solid background"
+                  title="Solid background"
+                  className={`grid h-9 w-9 place-items-center rounded-lg transition ${
+                    transparentBg
+                      ? "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                      : "bg-primary text-white"
+                  }`}
+                >
+                  <PaintBucket className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!transparentBg) setLastSolidBgColor(bgColor);
+                    setBgColor("transparent");
+                  }}
+                  aria-pressed={transparentBg}
+                  aria-label="Transparent background"
+                  title="Transparent background"
+                  className={`grid h-9 w-9 place-items-center rounded-lg transition ${
+                    transparentBg
+                      ? "bg-primary text-white"
+                      : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                  }`}
+                >
+                  <Grid3x3 className="h-4 w-4" />
+                </button>
                 <label
-                  className={`mt-2 flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 ${
+                  className={`ml-auto flex items-center gap-2 rounded-lg border border-slate-200 bg-white py-1 pl-2.5 pr-1.5 ${
                     transparentBg ? "opacity-45" : ""
                   }`}
                 >
-                  <span className="text-xs text-slate-500">Color</span>
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-6 w-6 rounded-md border border-slate-200"
-                      style={{ backgroundColor: lastSolidBgColor }}
-                    />
-                    <input
-                      type="color"
-                      value={lastSolidBgColor}
-                      onChange={(e) => {
-                        setLastSolidBgColor(e.target.value);
-                        setBgColor(e.target.value);
-                      }}
-                      disabled={transparentBg}
-                      className="h-7 w-7 cursor-pointer bg-transparent disabled:cursor-not-allowed"
-                    />
-                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500">Colour</span>
+                  <span className="h-6 w-6 rounded-md border border-slate-200" style={{ backgroundColor: lastSolidBgColor }} />
+                  <input
+                    type="color"
+                    value={lastSolidBgColor}
+                    onChange={(e) => {
+                      setLastSolidBgColor(e.target.value);
+                      setBgColor(e.target.value);
+                    }}
+                    disabled={transparentBg}
+                    aria-label="Canvas background colour"
+                    className="h-7 w-7 cursor-pointer bg-transparent disabled:cursor-not-allowed"
+                  />
                 </label>
               </div>
+            </RailSection>
 
-              <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <FileImage className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-black text-slate-700">Format</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {OUTPUT_FORMATS.map((format) => (
-                    <button
-                      key={format.value}
-                      type="button"
-                      onClick={() => setOutputFormat(format.value)}
-                      className={`rounded-lg px-3 py-2.5 text-xs font-bold transition ${
-                        outputFormat === format.value
-                          ? "bg-primary text-white"
-                          : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                      }`}
-                    >
-                      {format.label}
-                    </button>
-                  ))}
-                </div>
+            <RailSection
+              icon={FileImage}
+              title="Output"
+              meta={exportFormat.toUpperCase()}
+            >
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {OUTPUT_FORMATS.map((format) => (
+                  <button
+                    key={format.value}
+                    type="button"
+                    onClick={() => setOutputFormat(format.value)}
+                    aria-pressed={outputFormat === format.value}
+                    className={`h-9 rounded-lg text-[11px] font-black transition ${
+                      outputFormat === format.value
+                        ? "bg-primary text-white"
+                        : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"
+                    }`}
+                  >
+                    {format.label}
+                  </button>
+                ))}
               </div>
-            </div>
-          </aside>
+              <p className="mt-2 text-[11px] font-semibold text-slate-400">
+                {avifUnsupported
+                  ? "This browser cannot encode AVIF, so exports are saved as WebP instead."
+                  : "AVIF needs a Chromium browser; the others encode everywhere."}
+              </p>
+            </RailSection>
+          </div>
+        </aside>
 
-          <main className="flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200 bg-white/80 p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)]">
-            <div className="mb-5 flex flex-shrink-0 items-center justify-between gap-4">
-              <div>
+        <main className="flex min-h-0 flex-col rounded-[1.5rem] border border-slate-200 bg-white/80 p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] backdrop-blur sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+          <div className="mb-5 flex flex-shrink-0 flex-wrap items-start justify-between gap-3">
+            {files.length ? (
+              <div className="min-w-0">
                 <p className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em] text-primary">
                   <Images className="h-4 w-4" />
                   Preview
                 </p>
-                <h1 className="mt-2 text-2xl font-medium text-slate-950">
+                <h1 className="mt-2 text-2xl text-slate-950">
                   Compare original and resized images
                 </h1>
+                <p className="mt-1 text-xs font-semibold text-slate-500">
+                  Each card exports at {size.width} x {size.height} px in {exportFormat.toUpperCase()}. Drag inside a canvas to reposition it.
+                </p>
               </div>
-              {hasFiles && (
-                <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                  {size.width} x {size.height}px
-                </span>
-              )}
+            ) : (
+              <PageTitleHeader
+                eyebrow="Free browser-first image resizer"
+                mainTitle="Image Resizer - Resize JPG, PNG, WebP Images Online for Free"
+                title="Perfect dimensions, without the {{resizing hassle.}}"
+                description="Choose the size, ratio, background and format on the left first. Every image you add lands already resized to that setup."
+                className="max-w-2xl"
+              />
+            )}
+            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                {size.width} x {size.height}px
+              </span>
+              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                {files.length} image{files.length === 1 ? "" : "s"}
+              </span>
             </div>
+          </div>
 
-            {hasFiles ? (
-              <div className="min-h-0 overflow-y-auto pr-1 lg:-mr-2 lg:pr-2">
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          {files.length ? (
+            <div className="min-h-0 overflow-y-auto pr-1 lg:-mr-2 lg:pr-2">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {files.map((file, i) => (
                   <ImageCanvas
                     key={`${file.name}-${file.size}-${file.lastModified}-${i}`}
@@ -1202,31 +1351,195 @@ export default function ImageResizer() {
                     initialFitMode={startupFitMode}
                   />
                 ))}
-                </div>
               </div>
-            ) : (
-              <div className="flex min-h-[560px] items-center justify-center rounded-[1.35rem] border border-dashed border-slate-200 bg-[#fbfaf7]">
-                <div className="max-w-sm text-center">
-                  <span className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-emerald-50 text-primary">
-                    <Images className="h-10 w-10" />
+            </div>
+          ) : (
+            <div
+              className={`flex min-h-[380px] flex-1 flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed px-6 py-9 text-center transition ${
+                dragActive
+                  ? "border-primary bg-primary/5"
+                  : "border-slate-200 bg-[#fbfaf7] hover:border-primary/40"
+              }`}
+              onDragEnter={handleDragEnter}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+            >
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <Maximize2 className="h-8 w-8" strokeWidth={1.6} />
+              </span>
+              <p className="mt-5 text-2xl text-slate-950">Drop images here</p>
+              <p className="mt-2 max-w-md text-sm font-semibold leading-6 text-slate-500">
+                Drag and drop, paste, or browse. JPG, PNG, WebP and AVIF — the work happens in this tab.
+              </p>
+              <label
+                htmlFor="fileInput"
+                className="mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-primary px-5 text-xs font-black text-white transition hover:bg-primary/90"
+              >
+                <Upload className="h-4 w-4" />
+                Choose files
+              </label>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                {[
+                  [Maximize2, "Exact dimensions"],
+                  [Sparkles, "25 social presets"],
+                  [Package, "ZIP export"],
+                  [Lock, "Stays in your browser"],
+                ].map(([Icon, label]) => (
+                  <span
+                    key={label}
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-black text-slate-600"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-primary" />
+                    {label}
                   </span>
-                  <h2 className="text-3xl font-medium text-slate-950">
-                    Resize images without fighting dimensions.
-                  </h2>
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
-                    Upload JPG, PNG, or WebP files from the left panel to preview every resized output here.
-                  </p>
-                </div>
+                ))}
               </div>
-            )}
-          </main>
+            </div>
+          )}
+        </main>
 
-          <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
-                Presets
-              </h2>
-              {hasFiles && (
+          <aside className="min-h-0 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-5 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+            <RailGroup
+              icon={Images}
+              title="Uploaded files"
+              meta={`${files.length} image${files.length === 1 ? "" : "s"}`}
+              defaultOpen
+            >
+              {files.length ? (
+                <>
+                  <ul className="space-y-1.5">
+                    {files.map((file, index) => (
+                    <li
+                      key={`${file.name}-queue-${index}`}
+                      className="flex items-center gap-2 rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-black text-slate-950">
+                          {fileNames[index] || file.name}
+                        </span>
+                        <span className="block truncate text-[11px] font-semibold text-slate-400">
+                          {getExportName(fileNames[index] || file.name, exportFormat, index + 1)}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeFileAt(index)}
+                        className="rounded-md p-1 text-slate-400 transition hover:bg-white hover:text-red-500"
+                        aria-label={`Remove ${fileNames[index] || file.name}`}
+                        title="Remove file"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <label
+                    htmlFor="fileInput"
+                    className="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-[11px] font-black text-slate-600 transition hover:border-primary/40 hover:text-primary"
+                  >
+                    Add more
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFiles([]);
+                      setFileNames([]);
+                      setFileAspectRatios([]);
+                      setSourceAspectRatio(null);
+                      canvasRefs.current = [];
+                      setAutoFillTrigger(0);
+                    }}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-[11px] font-black text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500"
+                  >
+                    Clear all
+                  </button>
+                </div>
+                </>
+                ) : (
+                  <p className="rounded-xl border border-dashed border-slate-200 bg-[#fbfaf7] px-3 py-4 text-center text-[11px] font-semibold leading-5 text-slate-400">
+                    No images yet. Add them from the left — every setting there applies as they land.
+                  </p>
+                )}
+            </RailGroup>
+            <RailGroup
+              icon={Sparkles}
+              title="Presets"
+              meta={`${RESIZE_PRESETS.length} sizes`}
+              defaultOpen
+            >
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {PRESET_KINDS.map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => setPresetFilter(kind)}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.1em] transition ${
+                      presetFilter === kind
+                        ? "bg-primary text-white"
+                        : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"
+                    }`}
+                  >
+                    {kind}
+                  </button>
+                ))}
+              </div>
+              <div className="max-h-[300px] space-y-1.5 overflow-y-auto pr-1">
+                {RESIZE_PRESETS.filter(
+                  (preset) => presetFilter === "All" || getPresetKind(preset.label) === presetFilter,
+                ).map((preset) => {
+                  const active = size.width === preset.width && size.height === preset.height;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      title={`Apply ${preset.label}`}
+                      className={`flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition ${
+                        active
+                          ? "border-primary/45 bg-primary/5"
+                          : "border-slate-200 bg-white hover:border-primary/30 hover:bg-[#fbfaf7]"
+                      }`}
+                    >
+                      <span
+                        className={`inline-flex shrink-0 items-center justify-center rounded-md border ${
+                          active ? "border-primary bg-primary/10" : "border-slate-300 bg-[#f6f3ee]"
+                        } ${getPresetRatioStyle(preset)}`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-black text-slate-950">
+                          {preset.label}
+                        </span>
+                        <span className="block text-[11px] font-semibold text-slate-400">
+                          {preset.width} x {preset.height}
+                        </span>
+                      </span>
+                      {active ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+              </RailGroup>
+          </aside>
+      </div>
+
+        {hasFiles && (
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-2.5 backdrop-blur">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <div className="hidden items-center gap-2 sm:flex">
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-500">
+                  {files.length} image{files.length === 1 ? "" : "s"}
+                </span>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-500">
+                  {size.width} x {size.height}px
+                </span>
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-black text-primary">
+                  {exportFormat.toUpperCase()}
+                </span>
+              </div>
+              <div className="grid flex-1 gap-2 sm:flex sm:flex-none sm:items-center">
                 <button
                   type="button"
                   onClick={() => {
@@ -1235,459 +1548,37 @@ export default function ImageResizer() {
                     setFileAspectRatios([]);
                     setSourceAspectRatio(null);
                     canvasRefs.current = [];
+                    setAutoFillTrigger(0);
                   }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-red-50 hover:text-red-500"
-                  aria-label="Clear all files"
-                  title="Clear all"
+                  className="h-10 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500"
                 >
-                  <X className="h-4 w-4" />
+                  Reset all
                 </button>
-              )}
-            </div>
-
-            <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-2">
-              <div className="mb-2 flex items-center justify-between px-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-                  Popular sizes
-                </span>
-                <span className="rounded-full bg-white px-2 py-1 text-[10px] font-black text-primary shadow-sm">
-                  {size.width} x {size.height}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-              {RESIZE_PRESETS.map((preset, idx) => (
                 <button
-                  key={idx}
                   type="button"
-                  onClick={() => applyPreset(preset)}
-                  className={`group relative overflow-hidden rounded-xl border p-2.5 text-left transition-all ${
-                    size.width === preset.width && size.height === preset.height
-                      ? "border-primary/45 bg-white shadow-[0_12px_30px_rgba(80,104,68,0.16)]"
-                      : "border-white bg-white/75 hover:border-primary/25 hover:bg-white hover:shadow-[0_10px_24px_rgba(15,23,42,0.06)]"
-                  }`}
-                  title={`Apply ${preset.label}`}
+                  onClick={() => setAutoFillTrigger((prev) => prev + 1)}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-primary transition hover:border-primary/40 hover:bg-primary/5"
                 >
-                  <span className={`absolute inset-x-0 top-0 h-1 transition ${
-                    size.width === preset.width && size.height === preset.height
-                      ? "bg-primary"
-                      : "bg-slate-200 group-hover:bg-primary/50"
-                  }`} />
-                  <span className="mb-2 flex h-9 items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex shrink-0 items-center justify-center rounded-md border ${
-                        size.width === preset.width && size.height === preset.height
-                          ? "border-primary bg-primary/10"
-                          : "border-slate-300 bg-[#f6f3ee]"
-                      } ${getPresetRatioStyle(preset)}`}
-                    />
-                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] ${
-                      size.width === preset.width && size.height === preset.height
-                        ? "bg-primary/10 text-primary"
-                        : "bg-slate-100 text-slate-500"
-                    }`}>
-                      {getPresetKind(preset.label)}
-                    </span>
-                  </span>
-                  <span className="block min-h-[2rem] text-[12px] font-black leading-4 text-slate-950">
-                      {preset.label}
-                  </span>
-                  <span className="mt-2 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500">
-                    <span>{preset.width}</span>
-                    <span className="h-px flex-1 bg-slate-200" />
-                    <span>{preset.height}</span>
-                  </span>
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  Auto fill all
                 </button>
-              ))}
-              </div>
-            </div>
-
-            <div className="mb-6 flex flex-wrap gap-1.5">
-              {[
-                ["Story", 1080, 1920],
-                ["Square", 1080, 1080],
-                ["Thumb", 1280, 720],
-                ["Cover", 1200, 630],
-              ].map(([label, width, height]) => (
                 <button
-                  key={label}
                   type="button"
-                  onClick={() => applyPreset({ label, width, height })}
-                  className={`rounded-full px-2.5 py-1.5 text-[10px] font-black transition ${
-                    size.width === width && size.height === height
-                      ? "bg-primary text-white"
-                      : "border border-slate-200 bg-white text-slate-600 hover:border-primary/30 hover:text-primary"
-                  }`}
+                  onClick={sendToOptimizer}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-xs font-black text-white transition hover:bg-slate-800"
                 >
-                  {label}
+                  <Zap className="h-3.5 w-3.5" />
+                  Optimize resized images
                 </button>
-              ))}
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <h3 className="flex items-center gap-2 text-sm font-black text-slate-700">
-                <Package className="h-4 w-4 text-primary" />
-                Files & Progress
-              </h3>
-              <div className="mt-4 space-y-3">
-                {hasFiles ? (
-                  files.map((file, index) => (
-                    <div key={`${file.name}-progress-${index}`} className="rounded-xl border border-slate-200 bg-white p-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-950">
-                            {fileNames[index] || file.name}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {getExportName(fileNames[index] || file.name, outputFormat, index + 1)}
-                          </p>
-                        </div>
-                        <div className="flex flex-shrink-0 items-center gap-1">
-                          <CheckCircle2 className="h-4 w-4 text-primary" />
-                          <button
-                            type="button"
-                            onClick={() => removeFileAt(index)}
-                            className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-red-500"
-                            aria-label={`Remove ${fileNames[index] || file.name}`}
-                            title="Remove file"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full w-full rounded-full bg-primary" />
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <label
-                    htmlFor="fileInput"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center hover:border-primary"
-                  >
-                    <Images className="mb-2 h-8 w-8 text-primary" />
-                    <span className="text-sm font-semibold text-slate-700">Add more images</span>
-                    <span className="mt-1 text-xs text-slate-500">or drag & drop anywhere</span>
-                  </label>
-                )}
+                <button
+                  type="button"
+                  onClick={downloadZIP}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+                >
+                  <Package className="h-3.5 w-3.5" />
+                  Download ZIP ({files.length})
+                </button>
               </div>
-            </div>
-          </aside>
-        </div>
-        ) : (
-          <section className="relative min-h-screen overflow-hidden px-5 py-10 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgba(255,255,255,0.72),transparent_30%),radial-gradient(circle_at_78%_72%,rgba(112,128,96,0.12),transparent_32%)]" />
-            <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
-              <section className="max-w-3xl lg:w-[44%]">
-               
-                <PageTitleHeader
-                mainTitle="Image Resizer - Resize JPG, PNG, WebP Images Online for Free"
-                  title="Perfect Dimensions, without the {{Resizing Hassle.}}"
-                  description="Resize JPG, PNG, JPEG, and WebP images in seconds. Set custom width and
-  height, keep image quality sharp, and download your resized files directly
-  from your browser."
-                  eyebrow="Free browser-first image resizer"
-                />
-
-                <div className="mt-8 flex flex-wrap gap-3">
-                  {[
-                    [Maximize2, "Exact dimensions"],
-                    [Sparkles, "Social presets"],
-                    [Package, "ZIP export"],
-                    [Lock, "Browser-first"],
-                  ].map(([Icon, label]) => (
-                    <span
-                      key={label}
-                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-white/76 px-4 text-sm font-black text-slate-700 ring-1 ring-slate-200/80"
-                    >
-                      <Icon className="h-4 w-4 text-primary" />
-                      {label}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-10 flex flex-col gap-6 border-t border-primary/20 pt-7 sm:flex-row">
-                  {[
-                    ["Ready presets", "After upload"],
-                    ["Max file size", "10 MB"],
-                    ["Output", "JPG / PNG / WebP"],
-                  ].map(([label, value], index) => (
-                    <div
-                      key={label}
-                      className={`min-w-[150px] ${index > 0 ? "sm:border-l sm:border-primary/20 sm:pl-8" : ""}`}
-                    >
-                      <p className="text-base font-semibold text-slate-600">{label}</p>
-                    <p className="mt-4 text-4xl font-semibold text-slate-950">{value}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <aside className="relative lg:w-[54%]">
-                <div className="overflow-hidden rounded-[1.65rem] bg-[#FCF9F7] ring-1 ring-slate-200/90 backdrop-blur">
-                  <div className="flex h-16 items-center justify-between px-6">
-                    <div className="flex items-center gap-4">
-                      <Maximize2 className="h-7 w-7 text-primary" />
-                      <span className="text-lg font-black text-slate-950">Image Resizer</span>
-                    </div>
-                    <div className="flex items-center gap-5">
-                      <span className="hidden items-center gap-3 sm:flex">
-                        <span className="h-3 w-3 rounded-full bg-rose-400" />
-                        <span className="h-3 w-3 rounded-full bg-amber-400" />
-                        <span className="h-3 w-3 rounded-full bg-emerald-400" />
-                      </span>
-                      <span className="rounded-full bg-emerald-50 px-5 py-2 text-sm font-black text-primary ring-1 ring-emerald-100">
-                        <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-                        Up to 6,000 px
-                      </span>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`relative m-6 mt-1 flex min-h-[360px] flex-col items-center justify-center rounded-[1.5rem] border-2 border-dashed px-6 py-8 text-center transition duration-300 ${
-                      dragActive
-                        ? "scale-[1.01] border-primary bg-primary/10"
-                        : "border-primary/45 bg-white/12 hover:border-primary hover:bg-white/35"
-                    }`}
-                    onDragEnter={handleDragEnter}
-                    onDragLeave={handleDragLeave}
-                    onDragOver={handleDragOver}
-                    onDrop={handleDrop}
-                  >
-                    <input
-                      type="file"
-                      multiple
-                      accept=".jpg,.jpeg,.png,.webp"
-                      onChange={handleUpload}
-                      className="hidden"
-                      id="fileInput"
-                    />
-                    <label htmlFor="fileInput" className="flex cursor-pointer flex-col items-center">
-                      <Maximize2 className="h-20 w-20 text-primary" strokeWidth={1.45} />
-                      <p className="mt-7 text-3xl font-black tracking-[-0.02em] text-slate-950">Drop images here</p>
-                      <p className="mt-3 text-lg font-semibold text-slate-500">or click to browse, paste, or use an image URL</p>
-                      <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/78 px-5 py-3 text-sm font-semibold text-slate-600 ring-1 ring-slate-200/80">JPG, PNG and WebP - max 10 MB each</p>
-                    </label>
-                    <form
-                      onSubmit={importImageUrl}
-                      className="mt-7 grid w-full max-w-2xl gap-3 rounded-[1.1rem] bg-white/86 p-3 sm:grid-cols-[1fr_auto]"
-                    >
-                    <label className="sr-only" htmlFor="resizer-image-url">
-                      Paste direct image URL
-                    </label>
-                    <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-white px-4">
-                      <Link2 className="h-5 w-5 shrink-0 text-primary" />
-                      <input
-                        id="resizer-image-url"
-                        type="url"
-                        value={imageUrl}
-                        onChange={(event) => {
-                          setImageUrl(event.target.value);
-                          if (imageUrlError) setImageUrlError("");
-                        }}
-                        placeholder="Paste direct image URL"
-                        className="h-12 min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-950 outline-none placeholder:text-slate-400"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={!imageUrl.trim() || isImportingUrl}
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-black text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isImportingUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : <Maximize2 className="h-4 w-4" />}
-                      Resize URL
-                    </button>
-                      {imageUrlError && (
-                        <p className="sm:col-span-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-                          {imageUrlError}
-                        </p>
-                      )}
-                    </form>
-                  </div>
-                </div>
-
-                <div className="hidden" aria-hidden="true">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="font-heading text-xl text-slate-950">Resize settings</h2>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSize({ width: 1080, height: 1080 });
-                        setSizeInputs({ width: "1080", height: "1080" });
-                        setAspectRatio(1);
-                        setStartupFitMode("fill");
-                      }}
-                      className="rounded-full p-2 text-primary transition hover:bg-primary/10"
-                      aria-label="Reset resize settings"
-                      title="Reset settings"
-                    >
-                      <RotateCw className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <div className="flex gap-3">
-                    <label className="flex-1">
-                      <span className="text-sm font-semibold text-slate-500">Width</span>
-                      <span className="mt-2 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-primary/35">
-                        <input
-                          type="number"
-                          min="16"
-                          max="6000"
-                          value={sizeInputs.width}
-                          onChange={(event) => {
-                            const newWidth = event.target.value;
-                            setSizeInputs((prev) => {
-                              const next = { ...prev, width: newWidth };
-                              if (lockAspectRatio && aspectRatio > 0) {
-                                const parsed = Number(newWidth);
-                                if (Number.isFinite(parsed) && parsed > 0) {
-                                  next.height = String(Math.round(parsed / aspectRatio));
-                                }
-                              }
-                              return next;
-                            });
-                          }}
-                          onBlur={applySizeInputs}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") applySizeInputs();
-                          }}
-                          className="min-w-0 flex-1 bg-transparent text-lg font-black text-slate-950 outline-none"
-                        />
-                        <span className="text-sm font-semibold text-slate-400">px</span>
-                      </span>
-                    </label>
-                    <label className="flex-1">
-                      <span className="text-sm font-semibold text-slate-500">Height</span>
-                      <span className="mt-2 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-primary/35">
-                        <input
-                          type="number"
-                          min="16"
-                          max="6000"
-                          value={sizeInputs.height}
-                          onChange={(event) => {
-                            const newHeight = event.target.value;
-                            setSizeInputs((prev) => {
-                              const next = { ...prev, height: newHeight };
-                              if (lockAspectRatio && aspectRatio > 0) {
-                                const parsed = Number(newHeight);
-                                if (Number.isFinite(parsed) && parsed > 0) {
-                                  next.width = String(Math.round(parsed * aspectRatio));
-                                }
-                              }
-                              return next;
-                            });
-                          }}
-                          onBlur={applySizeInputs}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter") applySizeInputs();
-                          }}
-                          className="min-w-0 flex-1 bg-transparent text-lg font-black text-slate-950 outline-none"
-                        />
-                        <span className="text-sm font-semibold text-slate-400">px</span>
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      onClick={toggleLockAspectRatio}
-                      className={`mt-7 flex h-12 w-14 items-center justify-center rounded-xl transition ${
-                        lockAspectRatio ? "bg-primary text-white" : "bg-primary/10 text-primary"
-                      }`}
-                      aria-pressed={lockAspectRatio}
-                      title={lockAspectRatio ? "Unlock aspect ratio" : "Lock aspect ratio"}
-                    >
-                      <Lock className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="mt-5 flex overflow-hidden rounded-xl ring-1 ring-slate-200">
-                    {["fit", "fill"].map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setStartupFitMode(mode)}
-                        className={`flex h-12 flex-1 items-center justify-center gap-2 text-sm font-black capitalize transition ${
-                          startupFitMode === mode ? "bg-primary text-white" : "bg-white text-slate-700 hover:bg-primary/10"
-                        }`}
-                      >
-                        {mode}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="mt-4 flex h-12 items-center justify-between rounded-xl bg-white px-3 ring-1 ring-slate-200">
-                    <select
-                      value={`${size.width}x${size.height}`}
-                      onChange={(event) => {
-                        const [width, height] = event.target.value.split("x").map(Number);
-                        const preset = RESIZE_PRESETS.find((item) => item.width === width && item.height === height) || {
-                          label: "Custom",
-                          width,
-                          height,
-                        };
-                        applyPreset(preset);
-                      }}
-                      className="min-w-0 flex-1 appearance-none bg-transparent text-sm font-semibold text-slate-700 outline-none"
-                    >
-                      {RESIZE_PRESETS.map((preset) => (
-                        <option key={`${preset.label}-${preset.width}-${preset.height}`} value={`${preset.width}x${preset.height}`}>
-                          {preset.label} - {preset.width} x {preset.height}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronRight className="h-4 w-4 rotate-90 text-slate-400" />
-                  </label>
-                </div>
-
-                <div className="hidden" aria-hidden="true">
-                  <img src="/2.webp" alt="" className="h-32 w-full rounded-xl object-cover" />
-                  <p className="mt-3 text-xl font-semibold text-slate-950">{size.width} x {size.height}</p>
-                  <p className="mt-3 inline-flex items-center gap-2 text-base font-black text-primary">
-                    <CheckCircle2 className="h-5 w-5" />
-                    Ready to export
-                  </p>
-                </div>
-              </aside>
-            </div>
-          </section>
-        )}
-
-        {hasFiles && (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-3 shadow-[0_-18px_55px_rgba(15,23,42,0.10)] backdrop-blur">
-            <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-[150px_1fr_1fr_1fr]">
-              <button
-                type="button"
-                onClick={() => {
-                  setFiles([]);
-                  setFileNames([]);
-                  setFileAspectRatios([]);
-                  setSourceAspectRatio(null);
-                  canvasRefs.current = [];
-                  setAutoFillTrigger(0);
-                }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-700 transition hover:bg-slate-50"
-              >
-                Reset All
-              </button>
-              <button
-                type="button"
-                onClick={() => setAutoFillTrigger((prev) => prev + 1)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-3 text-xs font-black text-primary transition hover:bg-emerald-50"
-              >
-                <Maximize2 className="h-3.5 w-3.5" />
-                Auto Fill All
-              </button>
-              <button
-                type="button"
-                onClick={sendToOptimizer}
-                className="flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-xs font-black text-white transition hover:bg-primary"
-              >
-                <Zap className="h-3.5 w-3.5" />
-                Optimize Resized Images
-              </button>
-              <button
-                type="button"
-                onClick={downloadZIP}
-                className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-xs font-black text-white transition hover:bg-emerald-700"
-              >
-                <Package className="h-3.5 w-3.5" />
-                Download All {outputFormat.toUpperCase()} ({files.length})
-              </button>
             </div>
           </div>
         )}
@@ -1699,7 +1590,7 @@ export default function ImageResizer() {
             <ToolSeoContent {...TOOL_SEO["image-resizer"]} />
           </div>
         </section>
-        
+
     </>
   );
 }

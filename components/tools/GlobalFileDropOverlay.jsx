@@ -43,7 +43,7 @@ export default function GlobalFileDropOverlay({
         <div className="mx-auto grid h-28 w-28 place-items-center rounded-[2rem] bg-white/15 backdrop-blur">
           <Upload className="h-14 w-14" />
         </div>
-        <h2 className="mt-7 text-4xl font-black tracking-tight md:text-5xl">{title}</h2>
+        <h2 className="mt-7 text-4xl tracking-tight md:text-5xl">{title}</h2>
         <p className="mt-3 text-base font-semibold text-white/85">{subtitle}</p>
       </div>
     </div>
