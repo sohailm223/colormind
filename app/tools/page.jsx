@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata = {
   title: "Free Developer Tools Online",
   description:
-    "Browse free developer tools online for image optimization, image resizing, image conversion, colour discovery, password generation, code comparison, and file sharing.",
+    "Browse every PixHolm tool: image optimization, resizing, conversion, CSS gradient design, colour discovery, passwords, code diffing and file sharing. Free, no signup.",
   keywords: [
     "free developer tools online",
     "all-in-one web performance toolkit",
@@ -13,27 +13,29 @@ export const metadata = {
     "best free image compression tools 2026",
     "website speed optimization tools",
     "free color tools online",
+    "CSS gradient generator",
+    "free design tools online",
   ],
   alternates: {
-    canonical: "/tools",
+    canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
-    title: "All Tools | ColorMind.space",
+    title: "All Tools | PixHolm.com",
     description:
-      "Explore free online tools for image workflows, colour systems, security, and developer productivity.",
+      "Explore free online tools for image workflows, CSS gradients, colour systems, security, and developer productivity.",
     url: "/tools",
     images: [
       {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space tools directory",
+        alt: "PixHolm.com tools directory",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "All Tools | ColorMind.space",
+    title: "All Tools | PixHolm.com",
     description:
       "Explore free online tools for web developers, designers, and creators.",
     images: ["/og-main.png"],
@@ -44,7 +46,7 @@ export default function ToolsPage() {
   const liveToolsSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Live ColorMind Tools",
+    name: "Live PixHolm tools",
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,

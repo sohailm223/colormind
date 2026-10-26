@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 import { SignInButton, useUser } from "@clerk/nextjs";
+import { copyText } from "@/lib/clipboard";
 import { ArrowLeft, Copy, Download, ExternalLink, Palette, RefreshCw, Save, Search, Trash2 } from "lucide-react";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -20,7 +22,7 @@ function downloadJson(palette) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${(palette.name || "colormind-palette").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+  link.download = `${(palette.name || "PixHolm-palette").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
   link.click();
   URL.revokeObjectURL(url);
 }
@@ -31,6 +33,16 @@ function SavedPalettesAccount() {
   const [colors, setColors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+
+  /*
+   * The saved list funnels both outcomes into one string, so the tone is read
+   * from the wording: anything that could not be done reports as an error.
+   */
+  useEffect(() => {
+    if (!message) return;
+    if (/could not|failed|error|missing|denied/i.test(message)) toast.error(message);
+    else toast.success(message);
+  }, [message]);
   const [renaming, setRenaming] = useState({});
   const [query, setQuery] = useState("");
   const [websiteFilter, setWebsiteFilter] = useState("all");
@@ -82,10 +94,16 @@ function SavedPalettesAccount() {
     if (isLoaded) loadSaved();
   }, [isLoaded, isSignedIn]);
 
-  async function copyText(value, label) {
-    await navigator.clipboard.writeText(value);
-    setMessage(`${label} copied`);
-    setTimeout(() => setMessage(""), 1600);
+  /*
+   * Uses the shared copy helper so saved palettes report through the same
+   * toast as every other tool, and so copying still works where the async
+   * Clipboard API is unavailable.
+   */
+  async function copyValue(value, label) {
+    await copyText(value, `${label} copied`, {
+      tool_slug: "colorlens-saved-palettes",
+      copy_type: "saved_palette",
+    });
   }
 
   async function renamePalette(id) {
@@ -129,7 +147,7 @@ function SavedPalettesAccount() {
   }
 
   return (
-    <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-7xl">
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />
@@ -158,7 +176,7 @@ function SavedPalettesAccount() {
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
-            {message ? <p className="mt-4 rounded-2xl bg-white/75 px-4 py-3 text-sm font-bold text-primary ring-1 ring-slate-200">{message}</p> : null}
+
           </aside>
 
           <section className="space-y-5">
@@ -216,7 +234,7 @@ function SavedPalettesAccount() {
 
                   <div className="mt-5 grid grid-cols-4 gap-3 md:grid-cols-8">
                     {(palette.colors || []).map((color, index) => (
-                      <button key={`${palette._id}-${color}-${index}`} onClick={() => copyText(color, color)} className="group overflow-hidden rounded-2xl bg-slate-50 text-left ring-1 ring-slate-200">
+                      <button key={`${palette._id}-${color}-${index}`} onClick={() => copyValue(color, color)} className="group overflow-hidden rounded-2xl bg-slate-50 text-left ring-1 ring-slate-200">
                         <span className="block h-20" style={{ background: color }} />
                         <span className="block truncate px-2 py-2 text-xs font-black text-slate-700">{color}</span>
                       </button>
@@ -234,11 +252,11 @@ function SavedPalettesAccount() {
                       <Save className="h-4 w-4" />
                       Rename
                     </button>
-                    <button onClick={() => copyText(formatCss(palette.colors || []), "CSS")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
+                    <button onClick={() => copyValue(formatCss(palette.colors || []), "CSS")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
                       <Copy className="h-4 w-4" />
                       CSS
                     </button>
-                    <button onClick={() => copyText(formatTailwind(palette.colors || []), "Tailwind")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
+                    <button onClick={() => copyValue(formatTailwind(palette.colors || []), "Tailwind")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
                       <Copy className="h-4 w-4" />
                       Tailwind
                     </button>
@@ -273,7 +291,7 @@ function SavedPalettesAccount() {
                 <div className="mt-4 grid grid-cols-5 gap-3 md:grid-cols-10">
                   {colors.slice(0, 20).map((item) => (
                     <div key={item._id} className="overflow-hidden rounded-2xl bg-slate-50 ring-1 ring-slate-200">
-                      <button onClick={() => copyText(item.hex, item.hex)} className="block w-full text-left">
+                      <button onClick={() => copyValue(item.hex, item.hex)} className="block w-full text-left">
                       <span className="block h-14" style={{ background: item.hex }} />
                       <span className="block truncate px-2 py-2 text-[11px] font-black">{item.hex}</span>
                       </button>
@@ -292,7 +310,7 @@ function SavedPalettesAccount() {
 
 function SavedPalettesUnavailable() {
   return (
-    <main className="tool-startup-bg min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-5xl">
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />

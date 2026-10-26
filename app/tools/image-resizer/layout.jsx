@@ -1,12 +1,14 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title:
-    "Resize Image Online - Crop and Bulk Resize Images",
+    "Resize Image Online — Crop and Bulk Resize",
 
   description:
-    "Resize image online for Instagram, websites, ecommerce, and apps. Bulk upload JPG, PNG, JPEG, and WebP, use presets or custom sizes, fit or fill, rename files, export JPG, PNG, or WebP, and optimize resized images.",
+    "Resize images for Instagram, websites and product grids. Batch upload, presets or exact dimensions, rename files, export JPG, PNG or WebP.",
 
   alternates: {
-    canonical: "/tools/image-resizer",
+    canonical: `${SITE_URL}/tools/image-resizer`,
   },
 
   keywords: [
@@ -35,7 +37,7 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
 
     description:
       "Resize images for Instagram, websites, ecommerce, and apps. Use presets, custom dimensions, fit or fill, filename edits, JPG, PNG, or WebP exports, and optimizer handoff.",
@@ -47,7 +49,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Image Resizer Tool by ColorMind.space",
+        alt: "Free Image Resizer Tool by PixHolm.com",
       },
     ],
   },
@@ -56,7 +58,7 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | ColorMind.space",
+      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
 
     description:
       "Fast online image resizer with batch uploads, presets, custom dimensions, JPG, PNG, or WebP exports, and optimizer handoff.",

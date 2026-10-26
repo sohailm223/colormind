@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
+import Image from "next/image";
 import { SignInButton, useUser } from "@clerk/nextjs";
 import {
   Activity,
@@ -31,8 +33,8 @@ import { copyText } from "@/lib/clipboard";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const categories = ["Work", "Personal", "Finance", "Social", "Developer", "Client", "Other"];
-const VAULT_PIN_KEY = "colormind_vault_pin_hash";
-const VAULT_UNLOCKED_KEY = "colormind_vault_unlocked_until";
+const VAULT_PIN_KEY = "pixholm_vault_pin_hash";
+const VAULT_UNLOCKED_KEY = "pixholm_vault_unlocked_until";
 const VAULT_LOCK_MINUTES = 10;
 const emptyForm = {
   websiteName: "",
@@ -77,7 +79,7 @@ function getSecurityStatus(item, revealedPassword) {
 }
 
 async function hashPin(pin) {
-  const bytes = new TextEncoder().encode(`colormind-vault:${pin}`);
+  const bytes = new TextEncoder().encode(`pixholm-vault:${pin}`);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -92,7 +94,7 @@ function VaultDisabled({
   description = "Add Clerk publishable and secret keys, Sanity write token, and PASSWORD_VAULT_SECRET to enable secure account saving.",
 }) {
   return (
-    <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
       <section className="relative mx-auto max-w-6xl">
         <Link href="/tools/password-generator" className="inline-flex items-center gap-2 rounded-full bg-white/82 px-4 py-2 text-sm font-bold text-primary ring-1 ring-slate-200/80 transition hover:bg-white">
           <ArrowLeft className="h-4 w-4" />
@@ -102,7 +104,7 @@ function VaultDisabled({
           <div className="max-w-3xl">
           <p className="tool-startup-eyebrow w-fit">
             <LockKeyhole className="h-4 w-4" />
-            ColorMind Vault
+            PixHolm Vault
           </p>
           <h1 className="mt-6 max-w-3xl font-heading text-5xl leading-[0.92] text-slate-950 md:text-7xl">{title}</h1>
           <p className="mt-5 text-lg leading-8 text-slate-600">
@@ -129,15 +131,6 @@ function VaultDisabled({
         </div>
       </section>
     </main>
-  );
-}
-
-function Toast({ message }) {
-  if (!message) return null;
-  return (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-950 px-5 py-3 text-sm font-bold text-white shadow-2xl">
-      {message}
-    </div>
   );
 }
 
@@ -213,7 +206,7 @@ function PasswordDialog({ mode, initialItem, existingItems, onClose, onSaved }) 
               {isEdit ? "Edit password" : "Add password"}
             </p>
             <h2 className="mt-2 font-heading text-3xl text-slate-950">
-              {isEdit ? "Update Vault item" : "Save to ColorMind Vault"}
+              {isEdit ? "Update Vault item" : "Save to PixHolm Vault"}
             </h2>
           </div>
           <button onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-600">
@@ -336,13 +329,13 @@ function VaultCard({ item, revealedPassword, onCopyUsername, onCopyPassword, onR
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#f3f5f1] text-primary ring-1 ring-slate-200">
             {favicon ? (
-              <img src={favicon} alt="" className="h-6 w-6" onError={(event) => (event.currentTarget.style.display = "none")} />
+              <Image src={favicon} alt="" width={24} height={24} sizes="24px" unoptimized className="h-6 w-6" onError={(event) => (event.currentTarget.style.display = "none")} />
             ) : (
               <Globe2 className="h-5 w-5" />
             )}
           </span>
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-bold text-slate-950">{item.websiteName}</h3>
+            <h3 className="truncate text-lg text-slate-950">{item.websiteName}</h3>
             <p className="truncate text-sm text-slate-500">{item.username || "No username"}</p>
           </div>
         </div>
@@ -492,7 +485,6 @@ function VaultApp() {
   const [dialog, setDialog] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
   const [revealed, setRevealed] = useState({});
-  const [toast, setToast] = useState("");
   const [loading, setLoading] = useState(false);
   const [pinReady, setPinReady] = useState(false);
   const [hasPin, setHasPin] = useState(false);
@@ -500,8 +492,7 @@ function VaultApp() {
   const [vaultStatus, setVaultStatus] = useState(null);
 
   const notify = (message) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 1700);
+    toast.success(message);
   };
 
   const unlockVault = () => {
@@ -647,8 +638,7 @@ function VaultApp() {
   const copyUsername = async (item) => {
     if (!unlocked) return notify("Unlock Vault first");
     if (!item.username) return notify("No username saved");
-    await copyText(item.username, "Copied!");
-    notify("Username copied");
+    await copyText(item.username, "Username copied");
   };
 
   const copyPassword = async (item) => {
@@ -668,8 +658,7 @@ function VaultApp() {
         ),
       );
     }
-    await copyText(password, "Copied!");
-    notify("Password copied");
+    await copyText(password, "Password copied");
   };
 
   const confirmDelete = async () => {
@@ -686,15 +675,15 @@ function VaultApp() {
 
   if (!isLoaded) {
     return (
-      <main className="tool-startup-bg min-h-screen px-4 py-20 text-slate-950">
-        <div className="mx-auto max-w-5xl text-lg font-semibold text-slate-600">Loading ColorMind Vault...</div>
+      <main className="relative bg-[#f6f3ee] min-h-screen px-4 py-20 text-slate-950">
+        <div className="mx-auto max-w-5xl text-lg font-semibold text-slate-600">Loading PixHolm Vault...</div>
       </main>
     );
   }
 
   if (!isSignedIn) {
     return (
-      <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
+      <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-10 text-slate-950 md:px-8">
         <section className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <Link href="/tools/password-generator" className="inline-flex items-center gap-2 rounded-full bg-white/82 px-4 py-2 text-sm font-bold text-primary ring-1 ring-slate-200/80 transition hover:bg-white">
@@ -703,7 +692,7 @@ function VaultApp() {
             </Link>
             <p className="tool-startup-eyebrow mt-12 w-fit">
               <ShieldCheck className="h-4 w-4" />
-              ColorMind Vault
+              PixHolm Vault
             </p>
             <h1 className="mt-6 max-w-3xl font-heading text-5xl leading-[0.9] text-slate-950 md:text-7xl">
               Store and manage passwords securely.
@@ -766,8 +755,7 @@ function VaultApp() {
   ];
 
   return (
-    <main className="tool-startup-bg min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-8">
-      <Toast message={toast} />
+    <main className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-4 py-8 text-slate-950 md:px-8">
       <ConfirmDialog item={deleteItem} onCancel={() => setDeleteItem(null)} onConfirm={confirmDelete} />
       {dialog ? (
         <PasswordDialog
@@ -800,7 +788,7 @@ function VaultApp() {
           <aside className="rounded-[2rem] bg-white/80 p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/80 backdrop-blur md:p-6">
             <p className="tool-startup-eyebrow w-fit">
               <LockKeyhole className="h-4 w-4" />
-              ColorMind Vault
+              PixHolm Vault
             </p>
             <h1 className="mt-6 max-w-sm font-heading text-5xl leading-[0.9] text-slate-950 md:text-6xl">
               Store and manage passwords securely.

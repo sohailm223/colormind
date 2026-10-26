@@ -27,6 +27,7 @@ import {
   SlidersHorizontal,
   Copy,
   Shuffle,
+  QrCode,
   FileType2,
   Store,
   Trash2,
@@ -53,7 +54,7 @@ export const toolWorkflows = {
     eyebrow: "Image Optimizer Features",
     title: "Smaller images. Faster pages. Sharp results.",
     description:
-      "Optimize JPG, PNG, and WebP images for faster websites while maintaining clean visual quality.",
+      "A free image compressor for JPG, PNG, WebP and AVIF. Shrink images for faster pages while keeping them sharp.",
 
     features: [
       {
@@ -63,17 +64,17 @@ export const toolWorkflows = {
         icon: Sparkles,
       },
       {
-        title: "Core Web Vitals Ready",
-        description:
-          "Ship lightweight images that improve page speed, LCP, and overall Core Web Vitals scores.",
-        icon: Gauge,
-      },
+          title: "Built for Core Web Vitals",
+          description:
+            "Lighter images mean a faster largest-contentful-paint on the pages they sit on.",
+          icon: Gauge,
+        },
       {
-        title: "Batch Optimization",
-        description:
-          "Optimize multiple images together instead of processing files individually.",
-        icon: Images,
-      },
+          title: "Batch of 20",
+          description:
+            "Queue up to 20 images at a time, 10 MB each, and let the worker pool run.",
+          icon: Images,
+        },
       {
         title: "Optimized Downloads",
         description:
@@ -81,11 +82,11 @@ export const toolWorkflows = {
         icon: Download,
       },
       {
-        title: "Lossless & Lossy Modes",
-        description:
-          "Choose lossless compression for pixel-perfect results or lossy for maximum file size savings.",
-        icon: Settings2,
-      },
+          title: "Quality Control",
+          description:
+            "Set the compression level and watch the file size fall as you move it.",
+          icon: SlidersHorizontal,
+        },
       {
         title: "Metadata Stripping",
         description:
@@ -93,17 +94,17 @@ export const toolWorkflows = {
         icon: Trash2,
       },
       {
-        title: "CMS & Ecommerce Ready",
-        description:
-          "Export optimized images built for WordPress, Shopify, and other CMS and store platforms.",
-        icon: Store,
-      },
+          title: "Four Output Formats",
+          description:
+            "Export to PNG, JPG, WebP or AVIF and pick the right one per job.",
+          icon: FileImage,
+        },
       {
-        title: "Retina & High-DPI Support",
-        description:
-          "Keep images sharp on retina and high-DPI displays without bloating file size.",
-        icon: Smartphone,
-      },
+          title: "Side-by-Side Compare",
+          description:
+            "See the compressed result next to the original before you download it.",
+          icon: GitCompare,
+        },
     ],
   },
 
@@ -267,7 +268,7 @@ export const toolWorkflows = {
     eyebrow: "File Sharing Features",
     title: "Simple file sharing without the clutter.",
     description:
-      "Share files online through a clean file sharing experience designed for quick uploads and easy access.",
+      "Free file sharing with expiring links — send a link, read out a six-digit key, or let the other side scan a QR code.",
 
     features: [
       {
@@ -283,23 +284,23 @@ export const toolWorkflows = {
         icon: Link2,
       },
       {
-        title: "Multiple File Support",
-        description:
-          "Share multiple files together when a single file is not enough.",
-        icon: Files,
-      },
+          title: "5 GB Per File",
+          description:
+            "Send files far past the usual mail limits, with a 10 GB ceiling per drop.",
+          icon: Files,
+        },
       {
-        title: "Privacy Focused",
-        description:
-          "Keep file sharing simple with controlled access and privacy-focused handling.",
-        icon: ShieldCheck,
-      },
+          title: "Six-Digit Receive Key",
+          description:
+            "Skip the link entirely — read the six digits out loud and the recipient types them in to pull the files down.",
+          icon: KeyRound,
+        },
       {
-        title: "Password Protected Links",
-        description:
-          "Add a password to shared links for an extra layer of file security.",
-        icon: Lock,
-      },
+          title: "Download All as ZIP",
+          description:
+            "Grab every file in a drop as one archive, up to 512 MB.",
+          icon: FileDown,
+        },
       {
         title: "Expiring Links",
         description:
@@ -307,11 +308,11 @@ export const toolWorkflows = {
         icon: Timer,
       },
       {
-        title: "Large File Support",
-        description:
-          "Share large documents, videos, and archives without hitting restrictive size limits.",
-        icon: HardDrive,
-      },
+          title: "Scan-to-Open QR Code",
+          description:
+            "Every drop carries a QR code that opens the download straight on a phone, so nothing has to be typed or pasted.",
+          icon: QrCode,
+        },
       {
         title: "Drag & Drop Upload",
         description:
@@ -373,6 +374,51 @@ export const toolWorkflows = {
     ],
   },
 
+  gradientGenerator: {
+    eyebrow: "CSS Gradient Generator Features",
+    title: "CSS backgrounds with a little more character.",
+    description:
+      "Build polished linear, radial, conic and repeating gradients, then copy production-ready code without leaving the browser.",
+    features: [
+      {
+        title: "Three preset moods",
+        description:
+          "Start with a normal, transparent or creative gradient and shape it to fit the page.",
+        icon: Sparkles,
+      },
+      {
+        title: "Layered compositions",
+        description:
+          "Stack gradients, tune opacity and blend modes, and build richer backgrounds than a single colour sweep.",
+        icon: Layers,
+      },
+      {
+        title: "Fine-tune every stop",
+        description:
+          "Adjust colours, stop positions, angles and gradient centres in the live editor.",
+        icon: SlidersHorizontal,
+      },
+      {
+        title: "Optional animation",
+        description:
+          "Switch motion on when the design needs it, then preview and adjust the result.",
+        icon: PlayCircle,
+      },
+      {
+        title: "Useful export formats",
+        description:
+          "Copy CSS or export Tailwind, SCSS, SVG and a standalone HTML version.",
+        icon: Code2,
+      },
+      {
+        title: "Preview while you work",
+        description:
+          "See the full gradient surface update as colours, layers and settings change.",
+        icon: CheckCircle2,
+      },
+    ],
+  },
+
   passwordGenerator: {
     eyebrow: "Password Generator Features",
     title: "Strong passwords built around your rules.",
@@ -405,23 +451,23 @@ export const toolWorkflows = {
         icon: Copy,
       },
       {
-        title: "Passphrase Generation",
-        description:
-          "Create memorable, secure passphrases as an alternative to random strings.",
-        icon: Type,
-      },
+          title: "Password Strength Meter",
+          description:
+            "Watch entropy and strength update as you change the length and character set.",
+          icon: Gauge,
+        },
       {
-        title: "Exclude Ambiguous Characters",
-        description:
-          "Remove easily confused characters like 0, O, l, and 1 for easier manual entry.",
-        icon: EyeOff,
-      },
+          title: "Cryptographic Randomness",
+          description:
+            "Every password comes from the browser's own secure random source, never a pattern.",
+          icon: Shuffle,
+        },
       {
-        title: "Bulk Password Generation",
-        description:
-          "Generate multiple secure passwords at once for teams or multiple accounts.",
-        icon: RefreshCw,
-      },
+          title: "Save to Your Vault",
+          description:
+            "Keep a password, with its site and notes, and reach it again from any device.",
+          icon: KeyRound,
+        },
     ],
   },
 };

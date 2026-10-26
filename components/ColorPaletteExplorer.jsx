@@ -380,7 +380,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
   };
 
   return (
-    <main className="tool-startup-bg min-h-screen text-slate-950">
+    <main className="relative bg-[#f6f3ee] min-h-screen text-slate-950">
       <section className="mx-auto grid max-w-[1540px] gap-8 px-4 py-8 md:px-8 lg:grid-cols-[190px_minmax(0,1fr)] xl:pl-14">
         <aside className="lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
           <div className="rounded-[1.35rem] bg-white/88 p-2.5 lg:max-h-full lg:overflow-y-auto lg:overscroll-contain">
@@ -431,7 +431,9 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
         <div ref={contentTopRef} className="min-w-0 scroll-mt-24">
           <header className="mb-6 overflow-hidden rounded-[1.65rem] bg-[#FCF9F7] ring-1 ring-slate-200/90">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-end">
-              <div className="p-5 md:p-7">
+              {/* Phones: heading, then the palette window, then the copy. */}
+              <div className="contents lg:block p-5 md:p-7">
+                <div className="order-1 min-w-0 p-5 md:p-7 lg:p-0">
                 <div className="inline-flex w-fit items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
                   <Sparkles className="h-4 w-4" />
                   Color category
@@ -439,11 +441,15 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
                 <h1 className="tool-startup-title mt-6 max-w-3xl text-slate-950">
                   Palette rooms for every project mood.
                 </h1>
+                </div>
+
+                <div className="order-3 min-w-0 p-5 md:p-7 lg:p-0">
                 <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
                   Browse 120+ curated palettes, filter by style or use case, copy CSS variables, and keep collections for websites, branding, social media, interiors, weddings, and campaigns.
                 </p>
+                </div>
               </div>
-              <div className="p-5 md:p-7">
+              <div className="order-2 p-5 md:p-7">
                 <ToolMockWindow icon={Shuffle} title="Palette Browser" status="120+ palettes">
                   <div className="relative m-5 min-h-48 overflow-hidden rounded-[1.5rem] bg-white p-3">
                     {(palettes[0]?.colors || ["#113847", "#4d5164", "#a97463", "#d9977b"]).map((color, index) => (
@@ -468,6 +474,8 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
               <Search className="h-4 w-4 text-slate-400" />
               <input
                 value={query}
+                type="search"
+                aria-label="Search palettes"
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search vintage, neon, website, wedding, #ffc12a..."
                 className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-slate-400"
@@ -477,7 +485,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
 
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-black">{activeCategory?.title || "New"} palettes</h2>
+              <h2 className="text-xl">{activeCategory?.title || "New"} palettes</h2>
               <p className="text-sm text-slate-500">
                 Showing {Math.min(displayedPalettes.length, visiblePalettes.length)} of {visiblePalettes.length} palettes
               </p>
@@ -521,7 +529,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
           ) : (
             <div className="rounded-3xl bg-white p-12 text-center">
               <Heart className="mx-auto h-10 w-10 text-slate-300" />
-              <h2 className="mt-4 text-2xl font-black">No palettes yet</h2>
+              <h2 className="mt-4 text-2xl">No palettes yet</h2>
               <p className="mt-2 text-sm text-slate-500">Like palettes to build your collection, or choose another category.</p>
             </div>
           )}

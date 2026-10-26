@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "ColorLens - Colour Name Finder";
+const title = "Colour Name Finder & Color Picker";
 const description =
-  "ColorLens helps you pick any colour, identify its closest recognised real colour name, inspect HEX, RGB, HSL and CMYK values, extract image palettes, and check accessibility contrast.";
+  "Pick any colour, find its closest recognised name, and read HEX, RGB, HSL and CMYK values. Extract palettes from images and check contrast.";
 
 export const metadata = {
   title,
@@ -19,13 +19,13 @@ export const metadata = {
     "ColorLens",
   ],
   alternates: {
-    canonical: "/tools/colorlens",
+    canonical: `${SITE_URL}/tools/colorlens`,
   },
   openGraph: {
     title,
     description,
     url: `${SITE_URL}/tools/colorlens`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "ColorLens colour name finder" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour name finder" }],
   },
   twitter: {
     card: "summary_large_image",

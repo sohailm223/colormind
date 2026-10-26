@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { readMultipart } from "@/lib/apiErrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,7 +93,8 @@ const encode = (image, outputFormat, quality) => {
 export async function POST(request) {
   try {
     const sharp = (await import("sharp")).default;
-    const form = await request.formData();
+    const { form, response } = await readMultipart(request);
+    if (response) return response;
     const file = form.get("file");
     const inputFormat = normalizeFormat(form.get("inputFormat"));
     const outputFormat = normalizeFormat(form.get("outputFormat"));
@@ -113,7 +115,7 @@ export async function POST(request) {
     }
 
     const inputBuffer = Buffer.from(await file.arrayBuffer());
-    const probe = sharp(inputBuffer, { animated: true, limitInputPixels: false });
+    const probe = sharp(inputBuffer, { animated: true });
     const metadata = await probe.metadata();
     const detectedFormat = normalizeFormat(metadata.format);
 
@@ -131,7 +133,6 @@ export async function POST(request) {
     const outputSupportsTransparency = TRANSPARENCY_FORMATS.has(outputFormat);
     let image = sharp(inputBuffer, {
       animated: preserveAnimation,
-      limitInputPixels: false,
     }).rotate();
 
     if (!outputSupportsTransparency && outputFormat !== "jpg") {

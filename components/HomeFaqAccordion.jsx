@@ -45,7 +45,7 @@ export default function HomeFaqAccordion({ faqs = [] }) {
             eyebrow="Frequently Asked Questions"
             icon={HelpCircle}
             title="Questions? {{We've got answers.}}"
-            description="Everything you need to know about ColorMind tools, privacy, saved features, and getting help when a workflow needs a little extra care."
+            description="Everything you need to know about PixHolm tools, privacy, saved features, and getting help when a workflow needs a little extra care."
             descriptionClassName="mt-6 max-w-md leading-8"
           />
 
@@ -92,15 +92,12 @@ export default function HomeFaqAccordion({ faqs = [] }) {
                 type="button"
                 onClick={() => setOpenIndex(isOpen ? -1 : index)}
                 aria-expanded={isOpen}
-                className={`grid w-full grid-cols-[48px_minmax(0,1fr)_42px] items-start gap-4 rounded-xl px-4 py-5 text-left transition duration-300 md:grid-cols-[62px_minmax(0,1fr)_46px] md:px-5 ${
+                className={`flex w-full items-start gap-4 rounded-xl px-4 py-5 text-left transition duration-300 justify-between md:px-5 ${
                   isOpen
                     ? "bg-[#f4f7ef]"
                     : "bg-white/70 hover:bg-[#fbfaf7]"
                 }`}
               >
-                <span className={`grid h-11 w-11 place-items-center rounded-xl text-sm font-black ${isOpen ? "bg-primary/10 text-primary" : "bg-[#f4f3ec] text-primary"}`}>
-                  {number}
-                </span>
                 <span>
                   <span className="block pt-2 text-base font-bold leading-tight text-slate-950 md:text-lg">
                     {faq.question}

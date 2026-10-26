@@ -4,6 +4,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
 import { createReceiveCode } from "@/lib/filedropsReceiveCodes";
+import { FILEDROPS_MAX_FILE_BYTES } from "@/lib/filedropsLimits";
 
 
 export const runtime = "nodejs";
@@ -12,7 +13,11 @@ export const dynamic = "force-dynamic";
 const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024 * 1024;
+/* A single request body is parsed into memory before this code runs, so the
+   ceiling stays well below what object storage could take. Keep an explicit,
+   configurable limit and answer with 413 rather than letting the process run
+   out of memory. */
+const MAX_FILE_SIZE = Number(process.env.FILEDROPS_MAX_FILE_SIZE || FILEDROPS_MAX_FILE_BYTES);
 
 function randomToken(bytes = 32) {
   return crypto.randomBytes(bytes).toString("base64url");
@@ -39,7 +44,7 @@ async function parseMultipart(request) {
   // Next.js Route Handlers pass a Web Request, but formidable expects a Node IncomingMessage.
   // In this repo environment, convert by using request directly is unreliable.
   // Fallback: use request.formData() when available (works for smaller payloads and Vercel-style multipart parsing).
-  // For large (5GB) this may not be sufficient, but it unblocks v1.
+  // A body larger than the cap is rejected before it reaches storage.
   if (typeof request.formData === "function") {
     const formData = await request.formData();
     const files = [];
@@ -96,8 +101,8 @@ export async function POST(request) {
     // Ensure owner token cookie exists (dashboard/delete/search)
     const url = new URL(request.url);
     const ownerFromCookie = request.cookies.get(OWNER_COOKIE)?.value;
-    const ownerFromHeader = request.headers.get("x-filedrops-owner");
-    const ownerToken = ownerFromCookie || ownerFromHeader || randomToken(32);
+    // Never adopt an ownership token from a client-supplied header.
+    const ownerToken = ownerFromCookie || randomToken(32);
 
     // Create drop token and short receive code
     const token = randomToken(32);
@@ -114,7 +119,12 @@ export async function POST(request) {
       const f = uploaded[i];
       const size = f?.size || 0;
       if (size > MAX_FILE_SIZE) {
-        return NextResponse.json({ error: "A file exceeds 5GB limit." }, { status: 400 });
+        return NextResponse.json(
+          {
+            error: `A file exceeds the ${Math.round(MAX_FILE_SIZE / (1024 * 1024))} MB upload limit.`,
+          },
+          { status: 413 },
+        );
       }
 
       const originalName = f?.name || f?.originalFilename || `file-${i + 1}`;
@@ -123,8 +133,14 @@ export async function POST(request) {
       const id = randomToken(10);
       const dest = path.join(filesDir, id);
 
-      // When using request.formData(), we get a web File. Write it to disk.
-      if (typeof f.arrayBuffer === "function") {
+      // When using request.formData(), we get a web File. Stream it to disk so
+      // the file is never held in the server process as a second full Buffer.
+      if (typeof f.stream === "function") {
+        const { Readable } = await import("node:stream");
+        const { pipeline } = await import("node:stream/promises");
+        const { createWriteStream } = await import("node:fs");
+        await pipeline(Readable.fromWeb(f.stream()), createWriteStream(dest));
+      } else if (typeof f.arrayBuffer === "function") {
         const buf = Buffer.from(await f.arrayBuffer());
         await fs.writeFile(dest, buf);
       } else {

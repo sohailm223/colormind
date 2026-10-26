@@ -1,21 +1,21 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Free 5GB File Transfer With Expiring Links - No Login";
+const title = "Free 5GB File Transfer, No Login";
 const description =
-  "Send files up to 5GB for free with no login needed. FileDrops creates private expiring download links, previews, ZIP downloads, owner cleanup, and 5-day temporary file sharing.";
+  "Send files up to 5 GB with no login. FileDrops creates private links that expire in 1–7 days, with previews, ZIP downloads and download limits.";
 
 export const metadata = {
   title,
   description,
   alternates: {
-    canonical: "/tools/filedrops",
+    canonical: `${SITE_URL}/tools/filedrops`,
   },
   keywords: [
     "share files with expiring link",
     "free 5gb file transfer",
     "send large files free no login",
     "file transfer no login",
-    "5gb file sharing free",
+    "send large files without an account",
     "free temporary file sharing",
     "temporary file sharing no signup",
     "temporary file sharing no login",
@@ -42,7 +42,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "ColorMind.space FileDrops Beta secure file sharing tool",
+        alt: "PixHolm.com FileDrops Beta secure file sharing tool",
       },
     ],
   },

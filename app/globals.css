@@ -205,7 +205,7 @@
     --font-heading: "PP Editorial New", Georgia, serif;
     --font-display: "PP Editorial New", Georgia, serif;
     --font-highlight: "Courier Prime", monospace;
-    --font-body: "Inter Tight", sans-serif;
+    --font-body: "Inter Tight Variable", "Inter Tight", sans-serif;
 
     /* Brand palette: change these once to update the site's core colors. */
     --brand-primary: #5d6a4a;
@@ -225,7 +225,7 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 158 84% 34%;
+    --primary: var( --brand-primary);
     --primary-foreground: 0 0% 100%;
     --secondary: 214 32% 91%;
     --secondary-foreground: 222 47% 11%;
@@ -251,7 +251,7 @@
 /* Firefox */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #94a3b8 #eef2f7;
+  scrollbar-color: var(--brand-primary) color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 /* Chrome, Edge, and Safari */
@@ -261,28 +261,27 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: #eef2f7;
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
-  border-radius: 8px;
-  border: 2px solid #eef2f7;
+  background: var(--brand-primary);
+  border-radius: 999px;
+  border: 3px solid color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
   transition: background 0.3s ease;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+  background: var(--brand-primary-hover);
 }
 
 *::-webkit-scrollbar-thumb:active {
-  background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+  background: var(--brand-primary-ink);
 }
 
 /* Scrollbar corner (where horizontal and vertical scrollbars meet) */
 *::-webkit-scrollbar-corner {
-  background: #eef2f7;
+  background: color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 /* Optional: Thinner scrollbar for smaller containers */
@@ -292,13 +291,20 @@
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  border: 1px solid #eef2f7;
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
 @layer base {
   html {
     font-size: 16px;
     text-size-adjust: 100%;
+    /* An in-page jump (#index, a heading anchor) must clear the fixed header
+       and, on a phone, the tab bar at the foot. */
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 5.5rem;
+    /* The page itself does not rubber-band past its ends or trigger the
+       browser's pull-to-refresh — the same restraint an installed app has. */
+    overscroll-behavior-y: none;
   }
 
   * {
@@ -309,7 +315,10 @@
     font-family: var(--font-body);
     font-weight: 400;
     line-height: 1.5;
-    overflow-x: hidden;
+    /* clip, not hidden: `hidden` makes the body a scroll container, which
+       silently stops every `position: sticky` inside it from sticking (the
+       hero's docked switcher is one). `clip` still stops sideways overflow. */
+    overflow-x: clip;
     background:
       radial-gradient(circle at 10% -10%, rgba(16, 185, 129, 0.08), transparent 30%),
       radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.06), transparent 28%),
@@ -330,6 +339,36 @@
   select,
   textarea {
     touch-action: manipulation;
+  }
+
+  /*
+   * Touch behaviour. A phone should feel pressed, not hovered: on a device
+   * with no pointer, tap targets answer with a press state, lists scroll with
+   * their own momentum, and the tab bar cannot be text-selected by a stray
+   * long press.
+   */
+  @media (hover: none) {
+    a,
+    button,
+    [role="button"],
+    summary {
+      /* Nothing "lifts" on touch — there is no pointer to leave, so the lifted
+         state would stick until the next tap elsewhere. */
+      transition-duration: 120ms;
+    }
+
+    .app-tabbar,
+    .app-tabbar * {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  }
+
+  /* Press feedback for every tap target, at app speed. */
+  a:active,
+  button:active,
+  [role="button"]:active {
+    transition-duration: 60ms;
   }
 
   :where(a, button, input, select, textarea, summary):focus-visible {
@@ -416,25 +455,31 @@
 
   .coded-article .article-lead {
     max-width: 44rem;
-    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-    line-height: 1.55;
+    font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+    line-height: 1.6;
     color: #1e293b;
   }
 
   .coded-article .article-stat-callout {
     position: relative;
     overflow: hidden;
-    border-left: 3px solid var(--brand-primary);
-    background: linear-gradient(110deg, #f0f4eb 0%, #faf8f5 68%, transparent 100%);
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, #151310 82%, var(--brand-primary));
     padding: 1.75rem clamp(1.25rem, 4vw, 2.5rem);
+    color: #f6f3ee;
+  }
+
+  .coded-article .article-stat-callout p,
+  .coded-article .article-stat-callout span {
+    color: inherit;
   }
 
   .article-html.coded-article > h2 {
     max-width: 42rem;
-    margin-top: clamp(4rem, 8vw, 6rem);
-    margin-bottom: 1.5rem;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    line-height: 0.98;
+    margin-top: clamp(2.75rem, 4.4vw, 3.75rem);
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.12;
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
@@ -476,8 +521,7 @@
 
   .coded-article th,
   .coded-article td {
-    border-width: 0 0 1px;
-    border-color: #dbe1d6;
+    border: 0;
     padding: 1rem 1.1rem;
   }
 
@@ -486,6 +530,10 @@
     font-family: var(--font-highlight);
     font-size: 0.72rem;
     letter-spacing: 0.08em;
+  }
+
+  .coded-article tbody tr:nth-child(even) {
+    background: rgba(108, 121, 96, 0.06);
   }
 
   .coded-article tbody tr {
@@ -499,9 +547,9 @@
   .coded-article pre {
     overflow-x: auto;
     border-radius: 1.25rem;
-    background: #111827;
+    background: color-mix(in srgb, #151310 82%, var(--brand-primary));
     padding: 1.5rem;
-    color: #e5e7eb;
+    color: #f6f3ee;
   }
 
   .coded-article pre code {
@@ -516,8 +564,8 @@
     }
 
     .article-html.coded-article > h2 {
-      font-size: 2.3rem;
-      line-height: 1;
+      font-size: 1.5rem;
+      line-height: 1.15;
     }
 
     .coded-article > p,
@@ -529,11 +577,11 @@
   }
 
   .article-html > h2 {
-    margin-top: 3.5rem;
-    margin-bottom: 1.25rem;
+    margin-top: 2.75rem;
+    margin-bottom: 1rem;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 7vw, 3rem);
-    line-height: 0.95;
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
     color: #020617;
   }
 

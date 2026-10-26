@@ -1,11 +1,11 @@
 {
-  "name": "ColorMind.space",
-  "short_name": "ColorMind",
-  "description": "AI-powered creative tools for image workflows, security, and productivity.",
+  "name": "PixHolm.com",
+  "short_name": "PixHolm",
+  "description": "Free image, colour, file-sharing and security tools that run in the browser tab you already have open.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#060d14",
-  "theme_color": "#060d14",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -16,6 +16,29 @@
       "src": "/android-chrome-512x512.png",
       "sizes": "512x512",
       "type": "image/png"
+    }
+  ],
+  "orientation": "any",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "lang": "en",
+  "categories": [
+    "utilities",
+    "productivity",
+    "graphics"
+  ],
+  "shortcuts": [
+    {
+      "name": "All tools",
+      "short_name": "Tools",
+      "url": "/tools"
+    },
+    {
+      "name": "Send a file",
+      "short_name": "FileDrops",
+      "url": "/tools/filedrops"
     }
   ]
 }

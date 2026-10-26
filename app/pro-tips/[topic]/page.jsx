@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 import { getProTipCategories, getProTipCategory } from "@/lib/proTips/service";
@@ -6,6 +7,12 @@ export async function generateStaticParams() {
   const proTipCategories = await getProTipCategories();
   return proTipCategories.map((category) => ({ topic: category.slug }));
 }
+
+const buildTopicDescription = (category) => {
+  const summary = category.summary || "";
+  const tail = ` Practical ${category.name} tips for production sites.`;
+  return summary.length + tail.length <= 158 ? `${summary}${tail}` : summary;
+};
 
 export async function generateMetadata({ params }) {
   const category = await getProTipCategory(params.topic);
@@ -16,7 +23,8 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${category.name} Pro Tips`,
-    description: `${category.summary} Practical ${category.name} tips for developers who ship production websites.`,
+    // Long category summaries plus the old tail ran to 176 characters.
+    description: buildTopicDescription(category),
     keywords: [
       `${category.name} pro tips`,
       category.summary,
@@ -31,7 +39,7 @@ export async function generateMetadata({ params }) {
       category.slug === "css" ? "CSS gradient generator with code export" : null,
     ].filter(Boolean),
     alternates: {
-      canonical: `/pro-tips/${category.slug}`,
+      canonical: `${SITE_URL}/pro-tips/${category.slug}`,
     },
   };
 }

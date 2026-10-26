@@ -11,8 +11,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import PageTitleHeader from "@/components/PageTitleHeader";
-import AutoImageCompare from "./optimizer/AutoImageCompare";
+import PageTitleHeader, { PAGE_TITLE_DESCRIPTION_CLASS } from "@/components/PageTitleHeader";
 
 
 const badges = [
@@ -21,35 +20,11 @@ const badges = [
   [Lock, "Private by default"],
 ];
 
-const variants = {
-  optimizer: [
-    {
-      seed: "colormind-hero-a",
-      name: "hero-banner.jpg",
-      before: "1.2 MB",
-      after: "156 KB",
-      saving: "87%",
-    },
-    {
-      seed: "colormind-hero-b",
-      name: "dashboard-shot.png",
-      before: "980 KB",
-      after: "188 KB",
-      saving: "81%",
-    },
-    {
-      seed: "colormind-hero-c",
-      name: "product-grid.webp",
-      before: "2.4 MB",
-      after: "410 KB",
-      saving: "83%",
-    },
-  ],
-};
-
+/* Real limits of the shipped optimizer: a 10 MB per-file cap enforced before
+   the file is read, four output formats, and encoding that happens in memory. */
 const stats = [
-  ["Average saving", "87%"],
   ["Max file size", "10 MB"],
+  ["Output formats", "4"],
   ["Files stay private", "Locked"],
 ];
 
@@ -111,24 +86,31 @@ export default function OptimizerHero({
 
   return (
     <section
-      className="tool-startup-bg relative min-h-screen overflow-hidden px-5 py-10 text-slate-950 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]"
+      className="relative bg-[#f6f3ee] min-h-screen overflow-hidden px-5 py-10 text-slate-950 md:px-10 lg:px-14 xl:px-16 md:pl-[100px]"
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_18%,rgba(255,255,255,0.74),transparent_30%),radial-gradient(circle_at_78%_75%,rgba(112,128,96,0.12),transparent_32%)]" />
 
       <div className="relative mx-auto flex min-h-[calc(100vh-5rem)] container flex-col justify-center gap-10 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-3xl lg:w-[44%]">
-          <PageTitleHeader
-            eyebrow="Free browser-first optimizer"
-            mainTitle=" Free image compressor online."
-            title=" Compress JPG, PNG & WebP images {{online for free.}}"
-            description=" Reduce image file sizes without noticeable quality loss. Upload JPG, PNG,
-  JPEG, or WebP files, choose your quality, and download optimized images in
-  seconds."
-          />
+        {/* Phones: heading, then the dropzone, then the supporting detail. The
+            copy column opens up below lg so the order can change; at lg the
+            children fall back into the two columns. */}
+        <div className="contents max-w-3xl lg:block lg:w-[44%]">
+          <div className="order-1 min-w-0">
+            <PageTitleHeader
+              eyebrow="Free browser-first optimizer"
+              mainTitle=" Free image compressor online."
+              title=" Compress JPG, PNG & WebP images {{online for free.}}"
+            />
+          </div>
+
+          <div className="order-3 min-w-0">
+          <p className={PAGE_TITLE_DESCRIPTION_CLASS}>
+            Reduce image file sizes without noticeable quality loss. Upload JPG, PNG, JPEG, or WebP
+            files, choose your quality, and download optimized images in seconds.
+          </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
             {badges.map(([Icon, label]) => (
@@ -161,9 +143,10 @@ export default function OptimizerHero({
               </div>
             ))}
           </div>
+          </div>
         </div>
 
-        <div className="relative lg:w-[54%]">
+        <div className="order-2 relative lg:w-[54%]">
           <div className="overflow-hidden rounded-[1.65rem] ring-1 bg-[#FCF9F7] ring-slate-200/90 backdrop-blur">
             <div className="flex h-16 items-center justify-between  px-6">
               <div className="flex items-center gap-4">
@@ -179,7 +162,7 @@ export default function OptimizerHero({
                   <span className="h-3 w-3 rounded-full bg-emerald-400" />
                 </span>
                 <span className="rounded-full bg-emerald-50 px-5 py-2 text-sm font-black text-primary ring-1 ring-emerald-100">
-                  Up to 87% smaller
+                  Preview before download
                 </span>
               </div>
             </div>
@@ -216,7 +199,7 @@ export default function OptimizerHero({
                   or click to browse, paste, or use an image URL
                 </span>
                 <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/78 px-5 py-3 text-sm font-semibold text-slate-600 ring-1 ring-slate-200/80">
-                  JPG, PNG and WebP - max 10 MB each
+                  JPG, PNG, WebP and AVIF - max 10 MB each
                 </span>
               </label>
 

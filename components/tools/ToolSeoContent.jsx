@@ -1,7 +1,6 @@
 import RelatedToolsDock from "@/components/tools/RelatedToolsDock";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { LIVE_TOOLS } from "@/data/tools";
-import { getToolTestimonials } from "@/data/toolTestimonials";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const WORKFLOW_DETAILS = {
@@ -32,7 +31,7 @@ const WORKFLOW_DETAILS = {
   },
   filedrops: {
     useCases: ["Client handoffs", "Large ZIP sharing", "Support files", "Temporary previews"],
-    trust: ["5GB free transfer", "No login needed", "1-7 day expiry", "3-download limit"],
+    trust: ["5 GB per file", "Resumable uploads", "1-7 day expiry", "3-download limit"],
     next: ["Copy private link", "Monitor downloads", "Delete old drops"],
   },
   "code-diff-checker": {
@@ -78,7 +77,6 @@ export default function ToolSeoContent({
     trust: ["Free to use", "Focused interface", "Related tool handoff"],
     next: ["Use related tools", "Save useful results", "Return from recent tools"],
   };
-  const testimonials = getToolTestimonials({ title, testimonialKey: slug }).slice(0, 4);
 
   const faqSchema =
     faqs.length > 0
@@ -212,7 +210,7 @@ export default function ToolSeoContent({
             <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
               Guide
             </p>
-            <h2 className="mt-5 max-w-xl text-3xl font-medium leading-tight text-slate-950 md:text-5xl">
+            <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">
               {title}
             </h2>
             {intro && (
@@ -229,7 +227,7 @@ export default function ToolSeoContent({
                 className="rounded-2xl   p-5 "
               >
                 {/* <span className="mb-5 block h-px w-14 bg-primary/35" /> */}
-                <h3 className="text-lg font-semibold text-slate-950">{section.heading}</h3>
+                <h3 className="text-lg text-slate-950">{section.heading}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{section.body}</p>
               </article>
             ))}
@@ -259,42 +257,6 @@ export default function ToolSeoContent({
             </article>
           ))}
         </div>
-
-        {testimonials.length > 0 && (
-          <div className="mt-12">
-            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.28em] text-primary">
-                  User notes
-                </p>
-                <h3 className="mt-3 font-heading text-3xl text-slate-950 md:text-4xl">
-                  What people use it for.
-                </h3>
-              </div>
-              {/* <p className="max-w-md text-sm leading-6 text-slate-500">
-                Short practical feedback from common design, development, and content workflows.
-              </p> */}
-            </div>
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {testimonials.map((item) => (
-                <article key={`${item.name}-${item.role}`} className="rounded-[1.25rem] bg-white/82 p-5 ring-1 ring-slate-200/80">
-                  <p className="text-base font-semibold leading-7 text-slate-950">
-                    &quot;{item.quote}&quot;
-                  </p>
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-xs font-black text-white">
-                      {item.initials}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-black text-slate-950">{item.name}</span>
-                      <span className="mt-0.5 block text-xs font-semibold text-slate-500">{item.role}</span>
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
 
         <ToolFaqAccordion faqs={faqs} />
       </div>

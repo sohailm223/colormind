@@ -492,6 +492,8 @@ after: 156KB`,
       title: "Use real buttons for actions",
       level: "Beginner",
       summary: "If it changes state, use button. If it navigates, use a link.",
+      metaDescription:
+        "Use a real button for anything that changes state and a link for anything that navigates, so keyboard and screen reader users get the behaviour they expect.",
       code: `<button type="button">
   Save preset
 </button>`,
@@ -513,6 +515,8 @@ after: 156KB`,
       title: "Prefer native disclosure",
       level: "Intermediate",
       summary: "details and summary are excellent for simple FAQ and help interfaces.",
+      metaDescription:
+        "details and summary give you an accessible FAQ or help panel with no JavaScript, no ARIA wiring and working keyboard support out of the box.",
     },
     {
       slug: "use-landmarks",

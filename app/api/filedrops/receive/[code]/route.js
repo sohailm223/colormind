@@ -9,6 +9,16 @@ export const dynamic = "force-dynamic";
 
 const STORAGE_ROOT = getFileDropsStorageRoot();
 
+/*
+ * Where the recipient should end up. Behind a proxy the internal address is not
+ * the address the phone typed, so the forwarded host wins when it is present.
+ */
+function publicOrigin(request) {
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") || new URL(request.url).protocol.replace(":", "");
+  return host ? `${proto}://${host}` : new URL(request.url).origin;
+}
+
 async function readBundle(token) {
   const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
   const raw = await fs.readFile(bundlePath, "utf8");
@@ -37,7 +47,7 @@ export async function GET(request, { params }) {
     }
 
     await removeReceiveCode(code);
-    const url = new URL(`/api/filedrops/download/${record.token}`, request.url);
+    const url = new URL(`/api/filedrops/download/${record.token}`, publicOrigin(request));
     return NextResponse.redirect(url);
   } catch {
     return NextResponse.json({ error: "No FileDrop found for that code." }, { status: 404 });

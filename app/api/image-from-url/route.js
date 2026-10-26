@@ -3,12 +3,14 @@ import net from "node:net";
 
 import { NextResponse } from "next/server";
 
+import { jsonError, readJson } from "@/lib/apiErrors";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 18_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; ColorMindImageImport/1.0; +https://colormind.space)";
+const USER_AGENT = "Mozilla/5.0 (compatible; ColorMindImageImport/1.0; +https://PixHolm.com)";
 const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -36,6 +38,10 @@ const isPrivateIp = (ip) => {
 };
 
 const assertPublicHttpUrl = async (value) => {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error("Enter a valid image URL.");
+  }
+
   let url;
 
   try {
@@ -147,8 +153,15 @@ const sanitizeFilename = (value, contentType) => {
 };
 
 export async function POST(request) {
+  const { body, response: parseError } = await readJson(request);
+  if (parseError) return parseError;
+
+  const url = typeof body?.url === "string" ? body.url.trim() : "";
+  if (!url) {
+    return jsonError("Paste a direct image URL to download.", 400);
+  }
+
   try {
-    const { url } = await request.json();
     const { response, safeUrl } = await fetchPublic(url);
 
     if (!response.ok) {
@@ -188,9 +201,10 @@ export async function POST(request) {
       },
     });
   } catch (error) {
-    return NextResponse.json(
-      { error: error.message || "Could not import this image URL." },
-      { status: 400 },
-    );
+    const message =
+      error instanceof Error && error.message
+        ? error.message
+        : "Could not import this image URL.";
+    return jsonError(message, 400);
   }
 }

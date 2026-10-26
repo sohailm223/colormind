@@ -6,10 +6,12 @@ import ToolSidebar from "@/components/tools/ToolSidebar";
 import TopLoadingBar from "@/components/TopLoadingBar";
 import ToolActivityTracker from "@/components/tools/ToolActivityTracker";
 import CopyStatusToast from "@/components/tools/CopyStatusToast";
+import AppTabBar, { useAppTabBar } from "@/components/app/AppTabBar";
 
 export default function SiteChrome({ children, footer }) {
   const pathname = usePathname();
   const isToolsRoute = pathname === "/tools" || pathname.startsWith("/tools/");
+  const showTabBar = useAppTabBar(pathname);
 
   if (isToolsRoute) {
     return (
@@ -18,7 +20,7 @@ export default function SiteChrome({ children, footer }) {
         <ToolActivityTracker />
         <CopyStatusToast />
         <ToolSidebar />
-        <div className="tool-shell flex min-h-screen flex-col pb-20 pt-14 md:pb-0 md:pt-0">
+        <div className="tool-shell flex min-h-screen flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-[calc(3.5rem+env(safe-area-inset-top))] md:pb-0 md:pt-0">
           <div className="flex-1 pl-[72px]">{children}</div>
           {footer}
         </div>
@@ -31,8 +33,13 @@ export default function SiteChrome({ children, footer }) {
       <TopLoadingBar />
       <Header />
       <CopyStatusToast />
-      {children}
-      {footer}
+      {/* The fixed tab bar overlays the page, so the content is padded by its
+          height plus any home-indicator inset rather than ending behind it. */}
+      <div className={showTabBar ? "pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0" : ""}>
+        {children}
+        {footer}
+      </div>
+      {showTabBar ? <AppTabBar pathname={pathname} /> : null}
     </>
   );
 }

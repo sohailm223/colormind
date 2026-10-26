@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
   title: "Free Image Compressor – JPG, PNG & WebP",
 
@@ -5,7 +7,7 @@ export const metadata = {
     "Free online image compressor for JPG, PNG, JPEG, and WebP files. Reduce image size, control quality, and download optimized images in seconds.",
 
   alternates: {
-    canonical: "/tools/image-optimizer",
+    canonical: `${SITE_URL}/tools/image-optimizer`,
   },
 
   openGraph: {
@@ -14,13 +16,13 @@ export const metadata = {
     description:
       "Compress JPG, PNG, JPEG, and WebP images for free. Reduce file size, control image quality, and download optimized images in seconds.",
     url: "/tools/image-optimizer",
-    siteName: "ColorMind.space",
+    siteName: "PixHolm.com",
     images: [
       {
         url: "/optimizer-og.png",
         width: 1200,
         height: 630,
-        alt: "Free image compressor online by ColorMind.space",
+        alt: "Free image compressor online by PixHolm.com",
       },
     ],
   },

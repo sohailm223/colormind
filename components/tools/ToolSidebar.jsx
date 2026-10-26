@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
@@ -42,6 +42,7 @@ const TOOL_ICONS = {
   colorlens: Palette,
   "palette-studio": Sparkles,
   "color-palette": Palette,
+  "gradient-generator": Sparkles,
 };
 
 const CATEGORY_STYLES = {
@@ -56,6 +57,12 @@ const CATEGORY_STYLES = {
     tint: "border-emerald-100 bg-gradient-to-br from-emerald-50 to-white text-emerald-900 hover:border-emerald-200",
     glow: "group-hover/category:bg-emerald-500/10",
     title: "Colour & design",
+  },
+  Design: {
+    dot: "bg-violet-500",
+    tint: "border-violet-100 bg-gradient-to-br from-violet-50 to-white text-violet-900 hover:border-violet-200",
+    glow: "group-hover/category:bg-violet-500/10",
+    title: "Design tools",
   },
   Security: {
     dot: "bg-lime-500",
@@ -132,14 +139,15 @@ function ToolRow({ tool, active, compact = false, onClick }) {
   );
 }
 
-function AccountControl({ compact = false }) {
-  return <AccountDropdown compact={compact} align={compact ? "left" : "right"} />;
+function AccountControl({ compact = false, size = "md", align }) {
+  return <AccountDropdown compact={compact} size={size} align={align || (compact ? "left" : "right")} />;
 }
 
 export default function ToolSidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [recentSlugs, setRecentSlugs] = useState([]);
+  const railRef = useRef(null);
 
   const activeTool = useMemo(
     () => LIVE_TOOLS.find((tool) => isActiveTool(pathname, tool)) || null,
@@ -177,6 +185,25 @@ export default function ToolSidebar() {
     });
   }, [activeTool]);
 
+  // Land with the tool you are inside already lit and centred in the rail,
+  // rather than scrolled back to the top of the list. The rail holds all ten
+  // tools, so one edge of it is always off screen.
+  useEffect(() => {
+    const scroller = railRef.current;
+    const current = scroller?.querySelector('[aria-current="page"]');
+    if (!scroller || !current || typeof scroller.scrollTo !== "function") return;
+
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    if (max <= 0) return;
+
+    const centred = current.offsetLeft - (scroller.clientWidth - current.clientWidth) / 2;
+    const left = Math.max(0, Math.min(centred, max));
+    if (Math.abs(scroller.scrollLeft - left) < 2) return;
+
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    scroller.scrollTo({ left, behavior: still ? "auto" : "smooth" });
+  }, [pathname]);
+
   const primaryNav = [
     // { href: "/tools", label: "All tools", Icon: Grid2X2, active: pathname === "/tools" },
     ...LIVE_TOOLS.slice(0, 8).map((tool) => ({
@@ -200,8 +227,8 @@ export default function ToolSidebar() {
         onMouseLeave={() => setIsOpen(false)}
       >
         <div className="flex h-full flex-col items-center px-3 py-4">
-          <Link href="/" aria-label="ColorMind home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
-            <Image src="/icon.png" alt="ColorMind Logo" width={42} height={42} className="h-10 w-10 object-contain" />
+          <Link href="/" aria-label="PixHolm home" className="mb-5 grid h-12 w-12 place-items-center rounded-2xl">
+            <Image src="/icon.png" alt="PixHolm Logo" width={42} height={42} className="h-10 w-10 object-contain" />
           </Link>
 
           <button
@@ -235,9 +262,9 @@ export default function ToolSidebar() {
           <div className="flex h-full flex-col">
             <div className="border-b border-slate-200 bg-white px-5 pb-5 pt-4">
               <Link href="/" className="flex items-center gap-3">
-                <Image src="/icon.png" alt="ColorMind Logo" width={38} height={38} className="h-10 w-10 object-contain" />
+                <Image src="/icon.png" alt="PixHolm Logo" width={38} height={38} className="h-10 w-10 object-contain" />
                 <div className="min-w-0">
-                  <p className="truncate text-base font-black text-slate-950">ColorMind Space</p>
+                  <p className="truncate text-base font-black text-slate-950">PixHolm</p>
                   <p className="text-xs font-semibold text-slate-500">Creative utility suite</p>
                 </div>
               </Link>
@@ -346,11 +373,24 @@ export default function ToolSidebar() {
         </div>
       </aside>
 
-      <div className="fixed inset-x-0 top-0 z-[80] flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xl md:hidden">
-        <Link href="/" className="flex items-center gap-2" aria-label="ColorMind home">
-          <Image src="/icon.png" alt="ColorMind" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="text-sm font-semibold text-slate-950">ColorMind</span>
+      <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
+        <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="PixHolm home">
+          <Image src="/icon.png" alt="PixHolm" width={32} height={32} className="h-8 w-8 flex-none object-contain" />
+          <span className="truncate text-sm font-semibold text-slate-950">PixHolm</span>
         </Link>
+
+        <div className="flex flex-none items-center gap-0.5">
+        {/* The tools bar is this page's header, so search and the account live
+            here too rather than only inside the menu sheet. */}
+        <Link
+          href="/search"
+          aria-label="Go to search"
+          className="grid h-10 w-10 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-900/[0.05] hover:text-primary"
+        >
+          <Search className="h-4.5 w-4.5" />
+        </Link>
+
+        <AccountControl compact size="sm" align="right" />
 
         <Sheet>
           <SheetTrigger asChild>
@@ -416,16 +456,19 @@ export default function ToolSidebar() {
             </div>
           </SheetContent>
         </Sheet>
+        </div>
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-[80] border-t border-slate-200 bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden"
         aria-label="Quick tools"
       >
-        <div className="flex gap-2 overflow-x-auto thin-scroll">
+        <div ref={railRef} className="relative flex gap-2 overflow-x-auto thin-scroll">
           {[
             { href: "/tools", name: "Tools", Icon: Grid2X2, active: pathname === "/tools" },
-            ...LIVE_TOOLS.slice(0, 8).map((tool) => ({
+            // Every live tool, so whichever one you are inside is the one lit.
+            // The rail scrolls sideways; it does not need a shortlist.
+            ...LIVE_TOOLS.map((tool) => ({
               href: tool.href,
               name: tool.name.replace("Image ", ""),
               Icon: iconFor(tool),
@@ -436,11 +479,17 @@ export default function ToolSidebar() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-3 py-2 text-[11px] transition ${
-                active ? "bg-primary text-white" : "text-slate-500 hover:bg-primary/10 hover:text-primary"
+              className={`flex min-h-[56px] min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                active ? "text-primary" : "text-slate-500 active:bg-slate-900/[0.04]"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <span
+                className={`grid h-7 w-14 place-items-center rounded-full transition-colors ${
+                  active ? "bg-primary/12 text-primary" : "text-slate-500"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </span>
               <span className="max-w-[64px] truncate">{name}</span>
             </Link>
           ))}

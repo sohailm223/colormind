@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>FileDrops — ColorMind</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        background: #fbfaf7; color: #1c1b18;
+        font: 16px/1.7 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      main { max-width: 32rem; padding: 2rem; }
+      h1 { font-size: 1.35rem; font-weight: 600; margin: 0 0 0.75rem; }
+      p { margin: 0 0 1rem; color: #43403a; }
+      a { color: #1c1b18; }
+      code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #141310; color: #f1efe9; }
+        p { color: #b9b4a9; }
+        a { color: #f1efe9; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>FileDrops storage is running</h1>
+      <p>
+        This subdomain is the file store behind the FileDrops tool on
+        <a href="https://colormind.space/tools/filedrops">colormind.space</a>.
+        Uploads are sent here in 4&nbsp;MB parts and handed back on a link or a
+        six-digit key.
+      </p>
+      <p>
+        You are seeing this page because you opened the store directly. Send and
+        receive files from the
+        <a href="https://colormind.space/tools/filedrops">FileDrops tool</a>, or
+        read the limits at <a href="/limits.php"><code>/limits.php</code></a>.
+      </p>
+    </main>
+  </body>
+</html>

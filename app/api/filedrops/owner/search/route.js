@@ -10,7 +10,9 @@ const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
 function getOwnerToken(request) {
-  return request.cookies.get(OWNER_COOKIE)?.value || request.headers.get("x-filedrops-owner") || "";
+  // Cookie only. The old `x-filedrops-owner` header fallback let anyone who
+  // learned or guessed a token list, search and delete another owner's drops.
+  return request.cookies.get(OWNER_COOKIE)?.value || "";
 }
 
 export async function GET(request) {

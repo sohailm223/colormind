@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import NextImage from "next/image";
 import JSZip from "jszip";
 import createWorkerPool from "@/lib/workerPool";
 import { emitEvent, trackEvent } from "@/lib/analytics";
@@ -12,15 +13,17 @@ import { Upload, Download, FileImage, Settings, Trash2, Pencil, ChevronRight, Za
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
 import OptimizerHero from "@/components/OptimizerHero";
+import { AVIF_MIME, AVIF_FALLBACK_MIME } from "@/lib/imageFormats";
+import { toast } from "sonner";
 import { TOOL_SEO } from "@/data/toolSeo";
 import { loadImageHandoff } from "@/lib/browserImageHandoff";
 import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
-const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
-const ADV_KEY = "colormind_advanced_v1";
-const RESIZER_TO_OPTIMIZER_KEY = "colormind-resized-images-v1";
+const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/avif"];
+const ADV_KEY = "pixholm_advanced_v1";
+const RESIZER_TO_OPTIMIZER_KEY = "pixholm-resized-images-v1";
 const DEFAULT_QUALITY = 0.82;
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const MAX_FILE_COUNT = 20;
@@ -30,6 +33,7 @@ const normalizeMime = (type) => {
   if (type === "image/jpeg") return "image/jpeg";
   if (type === "image/png") return "image/png";
   if (type === "image/webp") return "image/webp";
+  if (type === "image/avif") return "image/avif";
   return type;
 };
 
@@ -37,6 +41,7 @@ const outputToMime = (output, fallbackType = "image/jpeg") => {
   if (output === "jpg") return "image/jpeg";
   if (output === "png") return "image/png";
   if (output === "webp") return "image/webp";
+  if (output === "avif") return "image/avif";
   return normalizeMime(fallbackType);
 };
 
@@ -44,12 +49,14 @@ const mimeToOutput = (mime) => {
   const safe = normalizeMime(String(mime || "").toLowerCase());
   if (safe === "image/png") return "png";
   if (safe === "image/webp") return "webp";
+  if (safe === "image/avif") return "avif";
   return "jpg";
 };
 
 const outputToExtension = (output, fallbackExt = "jpg") => {
   if (output === "png") return "png";
   if (output === "webp") return "webp";
+  if (output === "avif") return "avif";
   if (output === "jpg") return "jpg";
   return fallbackExt;
 };
@@ -121,36 +128,6 @@ function Confetti() {
 }
 
 // -----------------------
-// Toasts Component
-// -----------------------
-function Toasts({ toasts, dismiss }) {
-  return (
-    <div className="fixed top-4 right-4 space-y-2 z-50">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className={`px-4 py-2 rounded shadow text-sm ${
-            t.type === "error"
-              ? "bg-red-600 text-slate-950"
-              : "bg-zinc-800 text-slate-950"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <span>{t.message}</span>
-            <button
-              onClick={() => dismiss(t.id)}
-              className="text-xs opacity-70 hover:opacity-100"
-            >
-              x
-            </button>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-// -----------------------
 // Stat Component
 // -----------------------
 function Stat({ label, value, highlight }) {
@@ -206,9 +183,6 @@ export default function ImageOptimizer() {
   const [editingFileId, setEditingFileId] = useState(null);
   const [editingFileName, setEditingFileName] = useState("");
 
-  // toasts
-  const [toasts, setToasts] = useState([]);
-  const toastId = useRef(0);
   const handleFilesRef = useRef(null);
 
   const [showConfetti, setShowConfetti] = useState(false);
@@ -222,18 +196,9 @@ export default function ImageOptimizer() {
           Math.max(files.length, 1),
       );
 
-  const addToast = (msg, type = "success", ttl = 3500) => {
-    const id = ++toastId.current;
-    setToasts((t) => [...t, { id, message: msg, type }]);
-    if (ttl) {
-      setTimeout(() => {
-        setToasts((t) => t.filter((x) => x.id !== id));
-      }, ttl);
-    }
-  };
-
-  const dismissToast = (id) => {
-    setToasts((t) => t.filter((x) => x.id !== id));
+  const addToast = (msg, type = "success") => {
+    if (type === "error") toast.error(msg);
+    else toast.success(msg);
   };
 
   useEffect(() => {
@@ -325,7 +290,7 @@ export default function ImageOptimizer() {
     } catch {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
-        const img = new Image();
+        const img = new window.Image();
         img.onload = () => {
           resolve({
             width: img.width,
@@ -681,6 +646,14 @@ export default function ImageOptimizer() {
     const primaryBlob = await new Promise((res) =>
       cnv.toBlob((b) => res(b), outMime || normalizeMime(fileLike.type), quality)
     );
+    // A browser without an AVIF encoder answers an AVIF request with a PNG
+    // blob, so re-encode as WebP instead of mislabelling it.
+    if (primaryBlob && outMime === AVIF_MIME && primaryBlob.type !== AVIF_MIME) {
+      const fallbackBlob = await new Promise((res) =>
+        cnv.toBlob((b) => res(b), AVIF_FALLBACK_MIME, quality)
+      );
+      if (fallbackBlob) return fallbackBlob;
+    }
     if (primaryBlob) return primaryBlob;
 
     return await new Promise((res) =>
@@ -971,7 +944,7 @@ export default function ImageOptimizer() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "colormind-optimized.zip";
+    a.download = "pixholm-optimized.zip";
     a.click();
     URL.revokeObjectURL(url);
 
@@ -1142,7 +1115,6 @@ export default function ImageOptimizer() {
         uploadSubtitle={isOptimizing ? "Compressing your images with the selected settings." : "Reading image details and building your optimizer workspace."}
       />
       {showConfetti && <Confetti />}
-      <Toasts toasts={toasts} dismiss={dismissToast} />
 
       {files.length === 0 ? (
         <OptimizerHero
@@ -1161,7 +1133,7 @@ export default function ImageOptimizer() {
           {/* Scrollable Content */}
           <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6">
             {/* Upload Area - Drag Enabled */}
-            <div 
+            <div
               className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-emerald-400 " : ""}`}
               onDragOver={(e) => {
                 e.preventDefault();
@@ -1226,7 +1198,7 @@ export default function ImageOptimizer() {
                 {/* Presets */}
                 <div>
                   <label className="mb-3 block text-xs font-black uppercase tracking-wide text-slate-500">Optimization Preset</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-4 gap-2">
                     <button
                       onClick={() => {
                         setQuality(0.75);
@@ -1448,6 +1420,32 @@ export default function ImageOptimizer() {
                     >
                       WebP
                     </button>
+                    <button
+                      onClick={() => {
+                        setGlobalOutput("avif");
+                        setFiles((prev) =>
+                          prev.map((f) => ({
+                            ...f,
+                            output: "avif",
+                            optimizedFormat: null,
+                            optimizedBlob: null,
+                            optimizedUrl: null,
+                            optimizedSize: null,
+                            status: "pending",
+                            progress: 0,
+                            message: null,
+                            messageType: null,
+                          }))
+                        );
+                      }}
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                        globalOutput === "avif"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                      }`}
+                    >
+                      AVIF
+                    </button>
                   </div>
                 </div>
 
@@ -1503,7 +1501,7 @@ export default function ImageOptimizer() {
               {/* Preview Section */}
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
-                  <h2 className="flex items-center gap-2 text-xl font-black">
+                  <h2 className="flex items-center gap-2 text-xl">
                     <FileImage className="h-5 w-5 text-emerald-600" />
                     Preview
                   </h2>
@@ -1636,10 +1634,13 @@ export default function ImageOptimizer() {
                           {/* Thumbnail */}
                           {f.previewUrl && (
                             <div className="flex-shrink-0">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
+                              <NextImage
                                 src={f.previewUrl}
-                                alt={f.name}
+                                alt={`${f.name} preview`}
+                                width={64}
+                                height={64}
+                                sizes="(max-width: 640px) 48px, 64px"
+                                unoptimized
                                 className="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded"
                               />
                             </div>
@@ -1676,7 +1677,7 @@ export default function ImageOptimizer() {
         <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
           <div className="mb-7">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+              <h3 className="flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
                 <FileImage className="h-4 w-4 text-primary" />
                 Files & progress
               </h3>
@@ -1715,8 +1716,7 @@ export default function ImageOptimizer() {
                   <div className="flex gap-3">
                     {f.previewUrl ? (
                       <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={f.previewUrl} alt={f.name} className="h-full w-full object-cover" />
+                        <NextImage src={f.previewUrl} alt={`${f.name} preview`} width={56} height={56} sizes="56px" unoptimized className="h-full w-full object-cover" />
                       </div>
                     ) : (
                       <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white text-primary">
@@ -1807,7 +1807,7 @@ export default function ImageOptimizer() {
           </div>
 
           <div className="border-t border-slate-200 pt-6">
-            <h3 className="mb-7 flex items-center gap-3 text-sm font-black uppercase tracking-wider text-slate-700">
+            <h3 className="mb-7 flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
               <BarChart3 className="h-4 w-4 text-primary" />
               Performance
             </h3>
@@ -1859,7 +1859,7 @@ export default function ImageOptimizer() {
 
               {/* SEO Score */}
               <div className="border-t border-slate-200 pt-6">
-                <h4 className="text-xs font-semibold mb-4">Speed Score</h4>
+                <h4 className="text-xs mb-4">Speed Score</h4>
                 <div className="relative w-20 h-20 mx-auto">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="45" fill="none" stroke="#e5e7eb" strokeWidth="6" />
@@ -1959,7 +1959,7 @@ export default function ImageOptimizer() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-slate-950">Advanced Settings</h2>
+              <h2 className="text-sm text-slate-950">Advanced Settings</h2>
               <button
                 className="text-xs text-slate-500 hover:text-slate-950"
                 onClick={() => setAdvancedOpen(false)}
@@ -2036,4 +2036,3 @@ export default function ImageOptimizer() {
     </>
   );
 }
-
