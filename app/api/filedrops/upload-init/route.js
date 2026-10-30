@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { readJson } from "@/lib/apiErrors";
+
 import {
   chunkBytes,
   clampExpiryDays,
@@ -48,7 +50,10 @@ function summarize(bundle) {
  */
 export async function POST(request) {
   try {
-    const body = await request.json().catch(() => null);
+    const parsed = await readJson(request);
+    if (parsed.response) return parsed.response;
+
+    const body = parsed.body;
     const incoming = Array.isArray(body?.files) ? body.files : [];
 
     if (!incoming.length) {

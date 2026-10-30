@@ -15,9 +15,10 @@ const buildTopicDescription = (category) => {
 };
 
 export async function generateMetadata({ params }) {
-  const category = await getProTipCategory(params.topic);
+  const { topic } = await params;
+  const category = await getProTipCategory(topic);
 
-  if (category.slug !== params.topic) {
+  if (category.slug !== topic) {
     return {};
   }
 
@@ -45,9 +46,10 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProTipTopicPage({ params }) {
-  const category = await getProTipCategory(params.topic);
+  const { topic } = await params;
+  const category = await getProTipCategory(topic);
 
-  if (category.slug !== params.topic) {
+  if (category.slug !== topic) {
     notFound();
   }
 

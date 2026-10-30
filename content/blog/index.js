@@ -1,3 +1,5 @@
+import HarvestEarthColorOfTheMonth from "./color-of-the-month-harvest-earth-october-2026";
+import { tableOfContents as harvestEarthTableOfContents } from "./color-of-the-month-harvest-earth-october-2026";
 import BestFreeDeveloperTools from "./best-free-developer-tools-online-for-faster-websites";
 import { tableOfContents as bestFreeDeveloperToolsToc } from "./best-free-developer-tools-online-for-faster-websites";
 import BestImageFormats from "./best-image-formats-for-web-jpg-vs-png-vs-webp";
@@ -18,6 +20,10 @@ import PngToWebpHowMuchSmaller, {
  * ./postMeta; this file only maps a slug to the component that renders it.
  */
 const codedPosts = {
+  "color-of-the-month-harvest-earth-october-2026": {
+    Component: HarvestEarthColorOfTheMonth,
+    tableOfContents: harvestEarthTableOfContents,
+  },
   "best-free-developer-tools-online-for-faster-websites": {
     Component: BestFreeDeveloperTools,
     tableOfContents: bestFreeDeveloperToolsToc,

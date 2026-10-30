@@ -20,7 +20,7 @@ export default function Error({ error, reset }) {
   return (
     <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32">
       <section className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
           Something broke on this page
         </p>
 
@@ -36,20 +36,20 @@ export default function Error({ error, reset }) {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center gap-2 rounded-full bg-[#151310] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[#38402f]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#151310] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[#38402f]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Try again
           </button>
           <Link
             href="/tools"
-            className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#6c7960_12%,#fbfaf7)] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#4f5a46] transition-colors hover:bg-[color-mix(in_srgb,#6c7960_20%,#fbfaf7)]"
+            className="inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,#6c7960_12%,#fbfaf7)] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#4f5a46] transition-colors hover:bg-[color-mix(in_srgb,#6c7960_20%,#fbfaf7)]"
           >
             All tools
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-700 transition-colors hover:text-slate-950"
+            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-slate-700 transition-colors hover:text-slate-950"
           >
             Home
           </Link>

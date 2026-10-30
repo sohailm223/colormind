@@ -3,10 +3,6 @@ const { PHASE_DEVELOPMENT_SERVER } = require("next/constants");
 /** @type {import('next').NextConfig} */
 const createNextConfig = (phase) => ({
   distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
-  /* Clean lint is enforced in CI and on build; the tree is at 0 errors. */
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
   /*
    * The Second Edition cover is the front page and lives at the root, so the
    * URL people see is pixholm.com. `/home-v2` was that page's original

@@ -45,7 +45,7 @@ export default function ExpiryCountdown({ expiresAt, createdAt, compact = false 
           <Clock3 className="h-4 w-4" />
           Link expiry countdown
         </div>
-        <span className="rounded-full bg-white/80 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+        <span className="rounded-full bg-white/80 px-3 py-1 text-[15px] font-black uppercase tracking-[0.16em] text-slate-500">
           5 day link
         </span>
       </div>
@@ -56,7 +56,7 @@ export default function ExpiryCountdown({ expiresAt, createdAt, compact = false 
             <div className={`${compact ? "text-xl" : "text-2xl"} font-black text-slate-950`}>
               {String(value).padStart(2, "0")}
             </div>
-            <div className="mt-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
+            <div className="mt-1 text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
           </div>
         ))}
       </div>
@@ -67,7 +67,7 @@ export default function ExpiryCountdown({ expiresAt, createdAt, compact = false 
           style={{ width: `${progress}%` }}
         />
       </div>
-      <p className="mt-2 text-[11px] font-semibold text-slate-500">
+      <p className="mt-2 text-[15px] font-semibold text-slate-500">
         Files are automatically unavailable after the timer reaches zero.
       </p>
     </div>

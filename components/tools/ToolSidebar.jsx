@@ -132,7 +132,7 @@ function ToolRow({ tool, active, compact = false, onClick }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-bold">{tool.name}</span>
-        {!compact && <span className="mt-0.5 block truncate text-xs text-slate-500">{tool.summary}</span>}
+        {!compact && <span className="mt-0.5 block truncate text-[15px] text-slate-500">{tool.summary}</span>}
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-primary" />
     </Link>
@@ -164,14 +164,14 @@ export default function ToolSidebar() {
   }, []);
 
   const categories = Object.entries(groupedTools);
-  const recentTools = (recentSlugs.length ? recentSlugs : ["image-converter", "filedrops", "colorlens"])
+  const recentTools = (recentSlugs.length ? recentSlugs : ["image-converter", "filedrops", "color-palette"])
     .map((slug) => LIVE_TOOLS.find((tool) => tool.slug === slug))
     .filter(Boolean)
     .slice(0, 4);
 
   const relatedTools = activeTool
     ? LIVE_TOOLS.filter((tool) => tool.category === activeTool.category && tool.slug !== activeTool.slug).slice(0, 4)
-    : LIVE_TOOLS.filter((tool) => ["image-converter", "colorlens", "filedrops"].includes(tool.slug));
+    : LIVE_TOOLS.filter((tool) => ["image-converter", "color-palette", "filedrops"].includes(tool.slug));
 
   useEffect(() => {
     setRecentSlugs(getStoredRecent());
@@ -205,14 +205,23 @@ export default function ToolSidebar() {
   }, [pathname]);
 
   const primaryNav = [
-    // { href: "/tools", label: "All tools", Icon: Grid2X2, active: pathname === "/tools" },
-    ...LIVE_TOOLS.slice(0, 8).map((tool) => ({
+    "image-optimizer",
+    "image-resizer",
+    "image-downloader",
+    "image-converter",
+    "password-generator",
+    "filedrops",
+    "code-diff-checker",
+    "color-palette",
+  ]
+    .map((slug) => LIVE_TOOLS.find((tool) => tool.slug === slug))
+    .filter(Boolean)
+    .map((tool) => ({
       href: tool.href,
       label: tool.name,
       Icon: iconFor(tool),
       active: isActiveTool(pathname, tool),
-    })),
-  ];
+    }));
 
   const bottomLinks = [
     { name: "Blog", href: "/blog", Icon: BookOpen },
@@ -265,17 +274,17 @@ export default function ToolSidebar() {
                 <Image src="/icon.png" alt="PixHolm Logo" width={38} height={38} className="h-10 w-10 object-contain" />
                 <div className="min-w-0">
                   <p className="truncate text-base font-black text-slate-950">PixHolm</p>
-                  <p className="text-xs font-semibold text-slate-500">Creative utility suite</p>
+                  <p className="text-[15px] font-semibold text-slate-500">Creative utility suite</p>
                 </div>
               </Link>
 
               <Link
                 href="/search"
-                className="mt-5 flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfaf7] px-3 text-sm font-semibold text-slate-500 shadow-sm transition hover:border-primary/30 hover:text-slate-950"
+                className="mt-5 flex h-12 items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfaf7] px-3 text-[15px] font-semibold text-slate-500 shadow-sm transition hover:border-primary/30 hover:text-slate-950"
               >
                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <span className="flex-1">Search tools</span>
-                <kbd className="rounded-lg bg-slate-50 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-slate-400">
+                <kbd className="rounded-lg bg-slate-50 px-2 py-1 text-[15px] font-black uppercase tracking-wide text-slate-400">
                   Ctrl K
                 </kbd>
               </Link>
@@ -289,7 +298,7 @@ export default function ToolSidebar() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-black">All tools</span>
-                  <span className="mt-0.5 block text-xs font-bold text-lime-300">Browse {LIVE_TOOLS.length} tools</span>
+                  <span className="mt-0.5 block text-[15px] font-bold text-lime-300">Browse {LIVE_TOOLS.length} tools</span>
                 </span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </Link>
@@ -298,18 +307,18 @@ export default function ToolSidebar() {
             <div className="flex-1 overflow-y-auto px-5 py-5 thin-scroll">
               <section>
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Quick access</p>
+                  <p className="text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">Quick access</p>
                   <Sparkles className="h-4 w-4 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  {(activeTool ? [activeTool] : [LIVE_TOOLS.find((tool) => tool.slug === "colorlens") || LIVE_TOOLS[0]]).map((tool) => (
+                  {(activeTool ? [activeTool] : [LIVE_TOOLS.find((tool) => tool.slug === "color-palette") || LIVE_TOOLS[0]]).map((tool) => (
                     <ToolRow key={tool.slug} tool={tool} active={isActiveTool(pathname, tool)} compact />
                   ))}
                 </div>
               </section>
 
               <section className="mt-6">
-                <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Recently used</p>
+                <p className="mb-2 text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">Recently used</p>
                 <div className="space-y-1">
                   {recentTools.map((tool) => (
                     <ToolRow key={tool.slug} tool={tool} active={isActiveTool(pathname, tool)} compact />
@@ -318,7 +327,7 @@ export default function ToolSidebar() {
               </section>
 
               <section className="mt-6">
-                <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
+                <p className="mb-2 text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">
                   {activeTool ? `More ${activeTool.category} tools` : "Related tools"}
                 </p>
                 <div className="space-y-1">
@@ -330,8 +339,8 @@ export default function ToolSidebar() {
 
               <section className="mt-6">
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Categories</p>
-                  <Link href="/tools" className="text-[11px] font-black uppercase tracking-[0.12em] text-primary">
+                  <p className="text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">Categories</p>
+                  <Link href="/tools" className="text-[15px] font-black uppercase tracking-[0.12em] text-primary">
                     View all
                   </Link>
                 </div>
@@ -356,8 +365,8 @@ export default function ToolSidebar() {
                             <ArrowRight className="h-3.5 w-3.5 text-current opacity-35 transition group-hover/category:translate-x-0.5 group-hover/category:opacity-80" />
                           </span>
                           <span>
-                            <span className="block truncate text-[13px] font-black leading-tight">{style.title}</span>
-                            <span className="mt-1 block text-[11px] font-bold text-slate-500">
+                            <span className="block truncate text-[15px] font-black leading-tight">{style.title}</span>
+                            <span className="mt-1 block text-[15px] font-bold text-slate-500">
                               {tools.length} {tools.length === 1 ? "tool" : "tools"}
                             </span>
                           </span>
@@ -376,7 +385,7 @@ export default function ToolSidebar() {
       <div className="fixed inset-x-0 top-0 z-[80] flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-xl md:hidden">
         <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="PixHolm home">
           <Image src="/icon.png" alt="PixHolm" width={32} height={32} className="h-8 w-8 flex-none object-contain" />
-          <span className="truncate text-sm font-semibold text-slate-950">PixHolm</span>
+          <span className="truncate text-[15px] font-semibold text-slate-950">PixHolm</span>
         </Link>
 
         <div className="flex flex-none items-center gap-0.5">
@@ -396,7 +405,7 @@ export default function ToolSidebar() {
           <SheetTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-[15px] font-semibold text-white"
               aria-label="Open tools menu"
             >
               <Menu className="h-4 w-4" />
@@ -405,7 +414,7 @@ export default function ToolSidebar() {
           </SheetTrigger>
           <SheetContent side="right" className="w-[min(390px,92vw)] overflow-y-auto border-slate-200 bg-[#fbfaf7] p-5">
             <div className="pr-8">
-              <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-primary">Tools menu</p>
+              <p className="text-[15px] font-bold uppercase tracking-[0.32em] text-primary">Tools menu</p>
               <h2 className="mt-3 text-3xl leading-none text-slate-950">Choose your workflow.</h2>
             </div>
 
@@ -418,7 +427,7 @@ export default function ToolSidebar() {
               </span>
               <span className="flex-1">
                 <span className="block text-base font-black">All tools</span>
-                <span className="text-xs font-bold text-lime-300">Browse {LIVE_TOOLS.length} tools</span>
+                <span className="text-[15px] font-bold text-lime-300">Browse {LIVE_TOOLS.length} tools</span>
               </span>
               <ArrowRight className="h-5 w-5" />
             </Link>
@@ -426,7 +435,7 @@ export default function ToolSidebar() {
             <div className="mt-6 space-y-6">
               {categories.map(([category, tools]) => (
                 <section key={category}>
-                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
+                  <p className="mb-2 text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">
                     {CATEGORY_STYLES[category]?.title || category}
                   </p>
                   <div className="space-y-2">
@@ -445,7 +454,7 @@ export default function ToolSidebar() {
                 <SheetClose asChild key={href}>
                   <Link
                     href={href}
-                    className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700"
+                    className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-[15px] font-semibold text-slate-700"
                   >
                     <Icon className="h-4 w-4 text-primary" />
                     {name}
@@ -479,7 +488,7 @@ export default function ToolSidebar() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[56px] min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+              className={`flex min-h-[56px] min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[15px] font-semibold transition-colors ${
                 active ? "text-primary" : "text-slate-500 active:bg-slate-900/[0.04]"
               }`}
             >

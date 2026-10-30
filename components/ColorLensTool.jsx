@@ -44,7 +44,7 @@ const MODES = [
   ["saved", "Saved palettes", "/tools/colorlens/saved-palettes"],
 ];
 
-/* One h1 for every ColorLens page used to read "See every colour by its real
+/* One h1 for every color-name page used to read "See every colour by its real
    name.", including all 147 colour detail pages. These are the search-facing
    headlines now, falling back to the original line. */
 const MODE_HEADLINES = {
@@ -209,7 +209,7 @@ function SavedPaletteCard({ palette }) {
             </button>
           ))}
         </div>
-        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[15px] font-black uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
           {palette.tag || "saved"}
         </span>
       </div>
@@ -272,7 +272,7 @@ function ColourResult({ hex, onSave, onFavourite }) {
         ].map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-950">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
+              <p className="text-[15px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
               <p className="mt-1 text-sm font-black text-slate-950 dark:text-white">{value}</p>
             </div>
             <CopyButton value={value} />
@@ -624,7 +624,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         <div className={`rounded-[1.35rem] bg-white p-5 shadow-sm dark:bg-zinc-950 ${isExtractor ? "order-2" : ""}`}>
           <div className="flex items-center justify-between gap-3">
             <h3 className="dark:text-white">Picked colours</h3>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-500 dark:bg-white/10">
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[15px] font-black text-slate-500 dark:bg-white/10">
               {pickedColours.length}
             </span>
           </div>
@@ -641,7 +641,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
                   <span className="mt-2 block truncate text-xs font-black text-slate-950 dark:text-white">
                     {getColourResult(colour).best.name}
                   </span>
-                  <span className="mt-0.5 flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500">
+                  <span className="mt-0.5 flex items-center justify-between gap-2 text-[15px] font-bold text-slate-500">
                     {colour.toUpperCase()}
                     <span className="text-primary">{copiedColour === colour ? "Copied" : "Copy"}</span>
                   </span>
@@ -909,8 +909,8 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
                 <button key={`${match.source}-${match.name}`} onClick={() => setHex(match.hex)} className="min-w-0 text-left">
                   <span className="block aspect-square w-full rounded-xl shadow-inner" style={{ background: match.hex }} />
                   <span className="mt-3 block truncate text-xs font-black dark:text-white">{match.name}</span>
-                  <span className="mt-1 block text-[11px] font-bold text-slate-500">{match.hex.toUpperCase()}</span>
-                  <span className="mt-1 block text-[11px] font-bold text-primary">{match.similarity}% match</span>
+                  <span className="mt-1 block text-[15px] font-bold text-slate-500">{match.hex.toUpperCase()}</span>
+                  <span className="mt-1 block text-[15px] font-bold text-primary">{match.similarity}% match</span>
                 </button>
               ))}
             </div>
@@ -986,7 +986,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             className="flex min-h-[240px] flex-col justify-end p-6 transition-colors duration-300 lg:min-h-[360px]"
             style={{ background: hex, color: onColour }}
           >
-            <p className="text-[10px] font-black uppercase tracking-[0.24em] opacity-70">
+            <p className="text-[15px] font-black uppercase tracking-[0.24em] opacity-70">
               Colour {hex.toUpperCase()}
             </p>
             <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.6rem)] font-normal leading-[1.02] tracking-tight">
@@ -1028,7 +1028,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
               {codes.map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-3 bg-white px-4 py-3 dark:bg-zinc-950">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{label}</p>
+                    <p className="text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">{label}</p>
                     <p className="mt-0.5 truncate font-black text-slate-900 dark:text-white">{value}</p>
                   </div>
                   <CopyButton value={value} label={`Copy ${label}`} />
@@ -1037,7 +1037,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             </div>
 
             <div className="mt-6">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">
                 Closest recognised names
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -1091,7 +1091,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
           "your colours" strip is furniture. */}
       {saved.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-[1.1rem] border border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-zinc-950">
-          <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="inline-flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">
             <Heart className="h-3.5 w-3.5 text-primary" />
             Your colours
           </span>
@@ -1191,7 +1191,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
       categories: ["your-palettes", paletteTag.toLowerCase().replace(/\s+/g, "-")],
       likes: 0,
       publishedAt: now,
-      source: "ColorLens",
+      source: "Color Name Finder",
     };
     const currentColorPalettes = readStore(COLOR_PALETTE_USER_KEY);
     writeStore(COLOR_PALETTE_USER_KEY, [colorPaletteItem, ...currentColorPalettes].slice(0, 120));
@@ -1215,7 +1215,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
       categories: ["your-palettes", "favourites"],
       likes: 0,
       publishedAt: new Date().toISOString(),
-      source: "ColorLens",
+      source: "Color Name Finder",
     };
     const withoutDuplicate = currentColorPalettes.filter((item) => item.slug !== slug);
     writeStore(COLOR_PALETTE_USER_KEY, [paletteItem, ...withoutDuplicate].slice(0, 120));
@@ -1232,15 +1232,15 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
     if (format === "css") content = `:root {\n${rows.map((row) => `  --color-${row.index}: ${row.hex};`).join("\n")}\n}`;
     if (format === "json") { content = JSON.stringify(rows, null, 2); type = "application/json"; }
     if (format === "csv") { content = `name,hex\n${rows.map((row) => `"${row.name}",${row.hex}`).join("\n")}`; type = "text/csv"; }
-    if (format === "pdf") { content = `ColorLens Palette\n\n${rows.map((row) => `${row.name}: ${row.hex}`).join("\n")}`; ext = "txt"; }
+    if (format === "pdf") { content = `PixHolm Color Palette\n\n${rows.map((row) => `${row.name}: ${row.hex}`).join("\n")}`; ext = "txt"; }
     const url = URL.createObjectURL(new Blob([content], { type }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `colorlens-palette.${ext}`;
+    link.download = `color-name-finder-palette.${ext}`;
     link.click();
     URL.revokeObjectURL(url);
     rememberToolHistory("colorlens", {
-      label: "Exported ColorLens palette",
+      label: "Exported color palette",
       colors: colours,
       format,
     });
@@ -1256,20 +1256,14 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
 
   return (
     <main className={`${dark ? "dark" : ""}`}>
-      <div className="relative bg-[#f6f3ee] min-h-screen px-4 pb-20 pt-16 text-slate-950 transition dark:bg-[#080807] md:px-6">
-        <section className="mx-auto max-w-7xl">
-          <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-white/10 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.28em] text-primary">ColorLens</p>
-              <h1 className="tool-startup-title mt-3 dark:text-white">
-                {detail
-                  ? `${detail.name} colour codes, shades and palettes.`
-                  : MODE_HEADLINES[mode] || MODE_HEADLINES.home}
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 dark:text-zinc-400">
-                Pick a colour, upload an image, find its real colour name, compare exact and closest recognised matches, and build palettes for design work.
-              </p>
-            </div>
+      <div className="relative min-h-screen bg-[#f6f3ee] px-4 pb-20 pt-4 text-slate-950 transition dark:bg-[#080807] md:px-6">
+        <section className="mx-auto max-w-[1300px]">
+          <h1 className="sr-only dark:text-white">
+            {detail
+              ? `${detail.name} colour codes, shades and palettes.`
+              : MODE_HEADLINES[mode] || MODE_HEADLINES.home}
+          </h1>
+          <div className="flex justify-end border-b border-slate-200 pb-4 dark:border-white/10">
             <button onClick={() => setDark(!dark)} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-slate-950 dark:bg-white/10 dark:text-white">
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {dark ? "Light" : "Dark"} mode
             </button>
@@ -1343,7 +1337,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
                 {["css", "json", "csv", "pdf"].map((format) => <button key={format} onClick={() => exportPalette(format)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-black dark:border-white/10 dark:bg-white/10 dark:text-white">Download {format.toUpperCase()}</button>)}
               </div>
               <div className="mt-6 grid grid-cols-6 gap-1 md:grid-cols-11">
-                {Object.entries(shades).map(([key, colour]) => <button key={key} onClick={() => setHex(colour)} className="h-16 rounded-xl text-[10px] font-black" style={{ background: colour, color: bestTextColour(colour) }}>{key}</button>)}
+                {Object.entries(shades).map(([key, colour]) => <button key={key} onClick={() => setHex(colour)} className="h-16 rounded-xl text-[15px] font-black" style={{ background: colour, color: bestTextColour(colour) }}>{key}</button>)}
               </div>
             </section>
           )}

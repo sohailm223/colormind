@@ -25,13 +25,13 @@ export function Readout({ backHref = "/", backLabel = "Home", label }) {
     <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
       <Link
         href={backHref}
-        className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+        className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {backLabel}
       </Link>
       {label ? (
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
           {label}
         </p>
       ) : null}
@@ -43,7 +43,7 @@ export function Masthead({ eyebrow, title, lead, meta, actions }) {
   return (
     <header className="mx-auto w-full max-w-6xl px-4 md:px-6">
       {eyebrow ? (
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.28em] text-[var(--nk-primary-ink)]">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.28em] text-[var(--nk-primary-ink)]">
           {eyebrow}
         </p>
       ) : null}
@@ -57,7 +57,7 @@ export function Masthead({ eyebrow, title, lead, meta, actions }) {
       ) : null}
 
       {meta ? (
-        <p className="mt-6 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+        <p className="mt-6 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">
           {meta}
         </p>
       ) : null}
@@ -79,7 +79,7 @@ export function DarkBox({ eyebrow, title, children, className = "" }) {
       />
       <div className="relative">
         {eyebrow ? (
-          <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[#b6c5a4]">
+          <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-[#b6c5a4]">
             {eyebrow}
           </p>
         ) : null}
@@ -131,7 +131,7 @@ export function PillLinks({ links }) {
         <li key={link.href}>
           <Link
             href={link.href}
-            className="group inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] px-4 py-2.5 font-highlight text-[10.5px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_20%,#fbfaf7)]"
+            className="group inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] px-4 py-2.5 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_20%,#fbfaf7)]"
           >
             {link.label}
             <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -147,7 +147,7 @@ export function DocLayout({ sections, children }) {
   return (
     <div className="mt-14 grid gap-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
       <nav aria-label="On this page" className="lg:sticky lg:top-[104px] lg:self-start">
-        <p className="font-highlight text-[10px] uppercase tracking-[0.24em] text-slate-500">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
           On this page
         </p>
         <ol className="mt-5 space-y-3">
@@ -157,7 +157,7 @@ export function DocLayout({ sections, children }) {
                 href={`#${section.id}`}
                 className="group grid grid-cols-[1.9rem_minmax(0,1fr)] items-baseline gap-2 text-sm text-slate-600 transition hover:text-[var(--nk-primary-ink)]"
               >
-                <span className="font-highlight text-[10px] text-slate-400 group-hover:text-[var(--nk-primary-ink)]">
+                <span className="font-highlight text-[15px] text-slate-400 group-hover:text-[var(--nk-primary-ink)]">
                   {pad(index + 1)}
                 </span>
                 {section.title}

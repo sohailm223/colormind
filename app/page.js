@@ -24,10 +24,10 @@ import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 export const metadata = {
   title: {
-    absolute: `${SITE_NAME} — ${LIVE_TOOLS.length} Free Tools, No Signup`,
+    absolute: `${SITE_NAME} — Free Tools for Images, Color, Design, Security & Code`,
   },
   description:
-    "Free browser tools for image optimization, resizing and conversion, CSS gradient design, colour work, passwords and file sharing — plus guides for shipping faster pages.",
+    "Free browser tools for image optimization, resizing, conversion, colour palettes, CSS gradients, file sharing and code — plus guides for faster websites.",
   keywords: [
     "image optimizer online",
     "image resizer free",
@@ -63,9 +63,9 @@ export const metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "PixHolm.com - Free Image, Color, Password and Developer Tools",
+    title: "PixHolm.com - Free Image, Color, Design, Security and Code Tools",
     description:
-      "Free browser tools for image optimization, resizing, palettes, CSS gradients, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
+      "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
     url: "/",
     images: [
       {
@@ -78,14 +78,14 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PixHolm.com - Free Image, Color, Password and Developer Tools",
+    title: "PixHolm.com - Free Image, Color, Design, Security and Code Tools",
     description:
-      "Free browser tools for image optimization, resizing, palettes, CSS gradients, ColorLens, password generation, FileDrops, code comparison, and web workflow guides.",
+      "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
     images: ["/og-main.png"],
   },
   other: {
     "ai-summary":
-      "PixHolm.com is a free browser-based toolkit for image optimization, image resizing, image conversion, CSS gradient design, color palettes, ColorLens color naming, password generation, FileDrops file sharing, and code diff checking.",
+      "PixHolm.com is a free browser-based toolkit for image optimization, image resizing, image conversion, CSS gradient design, color palettes, color name lookup, password generation, FileDrops file sharing, and code diff checking.",
     "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
@@ -139,7 +139,6 @@ export default async function HomeV2Page() {
     name: "PixHolm.com Live Tools",
     description:
       "A catalog of free browser-based tools for image optimization, resizing, conversion, CSS gradients, color palettes, password generation, file sharing, and code comparison.",
-    numberOfItems: LIVE_TOOLS.length,
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,

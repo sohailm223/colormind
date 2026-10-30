@@ -1,23 +1,9 @@
 import { NextResponse } from "next/server";
+
+import { apiErrorResponse } from "@/lib/apiErrors";
+import { requireSanityWriteStorage } from "@/lib/api/sanityStorage.mjs";
 import { sanityWriteClient } from "@/lib/sanity/client";
 import { requireVaultUser } from "@/lib/vault/auth";
-import { isSanityConfigured, writeToken } from "@/sanity/env";
-
-function errorResponse(error) {
-  const status = error?.status || 500;
-  return NextResponse.json(
-    { ok: false, message: status === 401 ? "Sign in to manage colors" : error.message || "Color request failed" },
-    { status },
-  );
-}
-
-function requireColorStorage() {
-  if (!isSanityConfigured || !writeToken) {
-    const error = new Error("Color storage is not configured. Add SANITY_API_WRITE_TOKEN in .env.local.");
-    error.status = 503;
-    throw error;
-  }
-}
 
 async function requireColorOwner(id, userId) {
   const color = await sanityWriteClient.fetch(
@@ -34,12 +20,16 @@ async function requireColorOwner(id, userId) {
 
 export async function DELETE(_request, { params }) {
   try {
+    const { id } = await params;
     const userId = await requireVaultUser();
-    requireColorStorage();
-    await requireColorOwner(params.id, userId);
-    await sanityWriteClient.delete(params.id);
+    requireSanityWriteStorage("Color");
+    await requireColorOwner(id, userId);
+    await sanityWriteClient.delete(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error, {
+      fallbackMessage: "Color request failed",
+      unauthorizedMessage: "Sign in to manage colors",
+    });
   }
 }

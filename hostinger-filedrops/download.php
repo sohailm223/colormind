@@ -352,7 +352,7 @@ function fd_html_page($title, $message, $extraHtml, $status)
         . "h1{font-size:1.35rem;font-weight:600;margin:0 0 .75rem}"
         . "p{margin:0 0 1rem;color:#43403a}"
         . "ul{margin:0;padding-left:1.1rem}li{margin:.35rem 0}"
-        . "a{color:#1c1b18}.size{color:#6b675f;font-size:.85rem;margin-left:.35rem}"
+        . "a{color:#1c1b18}.size{color:#6b675f;font-size:15px;margin-left:.35rem}"
         . "@media (prefers-color-scheme:dark){body{background:#141310;color:#f1efe9}"
         . "p{color:#b9b4a9}a{color:#f1efe9}.size{color:#8d8880}}\n"
         . "</style></head><body><main class=\"card\">"

@@ -59,7 +59,7 @@ export default function AppTabBar({ pathname: pathnameProp }) {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[11px] font-semibold transition-colors ${
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[15px] font-semibold transition-colors ${
                   active ? "text-primary" : "text-slate-500 active:bg-slate-900/[0.04]"
                 }`}
               >

@@ -109,7 +109,7 @@ export default function ToolFeatures() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveKey(tab.key)}
                 onKeyDown={onKeyDown}
-                className={`rounded-full px-5 py-2.5 text-[13px] font-semibold transition ${
+                className={`rounded-full px-5 py-2.5 text-[15px] font-semibold transition ${
                   selected
                     ? "bg-[var(--v2-ink)] text-[var(--v2-paper)]"
                     : "bg-[color-mix(in_srgb,var(--v2-ink)_7%,transparent)] text-[color-mix(in_srgb,var(--v2-ink)_70%,transparent)] hover:bg-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]"
@@ -144,7 +144,7 @@ export default function ToolFeatures() {
                   </div>
                   <Link
                     href={tab.href}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--v2-ink)] px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--v2-paper)] transition hover:bg-[var(--v2-accent)]"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--v2-ink)] px-5 py-2.5 text-[15px] font-semibold uppercase tracking-[0.14em] text-[var(--v2-paper)] transition hover:bg-[var(--v2-accent)]"
                   >
                     Open tool <MoveUpRight className="h-3.5 w-3.5" />
                   </Link>
@@ -159,10 +159,10 @@ export default function ToolFeatures() {
                           {Icon ? <Icon className="h-4 w-4" aria-hidden="true" /> : null}
                         </span>
                         <div className="min-w-0">
-                          <h4 className="text-[14px] font-semibold leading-5 text-[color:var(--v2-ink)]">
+                          <h4 className="text-[15px] font-semibold leading-5 text-[color:var(--v2-ink)]">
                             {feature.title}
                           </h4>
-                          <p className="v2-muted mt-1 text-[13px] leading-[1.6]">{feature.description}</p>
+                          <p className="v2-muted mt-1 text-[15px] leading-[1.6]">{feature.description}</p>
                         </div>
                       </li>
                     );

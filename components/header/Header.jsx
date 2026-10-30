@@ -50,7 +50,7 @@ const NAV_TOOLS = [
   { slug: "image-optimizer", label: "Image Optimizer", fits: "base" },
   { slug: "filedrops", label: "FileDrops", fits: "base" },
   { slug: "password-generator", label: "Password Generator", fits: "base" },
-  { slug: "colorlens", label: "ColorLens", fits: "w1400" },
+  { slug: "color-palette", label: "Color Palette", fits: "w1400" },
   { slug: "image-resizer", label: "Image Resizer", fits: "w1760" },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
 
@@ -124,7 +124,7 @@ function NavLink({ href, children, highlighted = false }) {
   return (
     <Link
       href={href}
-      className={`group relative whitespace-nowrap px-2.5 py-2 text-[13px] font-medium transition-colors duration-300 2xl:px-3 2xl:text-sm ${
+      className={`group relative whitespace-nowrap px-2.5 py-2 text-[15px] font-medium transition-colors duration-300 2xl:px-3 2xl:text-sm ${
         highlighted
           ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
           : "text-zinc-600 hover:text-zinc-900"
@@ -275,7 +275,7 @@ export default function Header() {
                 aria-haspopup="menu"
                 onClick={toggleToolsMenu}
                 onMouseDown={(e) => e.stopPropagation()}
-                className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-[13px] font-semibold text-zinc-900 2xl:text-sm"
+                className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-zinc-900 2xl:text-sm"
               >
                 <span className="absolute inset-0 -z-10 rounded-full bg-zinc-900/[0.04] transition-colors duration-300" />
                 <LayoutGrid className="h-4 w-4 text-primary" />
@@ -304,7 +304,7 @@ export default function Header() {
                         <br />
                         no detours.
                       </h2>
-                      <p className="mt-4 text-[13px] leading-6 text-white/50">
+                      <p className="mt-4 text-[15px] leading-6 text-white/50">
                         Pick a discipline — the shelf on the right changes to match.
                       </p>
 
@@ -331,10 +331,10 @@ export default function Header() {
                                 >
                                   <CategoryIcon category={category} />
                                 </span>
-                                <span className="text-[13px] font-semibold">{category}</span>
+                                <span className="text-[15px] font-semibold">{category}</span>
                               </span>
                               <span
-                                className={`font-highlight text-[10px] tabular-nums ${
+                                className={`font-highlight text-[15px] tabular-nums ${
                                   isActive ? "text-[#0e0d0b]/70" : "text-white/35"
                                 }`}
                               >
@@ -351,7 +351,7 @@ export default function Header() {
                           data-menu-item
                           role="menuitem"
                           onClick={() => setToolsOpen(false)}
-                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a8c48a] px-4 text-[13px] font-semibold text-[#0e0d0b] transition-colors duration-300 hover:bg-[#f4f1ea]"
+                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a8c48a] px-4 text-[15px] font-semibold text-[#0e0d0b] transition-colors duration-300 hover:bg-[#f4f1ea]"
                         >
                           Browse all {LIVE_TOOLS.length}
                           <MoveUpRight className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function Header() {
                           href="/search"
                           role="menuitem"
                           onClick={() => setToolsOpen(false)}
-                          className="inline-flex items-center gap-2 px-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-[#a8c48a]"
+                          className="inline-flex items-center gap-2 px-1 font-highlight text-[15px] uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-[#a8c48a]"
                         >
                           <Search className="h-3.5 w-3.5" />
                           Search tools
@@ -379,12 +379,12 @@ export default function Header() {
                             <span className="block font-heading text-[1.7rem] leading-none text-[#f7f4ee]">
                               {shelfCategory}
                             </span>
-                            <span className="mt-1.5 block text-[12px] leading-5 text-white/50">
+                            <span className="mt-1.5 block text-[15px] leading-5 text-white/50">
                               {TOOL_CATEGORY_META[shelfCategory]?.description}
                             </span>
                           </span>
                         </div>
-                        <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-white/35">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-white/35">
                           {shelfTools.length} {shelfTools.length === 1 ? "tool" : "tools"}
                         </span>
                       </div>
@@ -406,8 +406,8 @@ export default function Header() {
                                 {String(index + 1).padStart(2, "0")}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-[13.5px] font-semibold text-[#f4f1ea]">{tool.name}</span>
-                                <span className="mt-1 block line-clamp-2 text-[12px] leading-5 text-white/45">{tool.summary}</span>
+                                <span className="block text-[15px] font-semibold text-[#f4f1ea]">{tool.name}</span>
+                                <span className="mt-1 block line-clamp-2 text-[15px] leading-5 text-white/45">{tool.summary}</span>
                               </span>
                               <MoveUpRight className="h-4 w-4 shrink-0 text-white/25 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a8c48a]" />
                             </Link>
@@ -424,13 +424,13 @@ export default function Header() {
                               href={item.href}
                               role="menuitem"
                               onClick={() => setToolsOpen(false)}
-                              className="text-[12px] font-semibold text-white/45 transition-colors hover:text-[#a8c48a]"
+                              className="text-[15px] font-semibold text-white/45 transition-colors hover:text-[#a8c48a]"
                             >
                               {item.label}
                             </Link>
                           ))}
                         </div>
-                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-white/35">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-white/35">
                           Free · no account · nothing to install
                         </span>
                       </div>
@@ -526,7 +526,7 @@ export default function Header() {
 
                 <div className="mb-6">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
+                    <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
                     <SheetClose asChild>
                       <Link href="/tools" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-black text-primary">
                         All {LIVE_TOOLS.length}
@@ -543,7 +543,7 @@ export default function Header() {
                           </span>
                           <span>
                             <span className="block text-sm font-black text-zinc-950">{category}</span>
-                            <span className="block text-[11px] text-zinc-500">{TOOL_GROUPS[category].length} tools</span>
+                            <span className="block text-[15px] text-zinc-500">{TOOL_GROUPS[category].length} tools</span>
                           </span>
                         </div>
                         <div className="grid gap-2">
@@ -572,7 +572,7 @@ export default function Header() {
                 </div>
 
                 <div className="mb-6">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">Resources</p>
+                  <p className="mb-3 text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Resources</p>
                   <div className="grid gap-2">
                     {RESOURCE_LINKS.map((item) => (
                       <SheetClose asChild key={item.label}>

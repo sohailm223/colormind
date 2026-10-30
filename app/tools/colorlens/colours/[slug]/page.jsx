@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import ColorLensTool from "@/components/ColorLensTool";
 import { NAMED_COLOURS, getColourBySlug, makeColourSlug } from "@/lib/colorLens";
 
-export function generateMetadata({ params }) {
-  const colour = getColourBySlug(params.slug);
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const colour = getColourBySlug(slug);
   if (!colour) {
     // Unknown slugs used to render a thin page with index,follow — an
     // unbounded space of empty URLs. They are 404s now.
@@ -62,10 +63,11 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export default function ColorDetailPage({ params }) {
-  if (!getColourBySlug(params.slug)) {
+export default async function ColorDetailPage({ params }) {
+  const { slug } = await params;
+  if (!getColourBySlug(slug)) {
     notFound();
   }
 
-  return <ColorLensTool mode="detail" colourSlug={params.slug} />;
+  return <ColorLensTool mode="detail" colourSlug={slug} />;
 }

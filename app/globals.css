@@ -162,7 +162,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--brand-primary) 10%, white);
   padding: 0.45rem 0.75rem;
-  font-size: 0.78rem;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0;
 }
@@ -294,6 +294,16 @@
   border: 1px solid color-mix(in srgb, var(--brand-primary) 10%, #fbfaf7);
 }
 
+/* The homepage article rail keeps swipe/arrow scrolling without a visible bar. */
+.blog-post-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.blog-post-rail::-webkit-scrollbar {
+  display: none;
+}
+
 @layer base {
   html {
     font-size: 16px;
@@ -323,6 +333,12 @@
       radial-gradient(circle at 10% -10%, rgba(16, 185, 129, 0.08), transparent 30%),
       radial-gradient(circle at 90% 0%, rgba(245, 158, 11, 0.06), transparent 28%),
       linear-gradient(180deg, #fbfaf7 0%, #ffffff 45%, #f6f3ee 100%);
+  }
+
+  small,
+  sub,
+  sup {
+    font-size: 15px;
   }
 
   button,
@@ -528,7 +544,7 @@
   .coded-article th {
     background: #eef2e8;
     font-family: var(--font-highlight);
-    font-size: 0.72rem;
+    font-size: 15px;
     letter-spacing: 0.08em;
   }
 
@@ -661,7 +677,7 @@
     background: #f1f5f9;
     padding: 0.15rem 0.35rem;
     color: #0f172a;
-    font-size: 0.9em;
+    font-size: 15px;
   }
 
   .article-html pre {
@@ -833,7 +849,7 @@
 
 @media (min-width: 1536px) {
     .container {
-        max-width: 1300px;
+        max-width: 1280px;
     }
 }
 

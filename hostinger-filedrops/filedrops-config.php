@@ -24,21 +24,21 @@ return [
     'storage_dir' => (defined('FILEDROPS_STORAGE_DIR') ? FILEDROPS_STORAGE_DIR : getenv('FILEDROPS_STORAGE_DIR')) ?: 'filedrops-storage',
 
     /*
-     * Sites allowed to call these endpoints from a browser. The ColorMind
-     * workspace is cross-origin (colormind.space -> filedrop.colormind.space),
+     * Sites allowed to call these endpoints from a browser. The PixHolm
+     * workspace is cross-origin (www.pixholm.com -> filedrop.pixholm.com),
      * which is what these are for. "*" also works and is what the PHP endpoints
      * fall back to when the caller's origin is not listed.
      */
     'allowed_origins' => [
-        'https://colormind.space',
-        'https://www.colormind.space',
+        'https://pixholm.com',
+        'https://www.pixholm.com',
     ],
 
     /* Where a browser is sent after a receive code is redeemed. */
-    'site_url' => 'https://colormind.space',
+    'site_url' => 'https://www.pixholm.com',
 
     /*
-     * Limits. These must match lib/filedropsLimits.js in the ColorMind app:
+     * Limits. These must match lib/filedropsLimits.js in the PixHolm app:
      * the browser picks the chunk size from what upload-init.php answers, and
      * refuses a file the store would reject.
      */

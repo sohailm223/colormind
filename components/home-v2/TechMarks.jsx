@@ -15,13 +15,6 @@ const stroke = {
   strokeLinejoin: "round",
 };
 
-const text = {
-  fill: "currentColor",
-  stroke: "none",
-  textAnchor: "middle",
-  fontFamily: "var(--font-heading)",
-};
-
 const MARKS = {
   "next-js": (
     <>
@@ -41,25 +34,19 @@ const MARKS = {
   css: (
     <>
       <path d="M4.6 4.2h14.8l-1.35 14.6L12 20.6l-6.05-1.8Z" {...stroke} />
-      <text x="12" y="15.6" fontSize="8.4" {...text}>
-        3
-      </text>
+      <path d="M9.1 8.1h5.2l-2.7 3.6 2.7 2.3H9.1" {...stroke} />
     </>
   ),
   html: (
     <>
       <path d="M4.6 4.2h14.8l-1.35 14.6L12 20.6l-6.05-1.8Z" {...stroke} />
-      <text x="12" y="15.6" fontSize="8.4" {...text}>
-        5
-      </text>
+      <path d="M14.7 8.1H9.5l-.5 3.1h4c1.2 0 1.9.6 1.9 1.4 0 .9-.7 1.5-1.9 1.5H9" {...stroke} />
     </>
   ),
   wordpress: (
     <>
       <circle cx="12" cy="12" r="9.6" {...stroke} />
-      <text x="12" y="15.4" fontSize="9.4" {...text}>
-        W
-      </text>
+      <path d="m7.3 8.4 1.5 7 2.1-5.2 2.1 5.2 2.5-7" {...stroke} />
     </>
   ),
   performance: (

@@ -13,6 +13,28 @@
  */
 
 export const CODED_POST_META = {
+  "color-of-the-month-harvest-earth-october-2026": {
+    title: "Color of the Month: Harvest Earth — October 2026",
+    slug: "color-of-the-month-harvest-earth-october-2026",
+    excerpt:
+      "An autumn-inspired palette of Forest Olive, Burnt Terracotta, Harvest Gold, Warm Cream, and Deep Cocoa—with practical ideas for using each HEX value in web, brand, interior, and packaging design.",
+    publishedAt: "2026-10-30T09:00:00.000Z",
+    readingTime: 8,
+    selectedTool: "color-palette",
+    featuredImage: {
+      url: "/harvest-earth-palette.svg",
+      alt: "Harvest Earth autumn palette illustration with five color swatches.",
+    },
+    category: { title: "Color & Design", slug: "color-design" },
+    author: { name: "PixHolm Team" },
+    seo: {
+      focusKeyword: "autumn color palette",
+      metaDescription:
+        "Explore Harvest Earth, PixHolm’s October 2026 color palette. Get five HEX codes and practical ways to use earthy autumn colors in web, brand, interior, and packaging design.",
+      tags: ["Harvest Earth palette", "autumn color palette", "earthy colors", "color combinations"],
+    },
+  },
+
   "best-free-developer-tools-online-for-faster-websites": {
     title: "The Best Free Developer Tools Online for Faster Websites",
     slug: "best-free-developer-tools-online-for-faster-websites",
@@ -27,7 +49,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "best free developer tools online",
       metaDescription:
-        "The free browser tools worth keeping for faster websites, what each one is for, what they cannot do, and the twenty-minute order that makes a page measurably quicker.",
+        "A practical set of free browser tools for faster websites, what each one does, its limits, and a 20-minute workflow for measurable page improvements.",
       tags: ["free developer tools", "website speed", "image optimization", "web performance"],
     },
     faqs: [
@@ -73,7 +95,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "best image formats for web",
       metaDescription:
-        "JPG, PNG, WebP, AVIF, GIF or SVG? What each format is actually for, when transparency and animation change the answer, and how to convert and compare your own file.",
+        "JPG, PNG, WebP, AVIF, GIF or SVG? Learn when transparency and animation matter, which format suits each asset, and how to convert and compare a file.",
       tags: ["image formats", "webp", "avif", "png vs jpg"],
     },
     faqs: [
@@ -124,7 +146,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "creative asset pipeline",
       metaDescription:
-        "A repeatable creative asset pipeline in seven steps: write the asset list, keep one master, name for the folder, resize before compressing, convert last and deliver on an expiring link.",
+        "Seven steps for a repeatable creative asset pipeline: plan, keep a master, name files, resize, compress, convert and deliver through expiring links.",
       tags: ["asset pipeline", "workflow", "image resizing", "file sharing"],
     },
     faqs: [
@@ -170,7 +192,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "seo checklist for tool pages",
       metaDescription:
-        "One intent per page, unique titles and canonicals, real answers in the body, internal links between tools, validated schema and a generated sitemap — the twelve-point checklist for tool pages.",
+        "A 12-point SEO checklist for tool pages: target one search intent, write useful copy, add internal links, validate schema and keep the sitemap accurate.",
       tags: ["technical seo", "tool pages", "internal linking", "structured data"],
     },
     faqs: [
@@ -216,7 +238,7 @@ export const CODED_POST_META = {
     seo: {
       focusKeyword: "image optimization seo",
       metaDescription:
-        "How image weight affects Largest Contentful Paint and layout stability, the order to fix it in — resize, compress, convert — and the mistakes that undo the work.",
+        "How image weight affects Largest Contentful Paint and layout stability, the order to resize, compress and convert, and common mistakes that undo the gains.",
       tags: ["image optimization", "core web vitals", "lcp", "page speed"],
     },
     faqs: [

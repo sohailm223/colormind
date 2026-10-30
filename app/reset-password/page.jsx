@@ -36,12 +36,12 @@ export default function ResetPasswordPage() {
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+          className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Login
         </Link>
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
           Account recovery
         </p>
       </div>
@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
               ))}
             </ol>
 
-            <p className="mt-10 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+            <p className="mt-10 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">
               No recovery email? Write to us and we will sort it
             </p>
           </div>
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
                 </Link>
               </div>
 
-              <p className="mt-6 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee]/45">
+              <p className="mt-6 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#f6f3ee]/45">
                 Nothing is charged to reset · tools stay open
               </p>
             </div>

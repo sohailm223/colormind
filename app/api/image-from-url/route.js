@@ -1,7 +1,6 @@
-import dns from "node:dns/promises";
-import net from "node:net";
-
 import { NextResponse } from "next/server";
+
+import { assertPublicHttpUrl } from "@/lib/publicUrlSafety.mjs";
 
 import { jsonError, readJson } from "@/lib/apiErrors";
 
@@ -10,65 +9,16 @@ export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 18_000;
-const USER_AGENT = "Mozilla/5.0 (compatible; ColorMindImageImport/1.0; +https://PixHolm.com)";
-const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-const isPrivateIp = (ip) => {
-  if (net.isIPv4(ip)) {
-    const parts = ip.split(".").map(Number);
-    return (
-      parts[0] === 10 ||
-      parts[0] === 127 ||
-      (parts[0] === 169 && parts[1] === 254) ||
-      (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
-      (parts[0] === 192 && parts[1] === 168) ||
-      (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) ||
-      parts[0] === 0
-    );
-  }
-
-  const normalized = ip.toLowerCase();
-  return (
-    normalized === "::1" ||
-    normalized.startsWith("fc") ||
-    normalized.startsWith("fd") ||
-    normalized.startsWith("fe80:")
-  );
-};
-
-const assertPublicHttpUrl = async (value) => {
-  if (typeof value !== "string" || !value.trim()) {
-    throw new Error("Enter a valid image URL.");
-  }
-
-  let url;
-
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error("Enter a valid image URL.");
-  }
-
-  if (!["http:", "https:"].includes(url.protocol)) {
-    throw new Error("Only http and https image URLs are supported.");
-  }
-
-  const hostname = url.hostname.toLowerCase();
-  if (PRIVATE_HOSTS.has(hostname) || (net.isIP(hostname) && isPrivateIp(hostname))) {
-    throw new Error("Private network image URLs are not supported.");
-  }
-
-  const addresses = await dns.lookup(hostname, { all: true });
-  if (addresses.some((entry) => isPrivateIp(entry.address))) {
-    throw new Error("Private network image URLs are not supported.");
-  }
-
-  return url;
+const USER_AGENT = "Mozilla/5.0 (compatible; PixHolmImageImport/1.0; +https://PixHolm.com)";
+const URL_VALIDATION_MESSAGES = {
+  invalidMessage: "Enter a valid image URL.",
+  protocolMessage: "Only http and https image URLs are supported.",
+  privateMessage: "Private network image URLs are not supported.",
+  resolutionMessage: "Could not resolve that image host.",
 };
 
 const fetchPublic = async (url, redirects = 0) => {
-  const safeUrl = await assertPublicHttpUrl(url.toString());
+  const safeUrl = await assertPublicHttpUrl(url.toString(), URL_VALIDATION_MESSAGES);
   const response = await fetch(safeUrl, {
     redirect: "manual",
     headers: {

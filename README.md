@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# PixHolm.com
 
-## Getting Started
+PixHolm.com is a browser toolkit for creators and developers, built with Next.js App Router. It includes image, colour, gradient, file-sharing, password, and code-comparison tools. The public Analysis page was intentionally removed; the repository analyzer remains available as a developer script.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Add the environment values needed for the features you want to run; `.env.example` describes local FileDrops storage and the remote production backend.
 
-The homepage is `app/home-v2/page.jsx`, served at `/home-v2` — the root URL redirects to it (see `next.config.js`). The retired front page lives in git history. The page auto-updates as you edit the file.
+## Useful scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npm test                         # Node built-in unit tests
+npm run lint                     # ESLint
+npm run build                    # optimized production build
+npm run analyze:repo             # refresh data/analysis/repo-analysis.json
+npm run verify                   # tests, lint, build, and route/sitemap smoke checks
+npm i --no-save @php-wasm/node       # optional PHP runtime for the self-test
+node scripts/filedrops-php-selftest.mjs  # validate the PHP FileDrops service
+```
 
-## Learn More
+`npm run verify` expects a running site at `SMOKE_BASE_URL` (default `http://127.0.0.1:3000`) for the route and sitemap checks. Start the production build with `npm start` after `npm run build`.
 
-To learn more about Next.js, take a look at the following resources:
+## Important architecture notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `proxy.js` rate-limits API requests and blocks local FileDrops storage routes on Vercel.
+- Image Optimizer and Image Converter stream uploads to private temporary files for processing; results stream back and temporary files are removed after the response.
+- Production FileDrops uses the durable PHP backend in `hostinger-filedrops/`, defaulting to `https://filedrop.pixholm.com`. The built-in Node filesystem backend is for local development or self-hosting with persistent storage.
+- `tests/` contains unit coverage using Node's built-in test runner.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+See [`docs/app-overview.md`](docs/app-overview.md) for current product, architecture, privacy, and deployment details.

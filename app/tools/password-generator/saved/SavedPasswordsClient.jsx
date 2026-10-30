@@ -202,7 +202,7 @@ function PasswordDialog({ mode, initialItem, existingItems, onClose, onSaved }) 
       <div className="w-full max-w-3xl rounded-[1.9rem] bg-white p-5 shadow-2xl md:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">
+            <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">
               {isEdit ? "Edit password" : "Add password"}
             </p>
             <h2 className="mt-2 font-heading text-3xl text-slate-950">
@@ -345,16 +345,16 @@ function VaultCard({ item, revealedPassword, onCopyUsername, onCopyPassword, onR
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-primary">
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-[15px] font-black uppercase tracking-[0.12em] text-primary">
           {item.category || "Other"}
         </span>
         {item.favorite ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600">
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[15px] font-bold text-rose-600">
             <Star className="h-3.5 w-3.5 fill-current" />
             Favourite
           </span>
         ) : null}
-        <span className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize ${statusClass}`}>
+        <span className={`rounded-full px-3 py-1 text-[15px] font-bold capitalize ${statusClass}`}>
           {status === "unknown" ? "Hidden" : status}
         </span>
       </div>
@@ -690,14 +690,8 @@ function VaultApp() {
               <ArrowLeft className="h-4 w-4" />
               Back to generator
             </Link>
-            <p className="tool-startup-eyebrow mt-12 w-fit">
-              <ShieldCheck className="h-4 w-4" />
-              PixHolm Vault
-            </p>
-            <h1 className="mt-6 max-w-3xl font-heading text-5xl leading-[0.9] text-slate-950 md:text-7xl">
-              Store and manage passwords securely.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+            <h1 className="sr-only">Store and manage passwords securely</h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">
               Sign in to save encrypted passwords to your account. Passwords are stored encrypted in Sanity and only your authenticated account can reveal them.
             </p>
             <SignInButton mode="modal">
@@ -769,6 +763,7 @@ function VaultApp() {
       {pinReady && !unlocked ? <VaultLockScreen hasPin={hasPin} onUnlock={unlockVault} /> : null}
 
       <section className="mx-auto max-w-7xl">
+        <h1 className="sr-only">Saved passwords</h1>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href="/tools/password-generator" className="inline-flex items-center gap-2 rounded-full bg-white/82 px-4 py-2 text-sm font-bold text-primary ring-1 ring-slate-200/80 transition hover:bg-white">
             <ArrowLeft className="h-4 w-4" />
@@ -786,18 +781,11 @@ function VaultApp() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[390px_minmax(0,1fr)]">
           <aside className="rounded-[2rem] bg-white/80 p-5 shadow-[0_24px_80px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/80 backdrop-blur md:p-6">
-            <p className="tool-startup-eyebrow w-fit">
-              <LockKeyhole className="h-4 w-4" />
-              PixHolm Vault
-            </p>
-            <h1 className="mt-6 max-w-sm font-heading text-5xl leading-[0.9] text-slate-950 md:text-6xl">
-              Store and manage passwords securely.
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-slate-600">
-              Save website logins with encrypted passwords, owner-only reveal, clean cards, favourites, notes, and fast copy actions.
+            <p className="text-sm leading-6 text-slate-600">
+              Save website logins with encrypted passwords, owner-only reveal, favourites, notes, and fast copy actions.
             </p>
 
-            <div className="mt-7 grid grid-cols-2 gap-3">
+            <div className="mt-5 grid grid-cols-2 gap-3">
               {statCards.map(([label, value, Icon]) => (
                 <div key={label} className="rounded-2xl bg-[#fbfaf7] p-4 ring-1 ring-slate-200/80">
                   <div className="flex items-center justify-between gap-3">
@@ -805,7 +793,7 @@ function VaultApp() {
                     <span className="h-1.5 w-1.5 rounded-full bg-primary/50" />
                   </div>
                   <p className="mt-5 font-heading text-4xl leading-none text-slate-950">{value}</p>
-                  <p className="mt-2 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
+                  <p className="mt-2 text-[15px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</p>
                 </div>
               ))}
             </div>
@@ -895,7 +883,7 @@ function VaultApp() {
                   <span className="mx-auto grid h-20 w-20 place-items-center rounded-[1.5rem] bg-white text-primary shadow-sm ring-1 ring-slate-200">
                     <KeyRound className="h-10 w-10" />
                   </span>
-                  <p className="mt-8 text-[10px] font-black uppercase tracking-[0.22em] text-primary">Vault is ready</p>
+                  <p className="mt-8 text-[15px] font-black uppercase tracking-[0.22em] text-primary">Vault is ready</p>
                 <h2 className="mt-3 font-heading text-5xl leading-none text-slate-950">No passwords saved yet</h2>
                 <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-slate-500">
                   Add your first website login or generate a password inside the dialog.

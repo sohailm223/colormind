@@ -61,6 +61,7 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getToolPageMeta, ToolInfoButton } from "@/components/tools/ToolPageHeader";
 
 const LIVE_CLASS = "phg-live";
 const GRAIN_CLASS = "phg-grain";
@@ -120,7 +121,8 @@ const RADIAL_TYPES = ["radial", "repeating-radial"];
 const STARTER_PRESET =
   GRADIENT_PRESETS.find((preset) => preset.name === "Northern Lights") || GRADIENT_PRESETS[0];
 
-export const MAIN_TITLE = "CSS Gradient Generator: layered presets, animation and code export";
+export const MAIN_TITLE = "CSS Gradient Generator";
+const GRADIENT_TOOL_INFO = getToolPageMeta("/tools/gradient-generator");
 
 /* ── CSS builders ───────────────────────────────────────────────────── */
 
@@ -684,7 +686,7 @@ function SliderRow({ label, value, min, max, step = 1, suffix = "", onChange, cl
   return (
     <label className={`block ${className}`}>
       <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">
+        <span className="text-[15px] font-black uppercase tracking-[0.14em] text-slate-500">
           {label}
         </span>
         <span className="font-highlight text-xs font-bold text-slate-950">
@@ -830,7 +832,7 @@ function Stepper({ value, onChange, min = 0, max = 100, suffix, ariaLabel, class
         className="w-full min-w-0 bg-transparent text-center font-highlight text-xs font-bold text-slate-950 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       {suffix ? (
-        <span className="shrink-0 text-[10px] font-black text-slate-400">{suffix}</span>
+        <span className="shrink-0 text-[15px] font-black text-slate-400">{suffix}</span>
       ) : null}
     </span>
   );
@@ -869,7 +871,7 @@ function Switch({ checked, onChange, label, id }) {
       {label ? (
         <Label
           htmlFor={controlId}
-          className="cursor-pointer text-[11px] font-black tracking-normal text-slate-600"
+          className="cursor-pointer text-[15px] font-black tracking-normal text-slate-600"
         >
           {label}
         </Label>
@@ -1010,7 +1012,7 @@ function HistoryMenu({ items, onPick, onClear }) {
                 <span className="block truncate text-xs font-black text-slate-950">
                   {item.name}
                 </span>
-                <span className="block truncate text-[10px] font-semibold text-slate-400">
+                <span className="block truncate text-[15px] font-semibold text-slate-400">
                   {item.label} · {timeAgo(item.at)}
                 </span>
               </span>
@@ -1083,7 +1085,7 @@ function StopBar({ stops, activeId, onSelect, onMove }) {
           <span
             key={stop.id}
             style={{ left: `${stop.pos}%` }}
-            className="absolute -translate-x-1/2 font-highlight text-[10px] font-bold text-slate-500"
+            className="absolute -translate-x-1/2 font-highlight text-[15px] font-bold text-slate-500"
           >
             {stop.pos}%
           </span>
@@ -1238,7 +1240,7 @@ function PresetLibrary({
                   <span className="mt-2 block truncate text-xs font-black text-slate-950">
                     {preset.name}
                   </span>
-                  <span className="block truncate text-[11px] font-medium text-slate-400">
+                  <span className="block truncate text-[15px] font-medium text-slate-400">
                     {preset.category}
                   </span>
                 </button>
@@ -1679,10 +1681,6 @@ export default function CssGradientGenerator() {
     <main className="bg-[#f6f3ee] text-slate-950">
       <style dangerouslySetInnerHTML={{ __html: previewCss }} />
 
-      {/* The page title is for search engines; the visible chrome is a toolbar,
-          because the tool is the content on this page. */}
-      <h1 className="sr-only">{MAIN_TITLE}</h1>
-
       <section className="mx-auto flex w-full max-w-[1720px] flex-col px-4 pb-24 md:px-8 lg:px-10 lg:pb-16">
         {/* ── one row of actions across the top ─────────────────────── */}
         <header className="flex flex-wrap items-center justify-between gap-3 py-3 lg:sticky lg:top-0 lg:z-40 lg:-mx-10 lg:border-b lg:border-slate-900/5 lg:bg-[#f6f3ee] lg:px-10">
@@ -1693,14 +1691,15 @@ export default function CssGradientGenerator() {
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="truncate font-heading text-xl leading-tight">Gradient Studio</p>
+              <h1 className="truncate font-heading text-xl leading-tight">{MAIN_TITLE}</h1>
               <p className="truncate text-xs font-semibold text-slate-500">
-                Create beautiful gradients, effortlessly.
+                Build CSS gradients visually, then copy or export the code.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ToolInfoButton tool={GRADIENT_TOOL_INFO} />
             <HistoryMenu
               items={historyItems}
               onPick={openHistoryItem}
@@ -1806,7 +1805,7 @@ export default function CssGradientGenerator() {
                     }`}
                   />
                   <span
-                    className={`hidden text-[10px] font-black uppercase tracking-[0.24em] sm:block ${
+                    className={`hidden text-[15px] font-black uppercase tracking-[0.24em] sm:block ${
                       seeThrough ? "text-slate-500" : "text-white/85"
                     }`}
                   >
@@ -1831,7 +1830,7 @@ export default function CssGradientGenerator() {
             )}
 
             <span
-              className={`pointer-events-none absolute left-5 top-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.18em] sm:left-7 ${
+              className={`pointer-events-none absolute left-5 top-4 flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.18em] sm:left-7 ${
                 textMode || seeThrough ? "text-slate-500" : "text-white/85"
               }`}
             >
@@ -1932,7 +1931,7 @@ export default function CssGradientGenerator() {
                       }}
                       className="flex-1"
                     />
-                    <span className="w-10 shrink-0 text-right font-highlight text-[11px] font-bold text-slate-500">
+                    <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-bold text-slate-500">
                       {Math.round(activeAlpha * 100)}%
                     </span>
                   </div>
@@ -1941,7 +1940,7 @@ export default function CssGradientGenerator() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-[#f6f3ee] px-3 ring-1 ring-slate-200 focus-within:ring-primary">
-                      <span className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
+                      <span className="text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">
                         HEX
                       </span>
                       <input
@@ -1986,7 +1985,7 @@ export default function CssGradientGenerator() {
                   <div className="grid grid-cols-4 gap-2">
                     {CHANNELS.map((channel) => (
                       <label key={channel} className="block">
-                        <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
+                        <span className="mb-1 block text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">
                           {channel}
                         </span>
                         <Stepper
@@ -2124,7 +2123,7 @@ export default function CssGradientGenerator() {
                     </Select>
                   </div>
                 ) : (
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="text-[15px] font-semibold text-slate-500">
                     Add another layer to blend this one with what is underneath.
                   </span>
                 )}
@@ -2182,7 +2181,7 @@ export default function CssGradientGenerator() {
                 </p>
               ) : null}
 
-              <pre className="thin-scroll mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-slate-950 p-4 font-highlight text-[11px] leading-6 text-slate-100">
+              <pre className="thin-scroll mt-3 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-slate-950 p-4 font-highlight text-[15px] leading-6 text-slate-100">
                 {exportValue}
               </pre>
             </Card>
@@ -2252,7 +2251,7 @@ export default function CssGradientGenerator() {
                         style={{ backgroundImage: preset.css }}
                       />
                       <span className="mt-1.5 flex items-center gap-1 px-0.5">
-                        <span className="min-w-0 flex-1 truncate text-[11px] font-black text-slate-950">
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-black text-slate-950">
                           {preset.name}
                         </span>
                         {inUse ? <Check className="h-3 w-3 shrink-0 text-primary" /> : null}
@@ -2314,7 +2313,7 @@ export default function CssGradientGenerator() {
                           className="flex-1"
                           trackClass="h-3"
                         />
-                        <span className="w-10 shrink-0 text-right font-highlight text-[11px] font-bold text-slate-500">
+                        <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-bold text-slate-500">
                           {entry.opacity}%
                         </span>
                       </span>
@@ -2513,7 +2512,7 @@ export default function CssGradientGenerator() {
                       onChange={(alternate) => setAnimation((prev) => ({ ...prev, alternate }))}
                       label="Yoyo"
                     />
-                    <span className="text-[11px] font-semibold text-slate-400">
+                    <span className="text-[15px] font-semibold text-slate-400">
                       Turn Animate off in Presets to hide this card.
                     </span>
                   </div>

@@ -29,13 +29,13 @@ export default function MegaToolsMenu({ onNavigate }) {
       <div className="flex items-center justify-between gap-8 bg-[#1c2118] px-6 py-5 text-white">
         <div>
           <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">PixHolm toolbox</p>
-          <p className="mt-1 text-[13px] text-white/55">Choose a task and start immediately. No account required.</p>
+          <p className="mt-1 text-[15px] text-white/55">Choose a task and start immediately. No account required.</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Link href="/search" role="menuitem" onClick={onNavigate} className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-[13px] font-semibold transition hover:bg-white/15">
+          <Link href="/search" role="menuitem" onClick={onNavigate} className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-[15px] font-semibold transition hover:bg-white/15">
             <Search className="h-4 w-4" /> Search
           </Link>
-          <Link href="/tools" role="menuitem" onClick={onNavigate} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand-primary)] px-4 text-[13px] font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]">
+          <Link href="/tools" role="menuitem" onClick={onNavigate} className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--brand-primary)] px-4 text-[15px] font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]">
             All {LIVE_TOOLS.length} tools <MoveUpRight className="h-4 w-4" />
           </Link>
         </div>
@@ -50,7 +50,7 @@ export default function MegaToolsMenu({ onNavigate }) {
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-[color-mix(in_srgb,var(--brand-primary)_12%,white)] text-primary">
                   <Icon className="h-4 w-4" />
                 </span>
-                <h2 className="text-[13px] font-bold text-slate-950">{category}</h2>
+                <h2 className="text-[15px] font-bold text-slate-950">{category}</h2>
               </div>
               <div className="space-y-1">
                 {groups[category].map((tool) => (
@@ -67,8 +67,8 @@ export default function MegaToolsMenu({ onNavigate }) {
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className={`block text-[13px] font-bold leading-5 transition-colors ${tool.slug === "filedrops" ? "text-white" : "text-slate-900 group-hover:text-primary"}`}>{tool.name}</span>
-                      <span className={`mt-0.5 block line-clamp-2 text-[11px] leading-[1.45] ${tool.slug === "filedrops" ? "text-white/75" : "text-slate-500"}`}>{tool.short || tool.summary}</span>
+                      <span className={`block text-[15px] font-bold leading-5 transition-colors ${tool.slug === "filedrops" ? "text-white" : "text-slate-900 group-hover:text-primary"}`}>{tool.name}</span>
+                      <span className={`mt-0.5 block line-clamp-2 text-[15px] leading-[1.45] ${tool.slug === "filedrops" ? "text-white/75" : "text-slate-500"}`}>{tool.short || tool.summary}</span>
                     </span>
                     <MoveUpRight className={`mt-0.5 h-3.5 w-3.5 shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${tool.slug === "filedrops" ? "text-white" : "text-slate-300 group-hover:text-primary"}`} />
                   </Link>
@@ -82,10 +82,10 @@ export default function MegaToolsMenu({ onNavigate }) {
       <div className="flex items-center justify-between gap-5 bg-white px-6 py-3.5">
         <div className="flex items-center gap-5">
           {[{ label: "Blog", href: "/blog" }, { label: "Pro Tips", href: "/pro-tips" }, { label: "Contact", href: "/contact" }].map((item) => (
-            <Link key={item.label} href={item.href} role="menuitem" onClick={onNavigate} className="text-[12px] font-semibold text-slate-500 transition hover:text-primary">{item.label}</Link>
+            <Link key={item.label} href={item.href} role="menuitem" onClick={onNavigate} className="text-[15px] font-semibold text-slate-500 transition hover:text-primary">{item.label}</Link>
           ))}
         </div>
-        <span className="text-[11px] text-slate-400">Free tools · fast results · privacy first</span>
+        <span className="text-[15px] text-slate-400">Free tools · fast results · privacy first</span>
       </div>
     </div>
   );

@@ -64,7 +64,7 @@ export default function ColourIndexPage() {
 
   return (
     <main
-      className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32"
+      className="bg-[#fbfaf7] pt-5 text-slate-950"
       style={{
         "--nk-ink": "#151310",
         "--nk-primary": "#6c7960",
@@ -76,26 +76,10 @@ export default function ColourIndexPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
 
-      {/* ---------------------------------------------------- readout strip */}
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
-        <Link
-          href="/tools/colorlens"
-          className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
-        >
-          ← ColorLens
-        </Link>
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
-          {NAMED_COLOURS.length} recognised names
-        </p>
-      </div>
-
-      {/* ---------------------------------------------------------- masthead */}
       <section className="px-4 md:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          <h1 className="max-w-[24ch] font-heading text-[clamp(2.2rem,4.6vw,3.6rem)] font-normal leading-[1.0] tracking-[-0.03em]">
-            Every colour name, with its codes.
-          </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
+          <h1 className="sr-only">Every colour name, with its codes</h1>
+          <p className="max-w-2xl text-base leading-8 text-slate-600">
             Two sources: the 137 CSS named colours every browser understands, and ten XKCD survey
             colours that describe everyday shades. Open any name for HEX, RGB, HSL, CMYK, the five
             closest matches and ready-made palettes.
@@ -104,14 +88,14 @@ export default function ColourIndexPage() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href="/tools/colorlens/discover"
-              className="inline-flex items-center gap-2 rounded-full bg-[#151310] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_70%,#151310)]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#151310] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#f6f3ee] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_70%,#151310)]"
             >
               <Search className="h-3.5 w-3.5" />
               Search by name or hex
             </Link>
             <Link
               href="/tools/colorlens/contrast-checker"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-slate-700 transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_12%,#fbfaf7)]"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-slate-700 transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_12%,#fbfaf7)]"
             >
               Check contrast
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -125,7 +109,7 @@ export default function ColourIndexPage() {
         <div className="mx-auto w-full max-w-6xl space-y-14">
           {bySource.map((group) => (
             <div key={group.source}>
-              <h2 className="flex flex-wrap items-baseline gap-x-4 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+              <h2 className="flex flex-wrap items-baseline gap-x-4 font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
                 {group.source}
                 <span className="text-slate-400">{String(group.colours.length).padStart(3, "0")}</span>
               </h2>
@@ -145,7 +129,7 @@ export default function ColourIndexPage() {
                       <span className="min-w-0 flex-1 truncate text-[15px] text-slate-800 group-hover:text-[var(--nk-primary-ink)]">
                         {colour.name}
                       </span>
-                      <span className="font-highlight text-[10.5px] uppercase tracking-[0.12em] text-slate-400">
+                      <span className="font-highlight text-[15px] uppercase tracking-[0.12em] text-slate-400">
                         {colour.hex}
                       </span>
                     </Link>

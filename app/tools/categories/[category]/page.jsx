@@ -16,8 +16,9 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }) {
-  const category = categoryFromSlug(params.category);
+export async function generateMetadata({ params }) {
+  const { category: slug } = await params;
+  const category = categoryFromSlug(slug);
   if (!category) return {};
 
   const meta = TOOL_CATEGORY_META[category];
@@ -56,8 +57,9 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ToolCategoryPage({ params }) {
-  const category = categoryFromSlug(params.category);
+export default async function ToolCategoryPage({ params }) {
+  const { category: slug } = await params;
+  const category = categoryFromSlug(slug);
   if (!category) notFound();
 
   const tools = LIVE_TOOLS.filter((tool) => tool.category === category);

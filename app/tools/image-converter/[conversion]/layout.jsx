@@ -6,7 +6,7 @@ export const metadata = {
   },
 
   description:
-    "Convert image online for free. Convert PNG to WebP online, convert JPG to PNG free, export AVIF, GIF, JPG, PNG, and WebP files in a browser-based workflow.",
+    "Convert images online for free. Convert HEIC and HEIF inputs to JPG, PNG, WebP, AVIF, or GIF, with batch processing and quality controls.",
 
   keywords: [
     "free image converter",
@@ -23,6 +23,8 @@ export const metadata = {
     "webp converter",
     "avif converter",
     "gif converter",
+    "HEIC to JPG converter",
+    "HEIF to PNG converter",
     "online image format converter",
   ],
 

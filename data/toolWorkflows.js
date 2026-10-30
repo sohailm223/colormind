@@ -216,13 +216,13 @@ export const toolWorkflows = {
     eyebrow: "Image Converter Features",
     title: "Flexible image formats for every workflow.",
     description:
-      "Convert images between popular formats including PNG, JPG, WebP, AVIF, and GIF for web and digital use.",
+      "Convert HEIC and HEIF inputs, plus common image formats, to PNG, JPG, WebP, AVIF, or GIF for web and digital use.",
 
     features: [
       {
         title: "Format Switch",
         description:
-          "Convert between PNG, JPG, WebP, AVIF, and GIF image formats.",
+          "Convert HEIC/HEIF inputs to PNG, JPG, WebP, AVIF, or GIF image formats.",
         icon: ArrowRightLeft,
       },
       {

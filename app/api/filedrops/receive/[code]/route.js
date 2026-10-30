@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { readBundle } from "@/lib/filedropsServer";
 import { normalizeReceiveCode, readReceiveCode, removeReceiveCode } from "@/lib/filedropsReceiveCodes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const STORAGE_ROOT = getFileDropsStorageRoot();
 
 /*
  * Where the recipient should end up. Behind a proxy the internal address is not
@@ -19,14 +15,9 @@ function publicOrigin(request) {
   return host ? `${proto}://${host}` : new URL(request.url).origin;
 }
 
-async function readBundle(token) {
-  const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
-  const raw = await fs.readFile(bundlePath, "utf8");
-  return JSON.parse(raw);
-}
-
 export async function GET(request, { params }) {
-  const code = normalizeReceiveCode(params?.code);
+  const { code: rawCode } = (await params) || {};
+  const code = normalizeReceiveCode(rawCode);
 
   if (code.length !== 6) {
     return NextResponse.json({ error: "Enter the 6-digit receive code." }, { status: 400 });

@@ -18,12 +18,12 @@ export default function Terminal({ code, label = "snippet", className = "" }) {
           <i className="h-[6px] w-[6px] rounded-full bg-[color-mix(in_srgb,var(--v2-paper)_32%,transparent)]" />
           <i className="h-[6px] w-[6px] rounded-full bg-[color-mix(in_srgb,var(--v2-paper)_32%,transparent)]" />
         </span>
-        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
           {label}
         </span>
       </div>
 
-      <pre className="m-0 border-l-2 border-[color-mix(in_srgb,var(--v2-accent)_45%,transparent)] font-highlight text-[11.5px] leading-[1.7] text-[var(--v2-term-ink,var(--v2-ink))]">
+      <pre className="m-0 border-l-2 border-[color-mix(in_srgb,var(--v2-accent)_45%,transparent)] font-highlight text-[15px] leading-[1.7] text-[var(--v2-term-ink,var(--v2-ink))]">
         <code className="block whitespace-pre">
           {lines.map((line, index) => (
             <span

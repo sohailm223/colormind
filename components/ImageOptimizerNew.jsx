@@ -16,14 +16,16 @@ import OptimizerHero from "@/components/OptimizerHero";
 import { AVIF_MIME, AVIF_FALLBACK_MIME } from "@/lib/imageFormats";
 import { toast } from "sonner";
 import { TOOL_SEO } from "@/data/toolSeo";
-import { loadImageHandoff } from "@/lib/browserImageHandoff";
+import {
+  RESIZER_TO_OPTIMIZER_KEY,
+  loadImageHandoff,
+} from "@/lib/browserImageHandoff";
 import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
 const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/avif"];
 const ADV_KEY = "pixholm_advanced_v1";
-const RESIZER_TO_OPTIMIZER_KEY = "pixholm-resized-images-v1";
 const DEFAULT_QUALITY = 0.82;
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const MAX_FILE_COUNT = 20;
@@ -1105,6 +1107,7 @@ export default function ImageOptimizer() {
   // JSX
   return (
     <>
+      <h1 className="sr-only">Image Optimizer</h1>
       <GlobalFileDropOverlay
         active={isPageDragging}
         uploading={isReadingFiles || isOptimizing}
@@ -1684,7 +1687,7 @@ export default function ImageOptimizer() {
               <button
                 type="button"
                 onClick={clearAllFiles}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-black text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[15px] font-black text-slate-500 transition hover:bg-red-50 hover:text-red-600"
                 aria-label="Remove all files"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -1780,7 +1783,7 @@ export default function ImageOptimizer() {
                         </span>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500">
+                      <div className="mt-2 flex items-center justify-between gap-3 text-[15px] text-slate-500">
                         <span>{readable(f.size)}</span>
                         {f.status === "done" && (
                           <span className="font-semibold text-primary">
@@ -1840,19 +1843,19 @@ export default function ImageOptimizer() {
               {/* Metrics */}
               <div className="space-y-4 border-t border-slate-200 pt-6">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[15px]">✓</div>
                   <span className="text-xs">Well Compressed</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[15px]">✓</div>
                   <span className="text-xs">Optimized Size</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[15px]">✓</div>
                   <span className="text-xs">Web Ready</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px]">✓</div>
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-white text-[15px]">✓</div>
                   <span className="text-xs">CDN Compatible</span>
                 </div>
               </div>
@@ -1949,11 +1952,13 @@ export default function ImageOptimizer() {
         </div>
       )}
 
-      <section className="">
-        <div className="mx-auto container">
-          <ToolSeoContent {...TOOL_SEO["image-optimizer"]} />
-        </div>
-      </section>
+      {files.length === 0 && !isReadingFiles && !isOptimizing && !isImportingUrl ? (
+        <section className="">
+          <div className="mx-auto container">
+            <ToolSeoContent {...TOOL_SEO["image-optimizer"]} />
+          </div>
+        </section>
+      ) : null}
 
       {advancedOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">

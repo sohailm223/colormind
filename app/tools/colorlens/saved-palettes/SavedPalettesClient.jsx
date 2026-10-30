@@ -147,24 +147,17 @@ function SavedPalettesAccount() {
   }
 
   return (
-    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative min-h-screen bg-[#f6f3ee] px-5 pb-16 pt-5 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-7xl">
+        <h1 className="sr-only">My saved palettes</h1>
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />
           Back to profile
         </Link>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[0.65fr_1.35fr]">
+        <div className="mt-5 grid gap-8 lg:grid-cols-[0.65fr_1.35fr]">
           <aside>
-            <p className="tool-startup-eyebrow w-fit">
-              <Palette className="h-4 w-4" />
-              Account colors
-            </p>
-            <h1 className="tool-startup-title mt-6 max-w-xl">My saved palettes.</h1>
-            <p className="mt-5 max-w-lg text-base leading-8 text-slate-600">
-              Palettes saved from the ColorMind Picker extension are stored in Sanity under your login. Guest extension saves stay on that device until you sign in.
-            </p>
-            <div className="mt-7 grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {stats.map(([label, value]) => (
                 <div key={label} className="rounded-2xl bg-white/75 p-4 ring-1 ring-slate-200">
                   <strong className="block font-heading text-3xl text-slate-950">{value}</strong>
@@ -281,7 +274,7 @@ function SavedPalettesAccount() {
             ) : (
               <div className="rounded-[1.4rem] bg-white p-8 ring-1 ring-slate-200">
                 <h2 className="font-heading text-3xl">No account palettes yet</h2>
-                <p className="mt-3 text-sm leading-6 text-slate-600">Use the ColorMind Picker extension to save a website palette, then refresh this page.</p>
+                <p className="mt-3 text-sm leading-6 text-slate-600">Use the PixHolm Color Picker extension to save a website palette, then refresh this page.</p>
               </div>
             )}
 
@@ -293,9 +286,9 @@ function SavedPalettesAccount() {
                     <div key={item._id} className="overflow-hidden rounded-2xl bg-slate-50 ring-1 ring-slate-200">
                       <button onClick={() => copyValue(item.hex, item.hex)} className="block w-full text-left">
                       <span className="block h-14" style={{ background: item.hex }} />
-                      <span className="block truncate px-2 py-2 text-[11px] font-black">{item.hex}</span>
+                      <span className="block truncate px-2 py-2 text-[15px] font-black">{item.hex}</span>
                       </button>
-                      <button onClick={() => deleteColor(item._id)} className="block w-full border-t border-slate-200 py-1.5 text-[10px] font-black text-red-600">Delete</button>
+                      <button onClick={() => deleteColor(item._id)} className="block w-full border-t border-slate-200 py-1.5 text-[15px] font-black text-red-600">Delete</button>
                     </div>
                   ))}
                 </div>
@@ -310,19 +303,15 @@ function SavedPalettesAccount() {
 
 function SavedPalettesUnavailable() {
   return (
-    <main className="relative bg-[#f6f3ee] min-h-screen px-5 pb-16 pt-28 text-slate-950 md:px-8">
+    <main className="relative min-h-screen bg-[#f6f3ee] px-5 pb-16 pt-5 text-slate-950 md:px-8">
       <section className="relative z-10 mx-auto max-w-5xl">
+        <h1 className="sr-only">Saved palettes need account setup</h1>
         <Link href="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" />
           Back to profile
         </Link>
-        <div className="mt-8 max-w-2xl rounded-[1.4rem] bg-white p-8 ring-1 ring-slate-200">
-          <p className="tool-startup-eyebrow w-fit">
-            <Palette className="h-4 w-4" />
-            Account colors
-          </p>
-          <h1 className="tool-startup-title mt-6">Saved palettes need account setup.</h1>
-          <p className="mt-4 text-base leading-8 text-slate-600">
+        <div className="mt-5 max-w-2xl rounded-[1.4rem] bg-white p-8 ring-1 ring-slate-200">
+          <p className="text-base font-semibold leading-8 text-slate-600">
             Add your Clerk environment variables to enable account palette sync.
           </p>
         </div>

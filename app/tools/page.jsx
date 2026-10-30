@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata = {
   title: "Free Developer Tools Online",
   description:
-    "Browse every PixHolm tool: image optimization, resizing, conversion, CSS gradient design, colour discovery, passwords, code diffing and file sharing. Free, no signup.",
+    "Use PixHolm for image compression, resizing, conversion, colour palettes, CSS gradients, code comparison, passwords and file sharing. No signup needed.",
   keywords: [
     "free developer tools online",
     "all-in-one web performance toolkit",
@@ -22,7 +22,7 @@ export const metadata = {
   openGraph: {
     title: "All Tools | PixHolm.com",
     description:
-      "Explore free online tools for image workflows, CSS gradients, colour systems, security, and developer productivity.",
+      "Use free browser tools to compress images, explore colour palettes, create CSS gradients, compare code, generate passwords and share files.",
     url: "/tools",
     images: [
       {
@@ -37,7 +37,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "All Tools | PixHolm.com",
     description:
-      "Explore free online tools for web developers, designers, and creators.",
+      "Free browser tools for image, colour, design, code and file-sharing workflows.",
     images: ["/og-main.png"],
   },
 };

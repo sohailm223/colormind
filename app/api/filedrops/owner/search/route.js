@@ -2,19 +2,12 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { getOwnerToken, readBundle } from "@/lib/filedropsServer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const STORAGE_ROOT = getFileDropsStorageRoot();
-const OWNER_COOKIE = "filedrops_owner";
-
-function getOwnerToken(request) {
-  // Cookie only. The old `x-filedrops-owner` header fallback let anyone who
-  // learned or guessed a token list, search and delete another owner's drops.
-  return request.cookies.get(OWNER_COOKIE)?.value || "";
-}
-
 export async function GET(request) {
   try {
     const ownerToken = getOwnerToken(request);
@@ -38,9 +31,7 @@ export async function GET(request) {
     const results = [];
     for (const item of index) {
       try {
-        const bundlePath = path.join(STORAGE_ROOT, item.token, "bundle.json");
-        const raw = await fs.readFile(bundlePath, "utf8");
-        const bundle = JSON.parse(raw);
+        const bundle = await readBundle(item.token);
 
         const hit = (bundle.files || []).some((f) => (f.name || "").toLowerCase().includes(query));
         if (!hit) continue;

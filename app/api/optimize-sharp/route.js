@@ -1,9 +1,17 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
 import { NextResponse } from "next/server";
-import { readMultipart } from "@/lib/apiErrors";
+import {
+  readMultipartImageToTempFile,
+  removeTempDirectory,
+  streamTempFileAndCleanup,
+} from "@/lib/streamMultipartImage.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const SUPPORTED_FORMATS = new Set(["jpeg", "jpg", "png", "webp", "avif"]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -18,7 +26,7 @@ const normalizeFormat = (value, fallback = "jpeg") => {
 const parsePreset = (rawPreset) => {
   try {
     const parsed = JSON.parse(rawPreset || "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
   } catch {
     return {};
   }
@@ -26,20 +34,12 @@ const parsePreset = (rawPreset) => {
 
 const qualitySteps = (base, format) => {
   if (format === "avif") {
-    // AVIF holds up at much lower quality numbers than the other encoders.
-    const withBase = [base, 55, 45, 38, 32];
-    return [...new Set(withBase.map((q) => clamp(q, 25, 70)))];
+    return [...new Set([base, 55, 45, 38, 32].map((quality) => clamp(quality, 25, 70)))];
   }
   if (format === "png") {
-    const fallback = [80, 72, 64, 56, 48];
-    const withBase = [base, ...fallback];
-    return [...new Set(withBase.map((q) => clamp(q, 40, 92)))];
+    return [...new Set([base, 80, 72, 64, 56, 48].map((quality) => clamp(quality, 40, 92)))];
   }
-  const q1 = clamp(base, 40, 92);
-  const q2 = clamp(base - 8, 40, 92);
-  const q3 = clamp(base - 16, 40, 92);
-  const q4 = clamp(base - 24, 40, 92);
-  return [...new Set([q1, q2, q3, q4])];
+  return [...new Set([base, base - 8, base - 16, base - 24].map((quality) => clamp(quality, 40, 92)))];
 };
 
 const mimeForFormat = (format) => {
@@ -50,90 +50,78 @@ const mimeForFormat = (format) => {
   return "application/octet-stream";
 };
 
-const encodeCandidate = async (baseImage, format, quality, hasAlpha) => {
+const encodeCandidate = (baseImage, format, quality, hasAlpha) => {
   let pipeline = baseImage.clone();
 
   if (format === "jpeg") {
-    if (hasAlpha) {
-      pipeline = pipeline.flatten({ background: "#ffffff" });
-    }
-    return pipeline
-      .jpeg({
-        quality,
-        mozjpeg: true,
-        progressive: true,
-        optimizeScans: true,
-        chromaSubsampling: "4:2:0",
-      })
-      .toBuffer();
+    if (hasAlpha) pipeline = pipeline.flatten({ background: "#ffffff" });
+    return pipeline.jpeg({
+      quality,
+      mozjpeg: true,
+      progressive: true,
+      optimizeScans: true,
+      chromaSubsampling: "4:2:0",
+    });
   }
 
   if (format === "png") {
-    return pipeline
-      .png({
-        compressionLevel: 9,
-        adaptiveFiltering: true,
-        effort: 10,
-        palette: true,
-        quality,
-      })
-      .toBuffer();
+    return pipeline.png({
+      compressionLevel: 9,
+      adaptiveFiltering: true,
+      effort: 10,
+      palette: true,
+      quality,
+    });
   }
 
   if (format === "avif") {
-    return pipeline
-      .avif({
-        quality: clamp(quality, 25, 80),
-        effort: 4,
-        chromaSubsampling: hasAlpha ? "4:4:4" : "4:2:0",
-      })
-      .toBuffer();
+    return pipeline.avif({
+      quality: clamp(quality, 25, 80),
+      effort: 4,
+      chromaSubsampling: hasAlpha ? "4:4:4" : "4:2:0",
+    });
   }
 
-  return pipeline
-    .webp({
-      quality,
-      alphaQuality: quality,
-      effort: 6,
-      smartSubsample: true,
-      preset: "picture",
-    })
-    .toBuffer();
+  return pipeline.webp({
+    quality,
+    alphaQuality: quality,
+    effort: 6,
+    smartSubsample: true,
+    preset: "picture",
+  });
 };
 
-export async function POST(req) {
-  try {
-    const sharp = (await import("sharp")).default;
-    const { form, response } = await readMultipart(req);
-    if (response) return response;
+export async function POST(request) {
+  let upload = null;
+  let responseOwnsCleanup = false;
 
-    const file = form.get("file");
-    if (!file) {
+  try {
+    upload = await readMultipartImageToTempFile(request, {
+      maxFileBytes: MAX_UPLOAD_SIZE,
+      allowedFields: ["preset", "output"],
+    });
+
+    const { file, fields } = upload;
+    if (!file || file.size === 0) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const preset = parsePreset(form.get("preset"));
-    const requestedOutput = String(form.get("output") || "same")
-      .toLowerCase()
-      .trim();
-
-    const inputArrayBuffer = await file.arrayBuffer();
-    const inputBuffer = Buffer.from(inputArrayBuffer);
-
-    const qualityFraction = Number.isFinite(preset.quality)
-      ? Number(preset.quality)
-      : 0.76;
+    const sharp = (await import("sharp")).default;
+    const preset = parsePreset(fields.preset);
+    const requestedOutput = String(fields.output || "same").toLowerCase().trim();
+    const qualityFraction = Number.isFinite(preset.quality) ? Number(preset.quality) : 0.76;
     const baseQuality = Math.round(clamp(qualityFraction, 0.4, 0.92) * 100);
+    const requestedMaxDim = Number(preset.maxDim);
+    const maxDim = Number.isFinite(requestedMaxDim) && requestedMaxDim > 0
+      ? clamp(requestedMaxDim, 1, 16384)
+      : 0;
+    const hasMaxDim = maxDim > 0;
 
-    const maxDim = Number(preset.maxDim);
-    const hasMaxDim = Number.isFinite(maxDim) && maxDim > 0;
-
-    let baseImage = sharp(inputBuffer).rotate();
+    let baseImage = sharp(file.path).rotate();
     const metadata = await baseImage.metadata();
-
     const targetFormat = normalizeFormat(
       requestedOutput === "same" ? metadata.format : requestedOutput,
-      "jpeg"
+      "jpeg",
     );
 
     if (
@@ -152,45 +140,54 @@ export async function POST(req) {
     }
 
     const steps = qualitySteps(baseQuality, targetFormat);
-    let bestBuffer = null;
+    let bestPath = "";
+    let bestSize = Number.POSITIVE_INFINITY;
 
-    for (const q of steps) {
-      const candidate = await encodeCandidate(
-        baseImage,
-        targetFormat,
-        q,
-        Boolean(metadata.hasAlpha)
-      );
+    for (let index = 0; index < steps.length; index += 1) {
+      const candidatePath = path.join(upload.directory, `candidate-${index}.${targetFormat}`);
+      await encodeCandidate(baseImage, targetFormat, steps[index], Boolean(metadata.hasAlpha)).toFile(candidatePath);
+      const candidateSize = (await fs.stat(candidatePath)).size;
 
-      if (!bestBuffer || candidate.length < bestBuffer.length) {
-        bestBuffer = candidate;
+      if (candidateSize < bestSize) {
+        if (bestPath) await fs.rm(bestPath, { force: true });
+        bestPath = candidatePath;
+        bestSize = candidateSize;
+      } else {
+        await fs.rm(candidatePath, { force: true });
       }
 
-      if (bestBuffer && bestBuffer.length <= inputBuffer.length * 0.68) {
-        break;
-      }
+      if (bestSize <= file.size * 0.68) break;
     }
 
-    if (!bestBuffer) {
-      throw new Error("Image processing failed");
+    if (!bestPath || !Number.isFinite(bestSize)) {
+      throw new Error("Image processing failed.");
     }
 
-    return new Response(bestBuffer, {
-      status: 200,
-      headers: {
-        "Content-Type": mimeForFormat(targetFormat),
-        "Content-Disposition": `attachment; filename=optimized.${targetFormat}`,
-        "Cache-Control": "no-store, max-age=0",
-        "x-original-size": String(inputBuffer.length),
-        "x-optimized-size": String(bestBuffer.length),
-        "x-output-format": targetFormat,
-      },
+    const response = streamTempFileAndCleanup(upload.directory, bestPath, {
+      "Content-Type": mimeForFormat(targetFormat),
+      "Content-Disposition": `attachment; filename=optimized.${targetFormat}`,
+      "Content-Length": String(bestSize),
+      "Cache-Control": "no-store, max-age=0",
+      "x-original-size": String(file.size),
+      "x-optimized-size": String(bestSize),
+      "x-output-format": targetFormat,
     });
+    responseOwnsCleanup = true;
+    return response;
   } catch (error) {
-    console.error("SERVER ERROR:", error);
+    const status = Number.isInteger(error?.status) ? error.status : 500;
     return NextResponse.json(
-      { error: error.message || "Image processing failed" },
-      { status: 500 }
+      {
+        error:
+          status < 500
+            ? error.message || "The image request could not be read."
+            : "Image processing failed. Check that the image is supported and try again.",
+      },
+      { status },
     );
+  } finally {
+    if (upload?.directory && !responseOwnsCleanup) {
+      await removeTempDirectory(upload.directory);
+    }
   }
 }

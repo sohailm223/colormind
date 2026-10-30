@@ -6,7 +6,7 @@
  * dependency usage, API-route guard coverage, env-var drift, ...), merges them
  * with the curated findings below and writes data/analysis/repo-analysis.json.
  *
- * The static report page at /analysis renders that JSON.
+ * The generated JSON is an internal repository artifact; it is not exposed as a site route.
  *
  * Usage: node scripts/analyze-repo.mjs
  */
@@ -32,15 +32,15 @@ const SKIP_DIRS = new Set([
 ]);
 
 const CODE_EXT = new Set([".js", ".jsx", ".mjs"]);
-const SOURCE_DIRS = ["app", "components", "lib", "data", "sanity", "hooks", "scripts"];
+const SOURCE_DIRS = ["app", "components", "lib", "data", "sanity", "hooks", "scripts", "tests"];
 const ROOT_CONFIG_FILES = [
-  "middleware.js",
+  "proxy.js",
   "next.config.js",
   "sanity.config.js",
   "sanity.cli.js",
   "tailwind.config.js",
   "postcss.config.mjs",
-  ".eslintrc.json",
+  "eslint.config.mjs",
 ];
 
 const ENTRY_BASENAMES = new Set([
@@ -56,7 +56,7 @@ const ENTRY_BASENAMES = new Set([
   "sitemap",
   "robots",
   "manifest",
-  "middleware",
+  "proxy",
   "next.config",
   "sanity.config",
   "sanity.cli",
@@ -207,8 +207,8 @@ for (const file of files) {
 
 const isEntryPoint = (p) => {
   if (!p.includes("/")) return true; // root-level configs are wired up by the framework
-  if (p === "middleware.js" || p === "next.config.js" || p === "sanity.config.js" || p === "sanity.cli.js") return true;
-  if (p.startsWith("scripts/")) return true;
+  if (p === "proxy.js" || p === "next.config.js" || p === "sanity.config.js" || p === "sanity.cli.js") return true;
+  if (p.startsWith("scripts/") || p.startsWith("tests/")) return true;
   if (p.startsWith("app/workers/")) return true;
   const base = path.posix.basename(p).replace(/\.(jsx?|mjs)$/, "");
   return ENTRY_BASENAMES.has(base) && p.startsWith("app/");
@@ -296,7 +296,7 @@ const unusedDeps = dependencies
 /* 4. API route inventory                                              */
 /* ------------------------------------------------------------------ */
 
-/* Every /api route sits behind the limiter in middleware.js, so the per-route
+/* Every /api route sits behind the limiter in proxy.js, so the per-route
    flag is true by construction; the count documents that coverage. */
 const rateLimitedRoutes = files.filter(
   (f) => f.path.startsWith("app/api/") && f.path.endsWith("route.js"),
@@ -437,22 +437,24 @@ const largestFiles = [...files]
 const findings = [
   {
     id: "filedrops-local-disk",
-    title: "FileDrops keeps uploads on the machine's own disk",
+    title: "FileDrops must use durable storage on serverless deployments",
     severity: "medium",
     category: "Architecture",
     area: "FileDrops",
     effort: "L",
     impact:
-      "On a serverless host the store is os.tmpdir(): uploads vanish on redeploy and a second instance cannot serve them. The Hostinger PHP store keeps its own disk, so this is the Node path's limit, not the live one.",
+      "The built-in Node store is disk-backed and Vercel's filesystem is ephemeral. Production traffic must use the persistent remote PHP store instead of local API routes.",
     evidence: [
-      "lib/filedropsStorage.js:11 — `process.env.VERCEL` falls back to `path.join(os.tmpdir(), \".filedrops-storage\")`",
-      "lib/filedropsStorage.js:5 — `FILEDROPS_STORAGE_DIR` is honoured when set, which is how the VPS/Hostinger deploy gets a real disk",
-      "lib/filedropsSanity.js — a Sanity-backed drop mirror exists but is imported by nothing",
+      "lib/filedropsStorage.js retains its os.tmpdir() fallback for local/self-hosted use",
+      "proxy.js blocks local `/api/filedrops/*` storage endpoints on Vercel while leaving the non-writing limits endpoint available",
+      "app/tools/filedrops/page.jsx defaults production traffic to the Hostinger PHP backend even when the public base variable is omitted",
+      "The remote backend keeps the upload/init/chunk/complete contract and serves durable links from its own persistent store",
     ],
-    fix: "Either pin the Node deploy to a box with a real disk (FILEDROPS_STORAGE_DIR) or move blobs to object storage and keep metadata local. The Cloudflare R2 variables in .env.example are still a placeholder: nothing reads them.",
+    fix: "Done for Vercel: keep local storage APIs blocked there and deploy the PHP backend at the configured remote origin. Self-hosted deployments may use FILEDROPS_STORAGE_DIR only when the filesystem is persistent.",
     checks: [
-      { kind: "source", file: "lib/filedropsStorage.js", pattern: "os.tmpdir()", expect: "absent", note: "the ephemeral Vercel fallback is gone" },
-      { kind: "source", file: "lib/filedropsStorage.js", pattern: "FILEDROPS_STORAGE_DIR", expect: "present", note: "storage root is configurable" },
+      { kind: "source", file: "proxy.js", pattern: "shouldBlockLocalFileDropsApi(request.nextUrl.pathname)", expect: "present", note: "Vercel local storage requests are blocked" },
+      { kind: "source", file: "lib/filedropsAvailability.mjs", pattern: "DEFAULT_FILEDROPS_REMOTE_BASE", expect: "present", note: "production has a durable remote backend fallback" },
+      { kind: "source", file: "app/tools/filedrops/page.jsx", pattern: "filedrop.PixHolm.com", expect: "present", note: "the UI continues to use the remote PHP backend" },
     ],
   },
   {
@@ -485,12 +487,11 @@ const findings = [
     impact:
       "A handful of concurrent large uploads can OOM the Node process — a cheap denial of service on the converter and optimizer.",
     evidence: [
-      "app/api/image-converter/route.js:117 — `Buffer.from(await file.arrayBuffer())`",
-      "app/api/optimize-sharp/route.js:120 — `const inputArrayBuffer = await file.arrayBuffer()`",
-      "app/api/image-from-url/route.js:176 — buffered after the 10 MB cap (bounded, still whole-file)",
-      "app/api/filedrops/upload/route.js:144 — bounded: the workspace sends anything over 8 MB through the chunked route instead",
+      "lib/streamMultipartImage.mjs pipes multipart file streams to a private temp file with request/file limits",
+      "app/api/image-converter/route.js and app/api/optimize-sharp/route.js pass disk paths to sharp and stream result files back",
+      "The temporary directory is removed on error and after the response stream closes",
     ],
-    fix: "Write the request body to a temp file and hand sharp a path (it streams from disk), then delete the temp file in a finally block. The 24 MB converter cap makes this a hot-path fix rather than a safety fix.",
+    fix: "Done. Keep upload limits and cleanup tied to the stream lifecycle; the bounded image-from-URL route is a separate URL-import workflow.",
     checks: [
       { kind: "source", file: "app/api/image-converter/route.js", pattern: "await file.arrayBuffer()", expect: "absent", note: "the converter streams instead of buffering" },
       { kind: "source", file: "app/api/optimize-sharp/route.js", pattern: "await file.arrayBuffer()", expect: "absent", note: "the optimizer streams instead of buffering" },
@@ -506,15 +507,15 @@ const findings = [
     impact:
       "Image conversion, remote URL scraping and ZIP generation are CPU- and bandwidth-heavy, so an unthrottled caller can occupy the worker.",
     evidence: [
-      "middleware.js — the limiter runs before Clerk on every `/api/*` request and returns 429 with `retry-after`",
+      "proxy.js — the limiter runs before Clerk on every `/api/*` request and returns 429 with `retry-after`",
       "lib/rateLimit.js — token buckets: heavy routes 30/min, chunked FileDrops uploads 4000/min, everything else 120/min",
       "Measured: 30 requests to /api/optimize-sharp pass, the 31st returns 429; state is in-process, so a multi-instance deploy needs a shared store",
     ],
     fix: "Done for a single instance. Before running more than one, move the bucket map to Upstash/Redis; the interface in lib/rateLimit.js is the seam.",
     checks: [
       { kind: "source", file: "lib/rateLimit.js", pattern: "export function checkRateLimit", expect: "present", note: "a limiter module exists" },
-      { kind: "source", file: "middleware.js", pattern: "checkRateLimit(request)", expect: "present", note: "the limiter runs in middleware" },
-      { kind: "source", file: "middleware.js", pattern: "\"/api/:path*\"", expect: "present", note: "every API route is matched" },
+      { kind: "source", file: "proxy.js", pattern: "checkRateLimit(request)", expect: "present", note: "the limiter runs in proxy" },
+      { kind: "source", file: "proxy.js", pattern: "\"/api/:path*\"", expect: "present", note: "every API route is matched" },
     ],
   },
   {
@@ -536,19 +537,19 @@ const findings = [
   },
   {
     id: "next-cve",
-    title: "Next.js still carries advisories that only a major upgrade clears",
+    title: "Next.js advisories cleared by the framework upgrade",
     severity: "high",
     category: "Dependencies",
     area: "Framework",
     effort: "L",
     impact:
-      "The 14.2.x line is patched to its end (14.2.35), but the remaining advisories — including an Image Optimizer DoS fixed in 15.5.10 — are only closed by moving to Next 15/16.",
+      "The previous Next 14 line carried advisories that were fixed only in newer major releases; this repository now runs the current Next 16 line.",
     evidence: [
-      "package.json — `\"next\": \"14.2.35\"`, the last release of the 14.2 line",
-      "npm audit still reports next: GHSA-9g9p-9gw9-jx7f (Image Optimizer remotePatterns DoS, fixed in 15.5.10) among others",
-      "Build after the bump: 297/297 static pages, exit 0",
+      "package.json pins Next.js 16.4.3 and eslint-config-next 16.4.3",
+      "npm audit reports no advisory for next",
+      "Production build completes and generates 333 static pages",
     ],
-    fix: "Plan the Next 15 → 16 upgrade as its own piece of work, behind `npm run verify` (lint + build + route smoke). Until then do not expose the image optimizer to untrusted traffic at scale.",
+    fix: "Done. Continue tracking Next releases and run the full lint/test/build gate after framework upgrades.",
     checks: [
       { kind: "audit", package: "next", note: "npm audit reports no advisory for next" },
     ],
@@ -580,10 +581,11 @@ const findings = [
     impact:
       "The same guard is written once per route, so a validation or message fix lands in one copy and the others keep the old behaviour.",
     evidence: [
-      "The analyzer counts the copies per helper and totals them in `totals.duplicatedHelperCopies`",
-      "errorResponse, sanitizeText, normalizeHex/normalizeUrl and the storage guards are the recurring ones",
+      "lib/api/validation.mjs centralizes text, URL, HEX, palette, vault and testimonial normalization",
+      "lib/apiErrors.js supplies shared JSON-body parsing and error serialization",
+      "lib/publicUrlSafety.mjs and lib/filedropsServer.js share SSRF and FileDrops bundle/owner helpers",
     ],
-    fix: "Extract lib/api/validation.js and lib/api/errors.js (single `jsonError(error)` helper) and reduce each route to its domain logic.",
+    fix: "Done. Keep API inputs on shared validators and add tests when new route-specific rules are introduced.",
     checks: [
       { kind: "metric", metric: "duplicatedHelperCopies", op: "<=", value: 12, note: "no helper is copy-pasted more than a few times" },
     ],
@@ -662,13 +664,13 @@ const findings = [
     area: "Repo",
     effort: "M",
     impact:
-      "The pure logic (vault crypto, receive codes, hex/URL normalisation) has no unit coverage, so a refactor can only be judged by a browser pass.",
+      "Pure validation, SSRF, sanitization and streaming-parser logic needs fast regression tests in addition to build and live route checks.",
     evidence: [
-      "package.json — `npm run verify` = lint + build + a 16-route smoke script, which is the real gate today",
-      "scripts/smoke-routes.mjs — route checks that run against a live server",
-      "No vitest/jest/playwright config or test script; GitHub rejects workflow files pushed from this repository, so CI has to be added by the owner or run outside",
+      "package.json has a `node --test` script with unit coverage for API validation, public URL safety, CMS sanitization, FileDrops serverless routing and multipart streaming",
+      "scripts/smoke-routes.mjs checks routes against a live server",
+      "Workflow files remain owner-managed; local tests and verify are the repository's release gates",
     ],
-    fix: "Add vitest and cover the pure helpers first — they are cheap to test and the ones a regression would silently break.",
+    fix: "Done for the shared safety helpers. Extend node:test coverage alongside new validation and storage behavior.",
     checks: [
       { kind: "source", file: "package.json", pattern: "\"test\"", expect: "present", note: "package.json has a test script" },
     ],
@@ -701,12 +703,12 @@ const findings = [
     category: "Process",
     area: "Config",
     effort: "S",
-    impact: "A new environment is mis-set: documented R2 credentials do nothing, and real knobs stay undiscoverable.",
+    impact: "Undocumented environment variables make new environments error-prone.",
     evidence: [
-      ".env.example:20-25 — the CLOUDFLARE_R2_* block is documented and read by nothing",
-      "Read but undocumented elsewhere: SANITY_FETCH_TIMEOUT_MS, SMOKE_BASE_URL, RATE_LIMIT_DISABLED",
+      ".env.example documents FileDrops storage and remote backend behavior, request limits, rate limiting and Sanity timeouts",
+      "No Cloudflare R2 placeholders remain; FileDrops durability on Vercel uses the configured remote PHP backend",
     ],
-    fix: "Delete the R2 block until object storage lands, and list the read-but-undocumented variables with their defaults.",
+    fix: "Done. Keep `.env.example` in sync when adding or removing environment controls.",
     checks: [
       { kind: "source", file: ".env.example", pattern: "CLOUDFLARE_R2", expect: "absent", note: "the unused R2 block is gone" },
     ],
@@ -720,11 +722,11 @@ const findings = [
     effort: "M",
     impact: "Trusted-editor-only today, but an editor-role compromise becomes stored XSS across blog pages.",
     evidence: [
-      "app/blog/[slug]/page.jsx — `<div className=\"article-html\" dangerouslySetInnerHTML={{ __html: block.html }} />`",
-      "sanity/schemaTypes/post.js — the `htmlContent` object field storing raw HTML",
-      "The other dangerouslySetInnerHTML uses are JSON-LD payloads and are safe",
+      "app/blog/[slug]/page.jsx sanitizes CMS htmlContent before inserting the resulting markup",
+      "lib/blog/sanitizeCmsHtml.mjs allows a small article-markup set and strips scripts, event handlers and unsafe URL schemes",
+      "tests/blog-html-sanitizer.test.mjs covers executable markup and unsafe URLs",
     ],
-    fix: "Sanitise at render time (isomorphic-dompurify) or validate on write inside Sanity.",
+    fix: "Done at render time with sanitize-html; preserve this boundary for all future CMS HTML surfaces.",
     checks: [
       { kind: "glob", pattern: "app/blog/**/*.jsx", needle: "__html: block.html", expect: "absent", note: "no blog file injects raw CMS HTML" },
     ],
@@ -782,18 +784,19 @@ const findings = [
   },
   {
     id: "sanity-toolchain-advisories",
-    title: "The Sanity studio toolchain carries critical advisories",
+    title: "Sanity CLI transitive dependencies need security overrides",
     severity: "low",
     category: "Dependencies",
     area: "Repo",
     effort: "M",
     impact:
-      "`tar` and `decompress` advisories arrive through the Sanity CLI; they run at build/CLI time in the studio, not in a public request path.",
+      "The Sanity CLI brings development/studio transitive dependencies that may lag patched releases even when Sanity itself is current.",
     evidence: [
-      "npm audit — tar (<=7.5.20) and decompress (archive extraction) are critical and both come from the sanity dependency tree",
-      "The fix npm proposes is a semver-major sanity bump",
+      "Sanity, @sanity/vision and next-sanity are on their current compatible 6.x/13.x lines",
+      "package.json overrides pin patched js-yaml, smol-toml, undici, uuid and PostCSS selector dependencies without downgrading Sanity",
+      "npm audit reports zero advisories after the overrides",
     ],
-    fix: "Plan the Sanity major upgrade with the Next upgrade, and re-run `npm run verify` after it.",
+    fix: "Done. Re-run `npm audit` when Sanity or its CLI dependency tree changes and remove overrides when upstream packages pick up the fixes.",
     checks: [
       { kind: "audit", package: "sanity", note: "npm audit reports no advisory behind sanity" },
     ],
@@ -1033,7 +1036,7 @@ const verification = [
     label: "Rate limiter",
     command: "30 requests to /api/optimize-sharp",
     status: "pass",
-    detail: "The first 30 pass and the 31st returns 429 with retry-after, so the limiter in middleware.js is live rather than merely present.",
+    detail: "The first 30 pass and the 31st returns 429 with retry-after, so the limiter in proxy.js is live rather than merely present.",
   },
   {
     label: "Dependency audit",

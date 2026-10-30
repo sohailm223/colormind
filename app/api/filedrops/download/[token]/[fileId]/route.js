@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { readBundle } from "@/lib/filedropsServer";
 import { streamFileResponse } from "@/lib/filedropsResponse";
 
 export const runtime = "nodejs";
@@ -11,11 +12,6 @@ export const dynamic = "force-dynamic";
 const STORAGE_ROOT = getFileDropsStorageRoot();
 const MAX_DOWNLOADS = 3;
 
-async function readBundle(token) {
-  const raw = await fs.readFile(path.join(STORAGE_ROOT, token, "bundle.json"), "utf8");
-  return JSON.parse(raw);
-}
-
 /*
  * One file out of a drop. Used for every file when a drop is too large to
  * bundle, so a 5 GB video arrives as a normal resumable download instead of
@@ -23,13 +19,13 @@ async function readBundle(token) {
  */
 export async function GET(request, { params }) {
   try {
-    const { token, fileId } = params || {};
+    const { token, fileId } = (await params) || {};
     if (!token || !fileId) return NextResponse.json({ error: "Missing token or file." }, { status: 400 });
 
     const bundle = await readBundle(token);
 
     if (Date.now() > (bundle.expiresAt || 0)) {
-      await fs.rm(path.join(STORAGE_ROOT, token), { recursive: true, force: true });
+      await fs.rm(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, token), { recursive: true, force: true });
       return NextResponse.json({ error: "Expired." }, { status: 410 });
     }
 

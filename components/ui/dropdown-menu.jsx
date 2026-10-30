@@ -33,7 +33,7 @@ const DropdownMenuItem = React.forwardRef(
     <DropdownMenuPrimitive.Item
       ref={ref}
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold outline-none transition focus:bg-[#f6f3ee] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-xl px-3 py-2.5 text-[15px] font-bold outline-none transition focus:bg-[#f6f3ee] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         inset && "pl-8",
         className,
       )}
@@ -46,7 +46,7 @@ DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 const DropdownMenuLabel = React.forwardRef(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
-    className={cn("px-3 pb-1 pt-2 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400", className)}
+    className={cn("px-3 pb-1 pt-2 text-[15px] font-black uppercase tracking-[0.16em] text-slate-400", className)}
     {...props}
   />
 ));

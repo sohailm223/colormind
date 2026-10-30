@@ -209,7 +209,7 @@ export default function WhyImageOptimizationMatters() {
       <h2 id="the-thirty-minute-plan">A thirty-minute plan</h2>
       <StepList steps={steps} />
       <p>
-        Then set a reminder for a month's time. Field data updates slowly, and the second walk
+        Then set a reminder for a month&apos;s time. Field data updates slowly, and the second walk
         through the same page is faster because you already know where the weight is.
       </p>
       <p>

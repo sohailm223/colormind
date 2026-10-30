@@ -11,7 +11,7 @@
  * /tmp so the deployed folder is never touched.
  *
  * The endpoints under test are the deploy copies in hostinger-filedrops/, which
- * is exactly what gets uploaded to filedrop.colormind.space.
+ * is exactly what gets uploaded to filedrop.pixholm.com.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -56,8 +56,8 @@ async function request({ method = "GET", endpoint, query = {}, headers = {}, bod
     bodyPath ? `define('FILEDROPS_TEST_BODY_FILE', ${JSON.stringify(bodyPath)});` : "",
     `$_SERVER['REQUEST_METHOD'] = ${JSON.stringify(method)};`,
     `$_SERVER['CONTENT_LENGTH'] = ${JSON.stringify(String(body !== null || bodyPath ? (body !== null ? body.length : fs.statSync(bodyPath).size) : 0))};`,
-    `$_SERVER['SERVER_NAME'] = 'filedrop.colormind.space';`,
-    `$_SERVER['HTTP_HOST'] = 'filedrop.colormind.space';`,
+    `$_SERVER['SERVER_NAME'] = 'filedrop.pixholm.com';`,
+    `$_SERVER['HTTP_HOST'] = 'filedrop.pixholm.com';`,
     `$_SERVER['HTTPS'] = 'on';`,
     `$_SERVER['REQUEST_URI'] = ${JSON.stringify("/" + endpoint + (Object.keys(query).length ? "?" + new URLSearchParams(query) : ""))};`,
     `$_GET = json_decode(${JSON.stringify(JSON.stringify(query))}, true);`,
@@ -167,12 +167,12 @@ console.log("\nCORS");
 const preflight = await request({
   method: "OPTIONS",
   endpoint: "upload-init.php",
-  server: { HTTP_ORIGIN: "https://colormind.space" },
+  server: { HTTP_ORIGIN: "https://www.pixholm.com" },
 });
 check("preflight answers 204", preflight.status === 204, "status " + preflight.status);
 check(
   "allows the workspace origin",
-  preflight.headers["access-control-allow-origin"] === "https://colormind.space",
+  preflight.headers["access-control-allow-origin"] === "https://www.pixholm.com",
   preflight.headers["access-control-allow-origin"],
 );
 check(
@@ -184,7 +184,7 @@ check(
 const guarded = await request({
   method: "OPTIONS",
   endpoint: "preflight-guard.php",
-  headers: { Origin: "https://colormind.space", "Access-Control-Request-Method": "POST" },
+  headers: { Origin: "https://www.pixholm.com", "Access-Control-Request-Method": "POST" },
   server: { CONTENT_LENGTH: String(3 * 1024 * 1024 * 1024) },
 });
 check("upload guard rejects an oversized single request", guarded.status === 413, "status " + guarded.status);
@@ -358,7 +358,7 @@ const completeJson = json(complete);
 const receiveCode = completeJson?.receiveCode;
 check("answers 200", complete.status === 200, "status " + complete.status);
 check("the drop is active", completeJson?.status === "active", completeJson?.status);
-check("returns a public link", /^https:\/\/filedrop\.colormind\.space\/download\.php\?token=/.test(completeJson?.publicUrl ?? ""), completeJson?.publicUrl);
+check("returns a public link", /^https:\/\/filedrop\.pixholm\.com\/download\.php\?token=/.test(completeJson?.publicUrl ?? ""), completeJson?.publicUrl);
 check("issues a 6-digit key", /^[0-9]{6}$/.test(receiveCode ?? ""), String(receiveCode));
 check("reports the stored size", completeJson?.files?.[0]?.size === FILE_BYTES, String(completeJson?.files?.[0]?.size));
 
@@ -405,7 +405,7 @@ const received = await request({ endpoint: "receive.php", query: { code: newKeyJ
 check("a key redirects to the download", received.status === 302, "status " + received.status);
 check(
   "the redirect points at download.php",
-  received.headers.location === "https://filedrop.colormind.space/download.php?token=" + token,
+  received.headers.location === "https://filedrop.pixholm.com/download.php?token=" + token,
   received.headers.location,
 );
 
@@ -495,7 +495,7 @@ check("list the drop", statsJson?.recentUploads?.[0]?.token === token, JSON.stri
 check("name the drop after its file", statsJson?.recentUploads?.[0]?.displayName === "holiday photo.jpg", statsJson?.recentUploads?.[0]?.displayName);
 check(
   "link to this store, not to an app page",
-  statsJson?.recentUploads?.[0]?.publicUrl === "https://filedrop.colormind.space/download.php?token=" + token,
+  statsJson?.recentUploads?.[0]?.publicUrl === "https://filedrop.pixholm.com/download.php?token=" + token,
   statsJson?.recentUploads?.[0]?.publicUrl,
 );
 

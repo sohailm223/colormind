@@ -32,22 +32,29 @@ const buildTipTitle = (tip, category) => {
   if (tip.seo?.metaTitle) return tip.seo.metaTitle;
 
   const bare = `${tip.title} · ${category.name} tip`;
-  return bare.length + " | ColorMind".length <= 60 ? `${bare} | ColorMind` : bare;
+  return bare.length + " | PixHolm".length <= 60 ? `${bare} | PixHolm` : bare;
+};
+
+const buildTipDescription = (tip) => {
+  const description = tip.seo?.metaDescription || tip.metaDescription || tip.summary || "";
+  return description.length < 100
+    ? `${description} See practical notes for using it in a production project.`
+    : description;
 };
 
 export async function generateMetadata({ params }) {
-  const category = await getProTipCategory(params.topic);
-  const tip = await getProTip(params.topic, params.tip);
+  const { topic, tip: tipSlug } = await params;
+  const category = await getProTipCategory(topic);
+  const tip = await getProTip(topic, tipSlug);
 
-  if (!tip || category.slug !== params.topic) {
+  if (!tip || category.slug !== topic) {
     return {};
   }
 
   return {
-    // Long tip titles plus a long suffix were producing 79-character titles.
-    // Keep the brand only when the result still fits a SERP (~60 chars).
+    // Keep PixHolm only when the full title still fits a typical search result.
     title: { absolute: buildTipTitle(tip, category) },
-    description: tip.seo?.metaDescription || tip.metaDescription || tip.summary,
+    description: buildTipDescription(tip),
     keywords: [
       tip.seo?.focusKeyword,
       ...(Array.isArray(tip.seo?.tags) ? tip.seo.tags : []),
@@ -66,15 +73,16 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProTipDetailPage({ params }) {
-  const category = await getProTipCategory(params.topic);
-  const tip = await getProTip(params.topic, params.tip);
+  const { topic, tip: tipSlug } = await params;
+  const category = await getProTipCategory(topic);
+  const tip = await getProTip(topic, tipSlug);
 
-  if (!tip || category.slug !== params.topic) {
+  if (!tip || category.slug !== topic) {
     notFound();
   }
 
   const siblingTips = await getProTipsForCategory(category.slug);
-  const currentIndex = siblingTips.findIndex((item) => item.slug === params.tip);
+  const currentIndex = siblingTips.findIndex((item) => item.slug === tipSlug);
   const previousIndex = (currentIndex - 1 + siblingTips.length) % siblingTips.length;
   const nextIndex = (currentIndex + 1) % siblingTips.length;
   const previousTip = siblingTips[previousIndex];
@@ -178,12 +186,12 @@ export default async function ProTipDetailPage({ params }) {
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
         <Link
           href={`/pro-tips/${category.slug}`}
-          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-primary"
+          className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {category.name}
         </Link>
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
           {tip.level}
           <span aria-hidden="true" className="px-2 text-slate-300">
             /
@@ -207,8 +215,8 @@ export default async function ProTipDetailPage({ params }) {
           </span>
 
           <div className="relative max-w-3xl">
-            <p className="flex flex-wrap items-center gap-3 font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
-              <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[10px]" />
+            <p className="flex flex-wrap items-center gap-3 font-highlight text-[15px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
+              <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[15px]" />
               {category.name}
               <span aria-hidden="true" className="h-px w-8 bg-primary/40" />
               {tip.level}
@@ -245,7 +253,7 @@ export default async function ProTipDetailPage({ params }) {
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">Code example</p>
+              <p className="font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">Code example</p>
               <h2 className="mt-2 font-heading text-2xl font-normal leading-tight md:text-3xl">Copy, adapt, and ship.</h2>
             </div>
             <p className="max-w-md text-sm leading-6 text-slate-500">Read the numbered lines, copy the complete snippet, then adjust the values for your project.</p>
@@ -258,7 +266,7 @@ export default async function ProTipDetailPage({ params }) {
               action={<CopyCode code={tip.code} variant="dark" />}
               className="rounded-[1.15rem]"
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-3 text-[11px] text-white/45 md:px-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2 pt-3 text-[15px] text-white/45 md:px-4">
               <span className="inline-flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-[#b6c5a4]" /> Production-ready starting point</span>
               <span>{String(tip.code || "").split("\n").length} lines · copy with one click</span>
             </div>
@@ -270,7 +278,7 @@ export default async function ProTipDetailPage({ params }) {
       <section className="px-4 py-10 md:px-6 md:py-12">
         <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
           <div id="reasons" className="scroll-mt-40 rounded-[1.75rem] bg-white p-5 shadow-[0_18px_55px_rgba(21,19,16,0.06)] md:p-8">
-            <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
+            <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
               Why this matters
             </p>
             <h2 className="mt-4 font-heading text-3xl font-normal leading-tight md:text-4xl">
@@ -300,12 +308,12 @@ export default async function ProTipDetailPage({ params }) {
             <div className="relative">
               <div className="flex items-center justify-between gap-4">
                 <span className="inline-flex items-center gap-2.5">
-                  <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[10px]" />
-                  <span className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[#b6c5a4]">
+                  <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[15px]" />
+                  <span className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[#b6c5a4]">
                     Platform notes
                   </span>
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-1 font-highlight text-[10px] tracking-[0.16em] text-[#f6f3ee]/70">
+                <span className="rounded-full bg-white/10 px-2.5 py-1 font-highlight text-[15px] tracking-[0.16em] text-[#f6f3ee]/70">
                   {pad((tip.platformTips || []).length)}
                 </span>
               </div>
@@ -325,7 +333,7 @@ export default async function ProTipDetailPage({ params }) {
                         {pad(index + 1)}
                       </span>
                       <span className="min-w-0">
-                        <span className="font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#b6c5a4]">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.16em] text-[#b6c5a4]">
                           {parts ? parts[1] : "Note"}
                         </span>
                         <span className="mt-2 block text-sm leading-6 text-[#f6f3ee]/75">
@@ -351,7 +359,7 @@ export default async function ProTipDetailPage({ params }) {
             href={`/pro-tips/${category.slug}/${previousTip.slug}`}
             className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.5rem] p-6 transition-colors hover:bg-primary/5"
           >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+            <span className="flex items-center justify-between gap-4 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
               <span className="inline-flex items-center gap-2">
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Previous note
@@ -369,7 +377,7 @@ export default async function ProTipDetailPage({ params }) {
             href={`/pro-tips/${category.slug}/${nextTip.slug}`}
             className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.5rem] p-6 text-right transition-colors hover:bg-primary/5"
           >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+            <span className="flex items-center justify-between gap-4 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
               <span aria-hidden="true" className="text-slate-300">
                 {pad(nextIndex + 1)}
               </span>
@@ -390,7 +398,7 @@ export default async function ProTipDetailPage({ params }) {
         <div className="mx-auto w-full max-w-6xl">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-7">
             <div className="min-w-0">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
+              <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
                 Explore other stacks
               </p>
               <h2 className="mt-3 font-heading text-3xl font-normal leading-tight md:text-4xl">
@@ -422,8 +430,8 @@ export default async function ProTipDetailPage({ params }) {
                 />
 
                 <div className="relative flex items-center gap-3">
-                  <TechLogo slug={stack.slug} className="h-9 w-9 rounded-xl text-[10px]" />
-                  <span className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
+                  <TechLogo slug={stack.slug} className="h-9 w-9 rounded-xl text-[15px]" />
+                  <span className="font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
                     {stack.name}
                   </span>
                 </div>
@@ -435,7 +443,7 @@ export default async function ProTipDetailPage({ params }) {
                   {stackTip.summary}
                 </p>
 
-                <span className="relative mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
+                <span className="relative mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
                   Open the note
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </span>

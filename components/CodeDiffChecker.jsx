@@ -282,7 +282,7 @@ function CodePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-primary">{title}</p>
+          <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">{title}</p>
           <div className="mt-2 flex min-w-0 items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${isSynced ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden="true" />
             <input
@@ -292,7 +292,7 @@ function CodePanel({
               aria-label={`${title} file name`}
               title={isSynced ? "File name is synced with the last comparison" : "File name has edits not yet compared"}
             />
-            <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-700">
+            <span className="rounded-full bg-slate-100 px-2 py-1 text-[15px] font-black uppercase tracking-[0.12em] text-slate-700">
               {isSynced ? "synced" : "unsaved"}
             </span>
           </div>
@@ -449,7 +449,7 @@ function SummaryBar({ stats }) {
   );
 }
 
-export default function CodeDiffChecker() {
+export default function CodeDiffChecker({ children }) {
   const [originalCode, setOriginalCode] = useState("");
   const [changedCode, setChangedCode] = useState("");
   const [originalFileName, setOriginalFileName] = useState("original.js");
@@ -465,6 +465,7 @@ export default function CodeDiffChecker() {
   const isOriginalSynced = lastCompared?.originalCode === originalCode && lastCompared?.originalFileName === originalFileName;
   const isChangedSynced = lastCompared?.changedCode === changedCode && lastCompared?.changedFileName === changedFileName;
   const changeIndexes = useMemo(() => diff?.rows.map((row, index) => (row.type === "same" ? null : index)).filter((index) => index !== null) || [], [diff]);
+  const hasActiveContent = Boolean(originalCode.trim() || changedCode.trim() || diff);
 
   useEffect(() => {
     try {
@@ -630,7 +631,8 @@ export default function CodeDiffChecker() {
   };
 
   return (
-    <main className="relative bg-[#f6f3ee] min-h-screen text-slate-950">
+    <main className="relative min-h-screen bg-[#f6f3ee] text-slate-950">
+      <h1 className="sr-only">Compare code changes, line by line</h1>
       <section className="w-full px-0 pb-4">
         <div className="sticky top-14 z-30 border-b border-slate-200 bg-white/95 px-3 py-3 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:top-0 md:px-5">
           <div className="flex flex-wrap items-center gap-3">
@@ -756,16 +758,18 @@ export default function CodeDiffChecker() {
           </section>
         )}
 
-        <section className="mt-6 grid gap-5 lg:grid-cols-[0.7fr_0.3fr]">
-          <div className="rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <Info className="h-5 w-5 text-primary" />
-              <h2 className="font-heading text-3xl">Privacy-first by default.</h2>
+        <section className={`mt-6 grid gap-5 ${hasActiveContent ? "" : "lg:grid-cols-[0.7fr_0.3fr]"}`}>
+          {!hasActiveContent ? (
+            <div className="rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center gap-3">
+                <Info className="h-5 w-5 text-primary" />
+                <h2 className="font-heading text-3xl">Privacy-first by default.</h2>
+              </div>
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-700">
+                File reading, code comparison, and the last two saved comparisons use browser-local storage. Future AI review features should clearly ask before sending code to an external service.
+              </p>
             </div>
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-700">
-              File reading, code comparison, and the last two saved comparisons use browser-local storage. Future AI review features should clearly ask before sending code to an external service.
-            </p>
-          </div>
+          ) : null}
 
           <div className="rounded-[1.35rem] border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
@@ -805,6 +809,7 @@ export default function CodeDiffChecker() {
         </section>
         </div>
       </section>
+      {!hasActiveContent ? children : null}
     </main>
   );
 }

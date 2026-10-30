@@ -184,7 +184,7 @@ function DockItem({
             animate={{ opacity: 1, y: -8, scale: 1 }}
             exit={{ opacity: 0, y: 2, scale: 0.96 }}
             transition={{ duration: 0.16 }}
-            className="pointer-events-none absolute -top-12 left-1/2 z-20 w-max max-w-[190px] -translate-x-1/2 rounded-full border border-white/30 bg-slate-950 px-3 py-1.5 text-xs font-medium text-white"
+            className="pointer-events-none absolute -top-12 left-1/2 z-20 w-max max-w-[190px] -translate-x-1/2 rounded-full border border-white/30 bg-slate-950 px-3 py-1.5 text-[15px] font-medium text-white"
           >
             {tool.name}
           </motion.span>
@@ -220,13 +220,13 @@ export default function RelatedToolsDock({ currentSlug, title }) {
     <div className="relative mt-16 overflow-hidden rounded-[1.75rem] bg-primary px-5 py-9 text-white md:px-10 md:py-11">
       <div className="relative mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.78fr_1fr] lg:items-center">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.42em] text-white/80">
+          <p className="text-[15px] font-bold uppercase tracking-[0.42em] text-white/80">
             Related tools
           </p>
           <h2 className="mt-4 max-w-lg text-3xl leading-[0.95] text-white md:text-5xl">
             Keep the workflow moving.
           </h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-white/82">
+          <p className="mt-5 max-w-md text-[15px] leading-7 text-white/82">
             Jump into the next useful tool with a quick dock-style shortcut.
           </p>
         </div>
@@ -259,10 +259,10 @@ export default function RelatedToolsDock({ currentSlug, title }) {
                 key={tool.slug}
                 type="button"
                 onClick={() => router.push(tool.href)}
-                className="group inline-flex items-center gap-2 text-left text-xs text-white/72 transition hover:text-white"
+                className="group inline-flex items-center gap-2 text-left text-[15px] text-white/72 transition hover:text-white"
               >
                 <span className="h-px w-4 bg-white/35 transition group-hover:w-6 group-hover:bg-white" />
-                <span className="text-[10px] text-white/45">
+                <span className="text-[15px] text-white/45">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 {tool.name}

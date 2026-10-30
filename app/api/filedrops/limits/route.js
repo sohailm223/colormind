@@ -5,6 +5,7 @@ import {
   FILEDROPS_SINGLE_SHOT_BYTES,
 } from "@/lib/filedropsLimits";
 import { chunkBytes, maxDropBytes, maxFileBytes } from "@/lib/filedropsServer";
+import { getFileDropsBackend } from "@/lib/filedropsAvailability.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   return NextResponse.json({
-    backend: process.env.NEXT_PUBLIC_FILEDROPS_API_BASE ? "remote" : "local",
+    backend: getFileDropsBackend(),
     maxFileBytes: maxFileBytes(),
     maxFileLabel: FILEDROPS_MAX_FILE_LABEL,
     maxDropBytes: maxDropBytes(),

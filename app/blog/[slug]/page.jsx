@@ -2,14 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import slugify from "slugify";
-import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Facebook, Linkedin, Mail, Sparkles, Twitter, Wrench } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Clock3, Facebook, Linkedin, Mail, Sparkles, Twitter, Wrench } from "lucide-react";
 import { getBlogPostBySlug, getBlogSlugs, getRelatedPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { getCodedBlogPost } from "@/content/blog";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { tagToSlug } from "@/lib/blog/tags";
+import { sanitizeCmsHtml } from "@/lib/blog/sanitizeCmsHtml.mjs";
 
 export const revalidate = 15;
 
@@ -162,12 +163,13 @@ function renderBodyBlocks(blocks = []) {
 
     if (block?._type === "htmlContent") {
       flushBullets();
-      if (!block.html) return;
+      const safeHtml = sanitizeCmsHtml(block.html);
+      if (!safeHtml) return;
       elements.push(
         <div
           key={block._key || `html-${index}`}
           className="article-html mb-8 text-lg leading-9 text-slate-700"
-          dangerouslySetInnerHTML={{ __html: block.html }}
+          dangerouslySetInnerHTML={{ __html: safeHtml }}
         />
       );
       return;
@@ -265,7 +267,8 @@ const buildPostTitle = (title) =>
   title.length <= 48 ? `${title} | PixHolm` : title;
 
 export async function generateMetadata({ params }) {
-  if (params.slug === "why-image-optimization-is-critical-for-modern-websites") {
+  const { slug } = await params;
+  if (slug === "why-image-optimization-is-critical-for-modern-websites") {
     return {
       alternates: {
         canonical: `${SITE_URL}/blog/why-image-optimization-is-critical-for-fast-seo-growth`,
@@ -276,7 +279,7 @@ export async function generateMetadata({ params }) {
       },
     };
   }
-  const post = await getBlogPostBySlug(params.slug);
+  const post = await getBlogPostBySlug(slug);
   if (!post || post.redirectTo) {
     /* Nothing at this address, or it has moved: the redirect carries the
        metadata the destination already declares, so this page needs none. */
@@ -334,7 +337,8 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BlogPostPage({ params }) {
-  const post = await getBlogPostBySlug(params.slug);
+  const { slug } = await params;
+  const post = await getBlogPostBySlug(slug);
 
   /*
    * A retired slug resolves to wherever the article lives now. The service only
@@ -392,7 +396,7 @@ export default async function BlogPostPage({ params }) {
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "ColorMind.space",
+      name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
         url: `${SITE_URL}/logo.png`,
@@ -437,19 +441,29 @@ export default async function BlogPostPage({ params }) {
       )}
 
       {/* ---------------------------------------------------- readout strip */}
-      <div className="mx-auto flex w-full max-w-6xl items-center px-4 py-5 md:px-6">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 font-highlight text-sm uppercase tracking-normal text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Dispatch
-        </Link>
+      <div className="mx-auto flex w-full max-w-[1300px] items-center px-4 py-5 md:px-6">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 font-highlight text-sm uppercase tracking-normal text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Dispatch
+          </Link>
+          {post.category?.slug ? (
+            <Link
+              href={`/blog/category/${post.category.slug}`}
+              className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-[var(--nk-primary-ink)] transition hover:bg-primary/15"
+            >
+              {post.category.title}
+            </Link>
+          ) : null}
+        </div>
       </div>
 
       {/* ------------------------- hero: title and info left, image right */}
       <section className="px-4 md:px-6">
-        <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-primary)_13%,#fbfaf7)] shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
+        <div className="mx-auto w-full max-w-[1300px] overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-primary)_13%,#fbfaf7)] shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
           <div className="grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:items-stretch">
           <div className="relative min-w-0 px-6 py-9 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
             <span aria-hidden="true" className="absolute inset-y-10 left-0 w-1.5 rounded-r-full bg-[var(--nk-primary)]" />
@@ -475,6 +489,24 @@ export default async function BlogPostPage({ params }) {
               ) : null}
             </p>
 
+            <nav aria-label="Jump to article recommendations" className="mt-7 flex flex-wrap gap-3">
+              <a
+                href="#article-tool"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--nk-ink)] px-5 py-2.5 text-[15px] font-semibold text-[#f6f3ee] transition hover:bg-[var(--nk-primary-ink)]"
+              >
+                <Wrench className="h-4 w-4" aria-hidden="true" />
+                Try {selectedTool.name}
+                <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+              </a>
+              <a
+                href="#article-pro-tip"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--nk-ink)]/15 bg-white/55 px-5 py-2.5 text-[15px] font-semibold text-[var(--nk-ink)] transition hover:bg-white"
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Pro tips
+                <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+              </a>
+            </nav>
           </div>
 
           <div className="relative min-h-[300px] bg-[var(--nk-primary)] sm:min-h-[380px] lg:min-h-[440px]">
@@ -494,9 +526,9 @@ export default async function BlogPostPage({ params }) {
         </div>
       </section>
 
-      {/* ------- left: two boxes · centre: the article · right: one box ------- */}
+      {/* -------------------------- article map, reading column and follow-ons */}
       <section className="px-4 pb-12 pt-10 md:px-6 md:pb-16 md:pt-12">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:items-start lg:gap-12">
+        <div className="mx-auto grid w-full max-w-[1300px] gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-16">
           {/* ------------------------------------------------ left rail */}
           <aside className="space-y-5 lg:sticky lg:top-[104px]">
             <div>
@@ -512,7 +544,7 @@ export default async function BlogPostPage({ params }) {
                       </span>
                       <a
                         href={`#${item.id}`}
-                        className="text-[13px] leading-6 text-slate-600 transition-colors hover:text-[var(--nk-primary-ink)]"
+                        className="text-[15px] leading-6 text-slate-600 transition-colors hover:text-[var(--nk-primary-ink)]"
                       >
                         {item.text}
                       </a>
@@ -520,7 +552,7 @@ export default async function BlogPostPage({ params }) {
                   ))}
                 </ol>
               ) : (
-                <p className="mt-4 text-[13px] leading-6 text-slate-500">
+                <p className="mt-4 text-[15px] leading-6 text-slate-500">
                   A short read without section jumps.
                 </p>
               )}
@@ -564,7 +596,7 @@ export default async function BlogPostPage({ params }) {
           </aside>
 
           {/* ------------------------------------------------ the article */}
-          <article className="min-w-0 max-w-[46rem]">
+          <article className="min-w-0 max-w-none">
             {CodedArticle ? <CodedArticle /> : renderBodyBlocks(post.body)}
 
             {!CodedArticle && faqs.length > 0 ? (
@@ -573,61 +605,123 @@ export default async function BlogPostPage({ params }) {
 
           </article>
 
-          {/* ----------------------------------------------- right rail */}
-          <aside className="space-y-5 lg:sticky lg:top-[104px]">
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))] p-6 text-[#f6f3ee]">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
-              />
-              <div className="relative">
-                <span className="inline-flex items-center gap-2 font-highlight text-sm uppercase tracking-normal text-[var(--nk-primary)]">
-                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-                  Use this with
-                </span>
-                <h2 className="mt-4 font-heading text-2xl leading-tight text-[#f6f3ee]">
-                  {selectedTool.name}
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-[#f6f3ee]/70">{selectedTool.summary}</p>
+          {/* -------------------------------- tool and pro-tip discovery */}
+          <section className="min-w-0 lg:col-start-2" aria-labelledby="article-next-steps">
+            <div className="border-t border-slate-200/80 pt-10 md:pt-12">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+                    Continue from here
+                  </p>
+                  <h2 id="article-next-steps" className="mt-2 font-heading text-3xl font-normal leading-tight tracking-[-0.02em] text-slate-950">
+                    Put it into practice.
+                  </h2>
+                </div>
+                <Link href="/tools" className="inline-flex w-fit items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.14em] text-slate-600 underline decoration-slate-300 underline-offset-4 transition hover:text-[var(--nk-primary-ink)]">
+                  Browse all tools
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <Link
+                  id="article-tool"
                   href={selectedTool.href || "/tools"}
-                  className="group mt-5 inline-flex items-center gap-2 rounded-full bg-[#f6f3ee]/10 px-4 py-2 font-highlight text-sm uppercase tracking-normal text-[#f6f3ee] transition-colors hover:bg-[#f6f3ee]/20"
+                  className="group relative flex min-h-[250px] scroll-mt-32 flex-col overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink,#151310)_88%,var(--nk-primary,#6c7960))] p-6 text-[#f6f3ee] sm:p-7"
                 >
-                  Open tool
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                  <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl" />
+                  <span className="relative inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--nk-primary)]">
+                    <Wrench className="h-4 w-4" aria-hidden="true" />
+                    A tool for this topic
+                  </span>
+                  <h3 className="relative mt-6 font-heading text-2xl leading-tight text-[#f6f3ee] sm:text-3xl">
+                    {selectedTool.name}
+                  </h3>
+                  <p className="relative mt-3 max-w-[58ch] text-[15px] leading-7 text-[#f6f3ee]/75">
+                    {selectedTool.summary}
+                  </p>
+                  <span className="relative mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[15px] uppercase tracking-[0.14em] text-[#d8e4cb]">
+                    Open the tool
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
                 </Link>
 
+                <Link
+                  id="article-pro-tip"
+                  href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
+                  className="group flex min-h-[250px] scroll-mt-32 flex-col rounded-[1.75rem] border border-primary/15 bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] p-6 transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_15%,#fbfaf7)] sm:p-7"
+                >
+                  <span className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--nk-primary-ink)]">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    Quick pro tip
+                  </span>
+                  <h3 className="mt-6 font-heading text-2xl leading-tight text-slate-950 sm:text-3xl">
+                    {quickProTip.tip.title}
+                  </h3>
+                  <p className="mt-3 text-[15px] leading-7 text-slate-600">
+                    {quickProTip.tip.summary}
+                  </p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)]">
+                    Read the pro tip
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </Link>
               </div>
-            </div>
 
-            {related.length > 0 ? (
-              <div className="rounded-[1.5rem] bg-primary/5 p-5">
-                <p className="font-highlight text-sm uppercase tracking-normal text-[var(--nk-primary-ink)]">Related articles</p>
-                <ul className="mt-3 divide-y divide-slate-200/80">
-                  {related.map((item) => (
-                    <li key={item._id || item.slug} className="py-3 first:pt-0 last:pb-0">
-                      <Link href={`/blog/${item.slug}`} className="group block">
-                        <span className="block font-heading text-lg leading-snug group-hover:text-[var(--nk-primary-ink)]">{item.title}</span>
-                        <span className="mt-1 block text-sm text-slate-500">{item.readingTime} min read</span>
+              {related.length > 0 ? (
+                <div className="mt-12">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">Keep reading</p>
+                      <h3 className="mt-2 font-heading text-2xl font-normal text-slate-950">Related articles</h3>
+                    </div>
+                    <Link href="/blog" className="font-highlight text-[15px] uppercase tracking-[0.14em] text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-[var(--nk-primary-ink)]">
+                      All articles
+                    </Link>
+                  </div>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {related.map((item, index) => (
+                      <Link key={item._id || item.slug} href={`/blog/${item.slug}`} className="group flex min-h-[150px] flex-col rounded-[1.35rem] border border-slate-200/80 bg-white/70 p-5 transition-colors hover:bg-white">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.14em] text-slate-500">
+                          {String(index + 1).padStart(2, "0")} / {item.readingTime} min read
+                        </span>
+                        <span className="mt-4 font-heading text-xl leading-snug text-slate-950 group-hover:text-[var(--nk-primary-ink)]">
+                          {item.title}
+                        </span>
                       </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-
-            <Link
-              href={`/pro-tips/${quickProTip.category.slug}/${quickProTip.tip.slug}`}
-              className="group block rounded-[1.5rem] border border-primary/20 bg-[#fbfaf7] p-5"
-            >
-              <span className="flex items-center gap-2 font-highlight text-sm uppercase tracking-normal text-[var(--nk-primary-ink)]">
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                Quick pro tip
-              </span>
-              <span className="mt-3 block font-heading text-xl leading-snug group-hover:text-[var(--nk-primary-ink)]">{quickProTip.tip.title}</span>
-              <span className="mt-2 block text-sm leading-6 text-slate-600">{quickProTip.tip.summary}</span>
-            </Link>
-          </aside>
+                    ))}
+                  </div>
+                </div>
+              ) : keepReading.length > 0 ? (
+                <div className="mt-12">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <p className="font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">More from the knowledge base</p>
+                      <h3 className="mt-2 font-heading text-2xl font-normal text-slate-950">A few more pro tips</h3>
+                    </div>
+                    <Link href="/pro-tips" className="font-highlight text-[15px] uppercase tracking-[0.14em] text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-[var(--nk-primary-ink)]">
+                      All pro tips
+                    </Link>
+                  </div>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {keepReading.map(({ category, tip }, index) => (
+                      <Link key={tip.slug} href={`/pro-tips/${category.slug}/${tip.slug}`} className="group flex min-h-[170px] flex-col rounded-[1.35rem] border border-primary/15 bg-white/70 p-5 transition-colors hover:bg-white">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)]">
+                          {String(index + 1).padStart(2, "0")} / {category.name || "Pro tip"}
+                        </span>
+                        <span className="mt-4 font-heading text-xl leading-snug text-slate-950 group-hover:text-[var(--nk-primary-ink)]">
+                          {tip.title}
+                        </span>
+                        <span className="mt-2 line-clamp-3 text-[15px] leading-6 text-slate-600">
+                          {tip.summary}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </section>
         </div>
       </section>
     </main>

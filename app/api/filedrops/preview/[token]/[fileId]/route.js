@@ -18,7 +18,7 @@ const STORAGE_ROOT = getFileDropsStorageRoot();
  */
 export async function GET(request, { params }) {
   try {
-    const { token, fileId } = params || {};
+    const { token, fileId } = (await params) || {};
     if (!token || !fileId) return NextResponse.json({ error: "Missing params." }, { status: 400 });
 
     const bundle = JSON.parse(await fs.readFile(path.join(STORAGE_ROOT, token, "bundle.json"), "utf8"));

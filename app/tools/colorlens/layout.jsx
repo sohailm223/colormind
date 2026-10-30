@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Colour Name Finder & Color Picker";
+const title = "Color Name Finder & Color Picker";
 const description =
-  "Pick any colour, find its closest recognised name, and read HEX, RGB, HSL and CMYK values. Extract palettes from images and check contrast.";
+  "Find a color name from HEX or image, view HEX, RGB, HSL and CMYK, extract palettes, and check contrast. Supports both US and UK colour searches.";
 
 export const metadata = {
   title,
@@ -16,7 +16,7 @@ export const metadata = {
     "palette extractor",
     "contrast checker",
     "closest recognised colour name",
-    "ColorLens",
+    "color name finder from image",
   ],
   alternates: {
     canonical: `${SITE_URL}/tools/colorlens`,

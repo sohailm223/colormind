@@ -12,7 +12,6 @@ import {
   Unlock,
 } from "lucide-react";
 
-import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
 import { bestTextColour, cleanHex, contrastRatio } from "@/lib/colorLens";
 import { STARTER_PALETTE, paletteQueryString } from "@/lib/paletteParams";
 import { trackEvent } from "@/lib/analytics";
@@ -72,7 +71,7 @@ function ContrastBadge({ a, b }) {
   const pass = ratio >= 4.5;
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-black ${pass ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-800"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[15px] font-black ${pass ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-800"}`}>
       {label}
       <span className="font-semibold opacity-75">{ratio}:1</span>
     </span>
@@ -173,7 +172,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     return (
       <main className="flex min-h-[100svh] flex-col bg-[#f6f3ee] text-slate-950">
         <header className="border-b border-slate-200/80 px-4 py-4 sm:px-6">
-          <div className="mx-auto flex w-full max-w-[1540px] flex-wrap items-center justify-between gap-4">
+          <div className="flex w-full flex-wrap items-center justify-between gap-4 px-2 sm:px-3 lg:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Shuffle className="h-5 w-5" />
@@ -233,7 +232,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                 style={{ background: color, color: text }}
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] backdrop-blur">
+                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[15px] font-black uppercase tracking-[0.14em] backdrop-blur">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-black/10 opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -245,7 +244,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                   <span className="text-sm font-black uppercase tracking-[0.08em] sm:text-base">
                     {color.toUpperCase()}
                   </span>
-                  <span className="text-[11px] font-semibold opacity-70">
+                  <span className="text-[15px] font-semibold opacity-70">
                     {copied === color ? "Copied" : "Tap to copy"}
                   </span>
                 </span>
@@ -259,41 +258,24 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
 
   return (
     <main className="bg-[#f6f3ee] text-slate-950">
-      <ToolHeroShell
-        eyebrow="Palette Studio"
-        title="Generate palettes people can actually use."
-        description="Lock colours, reroll the rest with spacebar, check WCAG contrast, and export production-ready CSS variables, Tailwind config, or SCSS."
-        icon={Shuffle}
-        badges={[
-          [Lock, "Lock swatches"],
-          [RefreshCw, "Reroll unlocked"],
-          [Download, "Export JSON"],
-        ]}
-        stats={[
-          ["Swatches", colors.length],
-          ["Exports", "3"],
-          ["Contrast", "WCAG"],
-        ]}
-      >
-        <ToolMockWindow icon={Shuffle} title="Palette Studio" status="Ready to export">
-          <div className="p-6">
+      <h1 className="sr-only">Generate palettes people can actually use</h1>
+      <section className="w-full px-5 pb-16 pt-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12">
+        <section className="overflow-hidden rounded-[2rem] bg-white/90">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
+            <p className="text-xs font-semibold text-slate-500">
+              Press Space to reroll unlocked swatches.
+            </p>
             <div className="flex flex-wrap gap-2">
-              <button onClick={reroll} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-black text-white transition hover:bg-primary">
+              <button onClick={reroll} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-black text-white transition hover:bg-primary">
                 <RefreshCw className="h-4 w-4" />
                 Reroll
               </button>
-              <button onClick={() => copy(window.location.href, "link")} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary/10 px-4 text-sm font-black text-primary transition hover:bg-primary hover:text-white">
+              <button onClick={() => copy(window.location.href, "link")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-sm font-black text-primary transition hover:bg-primary hover:text-white">
                 <LinkIcon className="h-4 w-4" />
                 {copied === "link" ? "Copied" : "Share URL"}
               </button>
             </div>
-            <p className="mt-3 text-center text-xs font-semibold text-slate-500">Shortcut: press Space to reroll unlocked swatches.</p>
           </div>
-        </ToolMockWindow>
-      </ToolHeroShell>
-
-      <section className="mx-auto max-w-7xl px-4 pb-16 md:px-8 lg:px-12">
-        <section className="overflow-hidden rounded-[2rem] bg-white/90">
           <div className="grid min-h-[470px] lg:grid-cols-5">
             {colors.map((color, index) => {
               const text = bestTextColour(color);

@@ -1,7 +1,7 @@
-import dns from "node:dns/promises";
-import net from "node:net";
-
 import { NextResponse } from "next/server";
+
+import { readJson } from "@/lib/apiErrors";
+import { assertPublicHttpUrl } from "@/lib/publicUrlSafety.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,71 +14,18 @@ const MAX_HEAD_CHECKS = 36;
 const FETCH_TIMEOUT_MS = 12_000;
 const IMAGE_TIMEOUT_MS = 2_500;
 const USER_AGENT =
-  "Mozilla/5.0 (compatible; ColorMindImageDownloader/1.0; +https://PixHolm.com)";
+  "Mozilla/5.0 (compatible; PixHolmImageDownloader/1.0; +https://PixHolm.com)";
 
 const IMAGE_EXTENSIONS = /\.(avif|gif|jpe?g|png|svg|webp)(\?.*)?$/i;
-const PRIVATE_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
-
-const isPrivateIp = (ip) => {
-  if (net.isIPv4(ip)) {
-    const parts = ip.split(".").map(Number);
-    return (
-      parts[0] === 10 ||
-      parts[0] === 127 ||
-      (parts[0] === 169 && parts[1] === 254) ||
-      (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
-      (parts[0] === 192 && parts[1] === 168) ||
-      (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) ||
-      parts[0] === 0
-    );
-  }
-
-  const normalized = ip.toLowerCase();
-  return (
-    normalized === "::1" ||
-    normalized.startsWith("fc") ||
-    normalized.startsWith("fd") ||
-    normalized.startsWith("fe80:")
-  );
-};
-
-const assertPublicHttpUrl = async (value) => {
-  let url;
-
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error("Enter a valid website URL.");
-  }
-
-  if (!["http:", "https:"].includes(url.protocol)) {
-    throw new Error("Only public http and https URLs are supported.");
-  }
-
-  const hostname = url.hostname.toLowerCase();
-  if (PRIVATE_HOSTS.has(hostname)) {
-    throw new Error("Local and private network URLs are not supported.");
-  }
-
-  if (net.isIP(hostname) && isPrivateIp(hostname)) {
-    throw new Error("Private network URLs are not supported.");
-  }
-
-  try {
-    const addresses = await dns.lookup(hostname, { all: true });
-    if (addresses.some((entry) => isPrivateIp(entry.address))) {
-      throw new Error("Private network URLs are not supported.");
-    }
-  } catch (error) {
-    if (error.message.includes("Private network")) throw error;
-    throw new Error("Could not resolve that website.");
-  }
-
-  return url;
+const URL_VALIDATION_MESSAGES = {
+  invalidMessage: "Enter a valid website URL.",
+  protocolMessage: "Only public http and https URLs are supported.",
+  privateMessage: "Private network URLs are not supported.",
+  resolutionMessage: "Could not resolve that website.",
 };
 
 const fetchPublic = async (url, options = {}, redirects = 0) => {
-  const safeUrl = await assertPublicHttpUrl(url.toString());
+  const safeUrl = await assertPublicHttpUrl(url.toString(), URL_VALIDATION_MESSAGES);
   const response = await fetch(safeUrl, {
     ...options,
     redirect: "manual",
@@ -392,8 +339,10 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { url } = await request.json();
-    const pageUrl = await assertPublicHttpUrl(url);
+    const parsed = await readJson(request);
+    if (parsed.response) return parsed.response;
+
+    const pageUrl = await assertPublicHttpUrl(parsed.body?.url, URL_VALIDATION_MESSAGES);
     const response = await fetchPublic(pageUrl, {
       accept: "text/html,application/xhtml+xml",
     });

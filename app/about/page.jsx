@@ -61,7 +61,7 @@ const SECTIONS = [
   },
   {
     title: "How the tools are built.",
-    text: "Colour work, CSS gradient building, resizing, the diff checker and the password generator run in your browser — nothing is uploaded for those. The optimizer, converter and downloader do the heavy encoding on the server, in memory, and return the result without keeping a copy. FileDrops is the deliberate exception, because sharing a file means storing it until the link expires.",
+    text: "Colour work, CSS gradient building, resizing, the diff checker and the password generator run in your browser — nothing is uploaded for those. The optimizer and converter stream image uploads through a private temporary working directory for encoding, then remove those files after the response finishes. The image downloader fetches the public page you provide. FileDrops is the deliberate exception: sharing a file means storing it until the link expires.",
   },
   {
     title: "Who writes it.",
@@ -102,7 +102,7 @@ export default function AboutPage() {
         <dl className="mx-auto grid w-full max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {FACTS.map(([label, value, note]) => (
             <div key={label}>
-              <dt className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+              <dt className="font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
                 {label}
               </dt>
               <dd className="mt-3">
@@ -165,7 +165,7 @@ export default function AboutPage() {
             </Link>
             .
           </p>
-          <p className="mt-8 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+          <p className="mt-8 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">
             <Link href="/privacy" className="transition hover:text-slate-950">
               Privacy
             </Link>

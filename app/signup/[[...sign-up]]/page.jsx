@@ -47,12 +47,12 @@ export default function SignupPage() {
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
         <Link
           href="/tools"
-          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+          className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All tools
         </Link>
-        <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+        <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
           Optional saving account
         </p>
       </div>
@@ -87,13 +87,13 @@ export default function SignupPage() {
               ))}
             </ol>
 
-            <p className="mt-10 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+            <p className="mt-10 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">
               Five palettes free · no card · delete your saves whenever
             </p>
 
             <Link
               href="/login"
-              className="group mt-8 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]"
+              className="group mt-8 inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]"
             >
               Already have an account? Log in
               <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -106,7 +106,7 @@ export default function SignupPage() {
               className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
             />
             <div className="relative">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[#b6c5a4]">
+              <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-[#b6c5a4]">
                 Account
               </p>
               <h2 className="mt-4 font-heading text-3xl font-normal leading-tight text-[#f6f3ee]">

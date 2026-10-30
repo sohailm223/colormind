@@ -52,7 +52,7 @@ export default function PageTitleHeader({
     >
       {/* Eyebrow */}
       {eyebrow && (
-        <div className="inline-flex w-fit items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[12px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
+        <div className="inline-flex w-fit items-center gap-3 rounded-full bg-white/72 px-5 py-3 text-[15px] font-black uppercase tracking-[0.24em] text-primary ring-1 ring-primary/20">
           {Icon && <Icon className="h-4 w-4 shrink-0" />}
 
           <span>{eyebrow}</span>

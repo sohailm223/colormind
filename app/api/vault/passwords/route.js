@@ -1,78 +1,37 @@
 import { NextResponse } from "next/server";
+
+import { apiErrorResponse, readJson } from "@/lib/apiErrors";
+import { normalizeVaultPayload } from "@/lib/api/validation.mjs";
+import { requireSanityWriteStorage } from "@/lib/api/sanityStorage.mjs";
 import { sanityWriteClient } from "@/lib/sanity/client";
-import { encryptPassword } from "@/lib/vault/crypto";
 import { requireVaultUser } from "@/lib/vault/auth";
+import { encryptPassword } from "@/lib/vault/crypto";
 import { vaultItemProjection } from "@/lib/vault/queries";
-import { isSanityConfigured, writeToken } from "@/sanity/env";
 
 const listQuery = `*[_type == "passwordVaultItem" && userId == $userId] | order(favorite desc, updatedAt desc) ${vaultItemProjection}`;
-
-const sanitizeText = (value) => (typeof value === "string" ? value.trim() : "");
-
-function normalizeUrl(value) {
-  const raw = sanitizeText(value);
-  if (!raw) return "";
-  if (/^https?:\/\//i.test(raw)) return raw;
-  return `https://${raw}`;
-}
-
-function validatePayload(payload, requirePassword = true) {
-  const websiteName = sanitizeText(payload.websiteName);
-  const password = sanitizeText(payload.password);
-
-  if (!websiteName) {
-    return { error: "Website name is required" };
-  }
-
-  if (requirePassword && !password) {
-    return { error: "Password is required" };
-  }
-
-  return {
-    websiteName,
-    websiteUrl: normalizeUrl(payload.websiteUrl),
-    username: sanitizeText(payload.username),
-    password,
-    notes: sanitizeText(payload.notes),
-    category: sanitizeText(payload.category) || "Other",
-    favorite: Boolean(payload.favorite),
-  };
-}
-
-function errorResponse(error) {
-  const status = error?.status || 500;
-  return NextResponse.json(
-    { ok: false, message: status === 401 ? "Sign in to use PixHolm Vault" : error.message || "Vault request failed" },
-    { status },
-  );
-}
-
-function requireVaultStorage() {
-  if (!isSanityConfigured || !writeToken) {
-    const error = new Error("Vault storage is not configured. Add SANITY_API_WRITE_TOKEN in .env.local.");
-    error.status = 503;
-    throw error;
-  }
-}
 
 export async function GET() {
   try {
     const userId = await requireVaultUser();
-    requireVaultStorage();
+    requireSanityWriteStorage("Vault");
     const items = await sanityWriteClient.fetch(listQuery, { userId }, { cache: "no-store" });
     return NextResponse.json({ ok: true, items: items || [] });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error, {
+      fallbackMessage: "Vault request failed",
+      unauthorizedMessage: "Sign in to use PixHolm Vault",
+    });
   }
 }
 
 export async function POST(request) {
   try {
     const userId = await requireVaultUser();
-    requireVaultStorage();
-    const payload = await request.json();
-    const normalized = validatePayload(payload);
+    requireSanityWriteStorage("Vault");
 
+    const parsed = await readJson(request);
+    if (parsed.response) return parsed.response;
+    const normalized = normalizeVaultPayload(parsed.body);
     if (normalized.error) {
       return NextResponse.json({ ok: false, message: normalized.error }, { status: 400 });
     }
@@ -112,6 +71,9 @@ export async function POST(request) {
       },
     });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error, {
+      fallbackMessage: "Vault request failed",
+      unauthorizedMessage: "Sign in to use PixHolm Vault",
+    });
   }
 }

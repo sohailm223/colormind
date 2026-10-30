@@ -1,32 +1,10 @@
 import { NextResponse } from "next/server";
+
+import { apiErrorResponse, readJson } from "@/lib/apiErrors";
+import { normalizePalettePatch } from "@/lib/api/validation.mjs";
+import { requireSanityWriteStorage } from "@/lib/api/sanityStorage.mjs";
 import { sanityWriteClient } from "@/lib/sanity/client";
 import { requireVaultUser } from "@/lib/vault/auth";
-import { isSanityConfigured, writeToken } from "@/sanity/env";
-
-const sanitizeText = (value) => (typeof value === "string" ? value.trim() : "");
-
-function normalizeHex(value) {
-  const raw = sanitizeText(value).toUpperCase();
-  if (/^#[0-9A-F]{6}$/.test(raw)) return raw;
-  if (/^[0-9A-F]{6}$/.test(raw)) return `#${raw}`;
-  return "";
-}
-
-function errorResponse(error) {
-  const status = error?.status || 500;
-  return NextResponse.json(
-    { ok: false, message: status === 401 ? "Sign in to manage palettes" : error.message || "Palette request failed" },
-    { status },
-  );
-}
-
-function requirePaletteStorage() {
-  if (!isSanityConfigured || !writeToken) {
-    const error = new Error("Palette storage is not configured. Add SANITY_API_WRITE_TOKEN in .env.local.");
-    error.status = 503;
-    throw error;
-  }
-}
 
 async function requirePaletteOwner(id, userId) {
   const palette = await sanityWriteClient.fetch(
@@ -43,34 +21,41 @@ async function requirePaletteOwner(id, userId) {
 
 export async function PATCH(request, { params }) {
   try {
+    const { id } = await params;
     const userId = await requireVaultUser();
-    requirePaletteStorage();
-    await requirePaletteOwner(params.id, userId);
-    const payload = await request.json();
-    const patch = { updatedAt: new Date().toISOString() };
+    requireSanityWriteStorage("Palette");
+    await requirePaletteOwner(id, userId);
 
-    if ("name" in payload) patch.name = sanitizeText(payload.name) || "Website Palette";
-    if (Array.isArray(payload.colors)) {
-      const colors = [...new Set(payload.colors.map(normalizeHex).filter(Boolean))].slice(0, 12);
-      if (!colors.length) return NextResponse.json({ ok: false, message: "Add at least one valid HEX color." }, { status: 400 });
-      patch.colors = colors;
+    const parsed = await readJson(request);
+    if (parsed.response) return parsed.response;
+    const patch = normalizePalettePatch(parsed.body);
+    if (patch.error) {
+      return NextResponse.json({ ok: false, message: patch.error }, { status: 400 });
     }
+    patch.updatedAt = new Date().toISOString();
 
-    const palette = await sanityWriteClient.patch(params.id).set(patch).commit();
+    const palette = await sanityWriteClient.patch(id).set(patch).commit();
     return NextResponse.json({ ok: true, palette });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error, {
+      fallbackMessage: "Palette request failed",
+      unauthorizedMessage: "Sign in to manage palettes",
+    });
   }
 }
 
 export async function DELETE(_request, { params }) {
   try {
+    const { id } = await params;
     const userId = await requireVaultUser();
-    requirePaletteStorage();
-    await requirePaletteOwner(params.id, userId);
-    await sanityWriteClient.delete(params.id);
+    requireSanityWriteStorage("Palette");
+    await requirePaletteOwner(id, userId);
+    await sanityWriteClient.delete(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
-    return errorResponse(error);
+    return apiErrorResponse(error, {
+      fallbackMessage: "Palette request failed",
+      unauthorizedMessage: "Sign in to manage palettes",
+    });
   }
 }

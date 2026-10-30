@@ -2,7 +2,7 @@
 /*
  * FileDrops — shared plumbing for the Hostinger PHP store.
  *
- * The ColorMind workspace talks to these endpoints over HTTP; every payload
+ * The PixHolm workspace talks to these endpoints over HTTP; every payload
  * shape here matches the Node routes in app/api/filedrops/ so the same browser
  * code drives both stores.
  *

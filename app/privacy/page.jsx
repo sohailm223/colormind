@@ -90,7 +90,7 @@ export default function PrivacyPage() {
               <DarkBox>
                 <ul className="space-y-4 text-sm leading-7 text-[#f6f3ee]/85">
                   <li>Colour tools, the resizer, the diff checker and the password generator run entirely in your browser. Nothing is uploaded.</li>
-                  <li>The optimizer, converter and downloader do their encoding on our server, in memory. Files are returned to you and not written to storage.</li>
+                  <li>The optimizer and converter stream uploads through a private temporary working directory for encoding. Their output is streamed back, then temporary files are removed when the response finishes. The downloader fetches public page URLs and does not create a long-term copy.</li>
                   <li>FileDrops keeps the files you deliberately upload until the link expires or you delete the drop.</li>
                   <li>An account is only needed to save work. The Vault stores passwords encrypted; we never see them in plain text.</li>
                   <li>Testimonial submissions send the review and contact details to our moderation inbox and store them in Sanity as pending.</li>
@@ -101,22 +101,18 @@ export default function PrivacyPage() {
 
             <DocSection id="what-you-upload" number={2} title="What happens to your files">
               <p>
-                Three tools send a file to the server: the{" "}
+                Two tools send an uploaded file to the server: the{" "}
                 <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-optimizer">
                   image optimizer
                 </Link>
-                , the{" "}
+                {" "}and the{" "}
                 <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-converter/png-to-webp">
                   image converter
-                </Link>{" "}
-                and the{" "}
-                <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-downloader">
-                  image downloader
                 </Link>
-                . The file travels over HTTPS, is decoded by the image library in the worker handling your
-                request, and the result is streamed straight back to you. Files are held in memory for the
-                life of that request only — they are not written to disk, not attached to your account, and
-                not queued for later use.
+                . The upload travels over HTTPS and is streamed to a private temporary working directory
+                for encoding. The result is streamed back to you; temporary files are removed after the
+                response finishes or if processing fails. They are not attached to your account or kept as
+                a long-term copy.
               </p>
               <p>
                 The image downloader is different in one respect: you give it a public page URL, so our
@@ -175,7 +171,7 @@ export default function PrivacyPage() {
                 settings:
               </p>
               <ul className="list-disc space-y-2 pl-5">
-                <li>Saved and favourite palettes in ColorLens and the palette explorer.</li>
+                <li>Saved and favourite palettes in the color name finder and palette explorer.</li>
                 <li>The last two comparisons in the code diff checker, and its view preferences.</li>
                 <li>Optimizer settings and the FileDrops owner token for this browser.</li>
                 <li>Your theme choice, where the tool offers one.</li>

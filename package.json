@@ -6,12 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "smoke:routes": "node scripts/smoke-routes.mjs",
     "sanity": "sanity",
     "sanity:fix-post-shapes": "node scripts/fix-sanity-post-shapes.mjs",
     "analyze:repo": "node scripts/analyze-repo.mjs",
-    "verify": "npm run lint && npm run build && SMOKE_BASE_URL=${SMOKE_BASE_URL:-http://127.0.0.1:3000} node scripts/smoke-routes.mjs"
+    "verify": "npm test && npm run lint && npm run build && SMOKE_BASE_URL=${SMOKE_BASE_URL:-http://127.0.0.1:3000} node scripts/smoke-routes.mjs",
+    "test": "node --test"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.6",
@@ -27,25 +28,27 @@
     "@radix-ui/react-switch": "^1.4.1",
     "@radix-ui/react-tabs": "^1.1.21",
     "@sanity/image-url": "^2.1.1",
-    "@sanity/vision": "^3.95.0",
+    "@sanity/vision": "6.20.0",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
+    "busboy": "^1.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^17.2.3",
     "framer-motion": "^12.23.26",
-    "gsap": "^3.15.0",
+    "heic-convert": "^2.1.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.554.0",
-    "next": "14.2.35",
-    "next-sanity": "^9.12.3",
-    "nodemailer": "^10.0.13",
+    "next": "16.4.3",
+    "next-sanity": "13.4.0",
+    "nodemailer": "^10.2.1",
     "qrcode": "^1.5.4",
-    "react": "^18",
+    "react": "19.3.1",
     "react-compare-slider": "^3.1.0",
-    "react-dom": "^18",
-    "sanity": "^3.99.0",
-    "sharp": "^0.34.5",
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.1",
+    "sanity": "6.20.0",
+    "sharp": "^0.35.5",
     "slugify": "^1.6.6",
     "sonner": "^2.0.8",
     "swiper": "^12.1.2",
@@ -53,9 +56,23 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "eslint": "^8",
-    "eslint-config-next": "14.2.33",
-    "postcss": "^8",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.3",
+    "postcss": "^8.5.31",
     "tailwindcss": "^3.4.1"
+  },
+  "overrides": {
+    "@vercel/frameworks": {
+      "js-yaml": "3.15.2",
+      "smol-toml": "1.9.1"
+    },
+    "@module-federation/dts-plugin": {
+      "undici": "7.30.1"
+    },
+    "typeid-js": {
+      "uuid": "11.1.1"
+    },
+    "postcss-nested": "7.0.2",
+    "postcss-selector-parser": "7.1.7"
   }
 }

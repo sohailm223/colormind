@@ -180,7 +180,7 @@ export default async function FileDropsDownloadPage({ params }) {
           <div className="bg-[#fbfaf7]/70 p-5 md:p-7">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-[15px] font-black uppercase tracking-[0.18em] text-primary">
                   <Shield className="h-3.5 w-3.5" />
                   Trusted FileDrop
                 </div>
@@ -199,7 +199,7 @@ export default async function FileDropsDownloadPage({ params }) {
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-2xl bg-slate-50 px-3 py-3 text-center">
                     <div className="text-lg font-black text-slate-950">{value}</div>
-                    <div className="mt-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
+                    <div className="mt-1 text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
                   </div>
                 ))}
               </div>
@@ -210,7 +210,7 @@ export default async function FileDropsDownloadPage({ params }) {
             <section className="p-5 md:p-7">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
+                  <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
                   <h2 className="mt-2 text-xl text-slate-950">{primaryFile?.name || "Shared files"}</h2>
                 </div>
                 {primaryFile?.previewUrl && (
@@ -253,7 +253,7 @@ export default async function FileDropsDownloadPage({ params }) {
               <ExpiryCountdown expiresAt={drop.expiresAt} createdAt={drop.createdAt} />
 
               <div className="rounded-[1.25rem] bg-white/85 p-5">
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-primary">Download drop</p>
+                <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">Download drop</p>
                 <h2 className="mt-2 font-heading text-3xl text-slate-950">Secure package</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {downloadLimitReached

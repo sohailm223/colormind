@@ -158,15 +158,14 @@ export default function BlogSection({ posts = [] }) {
             className="rounded-[1.25rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-accent)]"
           >
             <div className="mb-5 flex items-center justify-between gap-4">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
-                {items.length} latest {items.length === 1 ? "piece" : "pieces"}
-                <span className="hidden sm:inline"> · use the arrows</span>
+              <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
+                Latest articles
               </p>
 
               <div className="flex items-center gap-2">
                 <Link
                   href="/blog"
-                  className="mr-2 hidden border-b border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] pb-0.5 font-highlight text-[10.5px] uppercase tracking-[0.2em] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)] sm:inline-block"
+                  className="mr-2 hidden border-b border-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)] pb-0.5 font-highlight text-[15px] uppercase tracking-[0.2em] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)] sm:inline-block"
                 >
                   All articles ↗
                 </Link>
@@ -181,7 +180,7 @@ export default function BlogSection({ posts = [] }) {
 
             <ul
               ref={railRef}
-              className="thin-scroll -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-5 sm:-mx-8 sm:px-8"
+              className="blog-post-rail -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-5 sm:-mx-8 sm:px-8"
               aria-live="polite"
             >
               {items.map((post, i) => (
@@ -209,7 +208,7 @@ export default function BlogSection({ posts = [] }) {
                     <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <Kicker tone="sage">{post.category?.title || "Journal"}</Kicker>
                       <span aria-hidden="true" className="h-px w-6 bg-[color-mix(in_srgb,var(--v2-ink)_25%,transparent)]" />
-                      <span className="v2-muted font-highlight text-[11px] uppercase tracking-normal">
+                      <span className="v2-muted font-highlight text-[15px] uppercase tracking-normal">
                         {formatDate(post.publishedAt)}
                         {post.readingTime ? ` · ${post.readingTime} min` : ""}
                       </span>
@@ -222,7 +221,7 @@ export default function BlogSection({ posts = [] }) {
                     </h3>
 
                     {post.excerpt ? (
-                      <p className="v2-muted mt-3 line-clamp-3 text-[14px] leading-[1.75]">{post.excerpt}</p>
+                      <p className="v2-muted mt-3 line-clamp-3 text-[15px] leading-[1.75]">{post.excerpt}</p>
                     ) : null}
                   </article>
                 </li>
@@ -256,7 +255,7 @@ export default function BlogSection({ posts = [] }) {
             </p>
             <Link
               href="/blog"
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_20%,transparent)] px-5 py-3 font-highlight text-[11px] uppercase tracking-[0.2em] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--v2-ink)_20%,transparent)] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.2em] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
             >
               Open the blog
               <span aria-hidden="true">↗</span>

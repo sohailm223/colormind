@@ -10,11 +10,11 @@ declare(strict_types=1);
  * - FILEDROPS_STORAGE_ROOT should ideally point outside public_html.
  */
 
-const FILEDROPS_PUBLIC_BASE_URL = 'https://filedrop.colormind.space';
+const FILEDROPS_PUBLIC_BASE_URL = 'https://filedrop.pixholm.com';
 const FILEDROPS_ALLOWED_ORIGINS = [
-    'https://colormind.space',
-    'https://www.colormind.space',
-    'https://filedrop.colormind.space',
+    'https://pixholm.com',
+    'https://www.pixholm.com',
+    'https://filedrop.pixholm.com',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
 ];

@@ -23,7 +23,7 @@ export default function GlobalError({ error, reset }) {
           <p
             style={{
               margin: 0,
-              fontSize: "11px",
+              fontSize: "15px",
               letterSpacing: "0.24em",
               textTransform: "uppercase",
               opacity: 0.55,
@@ -56,7 +56,7 @@ export default function GlobalError({ error, reset }) {
               cursor: "pointer",
               background: "#151310",
               color: "#f6f3ee",
-              fontSize: "11px",
+              fontSize: "15px",
               letterSpacing: "0.16em",
               textTransform: "uppercase",
             }}

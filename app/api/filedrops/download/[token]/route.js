@@ -4,6 +4,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { readBundle } from "@/lib/filedropsServer";
 import { FILEDROPS_ZIP_MAX_BYTES, FILEDROPS_ZIP_MAX_LABEL } from "@/lib/filedropsLimits";
 import { createZipStream, planZip, ZipTooLarge } from "@/lib/filedropsZip";
 import { contentDisposition, streamFileResponse } from "@/lib/filedropsResponse";
@@ -22,12 +23,6 @@ const formatBytes = (bytes) => {
   return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
 };
 
-async function readBundle(token) {
-  const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
-  const raw = await fs.readFile(bundlePath, "utf8");
-  return JSON.parse(raw);
-}
-
 async function countDownload(token, bundle) {
   bundle.totalDownloads = Number(bundle.totalDownloads || 0) + 1;
   await fs.writeFile(path.join(STORAGE_ROOT, token, "bundle.json"), JSON.stringify(bundle, null, 2));
@@ -35,7 +30,7 @@ async function countDownload(token, bundle) {
 
 export async function GET(request, { params }) {
   try {
-    const token = params?.token;
+    const { token } = (await params) || {};
     if (!token) return NextResponse.json({ error: "Missing token." }, { status: 400 });
 
     // HTTPS-only
@@ -48,7 +43,7 @@ export async function GET(request, { params }) {
     const bundle = await readBundle(token);
 
     if (Date.now() > bundle.expiresAt) {
-      await fs.rm(path.join(STORAGE_ROOT, token), { recursive: true, force: true });
+      await fs.rm(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, token), { recursive: true, force: true });
       return NextResponse.json({ error: "Expired." }, { status: 410 });
     }
 

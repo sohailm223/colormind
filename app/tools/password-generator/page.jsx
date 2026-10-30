@@ -238,6 +238,7 @@ export default function PasswordGenerator() {
 
   return (
     <main className="min-h-screen bg-[#f6f3ee] text-slate-950">
+      <h1 className="sr-only">Password Generator</h1>
       <ToolHeroShell
         eyebrow="Browser-first password generator"
         title="Generate passwords without second guessing."
@@ -254,7 +255,7 @@ export default function PasswordGenerator() {
           ["Stored only if saved", "Locked"],
         ]}
       >
-        <ToolMockWindow icon={Shield} title="Password Generator" status={strengthLabel}>
+        <ToolMockWindow>
 
           <div className="p-6 md:p-8 lg:p-10">
             <p className="text-base font-semibold text-slate-950">Your password</p>
@@ -276,9 +277,9 @@ export default function PasswordGenerator() {
             </div>
 
             <div className="mt-7 flex flex-wrap items-center gap-6">
-              <span className="inline-flex items-center gap-3 text-base font-semibold text-slate-950">
+              <span role="status" aria-live="polite" className="inline-flex items-center gap-3 text-base font-semibold text-slate-950">
                 <Shield className="h-6 w-6 text-primary" />
-                {strengthLabel}
+                <span><span className="text-slate-500">Strength:</span> {strengthLabel}</span>
               </span>
               <span className="rounded-full bg-primary/15 px-5 py-2 text-base font-semibold text-primary">
                 {entropy} bits

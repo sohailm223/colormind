@@ -41,7 +41,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
         <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#eef1e9_0%,#fbfaf7_52%,#f0ede5_100%)] p-5 shadow-[0_24px_80px_rgba(21,19,16,0.08)] md:p-8 lg:p-10">
           <div className="grid gap-8 lg:grid-cols-[0.84fr_1.16fr] lg:items-center">
             <div className="min-w-0 lg:pr-4">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-primary shadow-sm">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[15px] font-black uppercase tracking-[0.18em] text-primary shadow-sm">
                 <Sparkles className="h-3.5 w-3.5" />
                 Practical field notes
               </span>
@@ -66,7 +66,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                     key={label}
                     className="rounded-2xl bg-white/70 p-3 shadow-sm md:p-4"
                   >
-                    <p className="text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">{label}</p>
+                    <p className="text-[15px] font-black uppercase tracking-[0.12em] text-slate-500">{label}</p>
                     <p className={`mt-2 text-slate-950 ${index === 2 ? "text-sm font-semibold leading-5" : "text-2xl"}`}>{value}</p>
                   </div>
                 ))}
@@ -77,11 +77,11 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
             {featuredTip ? (
               <section className="overflow-hidden rounded-[1.65rem] bg-[#111510] p-2 shadow-[0_24px_70px_rgba(21,19,16,0.2)] md:p-3">
                 <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 md:px-4">
-                  <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#c8d7ba]">
-                    <TechLogo slug={activeCategory.slug} className="h-6 w-6 rounded-lg text-[10px]" />
+                  <span className="inline-flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.18em] text-[#c8d7ba]">
+                    <TechLogo slug={activeCategory.slug} className="h-6 w-6 rounded-lg text-[15px]" />
                     Featured in {activeCategory.name}
                   </span>
-                  <span className="text-[11px] font-semibold text-white/45">
+                  <span className="text-[15px] font-semibold text-white/45">
                     {activeTips.length} notes in this stack
                   </span>
                 </div>
@@ -104,7 +104,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                   />
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-                    <span className={`rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] ${LEVEL_CHIPS[featuredTip.level] || "bg-slate-100 text-slate-600"}`}>
+                    <span className={`rounded-full px-3 py-1.5 text-[15px] font-black uppercase tracking-[0.14em] ${LEVEL_CHIPS[featuredTip.level] || "bg-slate-100 text-slate-600"}`}>
                       {featuredTip.level} · {String(featuredTip.code || "").split("\n").length} lines
                     </span>
                     <Link
@@ -126,7 +126,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
       <section className="px-4 py-8 md:px-6">
         <nav className="mx-auto w-full max-w-7xl" aria-label="Pro tip topics">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
+            <p className="text-[15px] font-black uppercase tracking-[0.22em] text-slate-500">
               Technology switchboard
             </p>
             <p className="text-xs font-semibold text-slate-400">
@@ -158,7 +158,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                   />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-black">{category.name}</span>
-                    <span className={`block text-[11px] font-semibold ${active ? "text-white/75" : "text-slate-400"}`}>
+                    <span className={`block text-[15px] font-semibold ${active ? "text-white/75" : "text-slate-400"}`}>
                       {countFor(category.slug)} tips
                     </span>
                   </span>
@@ -174,7 +174,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
         <div className="mx-auto w-full max-w-7xl">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">
+              <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">
                 {activeCategory.name} field notes
               </p>
               <h2 className="mt-3 font-heading text-3xl leading-tight md:text-4xl">
@@ -197,13 +197,13 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
 
               <div className="mt-5 grid grid-cols-2 gap-2">
                 <div className="rounded-xl bg-white/75 px-3 py-3">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+                  <p className="text-[15px] font-black uppercase tracking-[0.16em] text-slate-500">
                     Notes
                   </p>
                   <p className="mt-1.5 text-2xl text-primary">{activeTips.length}</p>
                 </div>
                 <div className="rounded-xl bg-white/75 px-3 py-3">
-                  <p className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
+                  <p className="text-[15px] font-black uppercase tracking-[0.16em] text-slate-500">
                     Levels
                   </p>
                   <p className="mt-1.5 text-xs font-bold leading-5 text-slate-700">
@@ -212,7 +212,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                 </div>
               </div>
 
-              <p className="mt-6 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500">
+              <p className="mt-6 text-[15px] font-black uppercase tracking-[0.2em] text-slate-500">
                 Other tracks
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -224,7 +224,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                       href={`/pro-tips/${category.slug}`}
                       className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 text-xs font-bold text-slate-600 transition hover:bg-white hover:text-primary"
                     >
-                      <TechLogo slug={category.slug} className="h-5 w-5 rounded-md text-[9px]" />
+                      <TechLogo slug={category.slug} className="h-5 w-5 rounded-md text-[15px]" />
                       {category.name}
                     </Link>
                   ))}
@@ -263,7 +263,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                       </div>
                     </div>
                     <span
-                      className={`w-fit shrink-0 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[0.12em] ${LEVEL_CHIPS[tip.level] || "border-slate-200 bg-white text-slate-500"}`}
+                      className={`w-fit shrink-0 rounded-full border px-3 py-1 text-[15px] font-black uppercase tracking-[0.12em] ${LEVEL_CHIPS[tip.level] || "border-slate-200 bg-white text-slate-500"}`}
                     >
                       {tip.level}
                     </span>
@@ -280,7 +280,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
         <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-[2rem] bg-[#171b15] px-5 py-8 text-white shadow-[0_28px_80px_rgba(21,19,16,0.18)] md:px-9 md:py-10">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#b6c5a4]">
+              <p className="inline-flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.2em] text-[#b6c5a4]">
                 <Sparkles className="h-3.5 w-3.5" /> A repeatable workflow
               </p>
               <h2 className="mt-3 max-w-xl font-heading text-3xl leading-tight md:text-4xl">
@@ -308,7 +308,7 @@ export default async function ProTipsView({ activeSlug = "next-js" }) {
                 </div>
                 <h3 className="mt-6 font-heading text-2xl text-white">{title}</h3>
                 <p className="mt-2 min-h-[4rem] text-sm leading-6 text-white/60">{copy}</p>
-                <span className="mt-5 inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.15em] text-[#b6c5a4]">
+                <span className="mt-5 inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 text-[15px] font-black uppercase tracking-[0.15em] text-[#b6c5a4]">
                   {meta}
                 </span>
               </article>

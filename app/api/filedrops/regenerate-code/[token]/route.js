@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { readBundle } from "@/lib/filedropsServer";
 import { createReceiveCode, removeReceiveCode } from "@/lib/filedropsReceiveCodes";
 
 export const runtime = "nodejs";
@@ -10,18 +11,12 @@ export const dynamic = "force-dynamic";
 const STORAGE_ROOT = getFileDropsStorageRoot();
 const OWNER_COOKIE = "filedrops_owner";
 
-async function readBundle(token) {
-  const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
-  const raw = await fs.readFile(bundlePath, "utf8");
-  return JSON.parse(raw);
-}
-
 async function writeBundle(token, bundle) {
   await fs.writeFile(path.join(STORAGE_ROOT, token, "bundle.json"), JSON.stringify(bundle, null, 2));
 }
 
 export async function POST(request, { params }) {
-  const token = params?.token;
+  const { token } = (await params) || {};
   if (!token) return NextResponse.json({ error: "Missing token." }, { status: 400 });
 
   try {

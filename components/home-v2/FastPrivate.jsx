@@ -25,7 +25,7 @@ const PILLARS = [
     label: "Local performance",
     tag: "Work starts instantly",
     title: "Local work stays local",
-    body: "Colour tools, the resizer, the diff checker and password generation compute in your browser with Canvas APIs. The encoder tools — optimizer, converter, downloader — run on our server, in memory, and hand the result straight back.",
+    body: "Colour tools, the resizer, the diff checker and password generation compute in your browser with Canvas APIs. The optimizer and converter stream uploads to a short-lived private working directory for encoding; the downloader fetches public page URLs on the server.",
   },
   {
     numeral: "02",
@@ -40,8 +40,8 @@ const PILLARS = [
     icon: Lock,
     label: "Privacy, stated plainly",
     tag: "Zero AI training",
-    title: "Encoded in memory, then let go",
-    body: "Files sent to the encoder tools are processed in memory and never written to disk, and no model is trained on your images, code or passwords. FileDrops is the exception by design — it stores what you upload so somebody else can collect it, which is why those drops expire on their own.",
+    title: "Temporary processing, then let go",
+    body: "Image uploads are streamed to a private, short-lived working directory for encoding. The output is streamed back, then temporary files are removed when the response finishes. Nothing is kept as a long-term copy, and no model is trained on your images, code or passwords. FileDrops is the exception by design — it stores what you upload so somebody else can collect it, which is why those drops expire on their own.",
   },
   {
     numeral: "04",
@@ -110,11 +110,11 @@ export default function FastPrivate() {
                   className="block w-full border-t border-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)] py-6 text-left transition-[padding] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v2-accent)] last:border-b"
                 >
                   <span className="flex items-baseline gap-4">
-                    {/* <span className="font-highlight text-[11px] tracking-[0.22em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
+                    {/* <span className="font-highlight text-[15px] tracking-[0.22em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
                       {pillar.numeral}
                     </span> */}
                     <span
-                      className={`font-highlight text-[10px] uppercase tracking-[0.3em] transition-colors duration-300 ${
+                      className={`font-highlight text-[15px] uppercase tracking-[0.3em] transition-colors duration-300 ${
                         isOn ? "text-[var(--v2-accent)]" : "text-[color-mix(in_srgb,var(--v2-ink)_50%,transparent)]"
                       }`}
                     >
@@ -237,10 +237,10 @@ export default function FastPrivate() {
                 />
               </div>
 
-              <span className="absolute left-0 top-1/2 -translate-y-1/2 font-highlight text-[9px] uppercase tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-ink)_38%,transparent)]">
+              <span className="absolute left-0 top-1/2 -translate-y-1/2 font-highlight text-[15px] uppercase tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-ink)_38%,transparent)]">
                 {current.numeral}
               </span>
-              <span className="absolute right-0 top-1/2 -translate-y-1/2 font-highlight text-[9px] uppercase tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-ink)_38%,transparent)]">
+              <span className="absolute right-0 top-1/2 -translate-y-1/2 font-highlight text-[15px] uppercase tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-ink)_38%,transparent)]">
                 /04
               </span>
             </div>
@@ -278,12 +278,12 @@ export default function FastPrivate() {
                       }
                       style={{ animationDelay: "80ms" }}
                     >
-                      <span className="inline-flex items-center gap-2 font-highlight text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--v2-accent)]">
+                      <span className="inline-flex items-center gap-2 font-highlight text-[15px] font-medium uppercase tracking-[0.28em] text-[var(--v2-accent)]">
                         <span className="h-[5px] w-[5px] rounded-full bg-[var(--v2-accent)] motion-safe:animate-pulse" />
                         {pillar.label}
                       </span>
                       <span aria-hidden="true" className="hidden h-3 w-px bg-[color-mix(in_srgb,var(--v2-ink)_18%,transparent)] sm:block" />
-                      <span className="font-highlight text-[11px] tracking-[0.06em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
+                      <span className="font-highlight text-[15px] tracking-[0.06em] text-[color-mix(in_srgb,var(--v2-ink)_45%,transparent)]">
                         {pillar.tag}
                       </span>
                     </div>

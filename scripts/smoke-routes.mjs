@@ -13,6 +13,7 @@ const routes = [
   "/tools/color-palette",
   "/tools/palette-studio",
   "/tools/code-diff-checker",
+  "/tools/gradient-generator",
   "/tools/colorlens/colours",
   "/tools/colorlens/colours/black",
   "/tools/image-converter/png-to-webp",
@@ -31,6 +32,13 @@ const checked = new Map();
 
 /* the homepage is the root; /home-v2 permanently redirects to it. */
 const mustBe200 = new Set(["/"]);
+
+async function checkRetiredAnalysisRoute() {
+  const response = await fetch(new URL("/analysis", baseUrl), { redirect: "manual" });
+  if (response.status !== 404) {
+    throw new Error(`/analysis should be retired with 404; got ${response.status}`);
+  }
+}
 
 async function checkRoute(pathname) {
   const url = new URL(pathname, baseUrl);
@@ -59,6 +67,14 @@ for (const result of results) {
   console.log(`OK   ${result.pathname} ${result.status}`);
 }
 
+try {
+  await checkRetiredAnalysisRoute();
+  console.log("OK   /analysis 404 (retired)");
+} catch (error) {
+  console.error(`FAIL /analysis: ${error.message}`);
+  process.exitCode = 1;
+}
+
 /* Crawl every canonical route emitted by the sitemap, then inspect the HTML
    for root-relative links. This catches a page that builds correctly but is
    unreachable, as well as navigation pointing at a missing internal route. */
@@ -78,6 +94,11 @@ if (!sitemapResponse.ok) {
     })
     .filter(Boolean);
   const discoveredLinks = new Set();
+
+  if (sitemapPaths.some((pathname) => pathname.replace(/\/$/, "") === "/analysis")) {
+    console.error("FAIL /analysis is still present in the sitemap");
+    process.exitCode = 1;
+  }
 
   for (let index = 0; index < sitemapPaths.length; index += 12) {
     const batch = sitemapPaths.slice(index, index + 12);

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { getFileDropsStorageRoot } from "@/lib/filedropsStorage";
+import { readBundle } from "@/lib/filedropsServer";
 import { FILEDROPS_PREVIEW_MAX_BYTES } from "@/lib/filedropsLimits";
 
 export const runtime = "nodejs";
@@ -9,12 +10,6 @@ export const dynamic = "force-dynamic";
 
 const STORAGE_ROOT = getFileDropsStorageRoot();
 const MAX_DOWNLOADS = 3;
-
-async function readBundle(token) {
-  const bundlePath = path.join(STORAGE_ROOT, token, "bundle.json");
-  const raw = await fs.readFile(bundlePath, "utf8");
-  return JSON.parse(raw);
-}
 
 function isExpired(bundle) {
   return Date.now() > (bundle?.expiresAt || 0);
@@ -38,7 +33,7 @@ function guessPreviewKind(file) {
 
 export async function GET(request, { params }) {
   try {
-    const token = params?.token;
+    const { token } = (await params) || {};
     if (!token) return NextResponse.json({ error: "Missing token." }, { status: 400 });
 
     let bundle;

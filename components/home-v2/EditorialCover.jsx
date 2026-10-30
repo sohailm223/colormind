@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { BanknoteX, PackageX, UserX } from "lucide-react";
-import { Kicker, Numeral, SHELL } from "./EditorialPrimitives";
+import { Kicker, SHELL } from "./EditorialPrimitives";
 import BlogSection from "./BlogSection";
 import FaqColumn from "./FaqColumn";
 import FastPrivate from "./FastPrivate";
@@ -12,7 +12,6 @@ import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
 import ToolIndex from "./ToolIndex";
 import ToolFeatures from "./ToolFeatures";
-import { LIVE_TOOLS } from "@/data/tools";
 import { homeFaqs } from "@/data/homeFaqs";
 
 /* ------------------------------------------------------------------ *
@@ -22,10 +21,10 @@ import { homeFaqs } from "@/data/homeFaqs";
  * by whitespace, and one runtime control — the reader sets the ink and the
  * whole page re-typesets through CSS variables. The cover itself carries the
  * motion: a masked headline reveal, a drawn swash, a cycling word, a turning
- * stamp and two ink washes that follow the pointer. The cover leads with the
- * three flagship tools rather than colour swatches — running inside a mock
- * browser window that carries them as its own tabs — and the tips index near
- * the foot swaps discipline without leaving the page.
+ * stamp and two ink washes that follow the pointer. The cover leads with
+ * featured tools rather than colour swatches — running inside a mock browser
+ * window that carries them as its own tabs — and the tips index near the foot
+ * swaps discipline without leaving the page.
  * ------------------------------------------------------------------ */
 
 /*
@@ -48,38 +47,33 @@ const CATEGORY_ORDER = ["Image", "Color", "Design", "Security", "Developer", "Te
 
 /* The featured tools, in order. Copy stays close to what each tool actually does. */
 const FLAGSHIP_META = [
-  {
-    slug: "gradient-generator",
-    label: "Gradient Generator",
-    tag: "CSS gradients",
-    role: "Build layered CSS gradients, animate them, and copy clean code for your site.",
-  },
-  {
-    slug: "image-optimizer",
-    label: "Image Optimizer",
-    tag: "Image workflow",
-    role: "Compress, resize or convert an image without an account.",
-  },
-  {
-    slug: "filedrops",
-    label: "FileDrops",
-    tag: "File sharing",
-    role: "Send a file as a link that expires on its own.",
-  },
-  {
-    slug: "password-generator",
-    label: "Password Generator",
-    tag: "Vault",
-    role: "Generate strong passwords and keep them in the Vault.",
-  },
+  { slug: "gradient-generator", label: "Gradient Generator" },
+  { slug: "image-optimizer", label: "Image Optimizer" },
+  { slug: "filedrops", label: "FileDrops" },
+  { slug: "password-generator", label: "Password Generator" },
 ];
 
-/* Only figures that are true of the shipped code, nothing aspirational. */
-const STATS = [
-  [String(LIVE_TOOLS.length), "Live tools, all free"],
-  [String(new Set(LIVE_TOOLS.map((tool) => tool.category)).size), "Disciplines: image, colour, design, security and code"],
-  ["0", "Accounts needed to start"],
-  ["256", "Bit key behind the password vault"],
+const TOOL_CATEGORIES = [
+  {
+    title: "Image tools",
+    description: "Optimize, resize, convert, and download images.",
+  },
+  {
+    title: "Color & palettes",
+    description: "Find color names, build palettes, and check contrast.",
+  },
+  {
+    title: "Design tools",
+    description: "Create and animate CSS gradients.",
+  },
+  {
+    title: "Developer tools",
+    description: "Compare code and review changes in your browser.",
+  },
+  {
+    title: "Security & sharing",
+    description: "Generate passwords and share files with expiring links.",
+  },
 ];
 
 const REASONS = [
@@ -122,7 +116,7 @@ const NOTES = [
   },
   {
     caption: "Where your files go",
-    body: "Resizing, colour work, CSS gradient building, diffing and password generation stay in the tab. The image encoders run on our server, in memory, and keep nothing after the response. Files you deliberately save are the only ones stored.",
+    body: "Resizing, colour work, CSS gradient building, diffing and password generation stay in the tab. Image uploads are streamed through a private temporary working directory for encoding, then removed after the response. Files you deliberately share through FileDrops are the only files kept beyond processing.",
   },
 ];
 
@@ -169,21 +163,13 @@ function ClockIcon() {
  * Gradient Generator is selected on first paint; visitors can switch tools.
  */
 function ToolPreview({ slug }) {
-  const file = "font-body text-[13.5px] text-[var(--s-ink)]";
+  const file = "font-body text-[15px] text-[var(--s-ink)]";
   const badge =
-    "flex-none rounded-full bg-[color-mix(in_srgb,var(--s-accent)_20%,transparent)] px-2 py-0.5 text-[10px] tracking-[0.1em] text-[var(--s-accent)]";
-  const foot =
-    "flex flex-wrap justify-between gap-x-4 gap-y-1 text-[10.5px] text-[var(--s-faint)]";
-
-  /* A tiny stand-in for the file's own thumbnail: two overlapping tints, so
-     the row reads as a real file rather than a filename on its own. */
-  const gap = (
+    "flex-none rounded-full bg-[color-mix(in_srgb,var(--s-accent)_16%,transparent)] px-3 py-1 text-[15px] font-semibold text-[var(--s-accent)]";
+  const thumbnail = (
     <span
-      className="relative h-9 w-9 flex-none overflow-hidden rounded-[5px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--s-ink)_18%,transparent)]"
-      style={{
-        background:
-          "linear-gradient(135deg, #f6d4bd, #f4b5a8 55%, #a8ccb3)",
-      }}
+      className="relative h-10 w-10 flex-none overflow-hidden rounded-[7px] ring-1 ring-inset ring-[color-mix(in_srgb,var(--s-ink)_18%,transparent)]"
+      style={{ background: "linear-gradient(135deg, #e7e4d8, #b7c3aa 55%, #748365)" }}
     >
       <span className="absolute bottom-1 right-1 h-2 w-2 rounded-[2px] bg-[color-mix(in_srgb,var(--s-ink)_45%,transparent)]" />
     </span>
@@ -191,28 +177,22 @@ function ToolPreview({ slug }) {
 
   if (slug === "gradient-generator") {
     return (
-      <div className="v2-gradient-mock font-highlight text-[12px] text-[var(--s-muted)]">
-        <div className="v2-gradient-mock-head">
-          <span>CSS GRADIENT</span>
-          <span className={badge}>Linear</span>
-        </div>
+      <div className="v2-gradient-mock">
         <div
           className="v2-gradient-mock-canvas"
-          style={{ backgroundImage: "linear-gradient(120deg, #FFD3A5 0%, #FD6585 100%)" }}
+          style={{ backgroundImage: "linear-gradient(135deg, #596447 0%, #9BAA8A 35%, #E1DCD0 68%, #EBCFB6 100%)" }}
         >
-          <span className="v2-gradient-mock-canvas-label">Peach Sunrise</span>
-          <span className="v2-gradient-mock-copy">Copy CSS <span aria-hidden="true">↗</span></span>
+          <span className="v2-gradient-mock-orbit" aria-hidden="true" />
+          <span className="v2-gradient-mock-sun" aria-hidden="true" />
+          <span className="v2-gradient-mock-canvas-label">Sage Horizon</span>
         </div>
-        <div className="v2-gradient-mock-stops">
-          <span className="v2-gradient-mock-swatch" style={{ backgroundColor: "#FFD3A5" }} />
-          <span>#FFD3A5</span>
-          <span className="v2-gradient-mock-swatch" style={{ backgroundColor: "#FD6585" }} />
-          <span>#FD6585</span>
-          <span className="v2-gradient-mock-angle">CSS READY</span>
-        </div>
-        <div className={foot}>
-          <span>CSS ready to copy</span>
-          <span>Preview updates live</span>
+        <div className="v2-gradient-mock-toolbar">
+          <span className="v2-gradient-mock-mode">Linear gradient <strong>125°</strong></span>
+          <div className="v2-gradient-mock-swatches" aria-hidden="true">
+            {["#596447", "#9BAA8A", "#E1DCD0", "#EBCFB6"].map((color) => (
+              <span key={color} style={{ backgroundColor: color }} />
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -220,133 +200,71 @@ function ToolPreview({ slug }) {
 
   if (slug === "filedrops") {
     return (
-      <div className="grid gap-2.5 font-highlight text-[12px] text-[var(--s-muted)]">
-        <div className="flex items-center gap-3">
-          <span className={file}>brand-guide.pdf</span>
-          <span className={`ml-auto ${badge}`}>3.2 MB</span>
+      <div className="grid gap-4 font-highlight text-[15px] text-[var(--s-muted)]">
+        <div className="flex items-center gap-3 rounded-[0.85rem] border border-[color-mix(in_srgb,var(--s-ink)_10%,transparent)] bg-white/70 px-3.5 py-3">
+          {thumbnail}
+          <div className="min-w-0 flex-1">
+            <span className={`${file} block truncate`}>brand-guide.pdf</span>
+            <span className="mt-1 block text-[15px] text-[var(--s-faint)]">3.2 MB</span>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className={file}>cover-shoot.zip</span>
-          <span className={`ml-auto ${badge} opacity-60`}>48 MB</span>
+        <div className="flex items-center justify-between gap-3 rounded-[0.85rem] border border-[color-mix(in_srgb,var(--s-accent)_28%,transparent)] bg-[color-mix(in_srgb,var(--s-accent)_7%,white)] px-4 py-3">
+          <span className="min-w-0 truncate text-[15px] text-[var(--s-ink)]">PixHolm.com/f/8Kq2Rt</span>
+          <span className={badge}>Copy link</span>
         </div>
-
-        {/* the link, given the weight of the thing you actually came for */}
-        <div className="mt-1 flex items-center justify-between gap-3 rounded-[7px] border border-[color-mix(in_srgb,var(--s-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--s-accent)_8%,transparent)] px-3.5 py-3">
-          <span className="truncate text-[12px] text-[var(--s-ink)]">
-            PixHolm.com/f/8Kq2Rt
-          </span>
-          <span className="flex-none rounded-full bg-[var(--s-accent)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[#101310]">
-            Copy link
-          </span>
-        </div>
-
-        {/* the six-digit key, which is the other half of how a drop travels */}
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <span className="font-highlight text-[10px] uppercase tracking-[0.2em] text-[var(--s-faint)]">
-            Receive key
-          </span>
-          <span className="flex gap-1" aria-hidden="true">
-            {["7", "4", "9", "1", "5", "0"].map((d, i) => (
-              <span
-                key={i}
-                className="grid h-6 w-5 place-items-center rounded-[4px] border border-[color-mix(in_srgb,var(--s-ink)_14%,transparent)] bg-[color-mix(in_srgb,var(--s-ink)_5%,transparent)] text-[11px] tabular-nums text-[var(--s-ink)]"
-              >
-                {d}
-              </span>
-            ))}
-          </span>
-        </div>
-
-        <div className={foot}>
-          <span>Expires in 3 days</span>
-          <span>or after 3 downloads</span>
-        </div>
+        <p className="m-0 text-[15px] text-[var(--s-faint)]">Link expires in 3 days.</p>
       </div>
     );
   }
 
   if (slug === "password-generator") {
     return (
-      <div className="grid gap-3 font-highlight text-[12px]">
-        <div className="flex items-center justify-between gap-3 rounded-[7px] border border-[color-mix(in_srgb,var(--s-accent)_30%,transparent)] bg-[color-mix(in_srgb,var(--s-accent)_8%,transparent)] px-3.5 py-3">
-          <span className="text-[16px] tracking-[0.08em] text-[var(--s-ink)] tabular-nums">
+      <div className="grid gap-5 font-highlight text-[15px]">
+        <div className="flex items-center justify-between gap-3 rounded-[0.85rem] border border-[color-mix(in_srgb,var(--s-accent)_28%,transparent)] bg-[color-mix(in_srgb,var(--s-accent)_7%,white)] px-4 py-4">
+          <span className="min-w-0 flex-1 truncate font-body text-[16px] tracking-[0.08em] text-[var(--s-ink)] tabular-nums">
             Tf7#kQ2p!Wm9
           </span>
-          <span className="flex-none rounded-full bg-[var(--s-accent)] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.16em] text-[#101310]">
-            Copy
-          </span>
+          <span className={badge}>Copy</span>
         </div>
-
-        {/* the strength meter, labelled the way the tool labels it */}
-        <div className="flex items-center gap-2">
-          {[0, 1, 2, 3, 4].map((index) => (
-            <span
-              key={index}
-              className={`h-1.5 flex-1 origin-left motion-safe:animate-grow-x rounded-full ${
-                index < 4
-                  ? "bg-[var(--s-accent)]"
-                  : "bg-[color-mix(in_srgb,var(--s-ink)_12%,transparent)]"
-              }`}
-              style={{ animationDelay: `${index * 90}ms` }}
-            />
-          ))}
-          <span className="flex-none font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--s-accent)]">
-            Strong
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5">
-          {["12 characters", "Symbols", "Ambiguous off"].map((chip) => (
-            <span
-              key={chip}
-              className="rounded-full border border-[color-mix(in_srgb,var(--s-ink)_12%,transparent)] px-2 py-0.5 text-[10px] text-[var(--s-faint)]"
-            >
-              {chip}
-            </span>
-          ))}
-        </div>
-
-        <div className={foot}>
-          <span>Generated in this tab</span>
-          <span>Kept in the Vault</span>
+        <div className="flex items-center gap-3">
+          <span className="text-[15px] text-[var(--s-faint)]">Strength</span>
+          <div className="flex flex-1 gap-1.5" aria-hidden="true">
+            {[0, 1, 2, 3].map((index) => (
+              <span key={index} className="h-1.5 flex-1 rounded-full bg-[var(--s-accent)]" />
+            ))}
+          </div>
+          <strong className="text-[15px] text-[var(--s-accent)]">Strong</strong>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-3 font-highlight text-[12px] text-[var(--s-muted)]">
-      {/* A quiet before/after illustration: this is a product preview, not an upload prompt. */}
-      <div className="relative flex h-[7.2rem] overflow-hidden rounded-[8px] bg-gradient-to-br from-[#f6d4bd] via-[#f4b5a8] to-[#a8ccb3]">
+    <div className="grid gap-4 font-highlight text-[15px] text-[var(--s-muted)]">
+      <div className="relative flex h-[9rem] overflow-hidden rounded-[0.85rem] bg-gradient-to-br from-[#e9e5da] via-[#d2ddc7] to-[#7e916d]">
         <span className="pointer-events-none absolute -left-5 -top-8 h-24 w-24 rounded-full bg-[#fff1c9]/80 blur-[1px]" />
         <span className="pointer-events-none absolute right-8 top-5 h-20 w-20 rounded-full bg-[#cce4cf]/80" />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#819b78]/70 to-transparent" />
         <span className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/75" />
-        <span className="relative z-10 mb-2 ml-2 mt-auto rounded-full bg-white/75 px-2.5 py-1 text-[9px] uppercase tracking-[0.15em] text-[#344139]">
+        <span className="relative z-10 mb-2 ml-2 mt-auto rounded-full bg-white/75 px-2.5 py-1 text-[15px] uppercase tracking-[0.15em] text-[#344139]">
           Original
         </span>
-        <span className="relative z-10 mb-2 ml-auto mr-2 mt-auto rounded-full bg-white/75 px-2.5 py-1 text-[9px] uppercase tracking-[0.15em] text-[#344139]">
+        <span className="relative z-10 mb-2 ml-auto mr-2 mt-auto rounded-full bg-white/75 px-2.5 py-1 text-[15px] uppercase tracking-[0.15em] text-[#344139]">
           Optimized
         </span>
       </div>
-
-      {/* the file that just went through */}
       <div className="flex items-center gap-3">
-        {gap}
+        {thumbnail}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-3">
             <span className={`${file} truncate`}>hero-shot.png</span>
-            <span className={`ml-auto ${badge}`}>−72%</span>
+            <span className={badge}>−72%</span>
           </div>
-          <span className="mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--s-ink)_14%,transparent)]">
-            <span className="block h-full w-[72%] origin-left rounded-full bg-[var(--s-accent)] motion-safe:animate-grow-x" />
+          <p className="mt-1 m-0 text-[15px] text-[var(--s-faint)]">2.4 MB → 486 KB · WebP</p>
+          <span className="mt-2 block h-[3px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--s-ink)_14%,transparent)]">
+            <span className="block h-full w-[72%] rounded-full bg-[var(--s-accent)]" />
           </span>
         </div>
-      </div>
-
-      <div className={foot}>
-        <span>2.4 MB → 486 KB</span>
-        <span>WebP · quality 82</span>
       </div>
     </div>
   );
@@ -356,7 +274,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
   const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [previewSlug, setPreviewSlug] = useState("gradient-generator");
-  const heroRef = useRef(null);
 
   const theme = PAGE_THEME;
 
@@ -385,34 +302,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
   const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
 
 
-  /* Two ink washes drift with the pointer. One CSS variable pair per move,
-     eased by a CSS transition; no listener at all on touch or reduced motion. */
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return undefined;
-
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const coarse = window.matchMedia?.("(pointer: coarse)")?.matches;
-    if (reduce || coarse) return undefined;
-
-    const setPull = (x, y) => {
-      hero.style.setProperty("--v2-px", x.toFixed(3));
-      hero.style.setProperty("--v2-py", y.toFixed(3));
-    };
-    const onMove = (event) => {
-      const rect = hero.getBoundingClientRect();
-      setPull((event.clientX - rect.left) / rect.width - 0.5, (event.clientY - rect.top) / rect.height - 0.5);
-    };
-    const onLeave = () => setPull(0, 0);
-
-    hero.addEventListener("pointermove", onMove);
-    hero.addEventListener("pointerleave", onLeave);
-    return () => {
-      hero.removeEventListener("pointermove", onMove);
-      hero.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
-
   /* One dark plate for every tool: the site's dark box carrying the active
      ink's primary shade, and the shade lifted light enough to read on it. */
   const rootStyle = {
@@ -428,22 +317,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
 
   return (
     <div className="v2-root homepage-borderless relative isolate overflow-x-clip" style={rootStyle}>
-      {/*
-       * Rendered as raw HTML on purpose. A <style> element is a raw-text
-       * element in HTML, so the browser does not decode character references
-       * inside it — but React still escapes the quotes in the attribute
-       * selectors below when it serialises `{CSS}` as a text child, leaving
-       * `.v2-root [class~=&quot;text-[11px]&quot;]` in the served markup. That
-       * is an invalid selector, so those rules were dropped on first paint,
-       * and the mismatch against the client render failed hydration and forced
-       * the whole page to re-render on the client. CSS is a static constant
-       * here, never user input.
-       */}
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       {/* ------------------------------------------------ homepage hero */}
-      <section ref={heroRef} className="v2-hero relative z-[1]" aria-labelledby="home-hero-title">
-        <span className="v2-hero-glow v2-hero-glow-one" aria-hidden="true" />
-        <span className="v2-hero-glow v2-hero-glow-two" aria-hidden="true" />
+      <section className="v2-hero relative z-[1]" aria-labelledby="home-hero-title">
         <div className={`${SHELL} relative z-[1]`}>
           <div className="v2-hero-layout">
             <div className="v2-hero-copy">
@@ -455,25 +331,25 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
               </div>
 
               <h1 id="home-hero-title" className="v2-hero-title">
-                Make more.
-                <span className="v2-hero-title-accent">Less busywork.</span>
+                Make room for
+                <span className="v2-hero-title-accent">creative flow.</span>
               </h1>
 
               <p className="v2-hero-description">
-                <strong>Compress, resize, convert and share.</strong> A thoughtful set of browser tools for image, colour, design and everyday workflow.
+                Thoughtful browser tools for images, color, design, code, security, and sharing—so you can move from a rough idea to something ready to share.
               </p>
 
               <p className="v2-hero-privacy">
                 <span className="v2-hero-privacy-mark" aria-hidden="true">✓</span>
-                Most tools run in your browser. Image encoders run in memory and keep nothing.
+                Most tools run in your browser. Files shared with FileDrops are stored temporarily and removed after expiry.
               </p>
 
               <div className="v2-hero-actions">
-                <Link href="/tools" className="v2-hero-primary">
-                  Explore all tools <span aria-hidden="true">↗</span>
+                <Link href="/tools/gradient-generator" className="v2-hero-primary">
+                  Open CSS Gradient Generator <span aria-hidden="true">↗</span>
                 </Link>
-                <Link href="#index" className="v2-hero-secondary">
-                  Browse directory <span aria-hidden="true">↓</span>
+                <Link href="/tools" className="v2-hero-secondary">
+                  Explore all tools <span aria-hidden="true">↓</span>
                 </Link>
               </div>
 
@@ -493,22 +369,8 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             </div>
 
             <div className="v2-hero-visual">
-              <span className="v2-hero-visual-orbit" aria-hidden="true" />
-              <div className="v2-hero-floating-note" aria-hidden="true">
-                <span className="v2-hero-floating-spark">✳</span>
-                <span><strong>Useful by design</strong><small>Made to stay out of your way</small></span>
-              </div>
-
               <div className="v2-hero-showcase">
-                <div className="v2-hero-showcase-heading">
-                  <div>
-                    <span className="v2-hero-showcase-eyebrow">A QUICK LOOK INSIDE</span>
-                    <span className="v2-hero-showcase-title">Choose a tool. Get to work.</span>
-                  </div>
-                  <span className="v2-hero-live"><i aria-hidden="true" /> INTERACTIVE PREVIEW</span>
-                </div>
-
-                <div className="v2-hero-window">
+                <div className="v2-hero-window" role="group" aria-label="Featured tool preview">
                   <div className="v2-hero-browserbar">
                     <span className="v2-hero-browser-dots" aria-hidden="true">
                       <i /><i /><i />
@@ -518,10 +380,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                       <span>pixholm.com</span>
                       <em>{previewTool?.href}</em>
                     </span>
-                    <span className="v2-hero-browser-label">BROWSER TOOL</span>
                   </div>
 
-                  <div className="v2-hero-tool-tabs" role="group" aria-label="Choose a tool preview">
+                  <div className="v2-hero-tool-tabs" role="group" aria-label="Choose a tool to preview">
                     {flagships.map((tool) => {
                       const isOn = tool.slug === previewTool?.slug;
                       return (
@@ -545,104 +406,72 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                     aria-hidden="true"
                   >
                     <div className="v2-hero-screen-content">
-                      <div className="v2-hero-screen-meta">
-                        <span>{previewTool?.label}</span>
-                        <span>{previewTool?.tag}</span>
-                      </div>
                       <ToolPreview slug={previewTool?.slug} />
                     </div>
                   </div>
 
                   <div className="v2-hero-preview-footer">
-                    <p>{previewTool?.role}</p>
                     <Link href={previewTool?.href || "/tools"}>
-                      Try it <span aria-hidden="true">↗</span>
+                      Open {previewTool?.label || "tool"} <span aria-hidden="true">↗</span>
                     </Link>
                   </div>
                 </div>
               </div>
-
-              <div className="v2-hero-floating-badge" aria-hidden="true">
-                <span className="v2-hero-badge-check">✓</span>
-                <span><strong>Ready when you are</strong><small>No install. No setup.</small></span>
-              </div>
             </div>
           </div>
 
-          <div className="v2-hero-bottomline" aria-hidden="true">
-            <span>Free browser tools for thoughtful work</span>
-            <span className="v2-hero-bottomline-mark">↓</span>
+        </div>
+        <div className="v2-marquee" aria-hidden="true">
+          <div className="v2-marquee-track">
+            {[0, 1].map((pass) => (
+              <div className="v2-marquee-group" key={pass}>
+                {ordered.map((tool) => (
+                  <span className="v2-marquee-item" key={`${pass}-${tool.slug}`}>
+                    {tool.name}
+                    <i>✳</i>
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------ marquee */}
-      <div className="v2-marquee" aria-hidden="true">
-        <div className="v2-marquee-track">
-          {[0, 1].map((pass) => (
-            <div className="v2-marquee-group" key={pass}>
-              {ordered.map((tool) => (
-                <span className="v2-marquee-item" key={`${pass}-${tool.slug}`}>
-                  {tool.name}
-                  <i>✳</i>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ------------------------------------------------ by the numbers
-          The one band that turns the page over: the theme's own ink, tinted
-          with its accent, so it re-inks with the reader's choice above. The
-          headline count is set as a watermark and cropped by the band edge. */}
+      {/* ------------------------------------------------ tool categories */}
       <section
-        id="numbers"
+        id="tool-types"
         className="relative z-[1] overflow-hidden bg-[color-mix(in_srgb,var(--v2-ink)_84%,var(--v2-accent))] py-[var(--v2-gutter,2.6rem)] text-[var(--v2-paper)]"
       >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute -right-[10%] -top-[55%] h-[36rem] w-[36rem] rounded-full bg-[var(--v2-accent)] opacity-25 blur-3xl"
         />
-        {/* <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[26%] right-[0.5%] select-none font-heading text-[clamp(11rem,30vw,24rem)] leading-[0.8] tracking-[-0.05em] text-[var(--v2-accent)] opacity-[0.16]"
-        >
-          {STATS[0][0]}
-        </span> */}
 
         <div className={`${SHELL} relative`}>
           <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
             <div>
-              <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))]">
-                What the tools are, counted
+              <span className="font-highlight text-[15px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))]">
+                What&apos;s in the toolkit
               </span>
               <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
-                By the numbers
+                Explore by tool type
               </h2>
             </div>
             <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)] lg:pb-2">
-              No growth graph, no vanity metric — just the shape of the toolbox as it ships today.
+              Find the right kind of help for images, color, design, development, security, and file sharing.
             </p>
           </div>
 
           <Reveal>
-            <dl className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-4">
-              {STATS.map(([value, label], index) => (
-                <div key={label} className="flex flex-col">
-                  {/* <span
-                    aria-hidden="true"
-                    className="font-highlight text-[10.5px] tracking-[0.24em] text-[color-mix(in_srgb,var(--v2-accent)_65%,var(--v2-paper))]"
-                  >
-                    {pad(index + 1)}
-                  </span> */}
-                  <dt className="mt-4 font-heading text-[clamp(3rem,6.4vw,5rem)] font-normal leading-[0.9] tracking-[-0.035em] text-[var(--v2-paper)]">
-                    {value}
+            <dl className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              {TOOL_CATEGORIES.map(({ title, description }) => (
+                <div key={title} className="border-t border-[color-mix(in_srgb,var(--v2-paper)_24%,transparent)] pt-5">
+                  <dt className="font-heading text-[clamp(1.35rem,2.2vw,1.75rem)] leading-tight text-[var(--v2-paper)]">
+                    {title}
                   </dt>
-                  <dd className="mt-5 max-w-[22ch] font-highlight text-[10.5px] uppercase leading-5 tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
-                    {label}
+                  <dd className="mt-3 max-w-[30ch] text-[15px] leading-7 text-[color-mix(in_srgb,var(--v2-paper)_70%,transparent)]">
+                    {description}
                   </dd>
-                  {/* <span aria-hidden="true" className="mt-6 block h-[3px] w-10 rounded-full bg-[var(--v2-accent)]" /> */}
                 </div>
               ))}
             </dl>
@@ -657,9 +486,9 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       <section id="index" className="v2-section relative z-[1] scroll-mt-28">
         <div className={SHELL}>
           <SectionHead
-            title={`All ${LIVE_TOOLS.length} free tools, by discipline`}
-            aside="Hover a line, or walk it with ↑ ↓"
-            lede={`Every tool we ship, grouped by what it does — image, colour, design, security and code. Each line carries useful details, and the plate keeps pace with your cursor.`}
+            title="Browse the toolkit"
+            aside="Find a tool by discipline"
+            lede="Explore image, color, design, security, sharing, and developer tools. Each line carries the details you need, and the preview updates as you browse."
           />
           <ToolIndex tools={ordered} specimens={specimens} active={active} onActivate={setActiveSlug} />
         </div>
@@ -682,7 +511,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 <figure className="flex h-full flex-col">
                   <span
                     aria-hidden="true"
-                    className="font-highlight text-[10.5px] tracking-[0.24em] text-[color:var(--v2-accent)]"
+                    className="font-highlight text-[15px] tracking-[0.24em] text-[color:var(--v2-accent)]"
                   >
                     {pad(index + 1)}
                   </span>
@@ -693,7 +522,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   >
                     {note.body}
                   </blockquote>
-                  <figcaption className="v2-muted mt-8 font-highlight text-[10px] uppercase tracking-[0.2em]">
+                  <figcaption className="v2-muted mt-8 font-highlight text-[15px] uppercase tracking-[0.2em]">
                     {note.caption}
                   </figcaption>
                 </figure>
@@ -713,7 +542,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
           <div className={SHELL}>
             <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
               <div>
-                <span className="font-highlight text-[11px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                <span className="font-highlight text-[15px] uppercase leading-none tracking-[0.3em] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                   Notes from the knowledge base
                 </span>
                 <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
@@ -783,13 +612,13 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                         <span className={`font-heading text-[clamp(1.15rem,2vw,1.5rem)] leading-[1.1] tracking-[-0.015em] ${isOn ? "italic" : ""}`}>
                           {category.name}
                         </span>
-                        {/* <span className="font-highlight text-[9.5px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
+                        {/* <span className="font-highlight text-[15px] tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_40%,transparent)]">
                           {category.count}
                         </span> */}
                       </span>
                       <span
                         aria-hidden="true"
-                        className={`flex-none text-[0.85rem] text-[var(--v2-accent)] transition ${
+                        className={`flex-none text-[15px] text-[var(--v2-accent)] transition ${
                           isOn ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                         }`}
                       >
@@ -802,12 +631,12 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 </nav>
 
                 <div className="mt-6">
-                <p className="max-w-[36ch] text-[14px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                <p className="max-w-[36ch] text-[15px] leading-[1.9] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                   {activeTip.summary}
                 </p>
                 <a
                   href={activeTip.href}
-                  className="mt-4 inline-block text-[12px] font-semibold tracking-[0.1em] text-[var(--v2-paper)] underline decoration-white/30 underline-offset-[7px] transition-colors hover:text-[var(--v2-accent)] hover:decoration-current"
+                  className="mt-4 inline-block text-[15px] font-semibold tracking-[0.1em] text-[var(--v2-paper)] underline decoration-white/30 underline-offset-[7px] transition-colors hover:text-[var(--v2-accent)] hover:decoration-current"
                 >
                   {activeTip.name} knowledge base ↗
                 </a>
@@ -820,13 +649,13 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   <article className="motion-safe:animate-[type-in_520ms_cubic-bezier(0.16,1,0.3,1)_both] rounded-[8px] border border-white/10 bg-white/[0.04] p-6 sm:p-8">
                     <div className="flex flex-wrap items-center gap-3.5">
 
-                      <span className="rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_22%,transparent)] px-2.5 py-1 font-highlight text-[10px] uppercase tracking-[0.18em] text-[var(--v2-paper)]">
+                      <span className="rounded-full bg-[color-mix(in_srgb,var(--v2-accent)_22%,transparent)] px-2.5 py-1 font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--v2-paper)]">
                         {activeTip.tips[0].level}
                       </span>
                       <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
                       <a
                         href={activeTip.href}
-                        className="inline-flex items-center gap-1.5 font-highlight text-[10px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_60%,transparent)] transition-colors hover:text-[var(--v2-accent)]"
+                        className="inline-flex items-center gap-1.5 font-highlight text-[15px] uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--v2-paper)_60%,transparent)] transition-colors hover:text-[var(--v2-accent)]"
                       >
                         Read the guide
                         <span aria-hidden="true">↗</span>
@@ -857,10 +686,10 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                       style={{ animationDelay: `${(index + 1) * 110}ms` }}
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-highlight text-[11px] tracking-[0.12em] text-[color-mix(in_srgb,var(--v2-paper)_45%,transparent)]">
+                        <span className="font-highlight text-[15px] tracking-[0.12em] text-[color-mix(in_srgb,var(--v2-paper)_45%,transparent)]">
                           {String(index + 2).padStart(2, "0")}
                         </span>
-                        <span className="font-highlight text-[9.5px] uppercase tracking-[0.2em] text-[var(--v2-accent)]">
+                        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--v2-accent)]">
                           {tip.level}
                         </span>
                         <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
@@ -870,7 +699,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                           {tip.title}
                         </a>
                       </h3>
-                      <p className="mt-3 text-[13.5px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
+                      <p className="mt-3 text-[15px] leading-[1.8] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">
                         {tip.description}
                       </p>
                       {tip.code ? <Terminal code={tip.code} label={activeTip.slug} /> : null}
@@ -878,12 +707,12 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                   ))}
                 </div>
 
-                <a
+                <Link
                   href="/pro-tips"
-                  className="mt-2 inline-flex w-fit items-center border-b border-white/25 pb-1 font-highlight text-[10px] uppercase tracking-[0.2em] text-[var(--v2-paper)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
+                  className="mt-2 inline-flex w-fit items-center border-b border-white/25 pb-1 font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--v2-paper)] transition-colors hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]"
                 >
                   Browse the knowledge base
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -938,10 +767,6 @@ const CSS = `
   font-family: var(--font-body);
   transition: background-color 640ms ease, color 640ms ease;
 }
-.v2-root [class~="text-[11px]"] {
-  font-size: 14px !important;
-  letter-spacing: 0 !important;
-}
 .v2-grain {
   position: absolute;
   inset: 0;
@@ -967,7 +792,7 @@ const CSS = `
   border-radius: 999px;
   background: var(--v2-ink);
   color: var(--v2-paper);
-  font-size: 0.8125rem;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1019,7 +844,7 @@ const CSS = `
 }
 .v2-chip-count {
   font-family: var(--font-highlight);
-  font-size: 0.62rem;
+  font-size: 15px;
   letter-spacing: 0.16em;
   color: color-mix(in srgb, var(--v2-ink) 40%, transparent);
 }
@@ -1034,43 +859,27 @@ const CSS = `
 
 /* ---------------------------------------------- cover hero (motion) */
 .v2-hero {
+  --v2-ink: #24251f;
+  --v2-paper: #f6f3ee;
+  --v2-accent: #5d6a4a;
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-block: clamp(3.5rem, 7.4vw, 7rem) clamp(2.7rem, 5vw, 4.5rem);
+  padding-block: clamp(3.5rem, 7.4vw, 7rem) 1.5rem;
   background-color: var(--v2-paper);
   background-image:
-    radial-gradient(ellipse at 80% 13%, color-mix(in srgb, #e9bba7 23%, transparent), transparent 36%),
-    radial-gradient(ellipse at 12% 77%, color-mix(in srgb, #b8c6a5 24%, transparent), transparent 38%);
-}
-.v2-hero-glow {
-  position: absolute;
-  z-index: 0;
-  width: clamp(17rem, 34vw, 31rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
-  filter: blur(44px);
-  opacity: 0.38;
-}
-.v2-hero-glow-one {
-  top: -28%;
-  right: 14%;
-  background: #f2c4ae;
-}
-.v2-hero-glow-two {
-  bottom: -36%;
-  left: 31%;
-  width: clamp(14rem, 25vw, 24rem);
-  background: #c8d4b7;
-  opacity: 0.32;
+    linear-gradient(rgba(246, 243, 238, 0.5), rgba(246, 243, 238, 0.5)),
+    url("/home-hero-landscape.webp");
+  background-position: center, center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 .v2-hero-layout {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: clamp(3.5rem, 7vw, 6.75rem);
+  gap: clamp(2.25rem, 5vw, 4rem);
 }
 .v2-hero-copy {
   position: relative;
@@ -1084,7 +893,7 @@ const CSS = `
   gap: 0.7rem;
   color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
   font-family: var(--font-highlight);
-  font-size: 0.67rem;
+  font-size: 15px;
   letter-spacing: 0.2em;
   line-height: 1.2;
   text-transform: uppercase;
@@ -1104,7 +913,7 @@ const CSS = `
   color: color-mix(in srgb, var(--v2-ink) 51%, transparent);
 }
 .v2-hero-title {
-  max-width: 10ch;
+  max-width: 13ch;
   margin: clamp(1.25rem, 2.3vw, 1.9rem) 0 0;
   color: var(--v2-ink);
   font-family: var(--font-heading);
@@ -1139,7 +948,7 @@ const CSS = `
   max-width: 48ch;
   margin: 1rem 0 0;
   color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
-  font-size: 0.82rem;
+  font-size: 15px;
   line-height: 1.65;
 }
 .v2-hero-privacy-mark {
@@ -1151,7 +960,7 @@ const CSS = `
   border: 1px solid color-mix(in srgb, var(--v2-accent) 30%, transparent);
   border-radius: 50%;
   color: var(--v2-accent);
-  font-size: 0.72rem;
+  font-size: 15px;
   font-weight: 700;
 }
 .v2-hero-actions {
@@ -1169,17 +978,17 @@ const CSS = `
   justify-content: center;
   gap: 0.75rem;
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 650;
   transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 .v2-hero-primary {
   padding: 0.8rem 1.35rem;
-  background: var(--v2-ink);
-  color: var(--v2-paper);
+  background: var(--v2-accent);
+  color: #fff;
 }
 .v2-hero-primary:hover {
-  background: var(--v2-accent);
+  background: color-mix(in srgb, var(--v2-accent) 82%, #20271d);
   transform: translateY(-2px);
 }
 .v2-hero-primary span,
@@ -1208,7 +1017,7 @@ const CSS = `
   align-items: center;
   gap: 0.55rem;
   color: color-mix(in srgb, var(--v2-ink) 72%, transparent);
-  font-size: 0.76rem;
+  font-size: 15px;
   white-space: nowrap;
 }
 .v2-hero-promise-icon {
@@ -1225,18 +1034,7 @@ const CSS = `
   position: relative;
   z-index: 1;
   min-width: 0;
-  padding: 1.35rem 0.25rem 1.7rem;
-}
-.v2-hero-visual-orbit {
-  position: absolute;
-  z-index: -1;
-  top: 3%;
-  right: -7%;
-  width: min(76%, 29rem);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--v2-accent) 20%, transparent);
-  border-radius: 50%;
-  transform: rotate(-16deg) scaleY(0.68);
+  padding: 0.25rem;
 }
 .v2-hero-showcase {
   position: relative;
@@ -1244,49 +1042,10 @@ const CSS = `
   width: min(100%, 43rem);
   margin-inline: auto;
 }
-.v2-hero-showcase-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0 0 1rem;
-  padding-inline: 0.2rem;
-}
-.v2-hero-showcase-heading > div {
-  display: grid;
-  gap: 0.35rem;
-}
-.v2-hero-showcase-eyebrow,
-.v2-hero-live {
-  font-family: var(--font-highlight);
-  font-size: 0.61rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-}
-.v2-hero-showcase-eyebrow {
-  color: color-mix(in srgb, var(--v2-ink) 52%, transparent);
-}
-.v2-hero-showcase-title {
-  color: var(--v2-ink);
-  font-family: var(--font-heading);
-  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
-  letter-spacing: -0.035em;
-}
-.v2-hero-live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex: none;
-  color: color-mix(in srgb, var(--v2-ink) 56%, transparent);
-  font-size: 0.56rem;
-}
-.v2-hero-live i {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: #7f9a69;
-}
 .v2-hero-window {
+  --v2-ink: #35372f;
+  --v2-paper: #f6f3ee;
+  --v2-accent: #657450;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--v2-ink) 13%, transparent);
   border-radius: 1.15rem;
@@ -1329,7 +1088,7 @@ const CSS = `
   border-radius: 0.55rem;
   background: color-mix(in srgb, white 84%, var(--v2-paper));
   color: color-mix(in srgb, var(--v2-ink) 76%, transparent);
-  font-size: 0.69rem;
+  font-size: 15px;
 }
 .v2-hero-address-mark {
   width: 0.45rem;
@@ -1344,14 +1103,6 @@ const CSS = `
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.v2-hero-browser-label {
-  flex: none;
-  color: color-mix(in srgb, var(--v2-ink) 45%, transparent);
-  font-family: var(--font-highlight);
-  font-size: 0.54rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
 }
 .v2-hero-tool-tabs {
   display: flex;
@@ -1373,7 +1124,7 @@ const CSS = `
   background: transparent;
   color: color-mix(in srgb, var(--v2-ink) 57%, transparent);
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 15px;
   transition: color 160ms ease, background-color 160ms ease;
 }
 .v2-hero-tool-tab:hover,
@@ -1399,8 +1150,8 @@ const CSS = `
   outline-offset: 3px;
 }
 .v2-hero-screen {
-  min-height: 15rem;
-  padding: clamp(0.8rem, 2vw, 1.35rem);
+  min-height: 14rem;
+  padding: clamp(0.8rem, 2vw, 1.2rem);
   background: color-mix(in srgb, white 86%, var(--v2-paper));
 }
 .v2-hero-screen-content {
@@ -1410,44 +1161,19 @@ const CSS = `
   --s-accent: #657450;
   color: var(--s-ink);
 }
-.v2-hero-screen-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.95rem;
-  color: color-mix(in srgb, var(--v2-ink) 53%, transparent);
-  font-family: var(--font-highlight);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
 .v2-gradient-mock {
   display: grid;
-  gap: 0.8rem;
-}
-.v2-gradient-mock-head,
-.v2-gradient-mock-stops {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.v2-gradient-mock-head {
-  justify-content: space-between;
-  color: var(--s-ink);
-  font-size: 0.61rem;
-  letter-spacing: 0.12em;
+  gap: 0.85rem;
 }
 .v2-gradient-mock-canvas {
   position: relative;
   display: flex;
-  min-height: 8rem;
+  min-height: 15rem;
   align-items: flex-end;
-  justify-content: space-between;
   overflow: hidden;
-  padding: 0.8rem;
+  padding: 1rem;
   border: 1px solid color-mix(in srgb, var(--v2-ink) 8%, transparent);
-  border-radius: 0.75rem;
+  border-radius: 0.9rem;
   box-shadow: inset 0 1px 0 color-mix(in srgb, white 48%, transparent);
 }
 .v2-gradient-mock-canvas::before,
@@ -1466,165 +1192,104 @@ const CSS = `
   filter: blur(2px);
 }
 .v2-gradient-mock-canvas::after {
-  right: 25%;
+  right: 22%;
   bottom: -5.5rem;
   width: 14rem;
   height: 9rem;
-  background: color-mix(in srgb, #b93d66 24%, transparent);
+  background: color-mix(in srgb, #9ba98b 35%, transparent);
   filter: blur(18px);
 }
-.v2-gradient-mock-canvas-label,
-.v2-gradient-mock-copy {
+.v2-gradient-mock-orbit {
+  position: absolute;
+  top: 18%;
+  right: -8%;
+  width: 72%;
+  height: 56%;
+  border: 1px solid color-mix(in srgb, white 68%, transparent);
+  border-radius: 50%;
+  transform: rotate(-31deg);
+}
+.v2-gradient-mock-sun {
+  position: absolute;
+  top: 22%;
+  right: 17%;
+  width: 5.2rem;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, white 62%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.92), rgba(244,231,208,.45) 45%, rgba(93,106,74,.28));
+  box-shadow: 0 1.2rem 3rem rgba(52, 65, 57, 0.16), inset 0 0 1.2rem rgba(255,255,255,.48);
+  backdrop-filter: blur(2px);
+}
+.v2-gradient-mock-canvas-label {
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  border: 1px solid color-mix(in srgb, white 44%, transparent);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid color-mix(in srgb, white 54%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, white 79%, transparent);
+  background: color-mix(in srgb, white 78%, transparent);
   color: #37332f;
-  font-size: 0.68rem;
-  font-weight: 600;
+  font-family: var(--font-highlight);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   backdrop-filter: blur(8px);
 }
-.v2-gradient-mock-canvas-label { padding: 0.42rem 0.7rem; }
-.v2-gradient-mock-copy { padding: 0.42rem 0.65rem; }
-.v2-gradient-mock-copy span { color: var(--v2-accent); }
-.v2-gradient-mock-stops {
-  min-height: 1.55rem;
-  color: color-mix(in srgb, var(--s-ink) 74%, transparent);
+.v2-gradient-mock-toolbar {
+  display: flex;
+  min-height: 2.4rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-inline: 0.25rem;
+  color: var(--s-muted);
+}
+.v2-gradient-mock-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-highlight);
-  font-size: 0.62rem;
-  letter-spacing: 0.05em;
+  font-size: 15px;
 }
-.v2-gradient-mock-swatch {
-  width: 0.78rem;
-  height: 0.78rem;
+.v2-gradient-mock-mode strong {
+  color: var(--s-ink);
+  font-weight: 650;
+}
+.v2-gradient-mock-swatches {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.v2-gradient-mock-swatches span {
+  width: 1.25rem;
+  height: 1.25rem;
   flex: none;
-  border: 1px solid color-mix(in srgb, var(--s-ink) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--s-ink) 13%, transparent);
   border-radius: 50%;
-}
-.v2-gradient-mock-angle {
-  margin-left: auto;
-  color: var(--s-accent);
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
-}
-.v2-hero-screen .text-\[var\(--s-faint\)\] {
-  color: var(--s-faint);
+  box-shadow: 0 0 0 2px color-mix(in srgb, white 75%, transparent);
 }
 .v2-hero-preview-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1.2rem 1rem;
+  justify-content: flex-end;
+  padding: 0.75rem 1rem;
   border-top: 1px solid color-mix(in srgb, var(--v2-ink) 9%, transparent);
-}
-.v2-hero-preview-footer p {
-  max-width: 44ch;
-  margin: 0;
-  color: color-mix(in srgb, var(--v2-ink) 65%, transparent);
-  font-size: 0.7rem;
-  line-height: 1.55;
 }
 .v2-hero-preview-footer a {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  flex: none;
   color: var(--v2-accent);
-  font-size: 0.75rem;
+  font-size: 15px;
   font-weight: 650;
 }
-.v2-hero-floating-note,
-.v2-hero-floating-badge {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  border: 1px solid color-mix(in srgb, var(--v2-ink) 10%, transparent);
-  background: color-mix(in srgb, white 87%, var(--v2-paper));
-  box-shadow: 0 0.75rem 2rem -1.2rem color-mix(in srgb, var(--v2-ink) 22%, transparent);
-  backdrop-filter: blur(10px);
-}
-.v2-hero-floating-note {
-  top: -0.85rem;
-  left: -1.1rem;
-  gap: 0.65rem;
-  padding: 0.62rem 0.85rem 0.62rem 0.68rem;
-  border-radius: 0.85rem;
-  transform: rotate(-3deg);
-}
-.v2-hero-floating-spark {
-  display: grid;
-  width: 2rem;
-  height: 2rem;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, #edc29c 34%, white);
-  color: #9b674b;
-  font-size: 1.05rem;
-}
-.v2-hero-floating-note > span:last-child {
-  display: grid;
-  gap: 0.15rem;
-}
-.v2-hero-floating-note strong {
-  color: var(--v2-ink);
-  font-size: 0.7rem;
-}
-.v2-hero-floating-note small {
-  color: color-mix(in srgb, var(--v2-ink) 56%, transparent);
-  font-size: 0.61rem;
-}
-.v2-hero-floating-badge {
-  right: -0.6rem;
-  bottom: -0.55rem;
-  gap: 0.55rem;
-  padding: 0.58rem 0.85rem;
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--v2-ink) 72%, transparent);
-  font-size: 0.68rem;
-  transform: rotate(2deg);
-}
-.v2-hero-badge-check {
-  display: grid;
-  width: 1.35rem;
-  height: 1.35rem;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, #90a87a 18%, white);
-  color: #526843;
-  font-weight: 700;
-}
-.v2-hero-bottomline {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: clamp(2.7rem, 5.2vw, 4.5rem);
-  padding-top: 1rem;
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 12%, transparent);
-  color: color-mix(in srgb, var(--v2-ink) 52%, transparent);
-  font-family: var(--font-highlight);
-  font-size: 0.61rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-.v2-hero-bottomline-mark {
-  color: var(--v2-accent);
-  font-size: 0.95rem;
-}
 .v2-hero .v2-hero-title,
-.v2-hero .v2-hero-showcase,
-.v2-hero .v2-hero-floating-note,
-.v2-hero .v2-hero-floating-badge {
+.v2-hero .v2-hero-showcase {
   animation: v2-hero-settle 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .v2-hero .v2-hero-showcase { animation-delay: 100ms; }
-.v2-hero .v2-hero-floating-note { animation-delay: 180ms; }
-.v2-hero .v2-hero-floating-badge { animation-delay: 240ms; }
 @keyframes v2-hero-settle {
   from { opacity: 0; transform: translate3d(0, 0.65rem, 0); }
   to { opacity: 1; }
@@ -1638,30 +1303,26 @@ const CSS = `
 }
 @media (max-width: 640px) {
   .v2-hero {
-    padding-block: 2.75rem 2rem;
+    padding-block: 2.75rem 1.1rem;
+    background-image:
+      linear-gradient(rgba(246, 243, 238, 0.5), rgba(246, 243, 238, 0.5)),
+      url("/home-hero-landscape.webp");
+    background-position: center, 68% center;
   }
   .v2-hero-title {
     font-size: clamp(3.05rem, 13vw, 4.5rem);
   }
   .v2-hero-description { margin-top: 1.3rem; }
-  .v2-hero-visual { padding: 1rem 0 1.35rem; }
-  .v2-hero-showcase-heading { align-items: flex-start; }
-  .v2-hero-live { padding-top: 0.2rem; font-size: 0; }
-  .v2-hero-live i { width: 0.48rem; height: 0.48rem; }
+  .v2-hero-visual { padding: 0.5rem 0 0; }
   .v2-hero-window { border-radius: 0.9rem; }
-  .v2-hero-browser-label { display: none; }
   .v2-hero-screen { min-height: 13rem; }
-  .v2-gradient-mock-canvas { min-height: 6.5rem; }
-  .v2-hero-floating-note { top: -1.2rem; left: -0.25rem; }
-  .v2-hero-floating-badge { right: -0.1rem; bottom: -0.9rem; }
+  .v2-gradient-mock-canvas { min-height: 10.5rem; }
   .v2-hero-promises { gap: 0.7rem 0.9rem; }
-  .v2-hero-promises li { font-size: 0.69rem; }
+  .v2-hero-promises li { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .v2-hero .v2-hero-title,
-  .v2-hero .v2-hero-showcase,
-  .v2-hero .v2-hero-floating-note,
-  .v2-hero .v2-hero-floating-badge {
+  .v2-hero .v2-hero-showcase {
     animation: none;
   }
   .v2-hero-primary,
@@ -1758,7 +1419,7 @@ const CSS = `
   border-bottom: none;
   border-radius: 8px 8px 0 0;
   font-family: var(--font-highlight);
-  font-size: 10.5px;
+  font-size: 15px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 62%, transparent);
@@ -1883,7 +1544,7 @@ const CSS = `
   .v2-tab {
     flex: 0 0 auto;
     padding: 0.55rem 0.7rem 0.6rem;
-    font-size: 10px;
+    font-size: 15px;
     letter-spacing: 0.08em;
   }
   .v2-tab-name {
@@ -1912,7 +1573,7 @@ const CSS = `
 }
 .v2-stamp text {
   font-family: var(--font-highlight);
-  font-size: 9.2px;
+  font-size: 15px;
   letter-spacing: 0.33em;
   text-transform: uppercase;
   fill: currentColor;
@@ -1922,8 +1583,10 @@ const CSS = `
   position: relative;
   z-index: 1;
   overflow: hidden;
-  margin-block: clamp(1.75rem, 3vw, 2.5rem);
+  margin-top: clamp(1.5rem, 2.5vw, 2.25rem);
   padding-block: 0.85rem;
+  border-block: 1px solid color-mix(in srgb, var(--v2-ink) 16%, transparent);
+  background: transparent;
   transform: rotate(-1.15deg) scaleX(1.04);
 }
 .v2-marquee-track {
@@ -1947,7 +1610,7 @@ const CSS = `
 }
 .v2-marquee-item i {
   font-style: normal;
-  font-size: 0.7em;
+  font-size: 15px;
   color: var(--v2-accent);
 }
 
@@ -1966,7 +1629,7 @@ const CSS = `
 .v2-index-head-name {
   margin: 0;
   font-family: var(--font-highlight);
-  font-size: 10.5px;
+  font-size: 15px;
   font-weight: 400;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -2099,7 +1762,7 @@ const CSS = `
   gap: 0.65rem;
   align-items: baseline;
   font-family: var(--font-highlight);
-  font-size: 10.5px;
+  font-size: 15px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.86;
@@ -2118,7 +1781,7 @@ const CSS = `
 .v2-plate-caption {
   margin: 0.7rem 0 0;
   font-family: var(--font-highlight);
-  font-size: 10px;
+  font-size: 15px;
   letter-spacing: 0.1em;
   opacity: 0.72;
 }
@@ -2140,7 +1803,7 @@ const CSS = `
   display: grid;
   margin-top: 0.4rem;
   font-family: var(--font-highlight);
-  font-size: 9px;
+  font-size: 15px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.85;
@@ -2166,7 +1829,7 @@ const CSS = `
   padding: 0.42rem 0.72rem;
   border-radius: 999px;
   font-family: var(--font-highlight);
-  font-size: 10px;
+  font-size: 15px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--v2-plate-shade);
@@ -2177,7 +1840,7 @@ const CSS = `
   gap: 0.35rem;
   margin: 0;
   font-family: var(--font-highlight);
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.7;
   word-break: break-all;
 }
@@ -2207,7 +1870,7 @@ const CSS = `
 .v2-plate-link {
   align-self: flex-start;
   margin-top: 1.6rem;
-  font-size: 0.75rem;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -2274,7 +1937,7 @@ const CSS = `
   left: 0.9rem;
   bottom: 0.9rem;
   font-family: var(--font-highlight);
-  font-size: 0.625rem;
+  font-size: 15px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 70%, transparent);
@@ -2353,7 +2016,7 @@ const CSS = `
   flex: none;
   width: 1.6rem;
   font-family: var(--font-highlight);
-  font-size: 10px;
+  font-size: 15px;
   letter-spacing: 0.14em;
   color: color-mix(in srgb, var(--v2-ink) 38%, transparent);
   transition: color 240ms ease;
@@ -2408,7 +2071,7 @@ const CSS = `
   padding-right: 2rem;
   max-width: 62ch;
   color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.9;
 }
 .v2-faq summary:focus-visible {
@@ -2422,7 +2085,7 @@ const CSS = `
 
 .v2-foot-link {
   font-family: var(--font-highlight);
-  font-size: 0.6875rem;
+  font-size: 15px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--v2-ink) 78%, transparent);
@@ -2491,6 +2154,8 @@ const CSS = `
 
 @media (max-width: 640px) {
   .v2-marquee {
+    margin-top: 1.2rem;
+    padding-block: 0.7rem;
     transform: rotate(-1.6deg) scaleX(1.06);
   }
   .v2-faq-answer {

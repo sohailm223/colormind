@@ -67,9 +67,9 @@ export default function ProfilePage() {
               <UserRound className="h-4 w-4" />
               Account
             </p>
-            <h1 className="tool-startup-title mt-6 max-w-xl">Your ColorMind workspace.</h1>
+            <h1 className="tool-startup-title mt-6 max-w-xl">Your PixHolm workspace.</h1>
             <p className="mt-5 max-w-lg text-base leading-8 text-slate-600">
-              Manage account security and jump back into the saved tools that make ColorMind feel personal.
+              Manage account security and jump back into the saved tools that make PixHolm feel personal.
             </p>
 
             <div className="mt-8 grid gap-3">

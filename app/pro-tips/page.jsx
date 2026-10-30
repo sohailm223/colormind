@@ -4,7 +4,7 @@ import ProTipsView from "@/components/pro-tips/ProTipsView";
 export const metadata = {
   title: { absolute: "Developer Pro Tips | Next.js, React, CSS, Performance" },
   description:
-    "Practical developer tips for Next.js, React, CSS, WordPress, HTML, and web performance.",
+    "Browse example-led tips for Next.js, React, JavaScript, CSS, WordPress, HTML and web performance, with code snippets and practical implementation guidance.",
   keywords: [
     "developer pro tips",
     "Next.js tips",
@@ -20,22 +20,23 @@ export const metadata = {
   openGraph: {
     title: "Developer Pro Tips | PixHolm.com",
     description:
-      "Practical Next.js, React, CSS, WordPress, HTML, accessibility, and performance tips for production websites.",
+      "Example-led Next.js, React, JavaScript, CSS, WordPress, HTML and web performance tips, with code snippets for production websites.",
     url: "/pro-tips",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm.com Pro Tips" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Developer Pro Tips | PixHolm.com",
-    description: "Browse practical web development tips for shipping better websites.",
+    description: "Browse code-backed developer tips for Next.js, React, CSS, WordPress, accessibility and web performance.",
     images: ["/og-main.png"],
   },
 };
 
-export default function ProTipsPage({ searchParams }) {
+export default async function ProTipsPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
   const legacyTopic =
-    typeof searchParams?.topic === "string"
-      ? searchParams.topic.toLowerCase().replace(".", "-").replace(/\s+/g, "-")
+    typeof resolvedSearchParams?.topic === "string"
+      ? resolvedSearchParams.topic.toLowerCase().replace(".", "-").replace(/\s+/g, "-")
       : "next-js";
 
   return <ProTipsView activeSlug={legacyTopic} />;

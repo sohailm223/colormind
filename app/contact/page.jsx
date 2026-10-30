@@ -13,7 +13,7 @@ import { SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Contact ${SITE_NAME} — Support and Partnerships` },
-  description: "Contact PixHolm.com about its online tools, guides, partnerships, or support.",
+  description: "Contact PixHolm for support with free image, colour, file-sharing and developer tools, partnership enquiries, product feedback, or guide corrections.",
   keywords: [
     "contact PixHolm.com",
     "PixHolm support",
@@ -26,14 +26,14 @@ export const metadata = {
   },
   openGraph: {
     title: `Contact ${SITE_NAME}`,
-    description: "Contact PixHolm.com for tool feedback, support, partnerships, and guide corrections.",
+    description: "Contact PixHolm for tool support, feedback, partnerships, accessibility questions and corrections to our practical guides.",
     url: "/contact",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} contact page` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Contact ${SITE_NAME}`,
-    description: "Contact PixHolm.com about browser tools, guides, support, and partnerships.",
+    description: "Get in touch about PixHolm browser tools, account support, product feedback, partnerships and practical web guides.",
     images: ["/og-main.png"],
   },
 };
@@ -102,7 +102,7 @@ export default function ContactPage() {
       {/* -------------------------------------------------------------- routes */}
       <section className="px-4 pt-16 md:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+          <h2 className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
             What to write about
           </h2>
           <NumberedRows className="mt-8" items={ROUTES} />
@@ -114,7 +114,7 @@ export default function ContactPage() {
         <div className="mx-auto w-full max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
             <div>
-              <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+              <h2 className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
                 Elsewhere
               </h2>
               <ul className="mt-6 flex flex-wrap gap-2">
@@ -124,7 +124,7 @@ export default function ContactPage() {
                       href={item.href}
                       rel="me noopener noreferrer"
                       target="_blank"
-                      className="inline-flex rounded-full bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] px-4 py-2.5 font-highlight text-[10.5px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_20%,#fbfaf7)]"
+                      className="inline-flex rounded-full bg-[color-mix(in_srgb,var(--nk-primary)_10%,#fbfaf7)] px-4 py-2.5 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary)_20%,#fbfaf7)]"
                     >
                       {item.label}
                     </a>
@@ -138,7 +138,7 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+              <h2 className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
                 Before you write
               </h2>
               <p className="mt-6 max-w-md text-sm leading-7 text-slate-600">

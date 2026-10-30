@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 
+import { readJson } from "@/lib/apiErrors";
+
 import { createReceiveCode } from "@/lib/filedropsReceiveCodes";
 import {
   assembleFile,
@@ -38,8 +40,10 @@ async function countParts(token, fileId) {
  * downloadable. Assembly streams, so a 5 GB file is never read into memory.
  */
 export async function POST(request) {
-  const body = await request.json().catch(() => null);
-  const token = String(body?.token || "");
+  const parsed = await readJson(request);
+  if (parsed.response) return parsed.response;
+
+  const token = String(parsed.body?.token || "");
 
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) {
     return NextResponse.json({ error: "Unknown upload." }, { status: 400 });

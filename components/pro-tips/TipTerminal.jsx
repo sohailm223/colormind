@@ -72,7 +72,7 @@ export default function TipTerminal({
   className = "",
 }) {
   const lines = String(code ?? "").split("\n");
-  const pre = compact ? "text-[11px] leading-[1.65]" : "text-[11.5px] leading-[1.8]";
+  const pre = compact ? "text-[15px] leading-[1.65]" : "text-[15px] leading-[1.8]";
   const cap = maxHeight || (compact ? "220px" : "440px");
   const skin = TONES[tone] || TONES.light;
 
@@ -84,7 +84,7 @@ export default function TipTerminal({
           <i className="h-2 w-2 rounded-full bg-white/25" />
           <i className="h-2 w-2 rounded-full bg-white/25" />
         </span>
-        <span className={`min-w-0 truncate font-highlight text-[10px] uppercase tracking-[0.2em] ${skin.label}`}>
+        <span className={`min-w-0 truncate font-highlight text-[15px] uppercase tracking-[0.2em] ${skin.label}`}>
           {label}
         </span>
         {action ? <span className="ml-auto flex-none">{action}</span> : null}

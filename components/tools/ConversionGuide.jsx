@@ -13,7 +13,7 @@ import {
 /* ------------------------------------------------------------------ *
  * The guidance under each converter page.
  *
- * Before this, all 20 conversion pages rendered the same body with one generic
+ * Before this, every conversion page rendered the same body with one generic
  * headline, which made them near-duplicate pages competing with each other.
  * Everything here is derived from the pair being viewed: what changes, what
  * survives, what it costs in size, plus links to the sibling conversions.
@@ -56,7 +56,7 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
         {/* ------------------------------------------------------- the facts */}
         <div className="grid gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
           <div>
-            <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink,#5f6b55)]">
+            <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink,#5f6b55)]">
               Format guide
             </p>
             <h2 className="mt-5 max-w-[20ch] font-heading text-[clamp(1.9rem,3.4vw,2.8rem)] font-normal leading-[1.05] tracking-[-0.02em]">
@@ -78,11 +78,11 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
                 <li key={note} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-3">
                   <span
                     aria-hidden="true"
-                    className="font-highlight text-[11px] leading-7 text-[#b6c5a4]"
+                    className="font-highlight text-[15px] leading-7 text-[#b6c5a4]"
                   >
                     {pad(index + 1)}
                   </span>
-                  <p className="text-sm leading-7 text-[#f6f3ee]/85">{note}</p>
+                  <p className="text-[15px] leading-7 text-[#f6f3ee]/85">{note}</p>
                 </li>
               ))}
             </ol>
@@ -93,12 +93,12 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
         <dl className="grid gap-8 py-12 sm:grid-cols-3">
           {rows.map((row) => (
             <div key={row.label}>
-              <dt className="font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500">
+              <dt className="font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
                 {row.label}
               </dt>
               <dd className="mt-3">
                 <span className="block font-heading text-xl leading-tight">{row.value}</span>
-                <span className="mt-2 block text-sm leading-7 text-slate-600">{row.text}</span>
+                <span className="mt-2 block text-[15px] leading-7 text-slate-600">{row.text}</span>
               </dd>
             </div>
           ))}
@@ -114,7 +114,7 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
 
         {/* --------------------------------------------------------- siblings */}
         <div className="pt-10">
-          <h2 className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
+          <h2 className="font-highlight text-[15px] uppercase tracking-[0.24em] text-slate-500">
             Other conversions
           </h2>
           <ul className="mt-5 flex flex-wrap gap-2">
@@ -124,7 +124,7 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
                 <li key={pair}>
                   <Link
                     href={`/tools/image-converter/${pair}`}
-                    className="group inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--nk-primary,#6c7960)_10%,#fbfaf7)] px-4 py-2 font-highlight text-[10.5px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink,#5f6b55)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary,#6c7960)_20%,#fbfaf7)]"
+                    className="group inline-flex items-center gap-2 rounded-full bg-[color-mix(in_srgb,var(--nk-primary,#6c7960)_10%,#fbfaf7)] px-4 py-2 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--nk-primary-ink,#5f6b55)] transition-colors hover:bg-[color-mix(in_srgb,var(--nk-primary,#6c7960)_20%,#fbfaf7)]"
                   >
                     {FORMAT_LABELS[from]} to {FORMAT_LABELS[to]}
                     <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -133,7 +133,7 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
               );
             })}
           </ul>
-          <p className="mt-6 text-sm leading-7 text-slate-500">
+          <p className="mt-6 text-[15px] leading-7 text-slate-500">
             Sending images to a CMS instead? The{" "}
             <Link
               href="/tools/image-optimizer"

@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "CSS Gradient Generator: Presets, Animation and Code Export";
+const title = "CSS Gradient Generator with Presets & Code Export";
 const description =
-  "Build CSS gradients with linear, radial, conic and repeating types, stack gradient layers, animate them, and export CSS, Tailwind, SCSS, SVG or a standalone HTML file.";
+  "Create linear, radial, conic and repeating CSS gradients. Stack layers, animate stops, preview designs and export CSS, Tailwind, SCSS, SVG or HTML.";
 
 export const metadata = {
   title,

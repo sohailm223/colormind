@@ -1,8 +1,8 @@
 # FileDrops store — Hostinger (PHP)
 
-The endpoint set the ColorMind FileDrops tool talks to when
+The endpoint set the PixHolm.com FileDrops tool talks to when
 `NEXT_PUBLIC_FILEDROPS_API_BASE` points somewhere other than the site itself.
-Deployed at **https://filedrop.colormind.space**, these files are the whole
+Deployed at **https://filedrop.pixholm.com**, these files are the whole
 store: they receive chunked uploads, assemble them, issue six-digit receive
 keys, stream downloads with resume, and hold the sender's dashboard.
 
@@ -16,7 +16,7 @@ Take **everything in this folder** — there is nothing here that is not part of
 
 ```
 .htaccess            optional: request limits + the upload guard (see Troubleshooting)
-index.html           a one-line status page for anyone who opens the bare subdomain
+index.html           a responsive FileDrops landing page with links to the PixHolm site and tool
 README.md            this file (harmless to upload, useful to keep)
 limits.php           what this store accepts — the "is it live?" check
 upload-init.php      open a chunked upload / resume one
@@ -40,12 +40,12 @@ The built-in store has its own multipart route on the Node side.
 
 ## Where to put them (Hostinger hPanel)
 
-1. hPanel → **Websites** → `filedrop.colormind.space` → **Manage** → **File Manager**
+1. hPanel → **Websites** → `filedrop.pixholm.com` → **Manage** → **File Manager**
    (or connect over FTP with the credentials on the same screen).
 2. Open the folder that is the subdomain's **document root**. It is the folder
-   that answers `https://filedrop.colormind.space/` — normally
+   that answers `https://filedrop.pixholm.com/` — normally
    `public_html/` for the main domain, and something like
-   `domains/filedrop.colormind.space/public_html/` or `public_html/filedrop/`
+   `domains/filedrop.pixholm.com/public_html/` or `public_html/filedrop/`
    for a subdomain. Anything else and the URLs below will not resolve.
 3. Upload the files listed above into that folder (not into a subfolder, unless
    you also add that subfolder to `NEXT_PUBLIC_FILEDROPS_API_BASE`).
@@ -57,7 +57,7 @@ in hPanel's PHP settings) so drops are not written inside the web root.
 
 ## Check it worked
 
-Open **https://filedrop.colormind.space/limits.php**. It should answer JSON:
+Open **https://filedrop.pixholm.com/limits.php**. It should answer JSON:
 
 ```json
 {
@@ -72,7 +72,7 @@ Open **https://filedrop.colormind.space/limits.php**. It should answer JSON:
 }
 ```
 
-Then upload a file in the FileDrops tool on colormind.space. A drop is live when
+Then upload a file in the FileDrops tool on pixholm.com. A drop is live when
 `upload-complete.php` answers with a `publicUrl` and a six-digit `receiveCode`.
 
 ## How it stores a drop
@@ -156,6 +156,6 @@ deletion, the abandoned-upload sweep, and the preflight guard. It writes only to
 `/tmp/filedrops-selftest`, so the deployed folder is never touched.
 
 What the tests cannot prove from a sandbox: this project's test host cannot open
-a socket to `filedrop.colormind.space` (outbound HTTPS to that host is blocked),
+a socket to `filedrop.pixholm.com` (outbound HTTPS to that host is blocked),
 so the files here have never been executed by the live host. The first real
 check is the `/limits.php` response above.

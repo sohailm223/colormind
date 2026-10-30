@@ -19,7 +19,7 @@ export default function GlobalFileDropOverlay({
         <div className="w-full max-w-md rounded-[2rem] bg-slate-950 p-7 text-white">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.22em] text-lime-300">Processing</p>
+              <p className="text-[15px] font-black uppercase tracking-[0.22em] text-lime-300">Processing</p>
               <h2 className="mt-2 font-heading text-3xl">{uploadTitle}</h2>
             </div>
             <FileArchive className="h-10 w-10 text-white/50" />
@@ -31,7 +31,7 @@ export default function GlobalFileDropOverlay({
               style={{ width: `${Math.max(Math.min(progress, 100), 6)}%` }}
             />
           </div>
-          <p className="mt-4 text-sm font-semibold text-white/70">{uploadSubtitle}</p>
+          <p className="mt-4 text-[15px] font-semibold text-white/70">{uploadSubtitle}</p>
         </div>
       </div>
     );

@@ -60,12 +60,12 @@ export default function LoginPage() {
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 md:px-6">
         <Link
           href="/tools"
-          className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+          className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           All tools
         </Link>
-        <p className="inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
+        <p className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">
           <LockKeyhole className="h-3.5 w-3.5" />
           Saving only
         </p>
@@ -101,21 +101,21 @@ export default function LoginPage() {
               ))}
             </ol>
 
-            <p className="mt-10 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+            <p className="mt-10 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500">
               No ads · no tracking · delete your saves whenever
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
               <Link
                 href="/signup"
-                className="group inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]"
+                className="group inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]"
               >
                 Create account
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/reset-password"
-                className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
+                className="font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"
               >
                 Reset password
               </Link>
@@ -129,7 +129,7 @@ export default function LoginPage() {
               className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
             />
             <div className="relative">
-              <p className="font-highlight text-[10.5px] uppercase tracking-[0.24em] text-[#b6c5a4]">
+              <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-[#b6c5a4]">
                 Account
               </p>
               <h2 className="mt-4 font-heading text-3xl font-normal leading-tight text-[#f6f3ee]">
@@ -165,7 +165,7 @@ export default function LoginPage() {
                 )}
               </div>
 
-              <p className="mt-6 flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#f6f3ee]/45">
+              <p className="mt-6 flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#f6f3ee]/45">
                 <Palette className="h-3.5 w-3.5 text-[#b6c5a4]" aria-hidden="true" />
                 Five palettes free · no card
               </p>

@@ -68,7 +68,7 @@ export default function SearchClient({ items, initialQuery = "" }) {
         <div>
           <div className="flex items-end justify-between gap-5">
             <div>
-              <p className="text-sm font-semibold text-primary">{query ? `Results for “${query}”` : "Explore ColorMind"}</p>
+              <p className="text-sm font-semibold text-primary">{query ? `Results for “${query}”` : "Explore PixHolm"}</p>
               <h2 className="mt-1 font-heading text-3xl font-normal md:text-4xl">{results.length} {results.length === 1 ? "result" : "results"}</h2>
             </div>
             {(query || filter !== "all") && <button type="button" onClick={reset} className="text-sm font-semibold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-primary">Reset search</button>}

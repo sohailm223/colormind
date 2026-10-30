@@ -30,7 +30,7 @@ export const homeFaqs = [
   {
     question: "How do I convert a PNG to JPG?",
     answer:
-      "The image converter turns any of PNG, JPG, WebP, AVIF and GIF into any of the others — 20 combinations in all. Choose the pair you need, drop in files up to 24 MB each, and download the converted set or take everything as a ZIP. Animated GIFs keep their animation, and transparency is flattened only where the target format cannot hold it.",
+      "The image converter turns PNG, JPG, WebP, AVIF and GIF into one another, and accepts HEIC/HEIF inputs for conversion to those outputs — 30 conversion pairs in all. Choose the pair you need, drop in files up to 24 MB each, and download the converted set or take everything as a ZIP. Animated GIFs keep their animation, and transparency is flattened only where the target format cannot hold it.",
   },
   {
     question: "Is it safe to use an online password generator?",
@@ -45,7 +45,7 @@ export const homeFaqs = [
   {
     question: "Are uploaded files private?",
     answer:
-      "Most work happens in your browser — resizing, colour tools, code diffing and password generation never upload anything. Image compression and file conversion send the file to our server to be encoded in memory, returning the result without keeping a copy. FileDrops is the exception by design: it stores the file because the whole point is that someone else can collect it later, which is why those drops expire on their own and can be deleted early.",
+      "Most work happens in your browser — resizing, colour tools, code diffing and password generation never upload anything. Image compression and file conversion stream uploads to a short-lived private working directory for encoding; the output is streamed back and the working files are removed when the response finishes. FileDrops is the exception by design: it stores the file so someone else can collect it later, which is why drops expire and can be deleted early.",
   },
   {
     question: "Do I need to create an account?",
@@ -65,6 +65,6 @@ export const homeFaqs = [
   {
     question: "What should I use first?",
     answer:
-      "If you are preparing a website, start with the image optimizer and then the resizer. For design work, Palette Studio builds and exports palettes while ColorLens names any colour from a code, a picker or a screenshot. FileDrops handles getting the finished files to somebody else, and the password generator covers the account you are about to create.",
+      "If you are preparing a website, start with the image optimizer and then the resizer. For design work, Palette Studio builds and exports palettes while the color name finder identifies a colour from a code, picker or screenshot. FileDrops handles getting the finished files to somebody else, and the password generator covers the account you are about to create.",
   },
 ];

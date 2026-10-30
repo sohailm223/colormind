@@ -78,7 +78,7 @@ export default function SeoChecklistForToolPages() {
         highlightColumn={1}
       />
       <p>
-        On a Next.js or App Router site each of these belongs in the route's own metadata export —
+        On a Next.js or App Router site each of these belongs in the route&apos;s own metadata export —
         a shared layout that sets one title for everything is the single most common way tool pages
         end up invisible. A per-page canonical is also what keeps query-string variants and
         trailing-slash duplicates from splitting your signals.
