@@ -38,9 +38,9 @@ const STICKY_OFFSET = 90;
  * (viewport - logo width) / 2 - page padding. That ceiling, not taste, is what
  * decides how many tools are visible at each width:
  *
- *   three tools  → 1280px   (what the bar held before)
- *   four tools   → 1400px
- *   five tools   → 1760px
+ *   two tool links   → 1280px
+ *   three tool links → 1400px
+ *   four tool links  → 1760px
  *
  * Anything narrower than its `fits` width simply is not rendered, so the row can
  * never collide with the logo. A tool with no route is dropped, which keeps the
@@ -49,7 +49,6 @@ const STICKY_OFFSET = 90;
 const NAV_TOOLS = [
   { slug: "image-optimizer", label: "Image Optimizer", fits: "base" },
   { slug: "filedrops", label: "FileDrops", fits: "base" },
-  { slug: "password-generator", label: "Password Generator", fits: "base" },
   { slug: "color-palette", label: "Color Palette", fits: "w1400" },
   { slug: "image-resizer", label: "Image Resizer", fits: "w1760" },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
