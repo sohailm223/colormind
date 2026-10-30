@@ -1,11 +1,10 @@
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title:
-    "Resize Image Online — Crop and Bulk Resize",
+  title: "Resize Image Online — JPG, PNG, WebP & AVIF",
 
   description:
-    "Resize images for Instagram, websites and product grids. Batch upload, presets or exact dimensions, rename files, export JPG, PNG or WebP.",
+    "Resize JPG, PNG, WebP, or AVIF images for Instagram, websites, and product grids. Batch upload, presets, exact dimensions, and format-aware exports.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/image-resizer`,
@@ -25,6 +24,8 @@ export const metadata = {
     "resize jpg online",
     "resize png online",
     "resize webp image",
+    "resize avif image",
+    "avif image resizer",
     "bulk image resize tool",
     "online photo resizer",
     "image size changer",
@@ -37,10 +38,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
+      "Resize Images Online - JPG, PNG, WebP & AVIF | PixHolm.com",
 
     description:
-      "Resize images for Instagram, websites, ecommerce, and apps. Use presets, custom dimensions, fit or fill, filename edits, JPG, PNG, or WebP exports, and optimizer handoff.",
+      "Resize images for Instagram, websites, ecommerce, and apps. Use presets or custom dimensions, fit or fill, export JPG, PNG, WebP, or AVIF, and optimize next.",
 
     url: "/tools/image-resizer",
 
@@ -57,11 +58,10 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
 
-    title:
-      "Resize Image Online - JPG, PNG & WebP Resizer | PixHolm.com",
+    title: "Resize Images Online - JPG, PNG, WebP & AVIF | PixHolm.com",
 
     description:
-      "Fast online image resizer with batch uploads, presets, custom dimensions, JPG, PNG, or WebP exports, and optimizer handoff.",
+      "Batch resize JPG, PNG, WebP, and AVIF images with presets, custom dimensions, and optimizer handoff.",
 
     images: ["/og-main.png"],
   },

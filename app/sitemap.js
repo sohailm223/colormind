@@ -6,6 +6,7 @@ import { getBlogPosts } from "@/lib/blog/service";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
 import { getBlogTags } from "@/lib/blog/tags";
+import { isSitemapExcludedPath } from "@/lib/seoRoutes";
 
 /* ColourLens sub-pages that are indexable but had no sitemap entry. */
 const COLORLENS_SUB_ROUTES = [
@@ -117,6 +118,7 @@ export default async function sitemap() {
   const seen = new Set();
 
   return all
+    .filter((route) => !isSitemapExcludedPath(new URL(route.url).pathname))
     .filter((route) => {
       if (seen.has(route.url)) return false;
       seen.add(route.url);

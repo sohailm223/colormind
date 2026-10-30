@@ -1,19 +1,8 @@
 import { SITE_URL } from "@/lib/site";
+import { ROBOTS_DISALLOWED_PATHS } from "@/lib/seoRoutes";
 
 export default function robots() {
-  const privatePaths = [
-    "/studio",
-    "/api/",
-    "/analysis",
-    "/login",
-    "/signup",
-    "/reset-password",
-    "/profile",
-    "/search",
-    "/tools/filedrops/",
-    "/tools/password-generator/saved",
-    "/tools/colorlens/saved-palettes",
-  ];
+  const privatePaths = ROBOTS_DISALLOWED_PATHS;
 
   const allowedAiCrawlers = [
     "GPTBot",

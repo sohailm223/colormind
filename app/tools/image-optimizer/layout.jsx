@@ -1,10 +1,10 @@
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Free Image Compressor – JPG, PNG & WebP",
+  title: "Free Image Compressor – JPG, PNG, WebP & AVIF",
 
   description:
-    "Free online image compressor for JPG, PNG, JPEG, and WebP files. Reduce image size, control quality, and download optimized images in seconds.",
+    "Compress JPG, PNG, JPEG, WebP, and AVIF images online. Reduce file size, control quality, and download optimized images in seconds.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/image-optimizer`,
@@ -12,9 +12,9 @@ export const metadata = {
 
   openGraph: {
     type: "website",
-    title: "Free Image Compressor – JPG, PNG & WebP",
+    title: "Free Image Compressor – JPG, PNG, WebP & AVIF",
     description:
-      "Compress JPG, PNG, JPEG, and WebP images for free. Reduce file size, control image quality, and download optimized images in seconds.",
+      "Compress JPG, PNG, JPEG, WebP, and AVIF images for free. Reduce file size, control image quality, and download optimized images in seconds.",
     url: "/tools/image-optimizer",
     siteName: "PixHolm.com",
     images: [
@@ -29,9 +29,9 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Free Image Compressor – JPG, PNG & WebP",
+    title: "Free Image Compressor – JPG, PNG, WebP & AVIF",
     description:
-      "Compress and optimize JPG, PNG, JPEG, and WebP images for free.",
+      "Compress and optimize JPG, PNG, JPEG, WebP, and AVIF images for free.",
     images: ["/optimizer-og.png"],
   },
 };

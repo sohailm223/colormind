@@ -54,6 +54,11 @@ const WORKFLOW_DETAILS = {
     trust: ["Curated categories", "One-click copy", "Saved browser collection"],
     next: ["Copy CSS", "Save favourite palettes", "Open Palette Studio"],
   },
+  "gradient-generator": {
+    useCases: ["Hero backgrounds", "Cards and panels", "Buttons and overlays", "Creative mockups"],
+    trust: ["Linear, radial, conic, and repeating layers", "Transparent stops", "Animation stays optional"],
+    next: ["Copy CSS", "Export for your stack", "Try a different preset"],
+  },
 };
 
 function getToolUrl(slug) {
@@ -68,9 +73,13 @@ export default function ToolSeoContent({
   intro,
   sections = [],
   faqs = [],
+  canonicalPath,
+  includeStructuredData = true,
 }) {
   if (!title || (!intro && !sections.length && !faqs.length)) return null;
-  const toolUrl = getToolUrl(slug);
+  const toolUrl = canonicalPath
+    ? new URL(canonicalPath, SITE_URL).toString()
+    : getToolUrl(slug);
   const currentTool = LIVE_TOOLS.find((tool) => tool.slug === slug);
   const workflow = WORKFLOW_DETAILS[slug] || {
     useCases: ["Fast browser workflow", "Repeat production tasks", "Client work", "Daily utility"],
@@ -93,27 +102,6 @@ export default function ToolSeoContent({
           })),
         }
       : null;
-  const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "@id": `${toolUrl}#product`,
-    name: title,
-    brand: {
-      "@type": "Brand",
-      name: SITE_NAME,
-    },
-    category: "Browser-based developer tool",
-    description: intro || `${title} by ${SITE_NAME}`,
-    url: toolUrl,
-    image: `${SITE_URL}/og-main.png`,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: toolUrl,
-    },
-  };
   const softwareApplicationSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -121,9 +109,12 @@ export default function ToolSeoContent({
     name: title,
     applicationCategory: "WebApplication",
     operatingSystem: "Web",
+    browserRequirements: "Requires a modern browser with JavaScript enabled",
+    isAccessibleForFree: true,
     url: toolUrl,
     description: intro || `${title} by ${SITE_NAME}`,
     image: `${SITE_URL}/og-main.png`,
+    mainEntityOfPage: toolUrl,
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -173,28 +164,28 @@ export default function ToolSeoContent({
 
   return (
     <section className="mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
+      {includeStructuredData ? (
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+          />
+          {faqSchema && (
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+            />
+          )}
+        </>
+      ) : null}
       <div className="overflow-hidden rounded-[1.75rem]  ">
         {intro && currentTool && (
           <article className="mb-10 max-w-4xl rounded-[1.5rem] bg-white/80 p-6 ring-1 ring-slate-200/80 md:p-8">
-            <p className="text-[10px] font-black uppercase tracking-[0.26em] text-primary">
+            <p className="text-[15px] font-black uppercase tracking-[0.26em] text-primary">
               Quick answer
             </p>
             <h2 className="mt-3 text-2xl text-slate-950 md:text-3xl">
@@ -207,7 +198,7 @@ export default function ToolSeoContent({
         )}
         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
           <div className="lg:sticky lg:top-8 lg:self-start">
-            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.34em] text-primary">
+            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[15px] font-bold uppercase tracking-[0.34em] text-primary">
               Guide
             </p>
             <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">
@@ -228,7 +219,7 @@ export default function ToolSeoContent({
               >
                 {/* <span className="mb-5 block h-px w-14 bg-primary/35" /> */}
                 <h3 className="text-lg text-slate-950">{section.heading}</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">{section.body}</p>
+                <p className="mt-3 text-[15px] leading-6 text-slate-600">{section.body}</p>
               </article>
             ))}
           </div>
@@ -243,13 +234,13 @@ export default function ToolSeoContent({
             ["Next useful steps", workflow.next],
           ].map(([heading, items]) => (
             <article key={heading} className="rounded-[1.35rem] bg-white/80 p-5 ring-1 ring-slate-200/80">
-              <p className="text-[10px] font-black uppercase tracking-[0.22em] text-primary">
+              <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">
                 {currentTool?.category || "Workflow"}
               </p>
               <h3 className="mt-3 text-xl text-slate-950">{heading}</h3>
               <div className="mt-4 flex flex-wrap gap-2">
                 {items.map((item) => (
-                  <span key={item} className="rounded-full bg-[#f4f5ef] px-3 py-1.5 text-xs font-semibold text-slate-600">
+                  <span key={item} className="rounded-full bg-[#f4f5ef] px-3 py-1.5 text-[15px] font-semibold text-slate-600">
                     {item}
                   </span>
                 ))}

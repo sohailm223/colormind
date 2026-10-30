@@ -143,7 +143,7 @@ const serviceJsonLd = {
   areaServed: "Worldwide",
   url: `${SITE_URL}/tools`,
   description:
-    "Free browser tools for image optimization, image resizing, image conversion, image downloading, secure password generation, and temporary file sharing.",
+    "Free browser tools for image optimization, resizing, HEIC/HEIF and common image conversion, public image downloading, colour palettes, CSS gradients, code comparison, password generation, and temporary file sharing.",
   offers: freeToolOffer(`${SITE_URL}/tools`),
   hasOfferCatalog: {
     "@type": "OfferCatalog",
@@ -246,23 +246,24 @@ export const metadata = {
   },
   applicationName: SITE_NAME,
   title: {
-    default: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    default: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
     // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
     template: `%s | PixHolm`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
-    "ai tools for designers",
-    "ai tools for developers",
+    "free online image tools",
     "image optimizer",
     "image resizer",
+    "image converter",
+    "HEIC to JPG converter",
+    "AVIF image compressor",
+    "color name finder",
+    "color palette generator",
+    "CSS gradient generator",
     "password generator",
-    "creative tools online",
-    "web performance tools",
-    "free online utilities",
-    "design workflow tools",
-    "PixHolm.com",
-    "PixHolm.com tools",
+    "temporary file sharing",
+    "code diff checker",
   ],
   alternates: {
     canonical: SITE_URL,
@@ -289,7 +290,7 @@ export const metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    title: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -306,7 +307,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | AI Creative Tools for Designers and Developers`,
+    title: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
     description: SITE_DESCRIPTION,
     images: ["/og-main.png"],
   },

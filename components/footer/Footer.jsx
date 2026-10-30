@@ -91,20 +91,20 @@ export default function Footer({ recentPosts = [] }) {
           </div>
 
           <div className="flex flex-col items-start gap-5 lg:items-end">
-            <p className="max-w-sm font-highlight text-[10.5px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
+            <p className="max-w-sm font-highlight text-[15px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
               {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB per file
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/tools"
-                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[#151310] transition-colors hover:bg-[var(--ft-paper)]"
+                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#151310] transition-colors hover:bg-[var(--ft-paper)]"
               >
                 All tools
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
                 href="/pro-tips"
-                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)] transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-paper)] transition-colors hover:bg-white/20"
               >
                 Pro tips
               </Link>
@@ -118,7 +118,7 @@ export default function Footer({ recentPosts = [] }) {
         {/* ------------------------------------------------------- index */}
         <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
           <nav aria-label="Tools">
-            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+            <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
               Free tools
             </h3>
             <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
@@ -128,7 +128,7 @@ export default function Footer({ recentPosts = [] }) {
                     href={link.href}
                     className="group flex items-baseline gap-2 py-0.5"
                   >
-                    <span className="text-[13px] leading-6 text-[var(--ft-paper)]/65 transition-colors group-hover:text-[var(--ft-sage)]">
+                    <span className="text-[15px] leading-6 text-[var(--ft-paper)]/65 transition-colors group-hover:text-[var(--ft-sage)]">
                       {link.label}
                     </span>
                   </Link>
@@ -138,7 +138,7 @@ export default function Footer({ recentPosts = [] }) {
           </nav>
 
           <nav aria-label="Pro tips">
-            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+            <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
               Pro tips
             </h3>
             <ul className="mt-6 flex flex-wrap gap-2">
@@ -146,7 +146,7 @@ export default function Footer({ recentPosts = [] }) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-paper)]/70 transition-colors hover:bg-white/15 hover:text-[var(--ft-paper)]"
+                    className="inline-flex rounded-full bg-white/[0.07] px-3 py-1.5 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--ft-paper)]/70 transition-colors hover:bg-white/15 hover:text-[var(--ft-paper)]"
                   >
                     {link.label}
                   </Link>
@@ -155,7 +155,7 @@ export default function Footer({ recentPosts = [] }) {
               <li>
                 <Link
                   href="/pro-tips"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ft-sage)]/15 px-3 py-1.5 font-highlight text-[10px] uppercase tracking-[0.14em] text-[var(--ft-sage)] transition-colors hover:bg-[var(--ft-sage)]/25"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ft-sage)]/15 px-3 py-1.5 font-highlight text-[15px] uppercase tracking-[0.14em] text-[var(--ft-sage)] transition-colors hover:bg-[var(--ft-sage)]/25"
                 >
                   All tips
                   <ArrowUpRight className="h-3 w-3" />
@@ -165,7 +165,7 @@ export default function Footer({ recentPosts = [] }) {
           </nav>
 
           <nav aria-label="Company">
-            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+            <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
               Company
             </h3>
             <ul className="mt-6 space-y-2.5">
@@ -173,7 +173,7 @@ export default function Footer({ recentPosts = [] }) {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="group inline-flex items-center gap-2 text-[13px] text-[var(--ft-paper)]/65 transition-colors hover:text-[var(--ft-sage)]"
+                    className="group inline-flex items-center gap-2 text-[15px] text-[var(--ft-paper)]/65 transition-colors hover:text-[var(--ft-sage)]"
                   >
                     {link.label}
                     <span
@@ -187,7 +187,7 @@ export default function Footer({ recentPosts = [] }) {
           </nav>
 
           <nav aria-label="From the blog">
-            <h3 className="font-highlight text-[10px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
+            <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
               From the notebook
             </h3>
             {posts.length ? (
@@ -195,10 +195,10 @@ export default function Footer({ recentPosts = [] }) {
                 {posts.map((post) => (
                   <li key={post.slug} className="block">
                     <Link href={`/blog/${post.slug}`} className="group min-w-0">
-                      <span className="block text-[13px] leading-6 text-[var(--ft-paper)]/70 transition-colors group-hover:text-[var(--ft-sage)]">
+                      <span className="block text-[15px] leading-6 text-[var(--ft-paper)]/70 transition-colors group-hover:text-[var(--ft-sage)]">
                         {post.title}
                       </span>
-                      <span className="mt-1 block font-highlight text-[10px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/35">
+                      <span className="mt-1 block font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/35">
                         {post.category || "Blog"} · {post.readingTime || 5} min
                       </span>
                     </Link>
@@ -206,13 +206,13 @@ export default function Footer({ recentPosts = [] }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-6 text-[13px] leading-6 text-[var(--ft-paper)]/55">
+              <p className="mt-6 text-[15px] leading-6 text-[var(--ft-paper)]/55">
                 Guides on image weight, colour systems and shipping faster pages.
               </p>
             )}
             <Link
               href="/blog"
-              className="group mt-5 inline-flex items-center gap-2 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-sage)]"
+              className="group mt-5 inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-sage)]"
             >
               All posts
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -224,12 +224,12 @@ export default function Footer({ recentPosts = [] }) {
         <div className="mt-14 flex flex-wrap items-center justify-between gap-6 rounded-[1.75rem] bg-white/[0.05] px-6 py-6">
           <a
             href={`mailto:${SITE_EMAIL}`}
-            className="inline-flex items-center gap-2 text-sm text-[var(--ft-paper)]/80 transition-colors hover:text-[var(--ft-sage)]"
+            className="inline-flex items-center gap-2 text-[15px] text-[var(--ft-paper)]/80 transition-colors hover:text-[var(--ft-sage)]"
           >
             <Mail className="h-4 w-4 text-[var(--ft-sage)]" aria-hidden="true" />
             {SITE_EMAIL}
           </a>
-          <p className="font-highlight text-[10.5px] uppercase tracking-[0.18em] text-[var(--ft-paper)]/45">
+          <p className="font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--ft-paper)]/45">
             No account needed to use any tool
           </p>
           <div className="flex items-center gap-2">
@@ -249,7 +249,7 @@ export default function Footer({ recentPosts = [] }) {
         </div>
 
         {/* --------------------------------------------------- bottom line */}
-        <div className="mt-8 flex flex-col gap-4 pb-10 font-highlight text-[10.5px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-4 pb-10 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/40 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {SITE_NAME} · printed in the browser
           </p>
@@ -273,7 +273,7 @@ export default function Footer({ recentPosts = [] }) {
         </div>
 
         <address
-          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[1px] leading-none text-transparent"
+          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[15px] leading-none text-transparent"
           data-company="PixHolm.com"
           data-email={SITE_EMAIL}
           data-services={String(LIVE_TOOLS.length)}

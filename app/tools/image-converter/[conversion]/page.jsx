@@ -9,8 +9,8 @@ import {
 } from "@/lib/imageConversions";
 import { SITE_URL } from "@/lib/site";
 
-/* Prerender all 20 pairs; anything else is a 404 rather than a redirect, so
-   invalid URLs stop turning into indexable duplicates of the default page. */
+/* Prerender every supported input/output pair; anything else is a 404 rather
+   than a redirect, so invalid URLs cannot duplicate the default page. */
 export function generateStaticParams() {
   return conversionSlugs();
 }
@@ -18,7 +18,8 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 export async function generateMetadata({ params }) {
-  const conversion = parseConversionSlug(params.conversion);
+  const { conversion: slug } = await params;
+  const conversion = parseConversionSlug(slug);
   if (!conversion) return { title: "Image converter", robots: { index: false, follow: true } };
 
   const { inputLabel, outputLabel } = conversion;
@@ -60,8 +61,9 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function ImageConverterPage({ params }) {
-  const conversion = parseConversionSlug(params.conversion);
+export default async function ImageConverterPage({ params }) {
+  const { conversion: slug } = await params;
+  const conversion = parseConversionSlug(slug);
   if (!conversion) notFound();
 
   const { inputFormat, outputFormat, inputLabel, outputLabel } = conversion;
@@ -70,16 +72,29 @@ export default function ImageConverterPage({ params }) {
   const toolSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
+    "@id": `${url}#software-application`,
     name: `${inputLabel} to ${outputLabel} Image Converter`,
+    description: `Convert ${inputLabel} images to ${outputLabel} online with batch processing and quality controls.`,
     applicationCategory: "MultimediaApplication",
     operatingSystem: "Web",
+    browserRequirements: "Requires a modern browser with JavaScript enabled",
+    isAccessibleForFree: true,
     url,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    mainEntityOfPage: url,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url,
+    },
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     featureList: [
       `Convert ${inputLabel} files to ${outputLabel}`,
       "Batch conversion and ZIP download",
       "Quality control per conversion",
-      "Support for PNG, JPG, WebP, AVIF and GIF",
+      "PNG, JPG, WebP, AVIF and GIF output; HEIC and HEIF input",
       "Original resolution preserved",
       "No signup required",
     ],
@@ -117,13 +132,13 @@ export default function ImageConverterPage({ params }) {
         />
       ))}
 
-      <ImageConverter conversion={conversion.conversion} />
-
-      <ConversionGuide
-        inputFormat={inputFormat}
-        outputFormat={outputFormat}
-        conversion={conversion.conversion}
-      />
+      <ImageConverter conversion={conversion.conversion}>
+        <ConversionGuide
+          inputFormat={inputFormat}
+          outputFormat={outputFormat}
+          conversion={conversion.conversion}
+        />
+      </ImageConverter>
     </>
   );
 }

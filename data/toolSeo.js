@@ -3,15 +3,15 @@ export const TOOL_SEO = {
     slug: "tools",
     title: "Free Online Developer and Image Tools",
     intro:
-      "PixHolm.com brings practical browser-based utilities into one workspace for image optimization, resizing, conversion, downloading, and secure password generation.",
+      "PixHolm.com brings practical browser-based tools into one workspace for image optimization, resizing, conversion and downloading, colour and palette design, CSS gradients, code comparison, secure passwords, and temporary file sharing.",
     sections: [
       {
         heading: "Built for Daily Workflows",
         body: "Use focused tools for common website, content, ecommerce, and developer tasks without switching between complicated apps.",
       },
       {
-        heading: "Image and Security Utilities",
-        body: "Prepare image assets for faster pages and generate strong passwords for safer account management.",
+        heading: "Image, Colour, Design, and Code Utilities",
+        body: "Prepare image assets, explore colour palettes, build CSS gradients, compare code, generate strong passwords, and share temporary files from one browser-based toolkit.",
       },
       {
         heading: "Simple Browser Experience",
@@ -29,7 +29,7 @@ export const TOOL_SEO = {
       },
       {
         question: "Which tools are currently available?",
-        answer: "Current tools include image optimizer, image resizer, image downloader, image converter, and password generator.",
+        answer: "Live tools include image optimization, resizing, downloading and conversion; colour discovery and palette design; CSS gradients; code comparison; password generation; and FileDrops sharing.",
       },
       {
         question: "Do I need to install software?",
@@ -45,11 +45,11 @@ export const TOOL_SEO = {
     slug: "image-optimizer",
     title: "Compress Image Online Free for Faster Websites",
     intro:
-      "Use the PixHolm Image Optimizer to compress image online free, reduce image file size without losing quality, and prepare lighter assets for websites, Next.js, and WordPress upload.",
+      "Use the PixHolm Image Optimizer to compress images online for free, reduce file size while balancing visual quality, and prepare lighter JPG, PNG, WebP, and AVIF assets for websites.",
     sections: [
       {
-        heading: "PNG, JPG, and WebP Compressor Online",
-        body: "Upload JPG, PNG, JPEG, or WebP files and optimize them in batches with practical quality controls for everyday web work.",
+        heading: "JPG, PNG, WebP, and AVIF Image Compressor",
+        body: "Upload JPG, PNG, JPEG, WebP, or AVIF files and optimize them in batches with practical quality controls for everyday web work.",
       },
       {
         heading: "Built for Web Performance",
@@ -67,7 +67,7 @@ export const TOOL_SEO = {
     faqs: [
       {
         question: "What image formats can I optimize?",
-        answer: "The optimizer supports common web image formats including JPG, JPEG, PNG, and WebP.",
+        answer: "The optimizer supports common web image formats including JPG, JPEG, PNG, WebP, and AVIF.",
       },
       {
         question: "Will optimization reduce image quality?",
@@ -79,7 +79,7 @@ export const TOOL_SEO = {
       },
       {
         question: "How do I reduce image file size for a website?",
-        answer: "Upload the image, choose practical compression settings, and download a smaller JPG, PNG, JPEG, or WebP file before publishing it on your website.",
+        answer: "Upload the image, choose practical compression settings, and download a smaller JPG, PNG, JPEG, WebP, or AVIF file before publishing it on your website.",
       },
       {
         question: "Can I reduce image file size without losing quality?",
@@ -91,11 +91,11 @@ export const TOOL_SEO = {
     slug: "image-resizer",
     title: "Resize Image Online for Web, Instagram, and Apps",
     intro:
-      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements. Upload in batches, add more images without replacing your current set, use presets or custom dimensions, rename files, choose JPG, PNG, or WebP output, and send resized images to the Image Optimizer when you want lighter assets.",
+      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements. Upload JPG, PNG, WebP, or AVIF files in batches, use presets or custom dimensions, rename files, export as JPG, PNG, WebP, or AVIF, and send resized images to the Image Optimizer when you want lighter assets.",
     sections: [
       {
         heading: "Bulk Uploads and Batch Resize",
-        body: "Drag and drop JPG, PNG, JPEG, or WebP files, keep adding new images to the same batch, remove individual files when needed, or reset the full workspace in one action.",
+        body: "Drag and drop JPG, PNG, JPEG, WebP, or AVIF files, keep adding images to the same batch, remove individual files when needed, or reset the full workspace in one action.",
       },
       {
         heading: "Custom Sizes, Presets, and Aspect Ratio",
@@ -107,7 +107,7 @@ export const TOOL_SEO = {
       },
       {
         heading: "Export Formats and Optimizer Handoff",
-        body: "Rename output files, download one resized image, export the full batch as a ZIP, choose JPG, PNG, or WebP, and move resized images directly into the Image Optimizer workflow.",
+        body: "Rename output files, download one resized image, export the full batch as a ZIP, choose JPG, PNG, WebP, or AVIF, and move resized images directly into the Image Optimizer workflow.",
       },
     ],
     faqs: [
@@ -121,7 +121,7 @@ export const TOOL_SEO = {
       },
       {
         question: "Can I choose the download format?",
-        answer: "Yes. Export resized images as JPG, PNG, or WebP depending on whether you need smaller photos, transparent graphics, or modern web assets.",
+        answer: "Yes. Export resized images as JPG, PNG, WebP, or AVIF depending on whether you need smaller photos, transparent graphics, or modern web assets.",
       },
       {
         question: "Can I rename resized files before downloading?",
@@ -343,13 +343,13 @@ export const TOOL_SEO = {
   },
   colorlens: {
     slug: "colorlens",
-    title: "ColorLens Colour Name Finder",
+    title: "Free Color Name Finder and Image Color Picker",
     intro:
-      "Use ColorLens to pick a colour, enter a HEX value, upload an image, find the closest recognised real colour name, compare exact and closest matches, extract palettes, and check accessible colour contrast.",
+      "Use PixHolm’s color name finder to pick a colour, enter a HEX value, or upload an image. Find the closest recognised color name, compare exact and nearest matches, read HEX, RGB, HSL and CMYK values, extract palettes, and check contrast.",
     sections: [
       {
         heading: "Real Colour Name Results",
-        body: "ColorLens separates the exact picked colour from the closest recognised named reference and shows the colour-name source plus match similarity.",
+        body: "The color name finder separates the exact picked colour from the closest recognised named reference and explains the match source and similarity.",
       },
       {
         heading: "Image Colour Picker",
@@ -366,12 +366,12 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
-        question: "Does ColorLens invent colour names?",
+        question: "Does the color name finder invent colour names?",
         answer: "No. It compares the picked colour against recognised named-colour libraries and clearly labels whether the result is exact or the closest match.",
       },
       {
         question: "Can I pick a colour from an image?",
-        answer: "Yes. Upload an image, click a pixel, and ColorLens shows the picked colour codes and closest recognised name.",
+        answer: "Yes. Upload an image, click a pixel, and the color name finder shows the picked colour codes and closest recognised name.",
       },
       {
         question: "Can I save palettes?",
@@ -425,6 +425,60 @@ export const TOOL_SEO = {
       },
     ],
   },
+  "gradient-generator": {
+    slug: "gradient-generator",
+    title: "Free CSS Gradient Generator for Web Backgrounds",
+    intro:
+      "Build a CSS gradient in a live preview, combine linear, radial, conic, and repeating layers, adjust colour stops and transparency, then copy production-ready code for your project.",
+    sections: [
+      {
+        heading: "Create Linear, Radial, and Conic Gradients",
+        body: "Choose a gradient type, set its direction or position, and tune each colour stop. Stack multiple layers to create soft light, depth, and richer backgrounds without an image file.",
+      },
+      {
+        heading: "Design Transparent CSS Gradients",
+        body: "Use transparent colour stops to fade an overlay into the background beneath it. Preview the result as you adjust colours, opacity, position, and layer order.",
+      },
+      {
+        heading: "Start With a Preset or Build Your Own",
+        body: "Browse Normal, Transparent, and Creative preset collections, then edit the colours and settings to make the gradient fit a hero, card, banner, button, or page background.",
+      },
+      {
+        heading: "Animate Gradients When You Need Motion",
+        body: "Keep a gradient still by default, or turn on animation to reveal controls for motion style, speed, and looping. The generated CSS respects reduced-motion preferences.",
+      },
+      {
+        heading: "Copy CSS and Export Gradient Code",
+        body: "Copy the generated CSS or export a project-friendly version for CSS, Tailwind, SCSS, HTML, or supported SVG combinations. The preview updates as you work, so you can check the result before using it.",
+      },
+    ],
+    faqs: [
+      {
+        question: "What is a CSS gradient?",
+        answer: "A CSS gradient blends two or more colours as a background image, so a design can use smooth colour transitions without loading a separate raster image.",
+      },
+      {
+        question: "Which gradient types can I create?",
+        answer: "The generator supports linear, radial, conic, and repeating gradient layers, which can be combined into a layered background.",
+      },
+      {
+        question: "Can I make a gradient transparent?",
+        answer: "Yes. Adjust a colour stop's opacity or choose a Transparent preset to fade a gradient over the background underneath it.",
+      },
+      {
+        question: "Can I animate the gradient?",
+        answer: "Yes. Turn on Animate to choose a motion style, speed, and loop behavior. Leave it off for a static gradient and simpler CSS.",
+      },
+      {
+        question: "How do I copy a gradient into my website?",
+        answer: "Adjust the live preview, open the code export, choose a format, and copy the generated CSS or other supported output into your project.",
+      },
+      {
+        question: "Does the gradient generator upload my design?",
+        answer: "No. Gradient editing and preview run in your browser; the tool does not upload your gradient settings to create the CSS.",
+      },
+    ],
+  },
   "color-palette": {
     slug: "color-palette",
     title: "Color Palette Collections by Category",
@@ -469,8 +523,9 @@ export const TOOL_SEO = {
   },
 };
 
-export const getImageConverterSeo = (inputLabel, outputLabel) => ({
+export const getImageConverterSeo = (inputLabel, outputLabel, conversion) => ({
   slug: "image-converter",
+  canonicalPath: `/tools/image-converter/${conversion}`,
   title: `${inputLabel} to ${outputLabel} Image Converter`,
   intro: `Convert image online workflows from ${inputLabel} to ${outputLabel} for web publishing, content workflows, ecommerce, blogs, and design projects.`,
   sections: [
@@ -506,7 +561,7 @@ export const getImageConverterSeo = (inputLabel, outputLabel) => ({
     },
     {
       question: "Which formats are supported?",
-      answer: "The converter supports common formats including PNG, JPG, JPEG, WebP, AVIF, and GIF workflows.",
+      answer: "The converter accepts HEIC and HEIF as inputs, and can export PNG, JPG, WebP, AVIF, or GIF. HEIC output is not available.",
     },
     {
       question: "Can I convert PNG to WebP online?",

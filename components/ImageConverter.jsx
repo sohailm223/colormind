@@ -15,11 +15,9 @@ import {
   FileImage,
   ImagePlus,
   Loader2,
-  Lock,
   Maximize2,
   RotateCcw,
   Settings2,
-  Shield,
   Sparkles,
   Upload,
   AlertCircle,
@@ -36,8 +34,9 @@ import {toolWorkflows} from "@/data/toolWorkflows";
 
 
 const SUPPORTED_FORMATS = ["png", "jpg", "webp", "avif", "gif"];
+const SUPPORTED_INPUT_FORMATS = [...SUPPORTED_FORMATS, "heic", "heif"];
 const CONVERTER_FEATURES = [
-  ["Format Switch", "Convert between PNG, JPG, WebP, AVIF, and GIF.", ArrowRightLeft],
+  ["Format Switch", "Convert HEIC and HEIF inputs to PNG, JPG, WebP, AVIF, or GIF.", ArrowRightLeft],
   ["Batch Ready", "Drop multiple images and process them together.", ImagePlus],
   ["Quality Control", "Tune output compression for web-ready assets.", Settings2],
   ["ZIP Export", "Download converted batches together when ready.", FileDown],
@@ -49,6 +48,8 @@ const FORMAT_LABELS = {
   webp: "WebP",
   avif: "AVIF",
   gif: "GIF",
+  heic: "HEIC",
+  heif: "HEIF",
 };
 
 const formatBytes = (bytes) => {
@@ -81,20 +82,18 @@ const parseConversion = (conversion) => {
 };
 
 const detectImageFormat = (file) => {
-  // Get MIME type
-  const mimeType = file.type.toLowerCase();
+  const mimeType = String(file?.type || "").toLowerCase();
+  if (mimeType.includes("heic")) return "heic";
+  if (mimeType.includes("heif")) return "heif";
   if (mimeType.includes("png")) return "png";
   if (mimeType.includes("jpeg") || mimeType.includes("jpg")) return "jpg";
   if (mimeType.includes("webp")) return "webp";
   if (mimeType.includes("avif")) return "avif";
   if (mimeType.includes("gif")) return "gif";
-  if (mimeType.includes("heic")) return "jpg"; // Default to jpg for HEIC
 
-  // Fallback to file extension
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (SUPPORTED_FORMATS.includes(ext)) return ext;
+  const ext = String(file?.name || "").split(".").pop()?.toLowerCase();
+  if (SUPPORTED_INPUT_FORMATS.includes(ext)) return ext;
   if (ext === "jpeg") return "jpg";
-  if (ext === "heic" || ext === "heif") return "jpg";
 
   return null;
 };
@@ -119,12 +118,14 @@ const getOppositeFormat = (files) => {
     webp: "png",
     avif: "png",
     gif: "png",
+    heic: "jpg",
+    heif: "jpg",
   };
 
   return opposites[mostCommon] || "jpg";
 };
 
-export default function ImageConverter({ conversion = "png-to-jpg" }) {
+export default function ImageConverter({ conversion = "png-to-jpg", children }) {
   const router = useRouter();
   const fileInputRef = useRef(null);
   const { inputFormat: urlInputFormat, outputFormat: urlOutputFormat } = useMemo(
@@ -162,11 +163,11 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
   const inputLabel = FORMAT_LABELS[inputFormat] || inputFormat.toUpperCase();
   const outputLabel = FORMAT_LABELS[outputFormat] || outputFormat.toUpperCase();
   const seoContent = useMemo(
-    () => getImageConverterSeo(inputLabel, outputLabel),
-    [inputLabel, outputLabel],
+    () => getImageConverterSeo(inputLabel, outputLabel, conversion),
+    [conversion, inputLabel, outputLabel],
   );
   const accepts = `image/${inputFormat === "jpg" ? "jpeg" : inputFormat},.${inputFormat}${inputFormat === "jpg" ? ",.jpeg" : ""},image/png,.png,image/jpeg,.jpg,.jpeg,image/webp,.webp,image/avif,.avif,image/gif,.gif,image/heic,.heic,image/heif,.heif`;
-  const hasStarted = files.length > 0 || convertedFiles.length > 0 || isConverting;
+  const hasStarted = files.length > 0 || convertedFiles.length > 0 || isConverting || isPreparingFiles;
   const convertedDoneCount = convertedFiles.filter((file) => file.status === "done").length;
   const failedCount = convertedFiles.filter((file) => file.status === "error").length;
   const totalInputSize = files.reduce((sum, item) => sum + item.file.size, 0);
@@ -327,7 +328,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
   };
 
   const updateFileFormat = (fileId, newFormat) => {
-    if (SUPPORTED_FORMATS.includes(newFormat)) {
+    if (SUPPORTED_INPUT_FORMATS.includes(newFormat)) {
       setFiles((prev) => {
         const updated = prev.map((f) => (f.id === fileId ? { ...f, detectedFormat: newFormat } : f));
         // Auto-update output format based on new file formats
@@ -560,49 +561,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
         className={`grid gap-5 px-4 md:px-6 ${
           hasStarted
             ? "max-w-none pb-28 pt-4 md:pt-5 lg:grid-cols-[300px_minmax(0,1fr)_360px] xl:grid-cols-[340px_minmax(0,1fr)_400px]"
-            : "mx-auto max-w-7xl pt-12 md:pt-16 lg:grid-cols-[40%_60%]"
+            : "mx-auto max-w-[1300px] pb-8 pt-4 md:pt-6 lg:grid-cols-1"
         }`}
       >
-        {!hasStarted && (
-          <div className="contents lg:block relative py-2 md:pr-8">
-            {/* Phones: heading, then the converter, then the supporting detail. */}
-            <div className="order-1 min-w-0">
-            <div className="inline-flex items-center gap-3 rounded-full border border-primary/25 bg-white/75 px-5 py-3 text-[12px] font-black uppercase tracking-[0.22em] text-primary backdrop-blur">
-              <ArrowRightLeft className="h-4 w-4" />
-              No install, no account
-            </div>
-              <h1 className="tool-startup-title mt-8 max-w-2xl text-slate-950">
-              Convert {inputLabel} to {outputLabel}, free.
-            </h1>
-            </div>
-
-            <div className="order-3 min-w-0">
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
-              Turn PNG, JPG, WebP and AVIF files into the format you need-without losing control of quality.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              {["PNG <-> JPG", "WebP + AVIF output", "Batch convert", "Quality control"].map((item) => (
-                <span key={item} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/75 px-4 py-2 text-sm font-semibold text-slate-800 backdrop-blur">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
-                  {item}
-                </span>
-              ))}
-            </div>
-            <div className="mt-12 grid max-w-2xl grid-cols-1 gap-5 border-t border-slate-200 pt-8 sm:grid-cols-3">
-              {[
-                [Lock, "Private in browser"],
-                [Shield, "Originals untouched"],
-                [Download, "ZIP download"],
-              ].map(([Icon, label], index) => (
-                <div key={label} className={`flex items-center gap-3 ${index > 0 ? "sm:border-l sm:border-slate-200 sm:pl-5" : ""}`}>
-                  <Icon className="h-6 w-6 text-primary" />
-                  <span className="text-sm font-semibold text-slate-700">{label}</span>
-                </div>
-              ))}
-            </div>
-            </div>
-          </div>
-        )}
+        <h1 className="sr-only">Convert {inputLabel} to {outputLabel}, free</h1>
         <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl"}`}>
           {!hasStarted ? (
             <>
@@ -612,11 +574,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                   <span className="h-4 w-4 rounded-full bg-[#f6b72f]" />
                   <span className="h-4 w-4 rounded-full bg-[#3abf73]" />
                 </div>
-                <div className="flex items-center gap-3 text-lg font-semibold text-slate-950">
-                  <ImagePlus className="h-7 w-7 text-primary" />
-                  Image Converter
-                </div>
-                <span className="hidden items-center gap-2 rounded-full border border-primary/20 bg-white px-4 py-2 text-sm font-semibold text-primary sm:inline-flex">
+                <span className="hidden items-center gap-2 rounded-full border border-primary/20 bg-white px-4 py-2 text-[15px] font-semibold text-primary sm:inline-flex">
                   <span className="h-2.5 w-2.5 rounded-full bg-primary" />
                   Ready to convert
                 </span>
@@ -645,7 +603,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       </span>
                       <span className="mt-6 text-2xl font-semibold text-slate-950">Drop images to convert</span>
                       <span className="mt-3 text-base leading-7 text-slate-500">or choose files from your device</span>
-                      <span className="mt-2 text-sm font-medium text-slate-500">PNG, JPG, WebP and AVIF · up to 24 MB each</span>
+                      <span className="mt-2 text-[15px] font-medium text-slate-500">PNG, JPG, WebP, AVIF, GIF, HEIC and HEIF input · up to 24 MB each</span>
                       <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-semibold text-white shadow-[0_14px_35px_rgba(86,105,72,0.25)]">
                         <Upload className="h-5 w-5" />
                         Choose images
@@ -678,7 +636,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     </div>
                     <span className="hidden md:block" />
                     <span className="hidden md:block" />
-                    <p className="text-sm font-medium text-primary">Best for web</p>
+                    <p className="text-[15px] font-medium text-primary">Best for web</p>
                   </div>
 
                   <div className="grid items-center gap-5 md:grid-cols-[52px_180px_minmax(0,1fr)]">
@@ -702,7 +660,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                         />
                         <span className="min-w-14 text-right text-lg font-semibold text-slate-950">{quality}%</span>
                       </div>
-                      <p className="mt-3 text-sm text-slate-500">Keeps images clear while reducing file size.</p>
+                      <p className="mt-3 text-[15px] text-slate-500">Keeps images clear while reducing file size.</p>
                     </div>
                   </div>
 
@@ -723,7 +681,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 <div className="pointer-events-none absolute -right-10 bottom-5 hidden w-48 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.12)] xl:block">
                   <Image src="/1.webp" alt="Decorative image conversion preview" width={192} height={160} sizes="192px" className="h-40 w-full rounded-xl object-cover" />
                   <p className="mt-4 text-xl font-semibold text-slate-950">Images -&gt; {outputLabel}</p>
-                  <p className="mt-1 text-sm font-medium text-primary">Ready after upload</p>
+                  <p className="mt-1 text-[15px] font-medium text-primary">Ready after upload</p>
                 </div>
               </div>
 
@@ -747,7 +705,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 {hasStarted && <ImagePlus className="h-5 w-5 text-primary" />}
                 {hasStarted ? "Image Upload" : "Upload Images"}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-[15px] text-slate-500">
                 {hasStarted
                   ? `Add more images anytime. New uploads keep your current batch.`
                   : `Upload one or multiple images. Auto-detects format. Output will be ${outputLabel}.`}
@@ -756,7 +714,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             <button
               type="button"
               onClick={resetAll}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[15px] font-semibold text-slate-700 transition hover:bg-slate-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -766,11 +724,11 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
           {hasStarted && (
             <div className="mb-4 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">Original</p>
+                <p className="text-[15px] text-slate-500">Original</p>
                 <p className="mt-2 text-lg font-black text-slate-950">{formatBytes(totalInputSize)}</p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-emerald-50 p-3">
-                <p className="text-xs text-emerald-700">Converted</p>
+                <p className="text-[15px] text-emerald-700">Converted</p>
                 <p className="mt-2 text-lg font-black text-primary">{formatBytes(totalConvertedSize)}</p>
               </div>
             </div>
@@ -792,10 +750,10 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               <ImagePlus className={hasStarted ? "h-7 w-7" : "h-10 w-10"} />
             </span>
             <span className={`${hasStarted ? "mt-4 text-lg" : "mt-5 text-2xl"} font-medium text-slate-950`}>Drop images to convert</span>
-            <span className="mt-2 max-w-md text-sm leading-relaxed text-slate-500">
+            <span className="mt-2 max-w-md text-[15px] leading-relaxed text-slate-500">
               Upload one or multiple files. Output will be {outputLabel}, with quality controls after upload.
             </span>
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white">
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-[15px] font-semibold text-white">
               <Upload className="h-4 w-4" />
               Choose images
             </span>
@@ -814,31 +772,50 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
 
           {files.length > 0 && (
             <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between text-[15px]">
                 <span className="font-black uppercase tracking-wide text-slate-700">
                   {files.length} selected
                 </span>
                 <span className="text-slate-500">{formatBytes(totalInputSize)}</span>
               </div>
               <div className="mt-3 grid grid-cols-4 gap-2">
-                {files.slice(0, 8).map((fileObj) => (
-                  <button
-                    key={fileObj.id}
-                    type="button"
-                    onClick={() => setSelectedFileId(fileObj.id)}
-                    className={`relative aspect-square overflow-hidden rounded-xl border transition ${
-                      selectedFile?.id === fileObj.id
-                        ? "border-primary ring-2 ring-primary/20"
-                        : "border-white hover:border-primary/40"
-                    }`}
-                    aria-label={`Select ${fileObj.file.name}`}
-                  >
-                    <Image src={fileObj.preview} alt={`${fileObj.file.name} preview`} width={160} height={160} sizes="64px" unoptimized className="h-full w-full object-cover" />
-                  </button>
-                ))}
+                {files.slice(0, 8).map((fileObj) => {
+                  const convertedPreview = convertedFiles.find((item) => item.id === fileObj.id)?.objectUrl;
+                  const isHeic = ["heic", "heif"].includes(fileObj.detectedFormat);
+                  return (
+                    <button
+                      key={fileObj.id}
+                      type="button"
+                      onClick={() => setSelectedFileId(fileObj.id)}
+                      className={`relative aspect-square overflow-hidden rounded-xl border transition ${
+                        selectedFile?.id === fileObj.id
+                          ? "border-primary ring-2 ring-primary/20"
+                          : "border-white hover:border-primary/40"
+                      }`}
+                      aria-label={`Select ${fileObj.file.name}`}
+                    >
+                      {isHeic && !convertedPreview ? (
+                        <span className="flex h-full w-full flex-col items-center justify-center gap-1 bg-primary/10 text-primary">
+                          <FileImage className="h-6 w-6" />
+                          <span className="text-[15px] font-black">{FORMAT_LABELS[fileObj.detectedFormat]}</span>
+                        </span>
+                      ) : (
+                        <Image
+                          src={convertedPreview || fileObj.preview}
+                          alt={`${fileObj.file.name} preview`}
+                          width={160}
+                          height={160}
+                          sizes="64px"
+                          unoptimized
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
               {files.length > 8 && (
-                <p className="mt-2 text-xs font-semibold text-slate-500">
+                <p className="mt-2 text-[15px] font-semibold text-slate-500">
                   +{files.length - 8} more in center panel
                 </p>
               )}
@@ -852,17 +829,17 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:col-start-2 lg:row-start-1">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
+              <p className="text-[15px] font-black uppercase tracking-[0.18em] text-primary">
                 Selected image
               </p>
               <h2 className="mt-1 text-xl text-slate-950">
                 {selectedFile ? selectedFile.file.name : "Choose an image"}
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-[15px] text-slate-500">
                 Review the selected file, change its detected input format, remove it, or download its converted result.
               </p>
             </div>
-            <div className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-slate-600">
+            <div className="flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1.5 text-[15px] font-black uppercase tracking-[0.12em] text-slate-600">
               <FileImage className="h-3.5 w-3.5 text-primary" />
               {files.length} image{files.length !== 1 ? "s" : ""}
             </div>
@@ -873,39 +850,53 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               <div className="min-w-0">
                 <div className="relative overflow-hidden rounded-[1.35rem] border border-slate-200 bg-[#f6f3ee] p-3">
                   <div className="absolute left-4 top-4 z-10 flex flex-wrap gap-2">
-                    <span className="rounded-full bg-slate-950/80 px-3 py-1.5 text-[11px] font-black text-white backdrop-blur">
+                    <span className="rounded-full bg-slate-950/80 px-3 py-1.5 text-[15px] font-black text-white backdrop-blur">
                       {FORMAT_LABELS[selectedFile.detectedFormat] || selectedFile.detectedFormat.toUpperCase()} input
                     </span>
-                    <span className="rounded-full bg-primary/90 px-3 py-1.5 text-[11px] font-black text-white backdrop-blur">
+                    <span className="rounded-full bg-primary/90 px-3 py-1.5 text-[15px] font-black text-white backdrop-blur">
                       {outputLabel} output
                     </span>
                   </div>
                   <div className="flex min-h-[360px] items-center justify-center rounded-2xl bg-white">
-                    <Image
-                      src={selectedConvertedFile?.objectUrl || selectedFile.preview}
-                      alt={selectedFile.file.name}
-                      width={1200}
-                      height={800}
-                      sizes="(max-width: 1024px) 100vw, 720px"
-                      unoptimized
-                      className="max-h-[560px] w-full rounded-xl object-contain"
-                    />
+                    {["heic", "heif"].includes(selectedFile.detectedFormat) && !selectedConvertedFile?.objectUrl ? (
+                      <div className="flex min-h-[360px] w-full flex-col items-center justify-center gap-3 rounded-2xl bg-primary/[0.04] px-6 text-center">
+                        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-primary">
+                          <FileImage className="h-8 w-8" />
+                        </span>
+                        <p className="text-lg font-semibold text-slate-950">
+                          {FORMAT_LABELS[selectedFile.detectedFormat]} image selected
+                        </p>
+                        <p className="max-w-md text-[15px] leading-6 text-slate-500">
+                          This browser may not preview HEIC files directly. Convert it to see the result here.
+                        </p>
+                      </div>
+                    ) : (
+                      <Image
+                        src={selectedConvertedFile?.objectUrl || selectedFile.preview}
+                        alt={selectedFile.file.name}
+                        width={1200}
+                        height={800}
+                        sizes="(max-width: 1024px) 100vw, 720px"
+                        unoptimized
+                        className="max-h-[560px] w-full rounded-xl object-contain"
+                      />
+                    )}
                   </div>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs font-semibold text-slate-500">Original size</p>
+                    <p className="text-[15px] font-semibold text-slate-500">Original size</p>
                     <p className="mt-1 text-lg font-black text-slate-950">{formatBytes(selectedFile.file.size)}</p>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs font-semibold text-slate-500">Converted size</p>
+                    <p className="text-[15px] font-semibold text-slate-500">Converted size</p>
                     <p className="mt-1 text-lg font-black text-primary">
                       {selectedConvertedFile?.convertedBlob ? formatBytes(selectedConvertedFile.convertedBlob.size) : "Not ready"}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs font-semibold text-slate-500">Status</p>
+                    <p className="text-[15px] font-semibold text-slate-500">Status</p>
                     <p className="mt-1 text-lg font-black text-slate-950 capitalize">{selectedFile.status}</p>
                   </div>
                 </div>
@@ -914,15 +905,15 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               <aside className="min-w-0">
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                   <label className="block">
-                    <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+                    <span className="text-[15px] font-black uppercase tracking-[0.14em] text-slate-500">
                       Change input format
                     </span>
                     <select
                       value={selectedFile.detectedFormat}
                       onChange={(event) => updateFileFormat(selectedFile.id, event.target.value)}
-                      className="mt-3 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-950 outline-none transition focus:border-primary/40"
+                      className="mt-3 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-[15px] font-bold text-slate-950 outline-none transition focus:border-primary/40"
                     >
-                      {SUPPORTED_FORMATS.map((fmt) => (
+                      {SUPPORTED_INPUT_FORMATS.map((fmt) => (
                         <option key={fmt} value={fmt}>
                           {FORMAT_LABELS[fmt] || fmt.toUpperCase()}
                         </option>
@@ -930,7 +921,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     </select>
                   </label>
 
-                  <div className="mt-4 space-y-2 text-sm text-slate-600">
+                  <div className="mt-4 space-y-2 text-[15px] text-slate-600">
                     <div className="flex justify-between gap-3">
                       <span>Converts to</span>
                       <strong className="text-slate-950">{outputLabel}</strong>
@@ -946,7 +937,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                   </div>
 
                   {selectedConvertedFile?.status === "error" && (
-                    <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                    <p className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[15px] font-semibold text-red-700">
                       {selectedConvertedFile.errorMessage}
                     </p>
                   )}
@@ -955,7 +946,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     <button
                       type="button"
                       onClick={() => removeFile(selectedFile.id)}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-3 py-3 text-xs font-black text-red-500 transition hover:bg-red-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-100 bg-white px-3 py-3 text-[15px] font-black text-red-500 transition hover:bg-red-50"
                     >
                       <X className="h-4 w-4" />
                       Remove
@@ -964,7 +955,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       type="button"
                       onClick={() => selectedConvertedFile && downloadSingleFile(selectedConvertedFile)}
                       disabled={selectedConvertedFile?.status !== "done"}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-xs font-black text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-[15px] font-black text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       <Download className="h-4 w-4" />
                       Download
@@ -987,11 +978,26 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                         }`}
                       >
                         <span className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                          <Image src={fileObj.preview} alt={`${fileObj.file.name} thumbnail`} width={48} height={48} sizes="48px" unoptimized className="h-full w-full object-cover" />
+                          {["heic", "heif"].includes(fileObj.detectedFormat) && !converted?.objectUrl ? (
+                            <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-primary/10 text-primary">
+                              <FileImage className="h-5 w-5" />
+                              <span className="text-[15px] font-black">{FORMAT_LABELS[fileObj.detectedFormat]}</span>
+                            </span>
+                          ) : (
+                            <Image
+                              src={converted?.objectUrl || fileObj.preview}
+                              alt={`${fileObj.file.name} thumbnail`}
+                              width={48}
+                              height={48}
+                              sizes="48px"
+                              unoptimized
+                              className="h-full w-full object-cover"
+                            />
+                          )}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-bold text-slate-950">{fileObj.file.name}</span>
-                          <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                          <span className="block truncate text-[15px] font-bold text-slate-950">{fileObj.file.name}</span>
+                          <span className="mt-1 flex items-center gap-2 text-[15px] text-slate-500">
                             {fileObj.status === "converting" && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />}
                             {fileObj.status === "done" && <CheckCircle2 className="h-3.5 w-3.5 text-primary" />}
                             {fileObj.status === "error" && <AlertCircle className="h-3.5 w-3.5 text-red-500" />}
@@ -1018,7 +1024,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
 
           <div className="space-y-5">
             <label className="block">
-              <span className="text-sm font-medium text-slate-700">Output Format</span>
+              <span className="text-[15px] font-medium text-slate-700">Output Format</span>
               <select
                 value={outputFormat}
                 onChange={(e) => handleOutputFormatChange(e.target.value)}
@@ -1030,13 +1036,13 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                   </option>
                 ))}
               </select>
-              <span className="mt-2 block text-xs text-slate-500">
-                Choose your desired output format (PNG, JPG, WebP, AVIF, GIF)
+              <span className="mt-2 block text-[15px] text-slate-500">
+                Choose an output format (PNG, JPG, WebP, AVIF, GIF). HEIC and HEIF are supported as inputs.
               </span>
             </label>
 
             <label className="block">
-              <span className="flex items-center justify-between text-sm font-medium text-slate-700">
+              <span className="flex items-center justify-between text-[15px] font-medium text-slate-700">
                 Web quality
                 <span className="text-primary">{quality}%</span>
               </span>
@@ -1048,12 +1054,12 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                 onChange={(event) => setQuality(Number(event.target.value))}
                 className="mt-3 w-full accent-primary"
               />
-              <span className="mt-2 block text-xs text-slate-500">
+              <span className="mt-2 block text-[15px] text-slate-500">
                 Higher keeps more detail. Default is balanced for fast loading.
               </span>
             </label>
 
-            <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-100 p-3 text-sm text-slate-700">
+            <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-100 p-3 text-[15px] text-slate-700">
               <input
                 type="checkbox"
                 checked={resizeEnabled}
@@ -1065,7 +1071,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
 
             {resizeEnabled && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block text-sm text-slate-600">
+                <label className="block text-[15px] text-slate-600">
                   Max width
                   <input
                     type="number"
@@ -1076,7 +1082,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 text-slate-950 outline-none focus:border-primary/40"
                   />
                 </label>
-                <label className="block text-sm text-slate-600">
+                <label className="block text-[15px] text-slate-600">
                   Max height
                   <input
                     type="number"
@@ -1091,14 +1097,14 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             )}
 
             {outputFormat === "jpg" && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[15px] text-amber-800">
                 JPG does not support transparency, so transparent pixels become a clean white background.
               </div>
             )}
 
 
             {isConverting && (
-              <div className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-sm">
+              <div className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-[15px]">
                 <div className="mb-2 text-primary">Converting {conversionProgress}%</div>
                 <div className="h-2 w-full rounded-full bg-white">
                   <div
@@ -1109,7 +1115,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               </div>
             )}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[15px] text-slate-600">
               Use the fixed action bar below to convert, reset, or download the full batch.
             </div>
           </div>
@@ -1124,7 +1130,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             <button
               type="button"
               onClick={resetAll}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-[15px] font-black text-slate-700 transition hover:bg-slate-50"
             >
               Reset All
             </button>
@@ -1132,7 +1138,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               type="button"
               onClick={convertAllImages}
               disabled={files.length === 0 || isConverting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-xs font-black text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-[15px] font-black text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isConverting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               {isConverting ? `Converting (${conversionProgress}%)` : `Convert All to ${outputLabel}`}
@@ -1141,7 +1147,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
               type="button"
               onClick={downloadAllFiles}
               disabled={convertedDoneCount === 0}
-              className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-black transition ${
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-[15px] font-black transition ${
                 convertedDoneCount > 0
                   ? "bg-slate-950 text-white hover:bg-primary"
                   : "cursor-not-allowed bg-slate-100 text-slate-400"
@@ -1169,7 +1175,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-xl text-slate-950">Converted Results</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-[15px] text-slate-500">
                   {convertedFiles.filter((f) => f.status === "done").length} of {convertedFiles.length} files converted
                 </p>
               </div>
@@ -1178,7 +1184,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                   <button
                     type="button"
                     onClick={downloadAllFiles}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-white transition hover:opacity-90"
                   >
                     <FileDown className="h-4 w-4" />
                     Download All (ZIP)
@@ -1199,7 +1205,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                       <div className="flex h-40 items-center justify-center bg-red-950/30 p-4 text-center">
                         <div>
                           <AlertCircle className="mx-auto mb-2 h-6 w-6 text-red-400" />
-                          <p className="text-sm text-red-200">{convertedFile.errorMessage}</p>
+                          <p className="text-[15px] text-red-200">{convertedFile.errorMessage}</p>
                         </div>
                       </div>
                     ) : convertedFile.objectUrl ? (
@@ -1219,9 +1225,9 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                     )}
 
                     <div className="p-3">
-                      <p className="truncate text-sm font-medium text-slate-950">{file?.file.name}</p>
+                      <p className="truncate text-[15px] font-medium text-slate-950">{file?.file.name}</p>
                       {convertedFile.stats && (
-                        <div className="mt-2 space-y-1 text-xs text-slate-500">
+                        <div className="mt-2 space-y-1 text-[15px] text-slate-500">
                           <div>
                             Original: {formatBytes(convertedFile.stats.originalSize)} →{" "}
                             {formatBytes(convertedFile.stats.convertedSize)}
@@ -1239,7 +1245,7 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                           <>
                             <button
                               onClick={() => downloadSingleFile(convertedFile)}
-                              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                              className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-[15px] font-semibold text-white transition hover:opacity-90"
                             >
                               <Download className="h-3.5 w-3.5" />
                               Download
@@ -1247,13 +1253,13 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
                           </>
                         )}
                         {convertedFile.status === "error" && (
-                          <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-red-500/20 px-3 py-2 text-xs font-semibold text-red-200 flex-1">
+                          <span className="inline-flex items-center justify-center gap-1 rounded-lg bg-red-500/20 px-3 py-2 text-[15px] font-semibold text-red-200 flex-1">
                             <AlertCircle className="h-3.5 w-3.5" />
                             Failed
                           </span>
                         )}
                         {convertedFile.status === "converting" && (
-                          <span className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary">
+                          <span className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary/10 px-3 py-2 text-[15px] font-semibold text-primary">
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                             Converting
                           </span>
@@ -1267,9 +1273,14 @@ export default function ImageConverter({ conversion = "png-to-jpg" }) {
           </div>
         </section>
       )}
-      <div className="bg-[#f6f3ee] py-12">
-        <ToolSeoContent {...seoContent} />
-      </div>
+      {!hasStarted ? (
+        <>
+          <div className="bg-[#f6f3ee] py-12">
+            <ToolSeoContent {...seoContent} includeStructuredData={false} />
+          </div>
+          {children}
+        </>
+      ) : null}
       <style jsx global>{`
         .converter-feature-swiper .swiper-wrapper {
           align-items: stretch;
