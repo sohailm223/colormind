@@ -9,7 +9,7 @@
  * whole cover can be re-inked at runtime (see components/home-v2/EditorialCover.jsx).
  * ------------------------------------------------------------------ */
 
-export const SHELL = "mx-auto w-full max-w-[1300px] px-5 sm:px-8";
+export const SHELL = "mx-auto w-full max-w-[1300px]";
 
 export function Kicker({ children, className = "", tone = "quiet", style }) {
   const tones = {

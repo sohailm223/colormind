@@ -1,4 +1,4 @@
-/** @type {import('tailwindcss').Config} */
+﻿/** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
     content: [
@@ -71,7 +71,7 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
 		fontSize: {
-			xs: "15px",
+			xs: "13px",
 			sm: "15px",
 		},
 		fontFamily: {

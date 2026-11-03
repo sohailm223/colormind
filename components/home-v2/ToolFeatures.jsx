@@ -77,22 +77,27 @@ export default function ToolFeatures() {
   };
 
   return (
-    <section id="features" className="v2-section relative z-[1] scroll-mt-28">
-      <div className={SHELL}>
+    <section
+      id="features"
+      className="v2-section relative z-[1] isolate scroll-mt-28 overflow-hidden bg-[radial-gradient(circle_at_15%_20%,rgba(93,106,74,0.48),transparent_34%),radial-gradient(circle_at_82%_70%,rgba(64,75,52,0.42),transparent_38%),linear-gradient(120deg,#050605_0%,#20241c_38%,#030403_68%,#303829_100%)] text-[var(--v2-paper)]"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute -right-40 -top-48 -z-10 h-[34rem] w-[34rem] animate-pulse rounded-full bg-[#778460]/20 blur-[90px] motion-reduce:animate-none" />
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-56 left-[12%] -z-10 h-[32rem] w-[32rem] animate-pulse rounded-full bg-[#4d583e]/30 blur-[90px] [animation-delay:-1.5s] [animation-duration:5s] motion-reduce:animate-none" />
+      <div className={`${SHELL} relative z-10`}>
         <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
           <div>
-            <Kicker>Every tool, feature by feature</Kicker>
-            <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+            <Kicker className="text-[#aab493]">Every tool, feature by feature</Kicker>
+            <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--v2-paper)]">
               A closer look at the tools that get the work done.
             </h2>
           </div>
-          <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2">
+          <p className="max-w-[48ch] text-[15.5px] leading-[1.9] text-white/65 lg:pb-2">
             See how the Gradient Generator, image compressor, file sharing and password tools work —
             with practical details and the limits that matter before you start.
           </p>
         </div>
 
-        <div role="tablist" aria-label="Tool features" className="flex flex-wrap gap-2 pb-6">
+        <div role="tablist" aria-label="Tool features" className="grid gap-2 pb-5 sm:grid-cols-2 lg:grid-cols-4">
           {TABS.map((tab, index) => {
             const selected = tab.key === activeKey;
             return (
@@ -109,13 +114,19 @@ export default function ToolFeatures() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActiveKey(tab.key)}
                 onKeyDown={onKeyDown}
-                className={`rounded-full px-5 py-2.5 text-[15px] font-semibold transition ${
+                className={`group flex min-h-14 items-center gap-3 rounded-[0.9rem] px-4 py-3 text-left transition duration-200 ${
                   selected
-                    ? "bg-[var(--v2-ink)] text-[var(--v2-paper)]"
-                    : "bg-[color-mix(in_srgb,var(--v2-ink)_7%,transparent)] text-[color-mix(in_srgb,var(--v2-ink)_70%,transparent)] hover:bg-[color-mix(in_srgb,var(--v2-ink)_12%,transparent)]"
+                    ? "bg-[#778460] text-white shadow-[0_16px_35px_-24px_rgba(0,0,0,0.8)]"
+                    : "bg-white/[0.055] text-white/60 hover:-translate-y-0.5 hover:bg-white/[0.1] hover:text-white"
                 }`}
               >
-                {tab.label}
+                {/* <span className={`font-highlight text-[10px] tracking-[0.18em] ${selected ? "text-[#20241c]" : "opacity-45"}`}>
+                  0{index + 1}
+                </span> */}
+                <span className="text-[14px] font-semibold">{tab.label}</span>
+                <span aria-hidden="true" className={`ml-auto transition-transform ${selected ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"}`}>
+                  ↗
+                </span>
               </button>
             );
           })}
@@ -134,40 +145,45 @@ export default function ToolFeatures() {
               hidden={!selected}
               className="focus-visible:outline-none"
             >
-              <div className="rounded-[1.5rem] bg-[color-mix(in_srgb,var(--v2-ink)_4%,transparent)] p-6 sm:p-9">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="max-w-[52ch]">
-                    <h3 className="font-heading text-[clamp(1.4rem,2.6vw,2rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[color:var(--v2-ink)]">
+              <div className="relative py-8 text-[var(--v2-paper)] lg:py-12">
+                <div className="grid w-full gap-9 lg:grid-cols-[minmax(15rem,0.72fr)_minmax(0,1.28fr)] lg:gap-12">
+                  <div className="flex flex-col items-start lg:pr-4">
+                    <span className="font-highlight text-[10px] uppercase tracking-[0.24em] text-[color-mix(in_srgb,var(--v2-accent)_45%,var(--v2-paper))]">
+                      Selected workflow
+                    </span>
+                    <h3 className="mt-5 max-w-[9ch] font-heading text-[clamp(2.5rem,5vw,4.8rem)] font-normal italic leading-[0.83] tracking-[-0.055em] text-[var(--v2-paper)]">
                       {tab.label}
                     </h3>
-                    <p className="v2-muted mt-2 text-[15px] leading-[1.75]">{workflow.description}</p>
+                    <p className="mt-5 max-w-[38ch] text-[14px] leading-[1.75] text-[color-mix(in_srgb,var(--v2-paper)_68%,transparent)]">
+                      {workflow.description}
+                    </p>
+                    <Link
+                      href={tab.href}
+                      className="mt-7 inline-flex min-h-12 shrink-0 items-center gap-4 rounded-full bg-[var(--v2-paper)] px-5 py-3 text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--v2-ink)] transition-[gap,background-color,color,transform] hover:-translate-y-0.5 hover:gap-6 hover:bg-[var(--v2-accent)] hover:text-white"
+                    >
+                      Open tool <MoveUpRight className="h-4 w-4" />
+                    </Link>
                   </div>
-                  <Link
-                    href={tab.href}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--v2-ink)] px-5 py-2.5 text-[15px] font-semibold uppercase tracking-[0.14em] text-[var(--v2-paper)] transition hover:bg-[var(--v2-accent)]"
-                  >
-                    Open tool <MoveUpRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
 
-                <ul className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+                  <ul className="grid gap-2 sm:grid-cols-2">
                   {workflow.features.map((feature) => {
                     const Icon = feature.icon;
                     return (
-                      <li key={feature.title} className="flex gap-3">
-                        <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--v2-accent)_16%,transparent)] text-[var(--v2-accent)]">
-                          {Icon ? <Icon className="h-4 w-4" aria-hidden="true" /> : null}
+                      <li key={feature.title} className="group relative flex min-h-[8.5rem] gap-4 overflow-hidden rounded-[1.35rem_0.35rem_1.35rem_0.35rem] bg-white/[0.055] p-4 transition-[background-color,transform] duration-300 after:absolute after:right-0 after:top-0 after:h-[18px] after:w-[18px] after:bg-[#778460]/50 after:content-[''] after:[clip-path:polygon(0_0,100%_100%,0_100%)] hover:-translate-y-1 hover:bg-white/[0.1] sm:p-5">
+                        <span className="mt-0.5 shrink-0 text-[color-mix(in_srgb,var(--v2-accent)_55%,var(--v2-paper))] transition-transform duration-200 group-hover:rotate-6 group-hover:scale-110">
+                          {Icon ? <Icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" /> : null}
                         </span>
                         <div className="min-w-0">
-                          <h4 className="text-[15px] font-semibold leading-5 text-[color:var(--v2-ink)]">
+                          <h4 className="font-heading text-[1.08rem] font-normal leading-5 text-[var(--v2-paper)]">
                             {feature.title}
                           </h4>
-                          <p className="v2-muted mt-1 text-[15px] leading-[1.6]">{feature.description}</p>
+                          <p className="mt-2 text-[13.5px] leading-[1.65] text-[color-mix(in_srgb,var(--v2-paper)_62%,transparent)]">{feature.description}</p>
                         </div>
                       </li>
                     );
                   })}
-                </ul>
+                  </ul>
+                </div>
               </div>
             </div>
           );

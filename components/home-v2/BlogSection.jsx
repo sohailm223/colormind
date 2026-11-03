@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -182,6 +182,8 @@ export default function BlogSection({ posts = [] }) {
               ref={railRef}
               className="blog-post-rail -mx-5 flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-5 sm:-mx-8 sm:px-8"
               aria-live="polite"
+              aria-label="Recent articles — use arrow keys to navigate"
+              aria-keyshortcuts="ArrowLeft ArrowRight"
             >
               {items.map((post, i) => (
                 <li
@@ -199,7 +201,7 @@ export default function BlogSection({ posts = [] }) {
                           alt=""
                           fill
                           sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 82vw"
-                          className="object-cover [filter:grayscale(1)_contrast(1.05)] [mix-blend-mode:multiply] transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="object-cover transition-all duration-500 [filter:grayscale(1)_contrast(1.05)] group-hover:[filter:grayscale(0)_contrast(1)] group-hover:scale-[1.03]"
                           priority={i === 0}
                         />
                       </span>

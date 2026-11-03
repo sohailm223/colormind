@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -47,18 +46,11 @@ const STICKY_OFFSET = 90;
  * coming-soon entries out of the bar automatically.
  */
 const NAV_TOOLS = [
-  { slug: "image-optimizer", label: "Image Optimizer", fits: "base" },
-  { slug: "filedrops", label: "FileDrops", fits: "base" },
-  { slug: "color-palette", label: "Color Palette", fits: "w1400" },
-  { slug: "image-resizer", label: "Image Resizer", fits: "w1760" },
+  { slug: "image-optimizer", label: "Image Optimizer", isFlagship: true },
+  { slug: "color-palette", label: "Color Palette" },
+  { slug: "image-converter", label: "Converter" },
+  { slug: "filedrops", label: "FileDrops" },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
-
-/* Written as literals so Tailwind's scanner sees them. */
-const NAV_TOOL_VISIBILITY = {
-  base: "inline-flex",
-  w1400: "hidden min-[1400px]:inline-flex",
-  w1760: "hidden min-[1760px]:inline-flex",
-};
 
 const RESOURCE_LINKS = [
   { label: "Blog", href: "/blog" },
@@ -439,14 +431,12 @@ export default function Header() {
               )}
             </div>
 
-            {/* the tool links — each appears only once its width fits the centred logo */}
-            <span className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
+            {/* the tool links — visible on desktop */}
+            <span className="hidden items-center gap-1 xl:flex">
               {NAV_TOOLS.map((tool) => (
-                <span key={tool.slug} className={NAV_TOOL_VISIBILITY[tool.fits]}>
-                  <NavLink href={tool.href} highlighted={tool.slug === "filedrops"}>
-                    {tool.label}
-                  </NavLink>
-                </span>
+                <NavLink key={tool.slug} href={tool.href} highlighted={Boolean(tool.isFlagship)}>
+                  {tool.label}
+                </NavLink>
               ))}
             </span>
           </nav>
@@ -459,9 +449,9 @@ export default function Header() {
             className="justify-self-start lg:col-start-2 lg:justify-self-center"
             aria-label="PixHolm home"
           >
-            <div className="transition-transform duration-300 hover:scale-105">
-              <Image src="/logo.png" alt="PixHolm" width={176} height={48} className="h-10 w-auto sm:h-13" priority />
-            </div>
+            <span className="inline-flex items-baseline whitespace-nowrap font-heading text-[2rem] font-normal leading-none tracking-[-0.045em] text-[#151310] transition-transform duration-300 hover:scale-105 sm:text-[2.35rem]">
+              Pix<span className="text-[#6c7960]">Holm</span>
+            </span>
           </Magnetic>
 
           {/* RIGHT: Resources + Search + Login */}
@@ -515,9 +505,15 @@ export default function Header() {
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[min(420px,92vw)] overflow-y-auto border-zinc-200 bg-white p-5">
+              <SheetContent side="right" className="w-[min(420px,92vw)] overflow-y-auto border-zinc-200 bg-white p-5 [&_[data-radix-collection-item]]:focus-visible:ring-2 [&_button[data-state]]:focus-visible:outline-none [&_button[data-state]]:focus-visible:ring-2 [&_button[data-state]]:focus-visible:ring-[var(--brand-primary)]">
                 <div className="mb-7 pr-8">
-                  <Image src="/logo.png" alt="PixHolm" width={154} height={42} className="h-auto w-36" />
+                  <Link
+                    href="/"
+                    aria-label="PixHolm home"
+                    className="inline-flex items-baseline whitespace-nowrap font-heading text-[2.2rem] font-normal leading-none tracking-[-0.045em] text-[#151310]"
+                  >
+                    Pix<span className="text-[#6c7960]">Holm</span>
+                  </Link>
                   <p className="mt-4 text-sm leading-6 text-zinc-500">
                     Tools, guides, and practical web workflow tips in one clean menu.
                   </p>

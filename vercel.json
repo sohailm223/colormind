@@ -8,7 +8,7 @@
           "value": "colormind.space"
         }
       ],
-      "destination": "https://www.pixholm.com/$1",
+      "destination": "https://pixholm.com/$1",
       "permanent": true
     },
     {
@@ -19,7 +19,7 @@
           "value": "www.colormind.space"
         }
       ],
-      "destination": "https://www.pixholm.com/$1",
+      "destination": "https://pixholm.com/$1",
       "permanent": true
     },
     {
@@ -27,10 +27,10 @@
       "has": [
         {
           "type": "host",
-          "value": "pixholm.com"
+          "value": "www.pixholm.com"
         }
       ],
-      "destination": "https://www.pixholm.com/$1",
+      "destination": "https://pixholm.com/$1",
       "permanent": true
     },
     {

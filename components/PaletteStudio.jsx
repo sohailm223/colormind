@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
   Copy,
@@ -94,12 +94,12 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
 
   const exportValue = useMemo(() => formatExport(colors, exportMode), [colors, exportMode]);
 
-  const reroll = () => {
+  const reroll = useCallback(() => {
     setColors((prev) => prev.map((color, index) => (locks[index] ? color : randomColor(index))));
     trackEvent("palette_studio_reroll", {
       locked_count: locks.filter(Boolean).length,
     });
-  };
+  }, [locks]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -112,7 +112,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [reroll]);
 
   const copy = async (value, label) => {
     const message =
@@ -146,6 +146,59 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     const safe = cleanHex(value);
     if (!safe) return;
     setColors((prev) => prev.map((color, itemIndex) => (itemIndex === index ? safe : color)));
+  };
+
+  const downloadPng = () => {
+    if (typeof window === "undefined") return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const count = colors.length;
+    const colWidth = canvas.width / count;
+
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(i * colWidth, 0, colWidth, canvas.height);
+
+      const textColor = bestTextColour(color);
+      ctx.fillStyle = textColor;
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(color.toUpperCase(), i * colWidth + colWidth / 2, canvas.height - 70);
+
+      ctx.font = "16px sans-serif";
+      ctx.fillText(`Swatch ${i + 1}`, i * colWidth + colWidth / 2, canvas.height - 38);
+    });
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+    ctx.fillRect(0, 0, canvas.width, 54);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("PixHolm · Color Palette Generator", 30, 34);
+
+    ctx.textAlign = "right";
+    ctx.font = "16px sans-serif";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.fillText("pixholm.com/tools/color-palette", canvas.width - 30, 34);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `pixholm-palette-${Date.now()}.png`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+      rememberToolHistory("color-palette", {
+        label: "Exported palette PNG",
+        colors,
+        format: "png",
+      });
+      trackEvent("palette_download_png", { count: colors.length });
+    }, "image/png");
   };
 
   const downloadJson = () => {
@@ -195,6 +248,14 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               >
                 {copied === "all" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied === "all" ? "Copied" : "Copy all HEX"}
+              </button>
+              <button
+                type="button"
+                onClick={downloadPng}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+              >
+                <Download className="h-4 w-4" />
+                PNG
               </button>
               <button
                 type="button"
@@ -340,6 +401,10 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               <button onClick={() => copy(exportValue, "export")} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-black text-white">
                 <Copy className="h-4 w-4" />
                 {copied === "export" ? "Copied" : `Copy ${exportMode}`}
+              </button>
+              <button onClick={downloadPng} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-black text-slate-700 transition hover:bg-slate-200">
+                <Download className="h-4 w-4" />
+                Download PNG
               </button>
               <button onClick={downloadJson} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-black text-slate-700 transition hover:bg-slate-200">
                 <Download className="h-4 w-4" />

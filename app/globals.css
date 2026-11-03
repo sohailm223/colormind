@@ -1,4 +1,4 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -248,6 +248,33 @@
   
 }
 
+  /* Dark mode: flip the page palette when the user prefers it. The editorial
+     CSS variables (--v2-paper, --v2-ink, --v2-accent) are declared per-page
+     in EditorialCover, but the brand tokens here drive the rest of the UI. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand-bg: #151310;
+      --brand-bg-soft: #1c1a16;
+      --brand-ink: #f6f3ee;
+      --brand-muted: #9ca3af;
+      --brand-border: #2d2b27;
+      --brand-primary: #8fa870;
+      --brand-primary-hover: #a8c48a;
+      --brand-primary-soft: #2d3a22;
+      --brand-primary-subtle: #1e2818;
+      --background: 30 8% 9%;
+      --foreground: 35 15% 95%;
+      --card: 30 8% 11%;
+      --card-foreground: 35 15% 95%;
+      --popover: 30 8% 11%;
+      --popover-foreground: 35 15% 95%;
+      --muted: 30 8% 15%;
+      --muted-foreground: 35 10% 65%;
+      --border: 30 8% 20%;
+      --input: 30 8% 20%;
+    }
+  }
+
 /* Firefox */
 * {
   scrollbar-width: thin;
@@ -338,7 +365,7 @@
   small,
   sub,
   sup {
-    font-size: 15px;
+    font-size: 0.8125em; /* ~13px relative to 16px base */
   }
 
   button,

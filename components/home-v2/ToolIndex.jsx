@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -201,7 +201,7 @@ export default function ToolIndex({ tools = [], active, onActivate, specimens = 
 
       {active ? (
         <div className="lg:sticky lg:top-[110px] lg:self-start">
-          <article className="v2-plate" aria-live="polite">
+          <article key={active.slug} className="v2-plate motion-safe:animate-[type-in_280ms_cubic-bezier(0.16,1,0.3,1)_both]" aria-live="polite">
             {/* <span className="v2-plate-num" aria-hidden="true">
               {pad(activeIndex + 1)}
             </span> */}

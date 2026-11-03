@@ -1,35 +1,35 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Color Palette Collections for Brands & Websites";
+const title = "Color Palette Generator — Create & Explore Color Schemes";
 const description =
-  "Browse curated color palettes by category including pastel, vintage, retro, neon, warm, cold, seasonal, branding, website and social media palettes.";
+  "Generate, lock, and export color palettes with instant spacebar reroll, WCAG contrast checks, CSS/Tailwind export, PNG downloads, and curated collections.";
 
 export const metadata = {
   title,
   description,
   keywords: [
-    "color palette",
-    "colour palette",
-    "website color palettes",
-    "brand color palettes",
-    "pastel color palettes",
-    "vintage color palettes",
-    "neon color palettes",
-    "social media color palettes",
+    "color palette generator",
+    "color scheme generator",
+    "palette generator",
+    "coolors alternative",
+    "wcag contrast palette",
+    "brand color palette generator",
+    "tailwind color palette",
+    "css palette generator",
     "color palette collection",
   ],
   alternates: {
     canonical: `${SITE_URL}/tools/color-palette`,
   },
   openGraph: {
-    title,
+    title: `${title} | PixHolm`,
     description,
     url: `${SITE_URL}/tools/color-palette`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm color palette collections" }],
+    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm Color Palette Generator" }],
   },
   twitter: {
     card: "summary_large_image",
-    title,
+    title: `${title} | PixHolm`,
     description,
     images: ["/og-main.png"],
   },

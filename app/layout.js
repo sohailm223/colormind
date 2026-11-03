@@ -79,7 +79,7 @@ const organizationJsonLd = {
   "@type": "Organization",
   "@id": organizationId,
   name: SITE_NAME,
-  legalName: "PixHolm.com",
+  legalName: "PixHolm",
   url: SITE_URL,
   logo: `${SITE_URL}/logo.png`,
   image: `${SITE_URL}/og-main.png`,
@@ -246,7 +246,7 @@ export const metadata = {
   },
   applicationName: SITE_NAME,
   title: {
-    default: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
+    default: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
     // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
     template: `%s | PixHolm`,
   },
@@ -290,7 +290,7 @@ export const metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
+    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -307,7 +307,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} | Free Online Tools for Images, Design & Code`,
+    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
     description: SITE_DESCRIPTION,
     images: ["/og-main.png"],
   },
@@ -345,7 +345,7 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <meta name="company" content="PixHolm.com" />
+        <meta name="company" content="PixHolm" />
         <meta name="contact:email" content={SITE_EMAIL} />
         <meta name="services" content={String(LIVE_TOOLS.length)} />
         <meta

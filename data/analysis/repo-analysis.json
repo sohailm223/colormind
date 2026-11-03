@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T10:04:24.786Z",
+  "generatedAt": "2026-11-02T17:16:53.254Z",
   "verification": [
     {
       "label": "Dependency install",
@@ -29,20 +29,20 @@
       "label": "Rate limiter",
       "command": "30 requests to /api/optimize-sharp",
       "status": "pass",
-      "detail": "The first 30 pass and the 31st returns 429 with retry-after, so the limiter in middleware.js is live rather than merely present."
+      "detail": "The first 30 pass and the 31st returns 429 with retry-after, so the limiter in proxy.js is live rather than merely present."
     },
     {
       "label": "Dependency audit",
       "command": "npm audit --json",
-      "status": "fail",
-      "detail": "52 advisories: 3 critical, 27 high, 21 moderate, 1 low — see the dependency findings for which ones a major upgrade is needed to clear."
+      "status": "pass",
+      "detail": "0 advisories: 0 critical, 0 high, 0 moderate, 0 low — see the dependency findings for which ones a major upgrade is needed to clear."
     }
   ],
   "repo": {
     "name": "pixholm",
     "version": "0.1.0",
-    "framework": "Next.js 14.2.35",
-    "react": "^18",
+    "framework": "Next.js 16.4.3",
+    "react": "19.3.1",
     "scripts": [
       "dev",
       "build",
@@ -52,110 +52,110 @@
       "sanity",
       "sanity:fix-post-shapes",
       "analyze:repo",
-      "verify"
+      "verify",
+      "test"
     ]
   },
-  "healthScore": 70,
+  "healthScore": 99,
   "severityCounts": {
-    "medium": 4,
-    "high": 2,
-    "low": 4
+    "low": 1
   },
   "totals": {
-    "files": 238,
-    "lines": 47472,
-    "pages": 44,
+    "files": 247,
+    "lines": 46620,
+    "pages": 43,
     "apiRoutes": 28,
-    "clientComponents": 59,
-    "unreachableFiles": 3,
-    "unreachableLines": 397,
-    "unusedDeps": 1,
-    "unusedDepWeightKb": 6111,
-    "duplicatedHelperCopies": 41,
+    "clientComponents": 56,
+    "unreachableFiles": 1,
+    "unreachableLines": 83,
+    "unusedDeps": 0,
+    "unusedDepWeightKb": 0,
+    "duplicatedHelperCopies": 0,
     "boundaries": 3,
-    "pagesWithCanonical": 33,
-    "rawImgTags": 3,
-    "nextImageImports": 18,
+    "pagesWithCanonical": 32,
+    "rawImgTags": 5,
+    "nextImageImports": 20,
     "rateLimitedRoutes": 28,
-    "bundleReaderRoutes": 10
+    "bundleReaderRoutes": 2
   },
   "areaStats": [
     {
       "area": "app",
-      "files": 97,
-      "lines": 16379,
-      "client": 11
+      "files": 95,
+      "lines": 14977,
+      "client": 10
     },
     {
       "area": "components",
-      "files": 62,
-      "lines": 19256,
-      "client": 48
+      "files": 59,
+      "lines": 18438,
+      "client": 46
     },
     {
       "area": "lib",
-      "files": 37,
-      "lines": 3356,
+      "files": 44,
+      "lines": 3918,
       "client": 0
     },
     {
       "area": "data",
       "files": 7,
-      "lines": 3110,
+      "lines": 3164,
       "client": 0
     },
     {
       "area": "sanity",
       "files": 14,
-      "lines": 1163,
+      "lines": 1162,
       "client": 0
     },
     {
       "area": "scripts",
       "files": 4,
-      "lines": 2052,
+      "lines": 2075,
+      "client": 0
+    },
+    {
+      "area": "tests",
+      "files": 7,
+      "lines": 438,
       "client": 0
     }
   ],
   "largestFiles": [
     {
       "path": "components/CssGradientGenerator.jsx",
-      "lines": 2545,
+      "lines": 2544,
       "client": true
     },
     {
       "path": "components/home-v2/EditorialCover.jsx",
-      "lines": 2528,
+      "lines": 2192,
       "client": true
     },
     {
       "path": "components/ImageOptimizerNew.jsx",
-      "lines": 2041,
+      "lines": 2044,
       "client": true
     },
     {
       "path": "app/tools/image-resizer/page.jsx",
-      "lines": 1598,
+      "lines": 1698,
       "client": true
     },
     {
       "path": "app/tools/filedrops/page.jsx",
-      "lines": 1506,
+      "lines": 1479,
       "client": true
     },
     {
       "path": "components/ColorLensTool.jsx",
-      "lines": 1413,
+      "lines": 1407,
       "client": true
     },
     {
       "path": "components/ImageConverter.jsx",
-      "lines": 1304,
-      "client": true
-    },
-    {
-      "path": "app/analysis/AnalysisDashboard.jsx",
-      "lines": 1221,
+      "lines": 1315,
       "client": true
     },
     {
@@ -165,33 +165,28 @@
     },
     {
       "path": "scripts/analyze-repo.mjs",
-      "lines": 1092,
+      "lines": 1095,
       "client": false
     },
     {
       "path": "app/tools/password-generator/saved/SavedPasswordsClient.jsx",
-      "lines": 958,
+      "lines": 945,
       "client": true
     },
     {
       "path": "components/CodeDiffChecker.jsx",
-      "lines": 812,
+      "lines": 816,
       "client": true
+    },
+    {
+      "path": "app/blog/[slug]/page.jsx",
+      "lines": 730,
+      "client": false
     },
     {
       "path": "scripts/filedrops-php-selftest.mjs",
       "lines": 661,
       "client": false
-    },
-    {
-      "path": "app/blog/[slug]/page.jsx",
-      "lines": 636,
-      "client": false
-    },
-    {
-      "path": "components/ImageDownloader.jsx",
-      "lines": 605,
-      "client": true
     },
     {
       "path": "app/tools/password-generator/page.jsx",
@@ -200,12 +195,17 @@
     },
     {
       "path": "components/header/Header.jsx",
-      "lines": 598,
+      "lines": 596,
       "client": true
     },
     {
-      "path": "components/ColorPaletteExplorer.jsx",
-      "lines": 541,
+      "path": "data/toolSeo.js",
+      "lines": 572,
+      "client": false
+    },
+    {
+      "path": "components/ImageDownloader.jsx",
+      "lines": 562,
       "client": true
     },
     {
@@ -214,16 +214,21 @@
       "client": false
     },
     {
-      "path": "data/toolSeo.js",
-      "lines": 518,
-      "client": false
+      "path": "components/tools/ToolSidebar.jsx",
+      "lines": 510,
+      "client": true
+    },
+    {
+      "path": "components/ColorPaletteExplorer.jsx",
+      "lines": 499,
+      "client": true
     }
   ],
   "apiRoutes": [
     {
       "path": "app/api/color-palettes/saved/route.js",
       "route": "/api/color-palettes/saved",
-      "lines": 131,
+      "lines": 80,
       "methods": [
         "GET",
         "POST"
@@ -231,7 +236,7 @@
       "forceDynamic": false,
       "nodeRuntime": false,
       "authGuard": true,
-      "zodLikeValidation": true,
+      "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": false,
       "sharp": false,
@@ -242,7 +247,7 @@
     {
       "path": "app/api/color-palettes/saved/[id]/route.js",
       "route": "/api/color-palettes/saved/[id]",
-      "lines": 77,
+      "lines": 62,
       "methods": [
         "PATCH",
         "DELETE"
@@ -250,7 +255,7 @@
       "forceDynamic": false,
       "nodeRuntime": false,
       "authGuard": true,
-      "zodLikeValidation": true,
+      "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": false,
       "sharp": false,
@@ -261,7 +266,7 @@
     {
       "path": "app/api/colors/saved/route.js",
       "route": "/api/colors/saved",
-      "lines": 81,
+      "lines": 59,
       "methods": [
         "GET",
         "POST"
@@ -269,7 +274,7 @@
       "forceDynamic": false,
       "nodeRuntime": false,
       "authGuard": true,
-      "zodLikeValidation": true,
+      "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": false,
       "sharp": false,
@@ -280,7 +285,7 @@
     {
       "path": "app/api/colors/saved/[id]/route.js",
       "route": "/api/colors/saved/[id]",
-      "lines": 46,
+      "lines": 36,
       "methods": [
         "DELETE"
       ],
@@ -298,7 +303,7 @@
     {
       "path": "app/api/filedrops/download/[token]/route.js",
       "route": "/api/filedrops/download/[token]",
-      "lines": 148,
+      "lines": 143,
       "methods": [
         "GET"
       ],
@@ -316,7 +321,7 @@
     {
       "path": "app/api/filedrops/download/[token]/[fileId]/route.js",
       "route": "/api/filedrops/download/[token]/[fileId]",
-      "lines": 75,
+      "lines": 71,
       "methods": [
         "GET"
       ],
@@ -334,7 +339,7 @@
     {
       "path": "app/api/filedrops/limits/route.js",
       "route": "/api/filedrops/limits",
-      "lines": 27,
+      "lines": 28,
       "methods": [
         "GET"
       ],
@@ -352,7 +357,7 @@
     {
       "path": "app/api/filedrops/metadata/[token]/route.js",
       "route": "/api/filedrops/metadata/[token]",
-      "lines": 87,
+      "lines": 82,
       "methods": [
         "GET"
       ],
@@ -388,7 +393,7 @@
     {
       "path": "app/api/filedrops/owner/search/route.js",
       "route": "/api/filedrops/owner/search",
-      "lines": 69,
+      "lines": 60,
       "methods": [
         "GET"
       ],
@@ -406,7 +411,7 @@
     {
       "path": "app/api/filedrops/owner/stats/route.js",
       "route": "/api/filedrops/owner/stats",
-      "lines": 77,
+      "lines": 68,
       "methods": [
         "GET"
       ],
@@ -442,7 +447,7 @@
     {
       "path": "app/api/filedrops/receive/[code]/route.js",
       "route": "/api/filedrops/receive/[code]",
-      "lines": 56,
+      "lines": 47,
       "methods": [
         "GET"
       ],
@@ -451,7 +456,7 @@
       "authGuard": false,
       "zodLikeValidation": false,
       "rateLimit": false,
-      "filesystem": true,
+      "filesystem": false,
       "sharp": false,
       "formData": false,
       "outboundFetch": false,
@@ -460,7 +465,7 @@
     {
       "path": "app/api/filedrops/regenerate-code/[token]/route.js",
       "route": "/api/filedrops/regenerate-code/[token]",
-      "lines": 54,
+      "lines": 49,
       "methods": [
         "POST"
       ],
@@ -515,7 +520,7 @@
     {
       "path": "app/api/filedrops/upload-complete/route.js",
       "route": "/api/filedrops/upload-complete",
-      "lines": 203,
+      "lines": 207,
       "methods": [
         "POST",
         "DELETE"
@@ -534,7 +539,7 @@
     {
       "path": "app/api/filedrops/upload-init/route.js",
       "route": "/api/filedrops/upload-init",
-      "lines": 162,
+      "lines": 167,
       "methods": [
         "GET",
         "POST"
@@ -553,7 +558,7 @@
     {
       "path": "app/api/image-converter/route.js",
       "route": "/api/image-converter",
-      "lines": 184,
+      "lines": 218,
       "methods": [
         "POST"
       ],
@@ -562,16 +567,16 @@
       "authGuard": false,
       "zodLikeValidation": false,
       "rateLimit": false,
-      "filesystem": false,
+      "filesystem": true,
       "sharp": true,
       "formData": false,
       "outboundFetch": false,
-      "sizeGuard": false
+      "sizeGuard": true
     },
     {
       "path": "app/api/image-downloader/route.js",
       "route": "/api/image-downloader",
-      "lines": 465,
+      "lines": 413,
       "methods": [
         "GET",
         "POST"
@@ -590,7 +595,7 @@
     {
       "path": "app/api/image-downloader/download/route.js",
       "route": "/api/image-downloader/download",
-      "lines": 194,
+      "lines": 152,
       "methods": [
         "POST"
       ],
@@ -608,7 +613,7 @@
     {
       "path": "app/api/image-from-url/route.js",
       "route": "/api/image-from-url",
-      "lines": 212,
+      "lines": 161,
       "methods": [
         "POST"
       ],
@@ -626,7 +631,7 @@
     {
       "path": "app/api/optimize-sharp/route.js",
       "route": "/api/optimize-sharp",
-      "lines": 197,
+      "lines": 194,
       "methods": [
         "POST"
       ],
@@ -635,16 +640,16 @@
       "authGuard": false,
       "zodLikeValidation": false,
       "rateLimit": false,
-      "filesystem": false,
+      "filesystem": true,
       "sharp": true,
       "formData": false,
       "outboundFetch": false,
-      "sizeGuard": false
+      "sizeGuard": true
     },
     {
       "path": "app/api/testimonials/route.js",
       "route": "/api/testimonials",
-      "lines": 66,
+      "lines": 76,
       "methods": [
         "POST"
       ],
@@ -662,7 +667,7 @@
     {
       "path": "app/api/vault/passwords/route.js",
       "route": "/api/vault/passwords",
-      "lines": 119,
+      "lines": 80,
       "methods": [
         "GET",
         "POST"
@@ -670,7 +675,7 @@
       "forceDynamic": false,
       "nodeRuntime": false,
       "authGuard": true,
-      "zodLikeValidation": true,
+      "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": false,
       "sharp": false,
@@ -681,7 +686,7 @@
     {
       "path": "app/api/vault/passwords/[id]/route.js",
       "route": "/api/vault/passwords/[id]",
-      "lines": 102,
+      "lines": 90,
       "methods": [
         "PUT",
         "DELETE"
@@ -689,7 +694,7 @@
       "forceDynamic": false,
       "nodeRuntime": false,
       "authGuard": true,
-      "zodLikeValidation": true,
+      "zodLikeValidation": false,
       "rateLimit": false,
       "filesystem": false,
       "sharp": false,
@@ -734,17 +739,7 @@
       "sizeGuard": false
     }
   ],
-  "unusedDeps": [
-    {
-      "name": "gsap",
-      "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 6111,
-      "installed": true,
-      "unused": true,
-      "implicit": false
-    }
-  ],
+  "unusedDeps": [],
   "dependencies": [
     {
       "name": "@clerk/nextjs",
@@ -777,7 +772,7 @@
       "name": "@radix-ui/react-dialog",
       "kind": "runtime",
       "importedIn": 2,
-      "weightKb": 131,
+      "weightKb": 105,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -786,7 +781,7 @@
       "name": "@radix-ui/react-dropdown-menu",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 311,
+      "weightKb": 101,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -795,7 +790,7 @@
       "name": "@radix-ui/react-label",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 94,
+      "weightKb": 11,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -804,7 +799,7 @@
       "name": "@radix-ui/react-scroll-area",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 442,
+      "weightKb": 222,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -813,7 +808,7 @@
       "name": "@radix-ui/react-select",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 1009,
+      "weightKb": 363,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -822,7 +817,7 @@
       "name": "@radix-ui/react-slider",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 552,
+      "weightKb": 183,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -831,7 +826,7 @@
       "name": "@radix-ui/react-slot",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 56,
+      "weightKb": 48,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -840,7 +835,7 @@
       "name": "@radix-ui/react-switch",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 272,
+      "weightKb": 70,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -849,7 +844,7 @@
       "name": "@radix-ui/react-tabs",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 251,
+      "weightKb": 54,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -867,7 +862,7 @@
       "name": "@sanity/vision",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 1752,
+      "weightKb": 2928,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -885,7 +880,16 @@
       "name": "@vercel/speed-insights",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 299,
+      "weightKb": 296,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
+      "name": "busboy",
+      "kind": "runtime",
+      "importedIn": 1,
+      "weightKb": 121,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -912,7 +916,7 @@
       "name": "dotenv",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 80,
+      "weightKb": 101,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -927,19 +931,19 @@
       "implicit": false
     },
     {
-      "name": "gsap",
+      "name": "heic-convert",
       "kind": "runtime",
-      "importedIn": 0,
-      "weightKb": 6111,
+      "importedIn": 1,
+      "weightKb": 632,
       "installed": true,
-      "unused": true,
+      "unused": false,
       "implicit": false
     },
     {
       "name": "jszip",
       "kind": "runtime",
       "importedIn": 4,
-      "weightKb": 744,
+      "weightKb": 677,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -947,7 +951,7 @@
     {
       "name": "lucide-react",
       "kind": "runtime",
-      "importedIn": 60,
+      "importedIn": 58,
       "weightKb": 34898,
       "installed": true,
       "unused": false,
@@ -957,7 +961,7 @@
       "name": "next",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 84823,
+      "weightKb": 187835,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -966,7 +970,7 @@
       "name": "next-sanity",
       "kind": "runtime",
       "importedIn": 5,
-      "weightKb": 547,
+      "weightKb": 6391,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -975,7 +979,7 @@
       "name": "nodemailer",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 1514,
+      "weightKb": 1713,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -984,7 +988,7 @@
       "name": "qrcode",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 546,
+      "weightKb": 132,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -992,8 +996,8 @@
     {
       "name": "react",
       "kind": "runtime",
-      "importedIn": 48,
-      "weightKb": 311,
+      "importedIn": 47,
+      "weightKb": 174,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -1011,16 +1015,25 @@
       "name": "react-dom",
       "kind": "runtime",
       "importedIn": 0,
-      "weightKb": 4408,
+      "weightKb": 7879,
       "installed": true,
       "unused": false,
       "implicit": true
     },
     {
+      "name": "sanitize-html",
+      "kind": "runtime",
+      "importedIn": 1,
+      "weightKb": 83,
+      "installed": true,
+      "unused": false,
+      "implicit": false
+    },
+    {
       "name": "sanity",
       "kind": "runtime",
       "importedIn": 12,
-      "weightKb": 37940,
+      "weightKb": 28742,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -1028,8 +1041,8 @@
     {
       "name": "sharp",
       "kind": "runtime",
-      "importedIn": 4,
-      "weightKb": 521,
+      "importedIn": 3,
+      "weightKb": 1040,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -1038,7 +1051,7 @@
       "name": "slugify",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 20,
+      "weightKb": 16,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -1065,7 +1078,7 @@
       "name": "tailwind-merge",
       "kind": "runtime",
       "importedIn": 1,
-      "weightKb": 912,
+      "weightKb": 1028,
       "installed": true,
       "unused": false,
       "implicit": false
@@ -1083,7 +1096,7 @@
       "name": "eslint",
       "kind": "dev",
       "importedIn": 0,
-      "weightKb": 2971,
+      "weightKb": 2938,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -1091,8 +1104,8 @@
     {
       "name": "eslint-config-next",
       "kind": "dev",
-      "importedIn": 0,
-      "weightKb": 5,
+      "importedIn": 1,
+      "weightKb": 213,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -1101,7 +1114,7 @@
       "name": "postcss",
       "kind": "dev",
       "importedIn": 0,
-      "weightKb": 200,
+      "weightKb": 243,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -1110,7 +1123,7 @@
       "name": "tailwindcss",
       "kind": "dev",
       "importedIn": 1,
-      "weightKb": 5601,
+      "weightKb": 7806,
       "installed": true,
       "unused": false,
       "implicit": true
@@ -1118,130 +1131,12 @@
   ],
   "unreachable": [
     {
-      "path": "components/HomeFaqAccordion.jsx",
-      "lines": 149,
-      "dir": "components"
-    },
-    {
-      "path": "components/HomeTestimonialsSlider.jsx",
-      "lines": 148,
-      "dir": "components"
-    },
-    {
-      "path": "components/home-v2/InkSpecimens.jsx",
-      "lines": 100,
+      "path": "components/PageTitleHeader.jsx",
+      "lines": 83,
       "dir": "components"
     }
   ],
-  "duplicatedHelpers": [
-    {
-      "name": "errorResponse",
-      "copies": 7,
-      "files": [
-        "app/api/color-palettes/saved/[id]/route.js",
-        "app/api/color-palettes/saved/route.js",
-        "app/api/colors/saved/[id]/route.js",
-        "app/api/colors/saved/route.js",
-        "app/api/vault/passwords/[id]/reveal/route.js",
-        "app/api/vault/passwords/[id]/route.js",
-        "app/api/vault/passwords/route.js"
-      ]
-    },
-    {
-      "name": "readBundle",
-      "copies": 6,
-      "files": [
-        "app/api/filedrops/download/[token]/[fileId]/route.js",
-        "lib/filedropsServer.js",
-        "app/api/filedrops/download/[token]/route.js",
-        "app/api/filedrops/metadata/[token]/route.js",
-        "app/api/filedrops/receive/[code]/route.js",
-        "app/api/filedrops/regenerate-code/[token]/route.js"
-      ]
-    },
-    {
-      "name": "sanitizeText",
-      "copies": 5,
-      "files": [
-        "app/api/color-palettes/saved/[id]/route.js",
-        "app/api/color-palettes/saved/route.js",
-        "app/api/colors/saved/route.js",
-        "app/api/vault/passwords/[id]/route.js",
-        "app/api/vault/passwords/route.js"
-      ]
-    },
-    {
-      "name": "normalizeUrl",
-      "copies": 4,
-      "files": [
-        "app/api/color-palettes/saved/route.js",
-        "app/api/colors/saved/route.js",
-        "app/api/vault/passwords/[id]/route.js",
-        "app/api/vault/passwords/route.js"
-      ]
-    },
-    {
-      "name": "normalizeHex",
-      "copies": 3,
-      "files": [
-        "app/api/color-palettes/saved/[id]/route.js",
-        "app/api/color-palettes/saved/route.js",
-        "app/api/colors/saved/route.js"
-      ]
-    },
-    {
-      "name": "requireVaultStorage",
-      "copies": 3,
-      "files": [
-        "app/api/vault/passwords/[id]/reveal/route.js",
-        "app/api/vault/passwords/[id]/route.js",
-        "app/api/vault/passwords/route.js"
-      ]
-    },
-    {
-      "name": "isPrivateIp",
-      "copies": 3,
-      "files": [
-        "app/api/image-downloader/download/route.js",
-        "app/api/image-downloader/route.js",
-        "app/api/image-from-url/route.js"
-      ]
-    },
-    {
-      "name": "assertPublicHttpUrl",
-      "copies": 3,
-      "files": [
-        "app/api/image-downloader/download/route.js",
-        "app/api/image-downloader/route.js",
-        "app/api/image-from-url/route.js"
-      ]
-    },
-    {
-      "name": "getOwnerToken",
-      "copies": 3,
-      "files": [
-        "app/api/filedrops/owner/delete/route.js",
-        "app/api/filedrops/owner/search/route.js",
-        "app/api/filedrops/owner/stats/route.js"
-      ]
-    },
-    {
-      "name": "requirePaletteStorage",
-      "copies": 2,
-      "files": [
-        "app/api/color-palettes/saved/[id]/route.js",
-        "app/api/color-palettes/saved/route.js"
-      ]
-    },
-    {
-      "name": "requireColorStorage",
-      "copies": 2,
-      "files": [
-        "app/api/colors/saved/[id]/route.js",
-        "app/api/colors/saved/route.js"
-      ]
-    }
-  ],
+  "duplicatedHelpers": [],
   "envDocsDrift": {
     "usedButUndocumented": [
       "FD_DEBUG",
@@ -1255,14 +1150,14 @@
     "documentedButUnused": []
   },
   "hygiene": {
-    "eslintDisableComments": 11,
-    "consoleLogs": 28,
+    "eslintDisableComments": 8,
+    "consoleLogs": 29,
     "todos": 3,
-    "rawImgTags": 3,
-    "nextImageImports": 18,
-    "dangerousHtml": 31,
-    "useClientFiles": 59,
-    "totalFiles": 238,
+    "rawImgTags": 5,
+    "nextImageImports": 20,
+    "dangerousHtml": 27,
+    "useClientFiles": 56,
+    "totalFiles": 247,
     "evalUsage": 0
   },
   "boundaryFiles": [
@@ -1273,42 +1168,53 @@
   "findings": [
     {
       "id": "filedrops-local-disk",
-      "title": "FileDrops keeps uploads on the machine's own disk",
+      "title": "FileDrops must use durable storage on serverless deployments",
       "severity": "medium",
       "category": "Architecture",
       "area": "FileDrops",
       "effort": "L",
-      "impact": "On a serverless host the store is os.tmpdir(): uploads vanish on redeploy and a second instance cannot serve them. The Hostinger PHP store keeps its own disk, so this is the Node path's limit, not the live one.",
+      "impact": "The built-in Node store is disk-backed and Vercel's filesystem is ephemeral. Production traffic must use the persistent remote PHP store instead of local API routes.",
       "evidence": [
-        "lib/filedropsStorage.js:11 — `process.env.VERCEL` falls back to `path.join(os.tmpdir(), \".filedrops-storage\")`",
-        "lib/filedropsStorage.js:5 — `FILEDROPS_STORAGE_DIR` is honoured when set, which is how the VPS/Hostinger deploy gets a real disk",
-        "lib/filedropsSanity.js — a Sanity-backed drop mirror exists but is imported by nothing"
+        "lib/filedropsStorage.js retains its os.tmpdir() fallback for local/self-hosted use",
+        "proxy.js blocks local `/api/filedrops/*` storage endpoints on Vercel while leaving the non-writing limits endpoint available",
+        "app/tools/filedrops/page.jsx defaults production traffic to the Hostinger PHP backend even when the public base variable is omitted",
+        "The remote backend keeps the upload/init/chunk/complete contract and serves durable links from its own persistent store"
       ],
-      "fix": "Either pin the Node deploy to a box with a real disk (FILEDROPS_STORAGE_DIR) or move blobs to object storage and keep metadata local. The Cloudflare R2 variables in .env.example are still a placeholder: nothing reads them.",
+      "fix": "Done for Vercel: keep local storage APIs blocked there and deploy the PHP backend at the configured remote origin. Self-hosted deployments may use FILEDROPS_STORAGE_DIR only when the filesystem is persistent.",
       "checks": [
         {
           "kind": "source",
-          "file": "lib/filedropsStorage.js",
-          "pattern": "os.tmpdir()",
-          "expect": "absent",
-          "note": "the ephemeral Vercel fallback is gone",
-          "pass": false,
+          "file": "proxy.js",
+          "pattern": "shouldBlockLocalFileDropsApi(request.nextUrl.pathname)",
+          "expect": "present",
+          "note": "Vercel local storage requests are blocked",
+          "pass": true,
           "found": "found",
-          "detail": "lib/filedropsStorage.js: STILL PRESENT"
+          "detail": "proxy.js: present"
         },
         {
           "kind": "source",
-          "file": "lib/filedropsStorage.js",
-          "pattern": "FILEDROPS_STORAGE_DIR",
+          "file": "lib/filedropsAvailability.mjs",
+          "pattern": "DEFAULT_FILEDROPS_REMOTE_BASE",
           "expect": "present",
-          "note": "storage root is configurable",
+          "note": "production has a durable remote backend fallback",
           "pass": true,
           "found": "found",
-          "detail": "lib/filedropsStorage.js: present"
+          "detail": "lib/filedropsAvailability.mjs: present"
+        },
+        {
+          "kind": "source",
+          "file": "app/tools/filedrops/page.jsx",
+          "pattern": "filedrop.PixHolm.com",
+          "expect": "present",
+          "note": "the UI continues to use the remote PHP backend",
+          "pass": true,
+          "found": "found",
+          "detail": "app/tools/filedrops/page.jsx: present"
         }
       ],
-      "status": "open",
-      "openReason": "lib/filedropsStorage.js: STILL PRESENT"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "filedrops-owner-header",
@@ -1367,12 +1273,11 @@
       "effort": "M",
       "impact": "A handful of concurrent large uploads can OOM the Node process — a cheap denial of service on the converter and optimizer.",
       "evidence": [
-        "app/api/image-converter/route.js:117 — `Buffer.from(await file.arrayBuffer())`",
-        "app/api/optimize-sharp/route.js:120 — `const inputArrayBuffer = await file.arrayBuffer()`",
-        "app/api/image-from-url/route.js:176 — buffered after the 10 MB cap (bounded, still whole-file)",
-        "app/api/filedrops/upload/route.js:144 — bounded: the workspace sends anything over 8 MB through the chunked route instead"
+        "lib/streamMultipartImage.mjs pipes multipart file streams to a private temp file with request/file limits",
+        "app/api/image-converter/route.js and app/api/optimize-sharp/route.js pass disk paths to sharp and stream result files back",
+        "The temporary directory is removed on error and after the response stream closes"
       ],
-      "fix": "Write the request body to a temp file and hand sharp a path (it streams from disk), then delete the temp file in a finally block. The 24 MB converter cap makes this a hot-path fix rather than a safety fix.",
+      "fix": "Done. Keep upload limits and cleanup tied to the stream lifecycle; the bounded image-from-URL route is a separate URL-import workflow.",
       "checks": [
         {
           "kind": "source",
@@ -1380,9 +1285,9 @@
           "pattern": "await file.arrayBuffer()",
           "expect": "absent",
           "note": "the converter streams instead of buffering",
-          "pass": false,
-          "found": "found",
-          "detail": "app/api/image-converter/route.js: STILL PRESENT"
+          "pass": true,
+          "found": "not found",
+          "detail": "app/api/image-converter/route.js: clear"
         },
         {
           "kind": "source",
@@ -1390,13 +1295,13 @@
           "pattern": "await file.arrayBuffer()",
           "expect": "absent",
           "note": "the optimizer streams instead of buffering",
-          "pass": false,
-          "found": "found",
-          "detail": "app/api/optimize-sharp/route.js: STILL PRESENT"
+          "pass": true,
+          "found": "not found",
+          "detail": "app/api/optimize-sharp/route.js: clear"
         }
       ],
-      "status": "open",
-      "openReason": "app/api/image-converter/route.js: STILL PRESENT · app/api/optimize-sharp/route.js: STILL PRESENT"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "no-rate-limiting",
@@ -1407,7 +1312,7 @@
       "effort": "M",
       "impact": "Image conversion, remote URL scraping and ZIP generation are CPU- and bandwidth-heavy, so an unthrottled caller can occupy the worker.",
       "evidence": [
-        "middleware.js — the limiter runs before Clerk on every `/api/*` request and returns 429 with `retry-after`",
+        "proxy.js — the limiter runs before Clerk on every `/api/*` request and returns 429 with `retry-after`",
         "lib/rateLimit.js — token buckets: heavy routes 30/min, chunked FileDrops uploads 4000/min, everything else 120/min",
         "Measured: 30 requests to /api/optimize-sharp pass, the 31st returns 429; state is in-process, so a multi-instance deploy needs a shared store"
       ],
@@ -1425,23 +1330,23 @@
         },
         {
           "kind": "source",
-          "file": "middleware.js",
+          "file": "proxy.js",
           "pattern": "checkRateLimit(request)",
           "expect": "present",
-          "note": "the limiter runs in middleware",
+          "note": "the limiter runs in proxy",
           "pass": true,
           "found": "found",
-          "detail": "middleware.js: present"
+          "detail": "proxy.js: present"
         },
         {
           "kind": "source",
-          "file": "middleware.js",
+          "file": "proxy.js",
           "pattern": "\"/api/:path*\"",
           "expect": "present",
           "note": "every API route is matched",
           "pass": true,
           "found": "found",
-          "detail": "middleware.js: present"
+          "detail": "proxy.js: present"
         }
       ],
       "status": "resolved",
@@ -1476,29 +1381,29 @@
     },
     {
       "id": "next-cve",
-      "title": "Next.js still carries advisories that only a major upgrade clears",
+      "title": "Next.js advisories cleared by the framework upgrade",
       "severity": "high",
       "category": "Dependencies",
       "area": "Framework",
       "effort": "L",
-      "impact": "The 14.2.x line is patched to its end (14.2.35), but the remaining advisories — including an Image Optimizer DoS fixed in 15.5.10 — are only closed by moving to Next 15/16.",
+      "impact": "The previous Next 14 line carried advisories that were fixed only in newer major releases; this repository now runs the current Next 16 line.",
       "evidence": [
-        "package.json — `\"next\": \"14.2.35\"`, the last release of the 14.2 line",
-        "npm audit still reports next: GHSA-9g9p-9gw9-jx7f (Image Optimizer remotePatterns DoS, fixed in 15.5.10) among others",
-        "Build after the bump: 297/297 static pages, exit 0"
+        "package.json pins Next.js 16.4.3 and eslint-config-next 16.4.3",
+        "npm audit reports no advisory for next",
+        "Production build completes and generates 333 static pages"
       ],
-      "fix": "Plan the Next 15 → 16 upgrade as its own piece of work, behind `npm run verify` (lint + build + route smoke). Until then do not expose the image optimizer to untrusted traffic at scale.",
+      "fix": "Done. Continue tracking Next releases and run the full lint/test/build gate after framework upgrades.",
       "checks": [
         {
           "kind": "audit",
           "package": "next",
           "note": "npm audit reports no advisory for next",
-          "pass": false,
-          "detail": "next: critical advisory still open"
+          "pass": true,
+          "detail": "next: no advisory"
         }
       ],
-      "status": "open",
-      "openReason": "next: critical advisory still open"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "image-optimizer-duplicate",
@@ -1536,10 +1441,11 @@
       "effort": "M",
       "impact": "The same guard is written once per route, so a validation or message fix lands in one copy and the others keep the old behaviour.",
       "evidence": [
-        "The analyzer counts the copies per helper and totals them in `totals.duplicatedHelperCopies`",
-        "errorResponse, sanitizeText, normalizeHex/normalizeUrl and the storage guards are the recurring ones"
+        "lib/api/validation.mjs centralizes text, URL, HEX, palette, vault and testimonial normalization",
+        "lib/apiErrors.js supplies shared JSON-body parsing and error serialization",
+        "lib/publicUrlSafety.mjs and lib/filedropsServer.js share SSRF and FileDrops bundle/owner helpers"
       ],
-      "fix": "Extract lib/api/validation.js and lib/api/errors.js (single `jsonError(error)` helper) and reduce each route to its domain logic.",
+      "fix": "Done. Keep API inputs on shared validators and add tests when new route-specific rules are introduced.",
       "checks": [
         {
           "kind": "metric",
@@ -1547,12 +1453,12 @@
           "op": "<=",
           "value": 12,
           "note": "no helper is copy-pasted more than a few times",
-          "pass": false,
-          "detail": "duplicatedHelperCopies = 41 (need <= 12)"
+          "pass": true,
+          "detail": "duplicatedHelperCopies = 0 (need <= 12)"
         }
       ],
-      "status": "open",
-      "openReason": "duplicatedHelperCopies = 41 (need <= 12)"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "dead-code",
@@ -1575,7 +1481,7 @@
           "value": 3,
           "note": "at most a couple of unreferenced files remain",
           "pass": true,
-          "detail": "unreachableFiles = 3 (need <= 3)"
+          "detail": "unreachableFiles = 1 (need <= 3)"
         }
       ],
       "status": "resolved",
@@ -1628,12 +1534,12 @@
           "op": "<=",
           "value": 0,
           "note": "nothing in package.json is unreferenced",
-          "pass": false,
-          "detail": "unusedDeps = 1 (need <= 0)"
+          "pass": true,
+          "detail": "unusedDeps = 0 (need <= 0)"
         }
       ],
-      "status": "open",
-      "openReason": "unusedDeps = 1 (need <= 0)"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "no-error-boundaries",
@@ -1669,13 +1575,13 @@
       "category": "Process",
       "area": "Repo",
       "effort": "M",
-      "impact": "The pure logic (vault crypto, receive codes, hex/URL normalisation) has no unit coverage, so a refactor can only be judged by a browser pass.",
+      "impact": "Pure validation, SSRF, sanitization and streaming-parser logic needs fast regression tests in addition to build and live route checks.",
       "evidence": [
-        "package.json — `npm run verify` = lint + build + a 16-route smoke script, which is the real gate today",
-        "scripts/smoke-routes.mjs — route checks that run against a live server",
-        "No vitest/jest/playwright config or test script; GitHub rejects workflow files pushed from this repository, so CI has to be added by the owner or run outside"
+        "package.json has a `node --test` script with unit coverage for API validation, public URL safety, CMS sanitization, FileDrops serverless routing and multipart streaming",
+        "scripts/smoke-routes.mjs checks routes against a live server",
+        "Workflow files remain owner-managed; local tests and verify are the repository's release gates"
       ],
-      "fix": "Add vitest and cover the pure helpers first — they are cheap to test and the ones a regression would silently break.",
+      "fix": "Done for the shared safety helpers. Extend node:test coverage alongside new validation and storage behavior.",
       "checks": [
         {
           "kind": "source",
@@ -1683,13 +1589,13 @@
           "pattern": "\"test\"",
           "expect": "present",
           "note": "package.json has a test script",
-          "pass": false,
-          "found": "not found",
-          "detail": "package.json: MISSING"
+          "pass": true,
+          "found": "found",
+          "detail": "package.json: present"
         }
       ],
-      "status": "open",
-      "openReason": "package.json: MISSING"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "canonical-inherited",
@@ -1757,12 +1663,12 @@
       "category": "Process",
       "area": "Config",
       "effort": "S",
-      "impact": "A new environment is mis-set: documented R2 credentials do nothing, and real knobs stay undiscoverable.",
+      "impact": "Undocumented environment variables make new environments error-prone.",
       "evidence": [
-        ".env.example:20-25 — the CLOUDFLARE_R2_* block is documented and read by nothing",
-        "Read but undocumented elsewhere: SANITY_FETCH_TIMEOUT_MS, SMOKE_BASE_URL, RATE_LIMIT_DISABLED"
+        ".env.example documents FileDrops storage and remote backend behavior, request limits, rate limiting and Sanity timeouts",
+        "No Cloudflare R2 placeholders remain; FileDrops durability on Vercel uses the configured remote PHP backend"
       ],
-      "fix": "Delete the R2 block until object storage lands, and list the read-but-undocumented variables with their defaults.",
+      "fix": "Done. Keep `.env.example` in sync when adding or removing environment controls.",
       "checks": [
         {
           "kind": "source",
@@ -1787,11 +1693,11 @@
       "effort": "M",
       "impact": "Trusted-editor-only today, but an editor-role compromise becomes stored XSS across blog pages.",
       "evidence": [
-        "app/blog/[slug]/page.jsx — `<div className=\"article-html\" dangerouslySetInnerHTML={{ __html: block.html }} />`",
-        "sanity/schemaTypes/post.js — the `htmlContent` object field storing raw HTML",
-        "The other dangerouslySetInnerHTML uses are JSON-LD payloads and are safe"
+        "app/blog/[slug]/page.jsx sanitizes CMS htmlContent before inserting the resulting markup",
+        "lib/blog/sanitizeCmsHtml.mjs allows a small article-markup set and strips scripts, event handlers and unsafe URL schemes",
+        "tests/blog-html-sanitizer.test.mjs covers executable markup and unsafe URLs"
       ],
-      "fix": "Sanitise at render time (isomorphic-dompurify) or validate on write inside Sanity.",
+      "fix": "Done at render time with sanitize-html; preserve this boundary for all future CMS HTML surfaces.",
       "checks": [
         {
           "kind": "glob",
@@ -1799,12 +1705,12 @@
           "needle": "__html: block.html",
           "expect": "absent",
           "note": "no blog file injects raw CMS HTML",
-          "pass": false,
-          "detail": "app/blog/**/*.jsx matching /__html: block.html/: 1 file(s) — app/blog/[slug]/page.jsx"
+          "pass": true,
+          "detail": "app/blog/**/*.jsx matching /__html: block.html/: 0 file(s)"
         }
       ],
-      "status": "open",
-      "openReason": "app/blog/**/*.jsx matching /__html: block.html/: 1 file(s) — app/blog/[slug]/page.jsx"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "home-payload",
@@ -1826,11 +1732,11 @@
           "maxKb": 250,
           "note": "the built homepage document is under 250 KB",
           "pass": false,
-          "detail": ".next/server/app/index.html = 310 KB (limit 250 KB)"
+          "detail": ".next/server/app/index.html = 357 KB (limit 250 KB)"
         }
       ],
       "status": "open",
-      "openReason": ".next/server/app/index.html = 310 KB (limit 250 KB)"
+      "openReason": ".next/server/app/index.html = 357 KB (limit 250 KB)"
     },
     {
       "id": "route-duplication-filedrops",
@@ -1852,12 +1758,12 @@
           "op": "<=",
           "value": 2,
           "note": "at most a couple of routes open a bundle",
-          "pass": false,
-          "detail": "bundleReaderRoutes = 10 (need <= 2)"
+          "pass": true,
+          "detail": "bundleReaderRoutes = 2 (need <= 2)"
         }
       ],
-      "status": "open",
-      "openReason": "bundleReaderRoutes = 10 (need <= 2)"
+      "status": "resolved",
+      "openReason": ""
     },
     {
       "id": "vault-key-derivation",
@@ -1889,309 +1795,40 @@
     },
     {
       "id": "sanity-toolchain-advisories",
-      "title": "The Sanity studio toolchain carries critical advisories",
+      "title": "Sanity CLI transitive dependencies need security overrides",
       "severity": "low",
       "category": "Dependencies",
       "area": "Repo",
       "effort": "M",
-      "impact": "`tar` and `decompress` advisories arrive through the Sanity CLI; they run at build/CLI time in the studio, not in a public request path.",
+      "impact": "The Sanity CLI brings development/studio transitive dependencies that may lag patched releases even when Sanity itself is current.",
       "evidence": [
-        "npm audit — tar (<=7.5.20) and decompress (archive extraction) are critical and both come from the sanity dependency tree",
-        "The fix npm proposes is a semver-major sanity bump"
+        "Sanity, @sanity/vision and next-sanity are on their current compatible 6.x/13.x lines",
+        "package.json overrides pin patched js-yaml, smol-toml, undici, uuid and PostCSS selector dependencies without downgrading Sanity",
+        "npm audit reports zero advisories after the overrides"
       ],
-      "fix": "Plan the Sanity major upgrade with the Next upgrade, and re-run `npm run verify` after it.",
+      "fix": "Done. Re-run `npm audit` when Sanity or its CLI dependency tree changes and remove overrides when upstream packages pick up the fixes.",
       "checks": [
         {
           "kind": "audit",
           "package": "sanity",
           "note": "npm audit reports no advisory behind sanity",
-          "pass": false,
-          "detail": "sanity: moderate advisory still open"
+          "pass": true,
+          "detail": "sanity: no advisory"
         }
       ],
-      "status": "open",
-      "openReason": "sanity: moderate advisory still open"
+      "status": "resolved",
+      "openReason": ""
     }
   ],
   "findingsSummary": {
-    "open": 10,
-    "resolved": 10,
+    "open": 1,
+    "resolved": 19,
     "openBySeverity": {
-      "medium": 4,
-      "high": 2,
-      "low": 4
+      "low": 1
     }
   },
   "audit": {
-    "totals": {
-      "info": 0,
-      "low": 1,
-      "moderate": 21,
-      "high": 27,
-      "critical": 3,
-      "total": 52
-    },
-    "byPackage": {
-      "@architect/hydrate": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@architect/inventory": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@architect/utils": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@babel/core": {
-        "severity": "low",
-        "direct": false,
-        "count": 1
-      },
-      "@babel/plugin-transform-modules-systemjs": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "@next/eslint-plugin-next": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/cli": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/codegen": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/insert-menu": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/preview-url-secret": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/runtime-cli": {
-        "severity": "high",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/ui": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/uuid": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "@sanity/vision": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "@sanity/visual-editing": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "adm-zip": {
-        "severity": "high",
-        "direct": false,
-        "count": 8
-      },
-      "ajv": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "baseline-browser-mapping": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "brace-expansion": {
-        "severity": "high",
-        "direct": false,
-        "count": 21
-      },
-      "browserslist": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "decompress": {
-        "severity": "critical",
-        "direct": false,
-        "count": 4
-      },
-      "dompurify": {
-        "severity": "high",
-        "direct": false,
-        "count": 17
-      },
-      "eslint-config-next": {
-        "severity": "high",
-        "direct": true,
-        "count": 0
-      },
-      "flatted": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "form-data": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "glob": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "js-yaml": {
-        "severity": "high",
-        "direct": false,
-        "count": 9
-      },
-      "json-2-csv": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "minimatch": {
-        "severity": "high",
-        "direct": false,
-        "count": 6
-      },
-      "moment": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "nanoid": {
-        "severity": "high",
-        "direct": false,
-        "count": 5
-      },
-      "next": {
-        "severity": "critical",
-        "direct": true,
-        "count": 25
-      },
-      "next-sanity": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "nodemailer": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 3
-      },
-      "picomatch": {
-        "severity": "high",
-        "direct": false,
-        "count": 4
-      },
-      "postcss": {
-        "severity": "high",
-        "direct": true,
-        "count": 4
-      },
-      "postcss-selector-parser": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 2
-      },
-      "prismjs": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "react-refractor": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "refractor": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "sanity": {
-        "severity": "moderate",
-        "direct": true,
-        "count": 0
-      },
-      "sharp": {
-        "severity": "high",
-        "direct": true,
-        "count": 3
-      },
-      "source-map-js": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      },
-      "styled-components": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 0
-      },
-      "tar": {
-        "severity": "critical",
-        "direct": false,
-        "count": 6
-      },
-      "undici": {
-        "severity": "high",
-        "direct": false,
-        "count": 35
-      },
-      "uuid": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "valibot": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "vite": {
-        "severity": "high",
-        "direct": false,
-        "count": 7
-      },
-      "ws": {
-        "severity": "high",
-        "direct": false,
-        "count": 2
-      },
-      "yaml": {
-        "severity": "moderate",
-        "direct": false,
-        "count": 1
-      },
-      "zod": {
-        "severity": "high",
-        "direct": false,
-        "count": 1
-      }
-    }
+    "totals": {},
+    "byPackage": {}
   }
 }

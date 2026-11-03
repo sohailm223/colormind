@@ -81,8 +81,8 @@ export default function Footer({ recentPosts = [] }) {
           <div className="min-w-0">
 
             <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
-              PixHolm
-              <span className="text-[var(--ft-sage)]">.com</span>
+              Pix
+              <span className="text-[var(--ft-sage)]">Holm</span>
             </p>
             <p className="mt-5 max-w-xl font-heading text-lg leading-snug text-[var(--ft-paper)]/80 md:text-xl">
               Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the

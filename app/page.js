@@ -24,10 +24,10 @@ import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 export const metadata = {
   title: {
-    absolute: `${SITE_NAME} — Free Tools for Images, Color, Design, Security & Code`,
+    absolute: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
   },
   description:
-    "Free browser tools for image optimization, resizing, conversion, colour palettes, CSS gradients, file sharing and code — plus guides for faster websites.",
+    "Optimize, convert, resize, and prepare images online with PixHolm. Explore free image tools, color palettes, gradients, and creative utilities.",
   keywords: [
     "image optimizer online",
     "image resizer free",
@@ -63,7 +63,7 @@ export const metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "PixHolm.com - Free Image, Color, Design, Security and Code Tools",
+    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
     description:
       "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
     url: "/",
@@ -78,14 +78,14 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PixHolm.com - Free Image, Color, Design, Security and Code Tools",
+    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
     description:
       "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
     images: ["/og-main.png"],
   },
   other: {
     "ai-summary":
-      "PixHolm.com is a free browser-based toolkit for image optimization, image resizing, image conversion, CSS gradient design, color palettes, color name lookup, password generation, FileDrops file sharing, and code diff checking.",
+      "PixHolm is a free browser-based toolkit for image optimization, image resizing, image conversion, CSS gradient design, color palettes, color name lookup, password generation, FileDrops file sharing, and code diff checking.",
     "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
