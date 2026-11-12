@@ -47,8 +47,8 @@ const STICKY_OFFSET = 90;
  */
 const NAV_TOOLS = [
   { slug: "image-optimizer", label: "Image Optimizer", isFlagship: false },
-  { slug: "color-palette", label: "Color Palette" },
-  { slug: "image-converter", label: "Converter" },
+  // { slug: "color-palette", label: "Color Palette" },
+  // { slug: "image-converter", label: "Converter" },
   { slug: "filedrops", label: "FileDrops", isFeatured: true },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
 
