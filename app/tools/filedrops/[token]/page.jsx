@@ -78,7 +78,7 @@ function UnavailableState({ title, description, message, icon: Icon = Shield }) 
         <div className="mt-6 rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-600">
           {message}
         </div>
-        <Link href="/tools/filedrops" className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-black text-white">
+        <Link href="/tools/filedrops" className="mt-6 inline-flex items-center justify-center rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white">
           Create a new FileDrop
         </Link>
       </div>
@@ -180,7 +180,7 @@ export default async function FileDropsDownloadPage({ params }) {
           <div className="bg-[#fbfaf7]/70 p-5 md:p-7">
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-[15px] font-black uppercase tracking-[0.18em] text-primary">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-[15px] font-semibold uppercase tracking-[0.18em] text-primary">
                   <Shield className="h-3.5 w-3.5" />
                   Trusted FileDrop
                 </div>
@@ -198,8 +198,8 @@ export default async function FileDropsDownloadPage({ params }) {
                   ["Downloads", `${totalDownloads} / ${maxDownloads}`],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-2xl bg-slate-50 px-3 py-3 text-center">
-                    <div className="text-lg font-black text-slate-950">{value}</div>
-                    <div className="mt-1 text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
+                    <div className="text-lg font-semibold text-slate-950">{value}</div>
+                    <div className="mt-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</div>
                   </div>
                 ))}
               </div>
@@ -210,7 +210,7 @@ export default async function FileDropsDownloadPage({ params }) {
             <section className="p-5 md:p-7">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">Preview</p>
+                  <p className="text-[15px] font-semibold uppercase tracking-[0.24em] text-primary">Preview</p>
                   <h2 className="mt-2 text-xl text-slate-950">{primaryFile?.name || "Shared files"}</h2>
                 </div>
                 {primaryFile?.previewUrl && (
@@ -218,7 +218,7 @@ export default async function FileDropsDownloadPage({ params }) {
                     href={primaryFile.previewUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-black text-slate-600 transition hover:text-primary"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:text-primary"
                   >
                     <Eye className="h-4 w-4" />
                     Open preview
@@ -233,12 +233,12 @@ export default async function FileDropsDownloadPage({ params }) {
                   {files.map((file) => (
                     <article key={file.id} className="flex flex-col justify-between gap-3 rounded-2xl bg-slate-50 p-3">
                       <div>
-                        <div className="truncate text-sm font-black text-slate-950">{file.name}</div>
+                        <div className="truncate text-sm font-semibold text-slate-950">{file.name}</div>
                         <div className="mt-1 text-xs font-semibold text-slate-500">{formatBytes(file.size)} / {file.type || "unknown"}</div>
                       </div>
                       <a
                         href={file.downloadUrl || `/api/filedrops/download/${drop.token}/${file.id}`}
-                        className="inline-flex items-center gap-2 text-xs font-black text-primary transition hover:underline"
+                        className="inline-flex items-center gap-2 text-xs font-semibold text-primary transition hover:underline"
                       >
                         <Download className="h-3.5 w-3.5" />
                         Download this file
@@ -253,7 +253,7 @@ export default async function FileDropsDownloadPage({ params }) {
               <ExpiryCountdown expiresAt={drop.expiresAt} createdAt={drop.createdAt} />
 
               <div className="rounded-[1.25rem] bg-white/85 p-5">
-                <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">Download drop</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.24em] text-primary">Download drop</p>
                 <h2 className="mt-2 font-heading text-3xl text-slate-950">Secure package</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
                   {downloadLimitReached
@@ -262,26 +262,26 @@ export default async function FileDropsDownloadPage({ params }) {
                 </p>
 
                 {downloadLimitReached ? (
-                  <div className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-black leading-6 text-red-700">
+                  <div className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold leading-6 text-red-700">
                     Download limit reached. This link allows a maximum of {maxDownloads} downloads.
                   </div>
                 ) : singleFile || bundleAsZip ? (
                   <Link
                     href={`/api/filedrops/download/${drop.token}`}
-                    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-black text-white transition hover:-translate-y-0.5"
+                    className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 text-sm font-semibold text-white transition hover:-translate-y-0.5"
                   >
                     <Download className="h-4 w-4" />
                     {singleFile ? "Download file" : "Download ZIP"}
                   </Link>
                 ) : (
-                  <div className="mt-5 rounded-2xl bg-white/85 p-4 text-sm font-black leading-6 text-slate-600">
+                  <div className="mt-5 rounded-2xl bg-white/85 p-4 text-sm font-semibold leading-6 text-slate-600">
                     Use the download link beside each file in the list.
                   </div>
                 )}
               </div>
 
               <div className="rounded-[1.25rem] bg-slate-50 p-5">
-                <div className="flex items-center gap-2 text-sm font-black text-slate-950">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-950">
                   <Shield className="h-4 w-4 text-primary" />
                   FileDrop trust notes
                 </div>

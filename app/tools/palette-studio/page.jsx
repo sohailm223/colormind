@@ -8,8 +8,9 @@ import { STARTER_PALETTE, parsePaletteColors } from "@/lib/paletteParams";
  * paints only the palette. The parse happens here so the first render is right,
  * and the studio's own reference comparison tells the two cases apart.
  */
-export default function PaletteStudioPage({ searchParams }) {
-  const requested = typeof searchParams?.colors === "string" ? searchParams.colors : "";
+export default async function PaletteStudioPage({ searchParams }) {
+  const resolvedSearchParams = await searchParams;
+  const requested = typeof resolvedSearchParams?.colors === "string" ? resolvedSearchParams.colors : "";
   const colors = parsePaletteColors(requested, STARTER_PALETTE);
   const isShared = colors !== STARTER_PALETTE;
 

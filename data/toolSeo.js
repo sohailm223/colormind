@@ -318,8 +318,8 @@ export const TOOL_SEO = {
         body: "Guest users can automatically keep the last two successful comparisons in local browser storage for quick reopening.",
       },
       {
-        heading: "AI Review Ready",
-        body: "The interface includes prepared AI review and explain-changes sections so a future API integration can add deeper review insights.",
+        heading: "Portable Review Output",
+        body: "Export a patch or keep a local comparison snapshot so the review can continue without copying every changed line by hand.",
       },
     ],
     faqs: [
@@ -336,8 +336,8 @@ export const TOOL_SEO = {
         answer: "Yes. Upload a file into either panel and the tool will read it locally, set the file name, and detect the language from the extension.",
       },
       {
-        question: "Is AI code review active?",
-        answer: "The AI review interface is prepared for future integration. The current diff checker works without requiring an AI API.",
+        question: "Can I export the comparison?",
+        answer: "Yes. Export the diff as a patch or save a local snapshot for later review.",
       },
     ],
   },

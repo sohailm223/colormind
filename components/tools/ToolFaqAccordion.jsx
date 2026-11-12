@@ -68,10 +68,10 @@ export default function ToolFaqAccordion({ faqs = [], title = "Everything you ne
     <div className="mt-20 overflow-hidden px-0 py-4 md:py-8">
       <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-start">
         <div className="relative min-h-[420px] overflow-hidden px-2 py-4 md:px-4 lg:sticky lg:top-10">
-          <p className="inline-flex rounded-full border border-slate-900/70 bg-white px-5 py-2 text-[15px] font-black uppercase tracking-[0.34em] text-slate-950">Questions, answered</p>
+          <p className="inline-flex rounded-full border border-slate-900/70 bg-white px-5 py-2 text-[15px] font-semibold uppercase tracking-[0.34em] text-slate-950">Questions, answered</p>
           <h2 className="mt-8 max-w-lg font-heading text-5xl leading-[0.94] text-slate-950 md:text-6xl">{title}</h2>
           <p className="mt-7 max-w-md text-base leading-8 text-slate-600 md:text-lg">Quick answers to the most common questions about using this tool in real browser workflows.</p>
-          <Link href="/contact" className="mt-8 inline-flex items-center gap-2 border-b border-slate-950 pb-1 text-[15px] font-black text-slate-950 transition hover:text-primary">
+          <Link href="/contact" className="mt-8 inline-flex items-center gap-2 border-b border-slate-950 pb-1 text-[15px] font-semibold text-slate-950 transition hover:text-primary">
             Still need help? Contact us
             <ArrowRight className="h-4 w-4" />
           </Link>

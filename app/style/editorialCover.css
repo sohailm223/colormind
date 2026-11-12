@@ -164,7 +164,7 @@
   margin: clamp(1.25rem, 2.3vw, 1.9rem) 0 0;
   color: var(--v2-ink);
   font-family: var(--font-heading);
-  font-size: clamp(3.4rem, 6.4vw, 6.15rem);
+  font-size: clamp(3rem, 5.4vw, 4.75rem);
   font-weight: 400;
   letter-spacing: -0.072em;
   line-height: 0.92;
@@ -208,7 +208,7 @@
   border-radius: 50%;
   color: var(--v2-accent);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .v2-hero-actions {
   display: flex;
@@ -557,7 +557,7 @@
     background-position: center, 68% center;
   }
   .v2-hero-title {
-    font-size: clamp(3.05rem, 13vw, 4.5rem);
+    font-size: clamp(2.65rem, 11vw, 3.5rem);
   }
   .v2-hero-description { margin-top: 1.3rem; }
   .v2-hero-visual { padding: 0.5rem 0 0; }
@@ -672,7 +672,7 @@
   right: -0.18em;
   color: transparent;
   font-family: var(--font-heading);
-  font-size: clamp(7rem, 19vw, 20rem);
+  font-size: clamp(5rem, 13vw, 12rem);
   font-style: italic;
   letter-spacing: -0.09em;
   line-height: 0.7;
@@ -754,7 +754,7 @@
   width: 100%;
   max-width: none;
   margin-top: clamp(1.5rem, 3vw, 2.75rem);
-  font-size: clamp(3.4rem, 7.44vw, 7.52rem);
+  font-size: clamp(3rem, 6vw, 4.75rem);
   letter-spacing: -0.078em;
   line-height: 0.78;
 }
@@ -1020,7 +1020,7 @@
     display: none;
   }
   .v2-hero-title {
-    font-size: clamp(3.04rem, 12.8vw, 5.2rem);
+    font-size: clamp(2.65rem, 11vw, 3.75rem);
     line-height: 0.84;
   }
   .v2-hero-title > span:first-child,
@@ -1043,7 +1043,7 @@
     display: none;
   }
   .v2-hero-title {
-    font-size: clamp(2.76rem, 13.6vw, 4rem);
+    font-size: clamp(2.5rem, 11vw, 3.5rem);
   }
   .v2-hero-title-accent em {
     margin-inline: 0.03em;
@@ -1470,14 +1470,7 @@
   transition: background-color 420ms ease, color 420ms ease;
 }
 .v2-plate-num {
-  position: absolute;
-  top: -0.35em;
-  right: -0.04em;
-  font-family: var(--font-heading);
-  font-size: clamp(8rem, 17vw, 13rem);
-  line-height: 1;
-  color: var(--v2-plate-shade);
-  opacity: 0.3;
+  display: none;
 }
 .v2-plate-kicker {
   color: var(--v2-plate-shade);
@@ -1706,7 +1699,7 @@
 
 .v2-quote-mark {
   font-family: var(--font-heading);
-  font-size: clamp(3.5rem, 6vw, 5rem);
+  font-size: clamp(2.75rem, 4vw, 3.5rem);
   line-height: 0.6;
   color: var(--v2-accent);
   opacity: 0.32;
@@ -1725,20 +1718,68 @@
   transition: background-color 640ms ease, color 640ms ease;
 }
 
+.v2-faq-shell {
+  border-radius: 1.75rem;
+  padding: clamp(0.8rem, 2vw, 1.25rem);
+  background: color-mix(in srgb, var(--v2-paper) 72%, transparent);
+  box-shadow: 0 24px 70px color-mix(in srgb, var(--v2-ink) 7%, transparent);
+}
+.v2-faq-tabs {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.15rem 0.9rem;
+  scrollbar-width: none;
+}
+.v2-faq-tabs::-webkit-scrollbar {
+  display: none;
+}
+.v2-faq-tab {
+  flex: none;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  padding: 0.65rem 1.1rem;
+  color: color-mix(in srgb, var(--v2-ink) 58%, transparent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.v2-faq-tab:hover {
+  color: var(--v2-ink);
+  background: color-mix(in srgb, var(--v2-accent) 10%, transparent);
+}
+.v2-faq-tab[aria-selected="true"] {
+  color: var(--v2-paper);
+  background: var(--v2-ink);
+  transform: translateY(-1px);
+}
+.v2-faq-tab:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 2px;
+}
+.v2-faq-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .v2-faq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .v2-faq {
   position: relative;
-  border-top: 1px solid color-mix(in srgb, var(--v2-ink) 13%, transparent);
-}
-.v2-faq:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--v2-ink) 13%, transparent);
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--v2-paper) 92%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-ink) 6%, transparent);
 }
 .v2-faq::before {
   content: "";
   position: absolute;
-  left: -1.1rem;
-  top: 0.4rem;
-  bottom: 0.4rem;
-  width: 2px;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
   background: var(--v2-accent);
   transform: scaleY(0);
   transform-origin: top center;
@@ -1756,9 +1797,10 @@
 }
 .v2-faq-summary {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
-  padding-block: clamp(1rem, 1.9vw, 1.45rem);
+  min-height: 5rem;
+  padding: 1.1rem 1.15rem 1.1rem 1.25rem;
 }
 .v2-faq-index {
   flex: none;
@@ -1781,6 +1823,13 @@
   letter-spacing: -0.015em;
   color: var(--v2-ink);
   transition: color 200ms ease;
+}
+@media (min-width: 768px) {
+  .v2-faq-question {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 .v2-faq-marker {
   position: relative;
@@ -1814,9 +1863,8 @@
   animation: v2-answer-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .v2-faq-answer {
-  margin: 0 0 1.6rem;
-  padding-left: 2.6rem;
-  padding-right: 2rem;
+  margin: 0;
+  padding: 0 3.2rem 1.3rem 1.25rem;
   max-width: 62ch;
   color: color-mix(in srgb, var(--v2-ink) 68%, transparent);
   font-size: 15px;

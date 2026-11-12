@@ -177,7 +177,7 @@ const PRESET_KINDS = ["All", "Web", "Social", "Video", "Shop", "Apps"];
 const RailSection = ({ icon: Icon, title, meta, children }) => (
   <section className="border-t border-slate-200/80 pt-3">
     <div className="mb-2.5 flex items-center justify-between gap-2">
-      <span className="flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.16em] text-slate-500">
+      <span className="flex items-center gap-2 text-[15px] font-semibold uppercase tracking-[0.16em] text-slate-500">
         <Icon className="h-3.5 w-3.5 text-primary" />
         {title}
       </span>
@@ -248,6 +248,7 @@ const ImageCanvas = memo(function ImageCanvas({
   bgColor,
   outputFormat,
   globalAutoFill,
+  showSafeGuides,
   registerCanvas,
   initialFitMode = "fill",
 }) {
@@ -499,7 +500,7 @@ const ImageCanvas = memo(function ImageCanvas({
   };
 
   return (
-    <article id={previewId} className="scroll-mt-6 flex flex-col rounded-[1.35rem] border border-slate-200 bg-white p-4 transition-colors hover:border-primary/30">
+    <article id={previewId} className="scroll-mt-6 flex flex-col">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <FileImage className="h-4 w-4 flex-shrink-0 text-emerald-600" />
@@ -512,7 +513,7 @@ const ImageCanvas = memo(function ImageCanvas({
             }}
             onClick={(event) => event.currentTarget.select()}
             aria-label={`Rename ${file.name}`}
-            className="min-w-0 flex-1 truncate rounded-md border border-transparent bg-transparent px-1 py-1 text-[15px] font-medium text-slate-700 outline-none transition hover:border-slate-200 hover:bg-slate-50 focus:border-primary/40 focus:bg-white focus:ring-2 focus:ring-primary/15"
+            className="min-w-0 flex-1 truncate rounded-md bg-transparent px-1 py-1 text-[15px] font-medium text-slate-700 outline-none transition hover:bg-white/70 focus:bg-white focus:ring-2 focus:ring-primary/15"
             title="Click to rename output file"
           />
         </div>
@@ -616,7 +617,7 @@ const ImageCanvas = memo(function ImageCanvas({
 
       <div
         ref={previewFrameRef}
-        className="relative mb-3 flex min-h-[320px] max-h-[32rem] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-[#fbfaf7] p-3"
+        className="relative mb-3 flex min-h-[320px] max-h-[32rem] items-center justify-center overflow-hidden rounded-[1.35rem] bg-[#efeee7] p-4"
         style={
           bgColor === "transparent"
             ? {
@@ -632,7 +633,7 @@ const ImageCanvas = memo(function ImageCanvas({
           ref={canvasRef}
           width={width}
           height={height}
-          className={`mx-auto cursor-move rounded-lg border border-slate-200 shadow-sm transition-colors hover:border-primary/40 ${
+          className={`mx-auto cursor-move rounded-xl shadow-[0_14px_40px_rgba(15,23,42,0.10)] ${
             bgColor === "transparent" ? "bg-transparent" : "bg-white"
           }`}
           style={{
@@ -641,6 +642,19 @@ const ImageCanvas = memo(function ImageCanvas({
             imageRendering: "high-quality",
           }}
         />
+        {showSafeGuides ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute rounded-md border border-dashed border-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.45)]"
+            style={{
+              width: `${displaySize.width * 0.8}px`,
+              height: `${displaySize.height * 0.8}px`,
+            }}
+          >
+            <span className="absolute left-1/2 top-0 h-full border-l border-dashed border-white/55" />
+            <span className="absolute left-0 top-1/2 w-full border-t border-dashed border-white/55" />
+          </div>
+        ) : null}
       </div>
 
     </article>
@@ -663,6 +677,7 @@ export default function ImageResizer() {
   const [isSendingToOptimizer, setIsSendingToOptimizer] = useState(false);
   const [avifReady, setAvifReady] = useState(null);
   const [autoFillTrigger, setAutoFillTrigger] = useState(0);
+  const [showSafeGuides, setShowSafeGuides] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [isReadingFiles, setIsReadingFiles] = useState(false);
   const [isImportingUrl, setIsImportingUrl] = useState(false);
@@ -683,7 +698,7 @@ export default function ImageResizer() {
   }, [presetsOpen]);
 
   const [lockAspectRatio, setLockAspectRatio] = useState(false);
-  const [autoHeight, setAutoHeight] = useState(false);
+  const [autoHeight, setAutoHeight] = useState(true);
   const [startupFitMode, setStartupFitMode] = useState("fill");
   const [fileAspectRatios, setFileAspectRatios] = useState([]);
   const [sourceAspectRatio, setSourceAspectRatio] = useState(null);
@@ -691,6 +706,11 @@ export default function ImageResizer() {
   const dragDepthRef = useRef(0);
   const hasFiles = files.length > 0;
   const transparentBg = bgColor === "transparent";
+
+  useEffect(() => {
+    document.body.classList.toggle("resizer-workspace-active", hasFiles);
+    return () => document.body.classList.remove("resizer-workspace-active");
+  }, [hasFiles]);
 
   // AVIF exports only leave the browser as AVIF when the browser can encode it,
   // so every download path (single, ZIP, optimizer handoff) shares one format.
@@ -1114,6 +1134,7 @@ export default function ImageResizer() {
                 <div className={`flex min-h-[300px] flex-col items-center justify-center rounded-[1.4rem] border-2 border-dashed px-5 py-10 text-center transition ${dragActive ? "border-primary bg-primary/5" : "border-slate-200 bg-[#fbfaf7] hover:border-primary/40 hover:bg-primary/[0.025]"}`}>
                   <input
                     type="file"
+                    aria-label="Choose images to resize"
                     multiple
                     accept=".jpg,.jpeg,.png,.webp,.avif"
                     onChange={handleUpload}
@@ -1131,7 +1152,7 @@ export default function ImageResizer() {
                   </p>
                   <label
                     htmlFor="fileInput"
-                    className="mt-6 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-slate-950 px-6 text-[15px] font-black text-white transition hover:bg-primary"
+                    className="mt-6 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-slate-950 px-6 text-[15px] font-semibold text-white transition hover:bg-primary"
                   >
                     <Upload className="h-4 w-4" />
                     Choose images
@@ -1162,7 +1183,7 @@ export default function ImageResizer() {
                   <button
                     type="submit"
                     disabled={!imageUrl.trim() || isImportingUrl}
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-black text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-semibold text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                   >
                     {isImportingUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                     Add from URL
@@ -1170,32 +1191,34 @@ export default function ImageResizer() {
                 </form>
               </section>
 
-              <aside className="flex flex-col justify-between rounded-[1.75rem] border border-slate-200 bg-[#e9eddf] p-6 sm:p-7">
+              <aside className="flex flex-col justify-between rounded-[1.75rem] bg-white p-6 shadow-[6px_7px_0_#181818] ring-1 ring-slate-950 sm:p-7">
                 <div>
-                  <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">A simple workflow</p>
+                  <p className="text-[15px] font-semibold uppercase tracking-[0.24em] text-primary">Quick setup</p>
                   <h2 className="mt-3 max-w-md font-heading text-3xl leading-tight text-slate-950">
-                    Set the frame. Make it fit.
+                    Choose the output before uploading.
                   </h2>
                   <p className="mt-3 max-w-lg text-[15px] leading-6 text-slate-600">
-                    Start with your image, pick a destination size, and fine-tune the crop before exporting.
+                    These defaults apply to the whole batch and remain editable in the workspace.
                   </p>
                 </div>
-                <div className="mt-7 grid gap-3">
-                  {[
-                    [Maximize2, "Exact dimensions", "Set width and height down to the pixel."],
-                    [Sparkles, "Useful presets", `${RESIZE_PRESETS.length} sizes for web, social, video and shops.`],
-                    [Package, "Batch export", "Download one image or bundle the whole set."],
-                  ].map(([Icon, title, description]) => (
-                    <div key={title} className="flex items-start gap-3 rounded-2xl bg-white/75 p-3.5">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span>
-                        <span className="block text-[15px] font-black text-slate-950">{title}</span>
-                        <span className="mt-1 block text-[15px] leading-5 text-slate-500">{description}</span>
-                      </span>
+                <div className="mt-7 grid gap-5">
+                  <div>
+                    <div className="mb-2 flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Canvas size</p><span className="text-xs text-slate-400">pixels</span></div>
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                      <input inputMode="numeric" value={sizeInputs.width} onChange={(event) => setSizeInputs((current) => ({ ...current, width: event.target.value }))} onBlur={applySizeInputs} aria-label="Output width" className="h-11 min-w-0 rounded-xl bg-[#f0ede5] px-3 text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/35" />
+                      <span className="text-slate-400">×</span>
+                      <input inputMode="numeric" value={sizeInputs.height} onChange={(event) => setSizeInputs((current) => ({ ...current, height: event.target.value }))} onBlur={applySizeInputs} aria-label="Output height" className="h-11 min-w-0 rounded-xl bg-[#f0ede5] px-3 text-center text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/35" />
                     </div>
-                  ))}
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Popular sizes</p>
+                    <div className="grid grid-cols-3 gap-2">{RESIZE_PRESETS.slice(0, 3).map((preset) => <button key={preset.label} type="button" onClick={() => applyPreset(preset)} aria-pressed={size.width === preset.width && size.height === preset.height} className={`min-h-11 rounded-xl px-2 text-xs font-semibold transition ${size.width === preset.width && size.height === preset.height ? "bg-primary text-white" : "bg-[#f0ede5] text-slate-600 hover:bg-primary/10 hover:text-primary"}`}>{preset.label}</button>)}</div>
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Output format</p>
+                    <div className="grid grid-cols-4 gap-1 rounded-xl bg-[#f0ede5] p-1">{OUTPUT_FORMATS.map((format) => <button key={format.value} type="button" onClick={() => setOutputFormat(format.value)} aria-pressed={outputFormat === format.value} className={`h-9 rounded-lg text-xs font-semibold transition ${outputFormat === format.value ? "bg-primary text-white shadow-sm" : "text-slate-500 hover:bg-white/70 hover:text-slate-950"}`}>{format.label}</button>)}</div>
+                  </div>
+                  <div className="rounded-xl bg-primary/10 p-3 text-xs leading-5 text-slate-600"><span className="font-semibold text-primary">Auto height is on.</span> After upload, height follows the source aspect ratio unless you choose a fixed preset.</div>
                 </div>
               </aside>
             </div>
@@ -1203,10 +1226,10 @@ export default function ImageResizer() {
         ) : (
           <>
           <div className="grid min-h-[calc(100svh-1rem)] w-full gap-4 px-4 py-4 sm:px-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-            <aside className="min-w-0 rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.06)] sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:overflow-y-auto">
+            <aside className="min-w-0 rounded-[1.6rem] bg-[#fbfaf7] p-4 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:overflow-y-auto">
               <header className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">Image Resizer</p>
+                  <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-primary">Image Resizer</p>
                   <h2 className="mt-1 font-heading text-2xl text-slate-950">Resize setup</h2>
                 </div>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -1217,6 +1240,7 @@ export default function ImageResizer() {
 
               <input
                 type="file"
+                aria-label="Add images to resize"
                 multiple
                 accept=".jpg,.jpeg,.png,.webp,.avif"
                 onChange={handleUpload}
@@ -1225,7 +1249,7 @@ export default function ImageResizer() {
               />
               <label
                 htmlFor="fileInput"
-                className="mt-4 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#fbfaf7] text-[15px] font-black text-slate-700 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                className="mt-4 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-[#fbfaf7] text-[15px] font-semibold text-slate-700 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
               >
                 <Upload className="h-4 w-4" />
                 Add more images
@@ -1258,7 +1282,7 @@ export default function ImageResizer() {
               <div className="mt-5 space-y-5">
                 <RailSection icon={Maximize2} title="Canvas size" meta={`${size.width} × ${size.height}`}>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
-                    <label className="min-w-0 text-[15px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                    <label className="min-w-0 text-[15px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                       Width
                       <input
                         type="number"
@@ -1281,11 +1305,11 @@ export default function ImageResizer() {
                         onBlur={applySizeInputs}
                         onKeyDown={(event) => { if (event.key === "Enter") applySizeInputs(); }}
                         aria-label="Width in pixels"
-                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-[15px] font-black text-slate-950 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15"
+                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-[15px] font-semibold text-slate-950 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15"
                       />
                     </label>
                     <span className="pb-3 text-[15px] font-semibold text-slate-400">×</span>
-                    <label className="min-w-0 text-[15px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                    <label className="min-w-0 text-[15px] font-semibold uppercase tracking-[0.12em] text-slate-500">
                       Height
                       <input
                         type="number"
@@ -1308,7 +1332,7 @@ export default function ImageResizer() {
                         onKeyDown={(event) => { if (event.key === "Enter") applySizeInputs(); }}
                         disabled={autoHeight}
                         aria-label="Height in pixels"
-                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-[15px] font-black text-slate-950 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:text-slate-400"
+                        className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-[15px] font-semibold text-slate-950 outline-none transition focus:border-primary/50 focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:text-slate-400"
                       />
                     </label>
                   </div>
@@ -1317,7 +1341,7 @@ export default function ImageResizer() {
                       type="button"
                       onClick={toggleLockAspectRatio}
                       aria-pressed={lockAspectRatio}
-                      className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-black transition ${lockAspectRatio ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
+                      className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition ${lockAspectRatio ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
                     >
                       {lockAspectRatio ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
                       {lockAspectRatio ? "Ratio locked" : "Lock ratio"}
@@ -1335,7 +1359,7 @@ export default function ImageResizer() {
                         }
                       }}
                       aria-pressed={autoHeight}
-                      className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-black transition ${autoHeight ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
+                      className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition ${autoHeight ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
                     >
                       <MoveVertical className="h-3.5 w-3.5" />
                       Auto height
@@ -1360,7 +1384,7 @@ export default function ImageResizer() {
                           setAutoHeight(false);
                           setLockAspectRatio(true);
                         }}
-                        className={`h-8 rounded-lg text-[15px] font-black transition ${Math.abs(aspectRatio - ratio) < 0.02 ? "bg-primary/10 text-primary" : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"}`}
+                        className={`h-8 rounded-lg text-[15px] font-semibold transition ${Math.abs(aspectRatio - ratio) < 0.02 ? "bg-primary/10 text-primary" : "border border-slate-200 bg-white text-slate-500 hover:border-primary/40 hover:text-primary"}`}
                       >
                         {ratioLabel}
                       </button>
@@ -1381,12 +1405,12 @@ export default function ImageResizer() {
                     <Sparkles className="h-4.5 w-4.5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-black text-slate-950">Presets</span>
+                    <span className="block text-[15px] font-semibold text-slate-950">Presets</span>
                     <span className="block truncate text-[15px] font-semibold text-slate-500">
                       {activePreset ? activePreset.label : `${RESIZE_PRESETS.length} ready-made sizes`}
                     </span>
                   </span>
-                  <span className="rounded-full bg-white px-2.5 py-1 text-[15px] font-black text-primary">Browse</span>
+                  <span className="rounded-full bg-white px-2.5 py-1 text-[15px] font-semibold text-primary">Browse</span>
                 </button>
 
                 <RailSection icon={Palette} title="Background" meta={transparentBg ? "Transparent" : lastSolidBgColor.toUpperCase()}>
@@ -1438,7 +1462,7 @@ export default function ImageResizer() {
                         type="button"
                         onClick={() => setOutputFormat(format.value)}
                         aria-pressed={outputFormat === format.value}
-                        className={`h-9 rounded-xl text-[15px] font-black transition ${outputFormat === format.value ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
+                        className={`h-9 rounded-xl text-[15px] font-semibold transition ${outputFormat === format.value ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:text-primary"}`}
                       >
                         {format.label}
                       </button>
@@ -1451,10 +1475,10 @@ export default function ImageResizer() {
               </div>
             </aside>
 
-            <main className="flex min-w-0 flex-col rounded-[1.6rem] border border-slate-200 bg-white/80 p-4 shadow-[0_18px_55px_rgba(15,23,42,0.06)] backdrop-blur sm:p-5 xl:max-h-[calc(100svh-2rem)]">
-              <header className="mb-4 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-4 xl:pr-[22rem]">
+            <main className="flex min-w-0 flex-col rounded-[1.6rem] bg-[#fbfaf7] p-4 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-5 xl:max-h-[calc(100svh-2rem)]">
+              <header className="mb-4 flex flex-wrap items-end justify-between gap-4 pb-2 xl:pr-[22rem]">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.2em] text-primary">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold uppercase tracking-[0.2em] text-primary">
                     <Images className="h-4 w-4" />
                     {files.length} image{files.length === 1 ? "" : "s"} ready
                   </p>
@@ -1467,10 +1491,19 @@ export default function ImageResizer() {
                   <button
                     type="button"
                     onClick={() => setAutoFillTrigger((prev) => prev + 1)}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[15px] font-black text-slate-600 transition hover:border-primary/35 hover:text-primary"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[15px] font-semibold text-slate-600 transition hover:border-primary/35 hover:text-primary"
                   >
                     <Maximize2 className="h-3.5 w-3.5" />
                     Fill all
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={showSafeGuides}
+                    onClick={() => setShowSafeGuides((current) => !current)}
+                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-semibold transition ${showSafeGuides ? "bg-primary text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-primary/35 hover:text-primary"}`}
+                  >
+                    <Grid3x3 className="h-3.5 w-3.5" />
+                    Safe guides
                   </button>
                   <button
                     type="button"
@@ -1478,7 +1511,7 @@ export default function ImageResizer() {
                     disabled={isSendingToOptimizer}
                     aria-label="Send resized images to Image Optimizer"
                     title="Open Image Optimizer with these resized images loaded."
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[15px] font-black text-slate-600 transition hover:border-primary/35 hover:text-primary disabled:cursor-wait disabled:opacity-60"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[15px] font-semibold text-slate-600 transition hover:border-primary/35 hover:text-primary disabled:cursor-wait disabled:opacity-60"
                   >
                     {isSendingToOptimizer ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1490,7 +1523,7 @@ export default function ImageResizer() {
                   <button
                     type="button"
                     onClick={downloadZIP}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-black text-white transition hover:bg-primary/90"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-[15px] font-semibold text-white transition hover:bg-primary/90"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download ZIP
@@ -1512,6 +1545,7 @@ export default function ImageResizer() {
                     bgColor={bgColor}
                     outputFormat={exportFormat}
                     globalAutoFill={autoFillTrigger}
+                    showSafeGuides={showSafeGuides}
                     registerCanvas={registerCanvas}
                     initialFitMode={startupFitMode}
                   />
@@ -1548,12 +1582,12 @@ export default function ImageResizer() {
                         }`}
                       />
                     ))}
-                    <span className="absolute -right-1 -top-1 z-40 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[15px] font-black leading-none text-white ring-2 ring-white">
+                    <span className="absolute -right-1 -top-1 z-40 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[15px] font-semibold leading-none text-white ring-2 ring-white">
                       {files.length}
                     </span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-black text-slate-950">Uploaded images</span>
+                    <span className="block text-[15px] font-semibold text-slate-950">Uploaded images</span>
                     <span className="block text-[15px] font-semibold text-slate-500">{files.length} file{files.length === 1 ? "" : "s"}</span>
                   </span>
                   <Maximize2 className="h-4 w-4 text-slate-400" />
@@ -1566,7 +1600,7 @@ export default function ImageResizer() {
                         <Images className="h-4 w-4" />
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[15px] font-black text-slate-950">Uploaded images</span>
+                        <span className="block text-[15px] font-semibold text-slate-950">Uploaded images</span>
                         <span className="block text-[15px] font-semibold text-slate-500">{files.length} file{files.length === 1 ? "" : "s"} in this batch</span>
                       </span>
                     </div>
@@ -1595,12 +1629,12 @@ export default function ImageResizer() {
                               sizes="44px"
                               className="h-full w-full overflow-hidden rounded-lg border border-slate-200 shadow-sm"
                             />
-                            <span className="absolute -bottom-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-slate-950 px-1 text-[15px] font-black leading-none text-white ring-2 ring-white">
+                            <span className="absolute -bottom-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-slate-950 px-1 text-[15px] font-semibold leading-none text-white ring-2 ring-white">
                               {index + 1}
                             </span>
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[15px] font-black text-slate-950">{fileNames[index] || file.name}</span>
+                            <span className="block truncate text-[15px] font-semibold text-slate-950">{fileNames[index] || file.name}</span>
                             <span className="block text-[15px] font-semibold uppercase text-slate-400">
                               {(file.type || file.name.split(".").pop() || "image").replace("image/", "")} · {(file.size / (1024 * 1024)).toFixed(file.size >= 1024 * 1024 ? 1 : 2)} MB
                             </span>
@@ -1618,11 +1652,11 @@ export default function ImageResizer() {
                     ))}
                   </ul>
                   <footer className="grid grid-cols-2 gap-2 border-t border-slate-100 p-3">
-                    <label htmlFor="fileInput" className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-[15px] font-black text-slate-600 transition hover:border-primary/35 hover:text-primary">
+                    <label htmlFor="fileInput" className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-[15px] font-semibold text-slate-600 transition hover:border-primary/35 hover:text-primary">
                       <Upload className="h-3.5 w-3.5" />
                       Add more
                     </label>
-                    <button type="button" onClick={clearAllFiles} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-[15px] font-black text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500">
+                    <button type="button" onClick={clearAllFiles} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-[15px] font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-500">
                       Clear batch
                     </button>
                   </footer>
@@ -1645,7 +1679,7 @@ export default function ImageResizer() {
           <section role="dialog" aria-modal="true" aria-labelledby="resize-presets-title" className="flex max-h-[min(90svh,52rem)] w-full max-w-4xl flex-col overflow-hidden rounded-[1.6rem] border border-slate-200 bg-white shadow-[0_30px_90px_rgba(15,23,42,0.28)]">
             <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
               <div>
-                <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">Resize presets</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-primary">Resize presets</p>
                 <h2 id="resize-presets-title" className="mt-1 font-heading text-2xl text-slate-950">Choose a ready-made size</h2>
                 <p className="mt-1 text-[15px] leading-5 text-slate-500">Presets set exact pixel dimensions and lock the matching ratio.</p>
               </div>
@@ -1659,11 +1693,11 @@ export default function ImageResizer() {
                 <Search className="h-4 w-4 shrink-0 text-slate-400" />
                 <span className="sr-only">Search resize presets</span>
                 <input value={presetSearch} onChange={(event) => setPresetSearch(event.target.value)} placeholder="Search a platform or size" className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-slate-950 outline-none placeholder:text-slate-400" />
-                <span className="text-[15px] font-bold text-slate-400">{visiblePresets.length} sizes</span>
+                <span className="text-[15px] font-semibold text-slate-400">{visiblePresets.length} sizes</span>
               </label>
               <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {PRESET_KINDS.map((kind) => (
-                  <button key={kind} type="button" onClick={() => setPresetFilter(kind)} className={`shrink-0 rounded-full px-3.5 py-2 text-[15px] font-black uppercase tracking-[0.1em] transition ${presetFilter === kind ? "bg-slate-950 text-white" : "border border-slate-200 bg-white text-slate-500 hover:border-primary/35 hover:text-primary"}`}>
+                  <button key={kind} type="button" onClick={() => setPresetFilter(kind)} className={`shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold uppercase tracking-[0.1em] transition ${presetFilter === kind ? "bg-slate-950 text-white" : "border border-slate-200 bg-white text-slate-500 hover:border-primary/35 hover:text-primary"}`}>
                     {kind}
                   </button>
                 ))}
@@ -1679,7 +1713,7 @@ export default function ImageResizer() {
                       <span className={`rounded border ${active ? "border-primary bg-primary/20" : "border-slate-400 bg-white"} ${getPresetRatioStyle(preset)}`} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-black text-slate-950">{preset.label}</span>
+                      <span className="block truncate text-[15px] font-semibold text-slate-950">{preset.label}</span>
                       <span className="mt-0.5 block text-[15px] font-semibold text-slate-500">{preset.width} × {preset.height}px · {preset.category}</span>
                     </span>
                     {active ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : null}

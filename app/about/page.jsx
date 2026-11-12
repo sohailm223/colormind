@@ -8,7 +8,6 @@ import {
   PillLinks,
   Readout,
 } from "@/components/pages/DocShell";
-import { LIVE_TOOLS } from "@/data/tools";
 import { proTipCategories, getProTipsForCategory } from "@/data/proTips";
 import { NAMED_COLOURS } from "@/lib/colorLens";
 import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -48,7 +47,7 @@ const TIP_COUNT = proTipCategories.reduce(
 );
 
 const FACTS = [
-  ["Live tools", String(LIVE_TOOLS.length), "Image, colour, design, security and developer utilities"],
+  ["Browser tools", "Free", "Image, colour, design, security and developer utilities"],
   ["Pro tips", String(TIP_COUNT), `Across ${proTipCategories.length} disciplines`],
   ["Colour names", String(NAMED_COLOURS.length), "CSS named colours plus the XKCD survey"],
   ["Accounts", "Optional", "Core tools stay open without one"],
@@ -94,7 +93,7 @@ export default function AboutPage() {
       <Masthead
         eyebrow="About"
         title="Practical tools for people who build the web."
-        lead={`${SITE_NAME} is a small, independent toolkit: ${LIVE_TOOLS.length} live tools and a growing library of field notes, built for repeat production work rather than a one-off export.`}
+        lead={`${SITE_NAME} is a small, independent collection of browser tools and practical field notes, built for repeat production work rather than a one-off export.`}
       />
 
       {/* ------------------------------------------------------------ numbers */}
@@ -134,7 +133,7 @@ export default function AboutPage() {
             <div className="mt-7">
               <PillLinks
                 links={[
-                  { label: `All ${LIVE_TOOLS.length} tools`, href: "/tools" },
+                  { label: "Explore all tools", href: "/tools" },
                   { label: "Pro tips", href: "/pro-tips" },
                   { label: "Blog", href: "/blog" },
                   { label: "Contact", href: "/contact" },

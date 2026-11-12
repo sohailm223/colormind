@@ -89,7 +89,7 @@ export default function FaqsPage() {
             <HelpCircle className="h-4 w-4" /> Help centre
           </p>
           <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-end">
-            <h1 className="max-w-[16ch] font-heading text-[clamp(2.7rem,7vw,5.6rem)] font-normal leading-[0.94] tracking-[-0.04em]">
+            <h1 className="max-w-[16ch] font-heading text-[clamp(2.5rem,6vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.035em]">
               Questions, answered clearly.
             </h1>
             <p className="max-w-xl text-base leading-8 text-slate-600">

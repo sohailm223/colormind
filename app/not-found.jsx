@@ -21,7 +21,7 @@ export default function NotFound() {
               <p className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brand-primary-soft)]">
                 <Compass className="h-3.5 w-3.5" /> 404 · off the map
               </p>
-              <h1 className="mt-7 max-w-[12ch] font-heading text-[clamp(2.7rem,5.6vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em]">This route ends here.</h1>
+              <h1 className="mt-7 max-w-[14ch] font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[0.96] tracking-[-0.03em]">This route ends here.</h1>
               <p className="mt-6 max-w-xl text-base leading-8 text-white/60">The page may have moved, changed its name, or never existed. Pick up the trail with search, or return to familiar ground.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><Search className="h-4 w-4" /> Search PixHolm</Link>

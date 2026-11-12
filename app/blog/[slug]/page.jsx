@@ -200,7 +200,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h2") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h2 key={block._key || `h2-${index}`} id={id} className="mb-4 mt-10 font-heading text-2xl font-normal leading-tight text-slate-950 md:text-3xl">
+        <h2 key={block._key || `h2-${index}`} id={id} className="mb-4 mt-10 font-heading text-2xl leading-tight text-slate-950 md:text-3xl">
           {content}
         </h2>
       );
@@ -210,7 +210,7 @@ function renderBodyBlocks(blocks = []) {
     if (block.style === "h3") {
       const id = headingIdFromText(plainTextFromBlock(block));
       elements.push(
-        <h3 key={block._key || `h3-${index}`} id={id} className="mb-3 mt-8 font-heading text-xl font-normal leading-tight text-slate-950 md:text-2xl">
+        <h3 key={block._key || `h3-${index}`} id={id} className="mb-3 mt-8 font-heading text-xl leading-tight text-slate-950 md:text-2xl">
           {content}
         </h3>
       );
@@ -463,11 +463,11 @@ export default async function BlogPostPage({ params }) {
 
       {/* ------------------------- hero: title and info left, image right */}
       <section className="px-4 md:px-6">
-        <div className="mx-auto w-full max-w-[1300px] overflow-hidden rounded-[2rem] bg-[color-mix(in_srgb,var(--nk-primary)_13%,#fbfaf7)] shadow-[0_24px_70px_rgba(15,23,42,0.08)]">
-          <div className="grid lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:items-stretch">
-          <div className="relative min-w-0 px-6 py-9 sm:px-10 sm:py-12 lg:px-12 lg:py-14">
-            <span aria-hidden="true" className="absolute inset-y-10 left-0 w-1.5 rounded-r-full bg-[var(--nk-primary)]" />
-            <h1 className="max-w-[24ch] font-heading text-[clamp(1.9rem,3.9vw,3.1rem)] font-normal leading-[1.02] tracking-[-0.025em]">
+        <div className="mx-auto w-full max-w-[1300px]">
+          <div className="grid gap-7 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-12">
+          <div className="relative min-w-0 py-4 lg:py-8">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">{post.category?.title || "Field note"}</p>
+            <h1 className="max-w-[22ch] font-heading text-[clamp(2rem,3.8vw,3.35rem)] leading-[1.02] tracking-[-0.025em]">
               {post.title}
             </h1>
 
@@ -509,8 +509,8 @@ export default async function BlogPostPage({ params }) {
             </nav>
           </div>
 
-          <div className="relative min-h-[300px] bg-[var(--nk-primary)] sm:min-h-[380px] lg:min-h-[440px]">
-            <figure className="absolute inset-0 overflow-hidden bg-[#f6f3ee]">
+          <div className="relative min-h-[300px] overflow-hidden rounded-[1.5rem] bg-[var(--nk-primary)] shadow-[0_20px_55px_rgba(15,23,42,0.09)] sm:min-h-[380px] lg:min-h-[440px]">
+            <figure className="absolute inset-0 bg-[#f6f3ee]">
               <Image
                 src={resolveImage(post.featuredImage, 1400, 960)}
                 alt={post.featuredImage?.alt || post.title}
@@ -520,7 +520,7 @@ export default async function BlogPostPage({ params }) {
                 sizes="(max-width: 1024px) 92vw, 46vw"
               />
             </figure>
-            <span aria-hidden="true" className="absolute bottom-0 left-0 h-2 w-2/5 bg-[var(--nk-primary)]" />
+            <span aria-hidden="true" className="absolute bottom-0 left-0 h-1.5 w-2/5 bg-[var(--nk-primary)]" />
           </div>
           </div>
         </div>

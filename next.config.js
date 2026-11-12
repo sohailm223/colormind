@@ -10,11 +10,6 @@ const createNextConfig = (phase) => ({
         destination: "/",
         permanent: true,
       },
-      {
-        source: "/tools/palette-studio",
-        destination: "/tools/color-palette",
-        permanent: true,
-      },
     ];
   },
   images: {

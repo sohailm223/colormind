@@ -122,12 +122,12 @@ export default async function SearchPage({ searchParams }) {
           <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end">
             <div>
               <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">Search PixHolm</p>
-              <h1 className="mt-4 max-w-[13ch] font-heading text-[clamp(3rem,6vw,5.75rem)] font-normal leading-[0.92] tracking-[-0.035em]">Find the right thing, faster.</h1>
+              <h1 className="mt-4 max-w-[15ch] font-heading text-[clamp(2.5rem,5.5vw,4.75rem)] font-normal leading-[0.96] tracking-[-0.03em]">Find the right thing, faster.</h1>
             </div>
             <div className="lg:pb-1">
               <p className="max-w-md text-base leading-7 text-white/65">Search tools, practical guides, and concise workflow tips from one place.</p>
               <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
-                <span>{LIVE_TOOLS.length} live tools</span><span>{posts.length} guides</span><span>{QUICK_TIPS.length} quick tips</span>
+                <span>Free browser tools</span><span>{posts.length} guides</span><span>{QUICK_TIPS.length} quick tips</span>
               </div>
             </div>
           </div>

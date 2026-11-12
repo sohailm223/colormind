@@ -1,5 +1,3 @@
-import "./style/headingFont.css";
-import "./style/satoshi.css";
 import "./globals.css";
 import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
@@ -7,21 +5,12 @@ import SiteChrome from "@/components/SiteChrome";
 import { Toaster } from "@/components/ui/sonner";
 import ScrollDiscoveryToast from "@/components/ScrollDiscoveryToast";
 import Footer from "@/components/footer/Footer";
-import { getBlogPosts } from "@/lib/blog/service";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
-/*
- * Typefaces are self-hosted from npm instead of next/font/google. The visual
- * result is identical — same Inter Tight and Courier Prime files — but the app
- * no longer fetches from fonts.googleapis.com at build time, which is what
- * failed (and surfaced as the dev overlay's "1 error") in offline sandboxes.
- * Satoshi and PP Editorial New were already served locally from public/fonts.
- */
-import "@fontsource-variable/inter-tight";
-import "@fontsource/courier-prime/latin-400.css";
-import "@fontsource/courier-prime/latin-700.css";
+/* One self-hosted family across editorial headings, controls, body copy and code. */
+import "@fontsource-variable/bricolage-grotesque";
 
 /* The light surface every page is printed on — the same value the CSS uses for
    the body. Kept here so the browser chrome and the page agree. */
@@ -246,25 +235,11 @@ export const metadata = {
   },
   applicationName: SITE_NAME,
   title: {
-    default: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    default: "Free Image, Color & Developer Tools | PixHolm",
     // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
     template: `%s | PixHolm`,
   },
   description: SITE_DESCRIPTION,
-  keywords: [
-    "free online image tools",
-    "image optimizer",
-    "image resizer",
-    "image converter",
-    "HEIC to JPG converter",
-    "AVIF image compressor",
-    "color name finder",
-    "color palette generator",
-    "CSS gradient generator",
-    "password generator",
-    "temporary file sharing",
-    "code diff checker",
-  ],
   alternates: {
     canonical: SITE_URL,
   },
@@ -290,7 +265,7 @@ export const metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    title: "Free Image, Color & Developer Tools | PixHolm",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -307,35 +282,17 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    title: "Free Image, Color & Developer Tools | PixHolm",
     description: SITE_DESCRIPTION,
     images: ["/og-main.png"],
   },
 };
 
-/* Latest posts for the footer's blog column. Sanity reads are cached and fail
-   soft, so this never blocks a route — the footer falls back to its index link. */
-async function footerPosts() {
-  try {
-    const posts = await getBlogPosts(3);
-    return posts.map(({ slug, title, category, readingTime }) => ({
-      slug,
-      title,
-      category: category?.title || "Blog",
-      readingTime: readingTime || 5,
-    }));
-  } catch {
-    return [];
-  }
-}
-
-export default async function RootLayout({ children }) {
-  const recentPosts = await footerPosts();
-
+export default function RootLayout({ children }) {
   const page = (
     <>
       <SpeedInsights />
-      <SiteChrome footer={<Footer recentPosts={recentPosts} />}>{children}</SiteChrome>
+      <SiteChrome footer={<Footer />}>{children}</SiteChrome>
       <ScrollDiscoveryToast />
       <Toaster />
       <Analytics />
@@ -347,7 +304,6 @@ export default async function RootLayout({ children }) {
       <head>
         <meta name="company" content="PixHolm" />
         <meta name="contact:email" content={SITE_EMAIL} />
-        <meta name="services" content={String(LIVE_TOOLS.length)} />
         <meta
           name="service:list"
           content={LIVE_TOOLS.map((tool) => tool.name).join(", ")}

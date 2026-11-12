@@ -11,11 +11,9 @@ import {
   Heart,
   ImagePlus,
   List,
-  Moon,
   MoveUpRight,
   Palette,
   Search,
-  Sun,
   Upload,
 } from "lucide-react";
 import {
@@ -143,7 +141,7 @@ function CopyButton({ value, label = "Copy colour code" }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
-      className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-black text-slate-700 transition hover:border-slate-300 dark:border-white/10 dark:bg-white/10 dark:text-white"
+      className="inline-flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 dark:border-white/10 dark:bg-white/10 dark:text-white"
       aria-label={label}
     >
       {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
@@ -203,26 +201,26 @@ function SavedPaletteCard({ palette }) {
               aria-label={`Copy ${colour}`}
             >
               <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgba(255,255,255,0.24),transparent_38%)] opacity-0 transition duration-500 group-hover/color:opacity-100" />
-              <span className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 scale-95 text-sm font-black text-white opacity-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] transition duration-300 group-hover/color:scale-100 group-hover/color:opacity-100">
+              <span className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 scale-95 text-sm font-semibold text-white opacity-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] transition duration-300 group-hover/color:scale-100 group-hover/color:opacity-100">
                 {copied === colour ? "Copied" : colour.toUpperCase()}
               </span>
             </button>
           ))}
         </div>
-        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[15px] font-black uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
           {palette.tag || "saved"}
         </span>
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-black leading-5 text-slate-950 dark:text-white">{palette.name}</p>
+          <p className="truncate text-[15px] font-semibold leading-5 text-slate-950 dark:text-white">{palette.name}</p>
           <p className="mt-1 text-xs font-semibold capitalize text-slate-500 dark:text-zinc-400">{palette.visibility || "Private"}</p>
         </div>
         <button
           type="button"
           onClick={copyCss}
-          className="inline-flex h-9 shrink-0 translate-y-1 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-black text-primary opacity-0 transition duration-300 hover:bg-primary hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
+          className="inline-flex h-9 shrink-0 translate-y-1 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary opacity-0 transition duration-300 hover:bg-primary hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
           aria-label={`Copy CSS variables for ${palette.name}`}
         >
           <Copy className="h-3.5 w-3.5" />
@@ -246,12 +244,12 @@ function ColourResult({ hex, onSave, onFavourite }) {
         <div className="h-72" style={{ background: result.pickedHex }} />
         <div className="grid gap-5 p-6 md:grid-cols-2">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 dark:text-zinc-400">Picked colour</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-zinc-400">Picked colour</p>
             <h2 className="mt-3 text-4xl text-slate-950 dark:text-white">{result.pickedHex.toUpperCase()}</h2>
             <p className="mt-3 text-sm text-slate-500 dark:text-zinc-400">This is the exact colour you selected.</p>
           </div>
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-white/10">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">
               {named.exact ? "Exact named match" : "Closest recognised match"}
             </p>
             <h3 className="mt-3 text-2xl text-slate-950 dark:text-white">{named.name}</h3>
@@ -272,22 +270,22 @@ function ColourResult({ hex, onSave, onFavourite }) {
         ].map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-950">
             <div>
-              <p className="text-[15px] font-black uppercase tracking-[0.18em] text-slate-400">{label}</p>
-              <p className="mt-1 text-sm font-black text-slate-950 dark:text-white">{value}</p>
+              <p className="text-[15px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-950 dark:text-white">{value}</p>
             </div>
             <CopyButton value={value} />
           </div>
         ))}
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => onSave(result.pickedHex)} className="rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white dark:bg-white dark:text-slate-950">Save to palette</button>
-          <button onClick={() => onFavourite(result.pickedHex)} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-950 dark:border-white/10 dark:bg-white/10 dark:text-white"><Heart className="h-4 w-4" /> Favourite</button>
+          <button onClick={() => onSave(result.pickedHex)} className="rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white dark:bg-white dark:text-slate-950">Save to palette</button>
+          <button onClick={() => onFavourite(result.pickedHex)} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-950 dark:border-white/10 dark:bg-white/10 dark:text-white"><Heart className="h-4 w-4" /> Favourite</button>
         </div>
       </aside>
 
       <div className="lg:col-span-2">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
-          <Link href="/tools/colorlens/colours" className="text-xs font-black uppercase tracking-[0.14em] text-primary hover:text-slate-950 dark:hover:text-white">
+          <Link href="/tools/colorlens/colours" className="text-xs font-semibold uppercase tracking-[0.14em] text-primary hover:text-slate-950 dark:hover:text-white">
             All colour names
           </Link>
         </div>
@@ -295,7 +293,7 @@ function ColourResult({ hex, onSave, onFavourite }) {
           {result.top.map((colour) => (
             <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-950">
               <div className="h-16 rounded-xl" style={{ background: colour.hex }} />
-              <p className="mt-3 truncate text-sm font-black text-slate-950 dark:text-white">{colour.name}</p>
+              <p className="mt-3 truncate text-sm font-semibold text-slate-950 dark:text-white">{colour.name}</p>
               <p className="mt-1 text-xs text-slate-500">{colour.similarity}% · {colour.source}</p>
             </Link>
           ))}
@@ -496,7 +494,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           <span className={`${!imageUrl ? "grid h-20 w-20 place-items-center rounded-full bg-white text-slate-950 shadow-xl" : ""}`}>
             <Upload className={`${!imageUrl ? "h-9 w-9" : "h-7 w-7 text-primary"}`} />
           </span>
-          <span className={`${!imageUrl ? "mt-7 text-3xl" : "mt-3 text-lg"} font-black dark:text-white`}>
+          <span className={`${!imageUrl ? "mt-7 text-3xl" : "mt-3 text-lg"} font-semibold dark:text-white`}>
             {imageUrl ? "Replace image" : isExtractor ? "Drop an image to build a palette" : "Pick any colour from an image"}
           </span>
           <span className={`${!imageUrl ? "mt-4 max-w-sm" : "mt-1 max-w-md"} text-sm leading-6 text-slate-500`}>
@@ -506,11 +504,11 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           </span>
           {!imageUrl && (
             <>
-              <span className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-slate-950 px-7 text-sm font-black text-white">
+              <span className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-slate-950 px-7 text-sm font-semibold text-white">
                 <ImagePlus className="h-4 w-4" />
                 Choose image
               </span>
-              <span className="mt-8 flex w-full max-w-lg items-center gap-3 text-xs font-bold text-slate-400">
+              <span className="mt-8 flex w-full max-w-lg items-center gap-3 text-xs font-semibold text-slate-400">
                 <span className="h-px flex-1 bg-slate-200" />
                 Try a sample image
                 <span className="h-px flex-1 bg-slate-200" />
@@ -537,7 +535,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         </label>
         <div className={`relative overflow-auto rounded-[1.35rem] bg-[radial-gradient(circle_at_top_left,rgba(135,174,115,0.20),transparent_32%),#eef1ec] p-3 dark:bg-black ${!imageUrl ? "hidden" : ""}`}>
           {imageUrl && (
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/86 px-3 py-2 text-xs font-black text-slate-600 backdrop-blur dark:bg-white/10 dark:text-zinc-300">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/86 px-3 py-2 text-xs font-semibold text-slate-600 backdrop-blur dark:bg-white/10 dark:text-zinc-300">
               <span className="truncate">{imageName || "Uploaded image"}</span>
               <span>{Math.round(zoom * 100)}% zoom</span>
             </div>
@@ -556,12 +554,12 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           ) : (
             <div className="flex min-h-[430px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/45 text-center text-slate-400 dark:border-white/10 dark:bg-white/5">
               <ImagePlus className="h-12 w-12" />
-              <p className="mt-4 text-sm font-bold">{isExtractor ? "Your palette source image will appear here." : "Your clickable image preview will appear here."}</p>
+              <p className="mt-4 text-sm font-semibold">{isExtractor ? "Your palette source image will appear here." : "Your clickable image preview will appear here."}</p>
             </div>
           )}
           {showMagnifier && cursor && hoverHex && (
             <div
-              className="pointer-events-none fixed z-[120] flex items-center gap-2 rounded-2xl border border-white/40 bg-slate-950/88 px-3 py-2 text-xs font-black text-white shadow-2xl backdrop-blur"
+              className="pointer-events-none fixed z-[120] flex items-center gap-2 rounded-2xl border border-white/40 bg-slate-950/88 px-3 py-2 text-xs font-semibold text-white shadow-2xl backdrop-blur"
               style={{ left: cursor.x + 18, top: cursor.y + 18 }}
             >
               <span className="h-8 w-8 rounded-xl border border-white/30" style={{ background: hoverHex }} />
@@ -570,7 +568,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           )}
         </div>
         <div className={`mt-4 grid gap-3 rounded-[1.35rem] bg-slate-50 p-3 dark:bg-white/5 ${isExtractor ? "sm:grid-cols-[1fr_auto_auto]" : "sm:grid-cols-[1fr_auto_auto]"}`}>
-          <label className="text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-zinc-400">
+          <label className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-zinc-400">
             Zoom
             <input
               type="range"
@@ -585,20 +583,20 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
           </label>
           {isExtractor ? (
             <>
-              <select value={paletteCount} onChange={(event) => setPaletteCount(Number(event.target.value))} className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-bold dark:border-white/10 dark:bg-zinc-900 dark:text-white">
+              <select value={paletteCount} onChange={(event) => setPaletteCount(Number(event.target.value))} className="rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold dark:border-white/10 dark:bg-zinc-900 dark:text-white">
                 {[5, 8, 12].map((count) => <option key={count} value={count}>{count} colours</option>)}
               </select>
               <button
                 onClick={extractPalette}
                 disabled={!imageUrl}
-                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black"
+                className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-black"
               >
                 Extract palette
               </button>
             </>
           ) : (
             <>
-              <label className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.16em] text-slate-500 dark:text-zinc-400">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-zinc-400">
                 Show magnifier
                 <button
                   type="button"
@@ -612,7 +610,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
               <button
                 type="button"
                 disabled={!imageUrl}
-                className="rounded-full bg-slate-950 px-5 py-2 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                className="rounded-full bg-slate-950 px-5 py-2 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
               >
                 Start picking
               </button>
@@ -624,7 +622,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         <div className={`rounded-[1.35rem] bg-white p-5 shadow-sm dark:bg-zinc-950 ${isExtractor ? "order-2" : ""}`}>
           <div className="flex items-center justify-between gap-3">
             <h3 className="dark:text-white">Picked colours</h3>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[15px] font-black text-slate-500 dark:bg-white/10">
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[15px] font-semibold text-slate-500 dark:bg-white/10">
               {pickedColours.length}
             </span>
           </div>
@@ -638,10 +636,10 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
                   title={`Copy ${colour}`}
                 >
                   <span className="block aspect-square rounded-xl shadow-inner ring-1 ring-black/10" style={{ background: colour }} />
-                  <span className="mt-2 block truncate text-xs font-black text-slate-950 dark:text-white">
+                  <span className="mt-2 block truncate text-xs font-semibold text-slate-950 dark:text-white">
                     {getColourResult(colour).best.name}
                   </span>
-                  <span className="mt-0.5 flex items-center justify-between gap-2 text-[15px] font-bold text-slate-500">
+                  <span className="mt-0.5 flex items-center justify-between gap-2 text-[15px] font-semibold text-slate-500">
                     {colour.toUpperCase()}
                     <span className="text-primary">{copiedColour === colour ? "Copied" : "Copy"}</span>
                   </span>
@@ -665,7 +663,7 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
         <div className="rounded-[1.35rem] bg-white p-5 shadow-sm ring-1 ring-primary/20 dark:bg-zinc-950">
           <div className="flex items-center justify-between gap-3">
             <h3 className="dark:text-white">Dominant palette</h3>
-            <span className="text-xs font-bold text-slate-500">
+            <span className="text-xs font-semibold text-slate-500">
               {sidebarPalette.length ? `${sidebarPalette.length} selected` : "How it works"}
             </span>
           </div>
@@ -694,14 +692,14 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
             {sidebarPalette.slice(0, 5).map((item, index) => (
               <button key={`${item.hex}-${index}`} onClick={() => copyPickedColour(item.hex)} className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 p-2 text-left transition hover:border-primary/40 hover:bg-primary/5 dark:border-white/10">
                 <span className="h-12 w-12 rounded-xl" style={{ background: item.hex }} />
-                <span><span className="block text-sm font-black dark:text-white">{item.result.best.name}</span><span className="text-xs text-slate-500">{item.hex.toUpperCase()} · {item.percentage}%</span></span>
+                <span><span className="block text-sm font-semibold dark:text-white">{item.result.best.name}</span><span className="text-xs text-slate-500">{item.hex.toUpperCase()} · {item.percentage}%</span></span>
               </button>
             ))}
             {canSaveSidebarPalette && (
               <button
                 type="button"
                 onClick={() => onSavePalette(sidebarPalette.map((item) => item.hex))}
-                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-white transition hover:bg-slate-950"
+                className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white transition hover:bg-slate-950"
               >
                 <Heart className="h-4 w-4" />
                 Save to your palette
@@ -716,11 +714,11 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
                     ["3", "Save", "Save and organise your palettes."],
                   ].map(([step, title, copy]) => (
                     <div key={step} className="flex gap-3">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-xs font-black text-primary shadow-sm">{step}</span>
-                      <span><span className="block font-black text-slate-700">{title}</span><span className="text-xs">{copy}</span></span>
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-xs font-semibold text-primary shadow-sm">{step}</span>
+                      <span><span className="block font-semibold text-slate-700">{title}</span><span className="text-xs">{copy}</span></span>
                     </div>
                   ))}
-                  <p className="border-t border-slate-200 pt-4 text-xs font-bold">Duplicate colours removed automatically.</p>
+                  <p className="border-t border-slate-200 pt-4 text-xs font-semibold">Duplicate colours removed automatically.</p>
                 </div>
               ) : (
                 <p className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-500 dark:bg-white/5">
@@ -741,13 +739,13 @@ function ImagePicker({ setHex, pickedColours, setPickedColours, onSavePalette, v
                   ["3", "Save your colour", "Save colours to your palette for later use."],
                 ].map(([step, title, copy]) => (
                   <div key={step} className="flex gap-3">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-black text-primary">{step}</span>
-                    <span><span className="block font-black text-slate-800 dark:text-white">{title}</span><span className="text-sm leading-6 text-slate-500">{copy}</span></span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-primary">{step}</span>
+                    <span><span className="block font-semibold text-slate-800 dark:text-white">{title}</span><span className="text-sm leading-6 text-slate-500">{copy}</span></span>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="rounded-[1.35rem] bg-white p-5 text-sm font-bold text-slate-500 shadow-sm dark:bg-zinc-950">
+            <div className="rounded-[1.35rem] bg-white p-5 text-sm font-semibold text-slate-500 shadow-sm dark:bg-zinc-950">
               Tip: Zoom in for precise pixel selection.
             </div>
           </>
@@ -832,14 +830,14 @@ function CompactImagePicker({ setHex }) {
           event.preventDefault();
           loadFile(event.dataTransfer.files?.[0]);
         }}
-        className="mt-3 w-full rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-xs font-bold text-slate-500 transition hover:border-primary hover:text-primary dark:border-white/10"
+        className="mt-3 w-full rounded-2xl border border-dashed border-slate-300 px-4 py-4 text-xs font-semibold text-slate-500 transition hover:border-primary hover:text-primary dark:border-white/10"
       >
         Drag and drop an image here<br />or click the preview to pick any pixel
       </button>
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-black text-slate-800 transition hover:border-primary hover:text-primary dark:border-white/10 dark:bg-white/10 dark:text-white"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-white/10 dark:bg-white/10 dark:text-white"
       >
         <Upload className="h-4 w-4" />
         Upload image
@@ -872,12 +870,12 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
                 const next = cleanHex(event.target.value);
                 if (next) setHex(next);
               }}
-              className="min-w-0 flex-1 bg-transparent text-sm font-black uppercase outline-none dark:text-white"
+              className="min-w-0 flex-1 bg-transparent text-sm font-semibold uppercase outline-none dark:text-white"
               aria-label="HEX colour value"
             />
             <CopyButton value={hex.toUpperCase()} />
           </div>
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 text-xs font-bold dark:border-white/10">
+          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 text-xs font-semibold dark:border-white/10">
             <div className="flex justify-between gap-3 border-b border-slate-200 px-3 py-2 dark:border-white/10">
               <span className="text-slate-500">RGB</span>
               <span className="text-slate-900 dark:text-white">{rgb}</span>
@@ -887,7 +885,7 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
               <span className="text-slate-900 dark:text-white">{hsl}</span>
             </div>
           </div>
-          <button className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-black text-white">
+          <button className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white">
             <MoveUpRight className="h-4 w-4" />
             Find name
           </button>
@@ -897,8 +895,8 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
           <div className="grid w-full gap-8 md:grid-cols-[minmax(0,0.95fr)_1px_minmax(0,1.25fr)] md:items-center">
             <div className="min-w-0">
               <h2 className="text-4xl tracking-tight dark:text-white">{result.best.name}</h2>
-              <p className="mt-3 text-sm font-black text-slate-500">Closest recognised match</p>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-black text-primary">
+              <p className="mt-3 text-sm font-semibold text-slate-500">Closest recognised match</p>
+              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-semibold text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
                 {result.best.similarity}% similar
               </span>
@@ -908,9 +906,9 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
               {topMatches.map((match) => (
                 <button key={`${match.source}-${match.name}`} onClick={() => setHex(match.hex)} className="min-w-0 text-left">
                   <span className="block aspect-square w-full rounded-xl shadow-inner" style={{ background: match.hex }} />
-                  <span className="mt-3 block truncate text-xs font-black dark:text-white">{match.name}</span>
-                  <span className="mt-1 block text-[15px] font-bold text-slate-500">{match.hex.toUpperCase()}</span>
-                  <span className="mt-1 block text-[15px] font-bold text-primary">{match.similarity}% match</span>
+                  <span className="mt-3 block truncate text-xs font-semibold dark:text-white">{match.name}</span>
+                  <span className="mt-1 block text-[15px] font-semibold text-slate-500">{match.hex.toUpperCase()}</span>
+                  <span className="mt-1 block text-[15px] font-semibold text-primary">{match.similarity}% match</span>
                 </button>
               ))}
             </div>
@@ -930,14 +928,14 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
         <button
           type="button"
           onClick={() => onSavePalette(palette)}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/50 bg-white px-4 text-sm font-black text-primary transition hover:bg-primary hover:text-white dark:border-white/10 dark:bg-white/10"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/50 bg-white px-4 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white dark:border-white/10 dark:bg-white/10"
         >
           <Heart className="h-4 w-4" />
           Save palette
         </button>
       </div>
 
-      <div className="flex items-center justify-center gap-3 text-sm font-black">
+      <div className="flex items-center justify-center gap-3 text-sm font-semibold">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-white shadow-sm dark:bg-white/10">
           <Eye className="h-5 w-5 text-slate-950 dark:text-white" />
         </span>
@@ -949,6 +947,7 @@ function PickerExperience({ hex, setHex, result, palette, onSavePalette }) {
 }
 
 function HomeOverview({ hex, result, recent, favourites, setHex }) {
+  const [visionMode, setVisionMode] = useState("standard");
   const best = result.best;
   const rgb = result.rgb || { r: 0, g: 0, b: 0 };
   const hsl = result.hsl || { h: 0, s: 0, l: 0 };
@@ -984,21 +983,22 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
           {/* ---- the colour, at the size the decision deserves ---- */}
           <div
             className="flex min-h-[240px] flex-col justify-end p-6 transition-colors duration-300 lg:min-h-[360px]"
-            style={{ background: hex, color: onColour }}
+            style={{ background: hex, color: onColour, filter: visionMode === "protanopia" ? "saturate(.45) hue-rotate(18deg)" : visionMode === "deuteranopia" ? "saturate(.5) hue-rotate(-16deg)" : visionMode === "tritanopia" ? "saturate(.55) hue-rotate(55deg)" : "none" }}
           >
-            <p className="text-[15px] font-black uppercase tracking-[0.24em] opacity-70">
+            <label className="mb-auto w-fit rounded-full bg-black/10 px-3 py-2 text-xs font-semibold backdrop-blur">Vision preview <select value={visionMode} onChange={(event) => setVisionMode(event.target.value)} className="ml-2 bg-transparent outline-none"><option value="standard">Standard</option><option value="protanopia">Protanopia</option><option value="deuteranopia">Deuteranopia</option><option value="tritanopia">Tritanopia</option></select></label>
+            <p className="text-[15px] font-semibold uppercase tracking-[0.24em] opacity-70">
               Colour {hex.toUpperCase()}
             </p>
             <h2 className="mt-2 text-[clamp(1.8rem,3.4vw,2.6rem)] font-normal leading-[1.02] tracking-tight">
               {best.name}
             </h2>
-            <p className="mt-2 text-xs font-bold uppercase tracking-[0.1em] opacity-75">
+            <p className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] opacity-75">
               {best.exact ? "Exact named match" : `${best.similarity}% similar`}
               {best.source ? ` · ${best.source}` : ""}
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-black/10 px-3 text-xs font-black backdrop-blur transition hover:bg-black/20">
+              <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-black/10 px-3 text-xs font-semibold backdrop-blur transition hover:bg-black/20">
                 <Palette className="h-4 w-4" />
                 <span className="sr-only">Pick a colour</span>
                 <input
@@ -1016,7 +1016,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
                   const next = cleanHex(event.target.value);
                   if (next) setHex(next);
                 }}
-                className="h-10 w-28 rounded-full bg-black/10 px-3 text-xs font-black uppercase tracking-[0.08em] outline-none backdrop-blur placeholder:opacity-60"
+                className="h-10 w-28 rounded-full bg-black/10 px-3 text-xs font-semibold uppercase tracking-[0.08em] outline-none backdrop-blur placeholder:opacity-60"
                 placeholder="#87AE73"
               />
             </div>
@@ -1028,8 +1028,8 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
               {codes.map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-3 bg-white px-4 py-3 dark:bg-zinc-950">
                   <div className="min-w-0">
-                    <p className="text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">{label}</p>
-                    <p className="mt-0.5 truncate font-black text-slate-900 dark:text-white">{value}</p>
+                    <p className="text-[15px] font-semibold uppercase tracking-[0.2em] text-slate-400">{label}</p>
+                    <p className="mt-0.5 truncate font-semibold text-slate-900 dark:text-white">{value}</p>
                   </div>
                   <CopyButton value={value} label={`Copy ${label}`} />
                 </div>
@@ -1037,7 +1037,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             </div>
 
             <div className="mt-6">
-              <p className="text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <p className="text-[15px] font-semibold uppercase tracking-[0.2em] text-slate-400">
                 Closest recognised names
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -1047,13 +1047,13 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
                     type="button"
                     onClick={() => setHex(colour.hex)}
                     title={`${colour.name} — ${colour.hex.toUpperCase()}`}
-                    className="group inline-flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-3 text-xs font-bold text-slate-700 transition hover:border-primary hover:text-primary dark:border-white/10 dark:text-zinc-200"
+                    className="group inline-flex items-center gap-2 rounded-full border border-slate-200 py-1 pl-1 pr-3 text-xs font-semibold text-slate-700 transition hover:border-primary hover:text-primary dark:border-white/10 dark:text-zinc-200"
                   >
                     <span
                       className="h-6 w-6 rounded-full ring-1 ring-inset ring-black/10"
                       style={{ background: colour.hex }}
                     />
-                    <span className="max-w-[9rem] truncate">{colour.name}</span>
+                    <span className="max-w-[9rem] truncate">{colour.name}</span><span className="opacity-50">ΔE {colour.deltaE}</span>
                   </button>
                 ))}
               </div>
@@ -1062,21 +1062,21 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
               <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                 Contrast on this colour {contrast.toFixed(2)}:1 —{" "}
-                <Link href="/tools/colorlens/contrast-checker" className="font-black text-primary underline underline-offset-2">
+                <Link href="/tools/colorlens/contrast-checker" className="font-semibold text-primary underline underline-offset-2">
                   {contrast >= 4.5 ? "passes" : "fails"} WCAG AA
                 </Link>
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/tools/colorlens/image-picker"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-slate-950"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-white transition hover:bg-slate-950"
                 >
                   <Upload className="h-4 w-4" />
                   Upload an image
                 </Link>
                 <Link
                   href="/tools/colorlens/picker"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-xs font-black text-slate-800 transition hover:border-primary hover:text-primary dark:border-white/10 dark:text-white"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-white/10 dark:text-white"
                 >
                   Full picker
                   <MoveUpRight className="h-3.5 w-3.5" />
@@ -1091,7 +1091,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
           "your colours" strip is furniture. */}
       {saved.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-[1.1rem] border border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-zinc-950">
-          <span className="inline-flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="inline-flex items-center gap-2 text-[15px] font-semibold uppercase tracking-[0.2em] text-slate-400">
             <Heart className="h-3.5 w-3.5 text-primary" />
             Your colours
           </span>
@@ -1120,7 +1120,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
           </div>
           <Link
             href="/tools/colorlens/saved-palettes"
-            className="ml-auto text-xs font-black text-primary underline underline-offset-2"
+            className="ml-auto text-xs font-semibold text-primary underline underline-offset-2"
           >
             Saved palettes
           </Link>
@@ -1133,7 +1133,6 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
 export default function ColorLensTool({ mode = "home", colourSlug }) {
   const detail = colourSlug ? getColourBySlug(colourSlug) : null;
   const [hex, setHex] = useState(detail?.hex || "#87ae73");
-  const [dark, setDark] = useState(false);
   const [recent, setRecent] = useState([]);
   const [favourites, setFavourites] = useState([]);
   const [savedPalettes, setSavedPalettes] = useState([]);
@@ -1255,7 +1254,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
   const recommended = bestTextColour(bgHex);
 
   return (
-    <main className={`${dark ? "dark" : ""}`}>
+    <main>
       <div className="relative min-h-screen bg-[#f6f3ee] px-4 pb-20 pt-4 text-slate-950 transition dark:bg-[#080807] md:px-6">
         <section className="mx-auto max-w-[1300px]">
           <h1 className="sr-only dark:text-white">
@@ -1263,15 +1262,9 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
               ? `${detail.name} colour codes, shades and palettes.`
               : MODE_HEADLINES[mode] || MODE_HEADLINES.home}
           </h1>
-          <div className="flex justify-end border-b border-slate-200 pb-4 dark:border-white/10">
-            <button onClick={() => setDark(!dark)} className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-slate-950 dark:bg-white/10 dark:text-white">
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {dark ? "Light" : "Dark"} mode
-            </button>
-          </div>
-
-          <nav className="my-6 flex gap-2 overflow-x-auto pb-2">
+          <nav className="sticky top-0 z-30 -mx-4 flex gap-2 overflow-x-auto bg-[#f6f3ee]/95 px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)] backdrop-blur md:-mx-6 md:px-6">
             {MODES.map(([key, label, href]) => (
-              <Link key={key} href={href} className={`shrink-0 rounded-full px-4 py-2 text-sm font-black transition ${mode === key ? "bg-slate-950 text-white dark:bg-white dark:text-black" : "bg-white text-slate-600 hover:text-slate-950 dark:bg-white/10 dark:text-zinc-300"}`}>{label}</Link>
+              <Link key={key} href={href} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${mode === key ? "bg-slate-950 text-white dark:bg-white dark:text-black" : "bg-white text-slate-600 hover:text-slate-950 dark:bg-white/10 dark:text-zinc-300"}`}>{label}</Link>
             ))}
           </nav>
 
@@ -1292,10 +1285,10 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
           {mode === "detail" && (
             <section className="mb-8 grid gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
               <div className="rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
-                <label className="text-sm font-black dark:text-white">Pick a colour</label>
+                <label className="text-sm font-semibold dark:text-white">Pick a colour</label>
                 <input type="color" value={hex} aria-label="Pick a colour" onChange={(event) => setHex(event.target.value)} className="mt-5 h-40 w-full cursor-pointer rounded-2xl border-0 bg-transparent" />
-                <label className="mt-5 block text-sm font-black dark:text-white">HEX</label>
-                <input value={hex} onChange={(event) => cleanHex(event.target.value) && setHex(cleanHex(event.target.value))} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 font-black uppercase outline-none dark:border-white/10 dark:bg-white/10 dark:text-white" />
+                <label className="mt-5 block text-sm font-semibold dark:text-white">HEX</label>
+                <input value={hex} onChange={(event) => cleanHex(event.target.value) && setHex(cleanHex(event.target.value))} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 font-semibold uppercase outline-none dark:border-white/10 dark:bg-white/10 dark:text-white" />
                 <div className="mt-5 grid grid-cols-3 gap-2">
                   {recent.slice(0, 9).map((colour) => <button key={colour} onClick={() => setHex(colour)} className="h-10 rounded-xl" style={{ background: colour }} title={colour} />)}
                 </div>
@@ -1320,24 +1313,24 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section className="mb-8 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Palette tools</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Palette tools</p>
                   <h2 className="mt-2 text-3xl dark:text-white">Create palettes from selected colours</h2>
                 </div>
-                <select value={paletteType} onChange={(event) => setPaletteType(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-black dark:border-white/10 dark:bg-white/10 dark:text-white">
+                <select value={paletteType} onChange={(event) => setPaletteType(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold dark:border-white/10 dark:bg-white/10 dark:text-white">
                   {["analogous", "complementary", "triadic", "monochromatic", "gradient"].map((item) => <option key={item} value={item}>{item}</option>)}
                 </select>
               </div>
               <div className="mt-6 grid overflow-hidden rounded-[1.5rem] md:grid-cols-5">
-                {generatedPalette.map((colour) => <button key={colour} onClick={() => setHex(colour)} className="min-h-32 p-4 text-left" style={{ background: colour, color: bestTextColour(colour) }}><span className="text-sm font-black">{getColourResult(colour).best.name}</span><span className="mt-1 block text-xs">{colour.toUpperCase()}</span></button>)}
+                {generatedPalette.map((colour) => <button key={colour} onClick={() => setHex(colour)} className="min-h-32 p-4 text-left" style={{ background: colour, color: bestTextColour(colour) }}><span className="text-sm font-semibold">{getColourResult(colour).best.name}</span><span className="mt-1 block text-xs">{colour.toUpperCase()}</span></button>)}
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
-                <input value={paletteName} aria-label="Palette name" placeholder="Palette name" maxLength={60} onChange={(event) => setPaletteName(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white" />
-                <select value={paletteTag} aria-label="Palette tag" onChange={(event) => setPaletteTag(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold dark:border-white/10 dark:bg-white/10 dark:text-white">{PALETTE_TAGS.map((tag) => <option key={tag}>{tag}</option>)}</select>
-                <button onClick={() => savePalette()} className="rounded-full bg-primary px-5 py-2 text-sm font-black text-white">Save palette</button>
-                {["css", "json", "csv", "pdf"].map((format) => <button key={format} onClick={() => exportPalette(format)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-black dark:border-white/10 dark:bg-white/10 dark:text-white">Download {format.toUpperCase()}</button>)}
+                <input value={paletteName} aria-label="Palette name" placeholder="Palette name" maxLength={60} onChange={(event) => setPaletteName(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold dark:border-white/10 dark:bg-white/10 dark:text-white" />
+                <select value={paletteTag} aria-label="Palette tag" onChange={(event) => setPaletteTag(event.target.value)} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold dark:border-white/10 dark:bg-white/10 dark:text-white">{PALETTE_TAGS.map((tag) => <option key={tag}>{tag}</option>)}</select>
+                <button onClick={() => savePalette()} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white">Save palette</button>
+                {["css", "json", "csv", "pdf"].map((format) => <button key={format} onClick={() => exportPalette(format)} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold dark:border-white/10 dark:bg-white/10 dark:text-white">Download {format.toUpperCase()}</button>)}
               </div>
               <div className="mt-6 grid grid-cols-6 gap-1 md:grid-cols-11">
-                {Object.entries(shades).map(([key, colour]) => <button key={key} onClick={() => setHex(colour)} className="h-16 rounded-xl text-[15px] font-black" style={{ background: colour, color: bestTextColour(colour) }}>{key}</button>)}
+                {Object.entries(shades).map(([key, colour]) => <button key={key} onClick={() => setHex(colour)} className="h-16 rounded-xl text-[15px] font-semibold" style={{ background: colour, color: bestTextColour(colour) }}>{key}</button>)}
               </div>
             </section>
           )}
@@ -1345,19 +1338,19 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
           {mode === "contrast" && (
             <section className="mb-8 grid gap-6 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950 lg:grid-cols-[minmax(0,0.9fr)_minmax(420px,1.1fr)]">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Accessibility tools</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Accessibility tools</p>
                 <h2 className="mt-2 text-3xl dark:text-white">Check contrast</h2>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-black dark:border-white/10 dark:bg-white/5 dark:text-white">Text <input type="color" value={textHex} onChange={(e) => setTextHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
-                  <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-black dark:border-white/10 dark:bg-white/5 dark:text-white">Background <input type="color" value={bgHex} onChange={(e) => setBgHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
+                  <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold dark:border-white/10 dark:bg-white/5 dark:text-white">Text <input type="color" value={textHex} onChange={(e) => setTextHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
+                  <label className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold dark:border-white/10 dark:bg-white/5 dark:text-white">Background <input type="color" value={bgHex} onChange={(e) => setBgHex(e.target.value)} className="mt-3 h-20 w-full cursor-pointer rounded-xl border-0 bg-transparent" /></label>
                 </div>
                 <p className="mt-4 text-sm text-slate-500">Recommended text colour: <strong style={{ color: recommended }}>{recommended}</strong></p>
               </div>
               <div className="rounded-[1.5rem] p-10 shadow-inner" style={{ background: bgHex, color: textHex }}>
-                <p className="text-5xl font-black">Aa</p>
-                <p className="mt-4 text-xl font-black">Ratio {contrast}:1</p>
+                <p className="text-5xl font-semibold">Aa</p>
+                <p className="mt-4 text-xl font-semibold">Ratio {contrast}:1</p>
                 <p className="mt-3 text-sm">Normal text {contrast >= 4.5 ? "passes" : "fails"} WCAG AA. Large text {contrast >= 3 ? "passes" : "fails"} WCAG AA.</p>
-                <div className="mt-5 flex flex-wrap gap-2 text-xs font-black">
+                <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
                   {["Protanopia", "Deuteranopia", "Tritanopia"].map((item) => <span key={item} className="rounded-full bg-white/20 px-3 py-1">{item} preview ready</span>)}
                 </div>
               </div>
@@ -1368,10 +1361,10 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section className="mb-8 rounded-[1.4rem] border border-slate-200 bg-white p-6 shadow-[0_18px_60px_rgba(15,23,42,0.06)] dark:border-white/10 dark:bg-zinc-950">
               <div className="flex items-center gap-3 rounded-full border border-slate-200 bg-slate-50 px-4 py-3 dark:border-white/10 dark:bg-white/5">
                 <Search className="h-5 w-5 text-slate-400" />
-                <input value={search} type="search" aria-label="Search colours" onChange={(event) => setSearch(event.target.value)} placeholder="Search by colour name, HEX, or keyword: sage green, royal blue, warm beige" className="w-full bg-transparent text-sm font-bold outline-none dark:text-white" />
+                <input value={search} type="search" aria-label="Search colours" onChange={(event) => setSearch(event.target.value)} placeholder="Search by colour name, HEX, or keyword: sage green, royal blue, warm beige" className="w-full bg-transparent text-sm font-semibold outline-none dark:text-white" />
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredColours.map((colour) => <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/5"><div className="h-28 rounded-xl shadow-inner" style={{ background: colour.hex }} /><p className="mt-3 font-black dark:text-white">{colour.name}</p><p className="text-xs text-slate-500">{colour.hex.toUpperCase()} · {colour.source}</p></Link>)}
+                {filteredColours.map((colour) => <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/5"><div className="h-28 rounded-xl shadow-inner" style={{ background: colour.hex }} /><p className="mt-3 font-semibold dark:text-white">{colour.name}</p><p className="text-xs text-slate-500">{colour.hex.toUpperCase()} · {colour.source}</p></Link>)}
               </div>
             </section>
           )}
@@ -1380,7 +1373,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
             <section>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.24em] text-primary">Your palette</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Your palette</p>
                   <h2 className="mt-2 text-4xl text-slate-950 dark:text-white">Saved palettes and folders</h2>
                 </div>
                 <p className="max-w-sm text-sm font-semibold leading-6 text-slate-500 dark:text-zinc-400">

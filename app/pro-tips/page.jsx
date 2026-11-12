@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/site";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
+import { getProTipCategories } from "@/lib/proTips/service";
 
 export const metadata = {
   title: { absolute: "Developer Pro Tips | Next.js, React, CSS, Performance" },
@@ -34,10 +35,41 @@ export const metadata = {
 
 export default async function ProTipsPage({ searchParams }) {
   const resolvedSearchParams = await searchParams;
+  const categories = await getProTipCategories();
   const legacyTopic =
     typeof resolvedSearchParams?.topic === "string"
       ? resolvedSearchParams.topic.toLowerCase().replace(".", "-").replace(/\s+/g, "-")
       : "next-js";
 
-  return <ProTipsView activeSlug={legacyTopic} />;
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/pro-tips#collection`,
+        url: `${SITE_URL}/pro-tips`,
+        name: "Developer Pro Tips",
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/pro-tips#categories` },
+        breadcrumb: { "@id": `${SITE_URL}/pro-tips#breadcrumb` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/pro-tips#categories`,
+        numberOfItems: categories.length,
+        itemListElement: categories.map((category, index) => ({ "@type": "ListItem", position: index + 1, name: category.name, url: `${SITE_URL}/pro-tips/${category.slug}` })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${SITE_URL}/pro-tips#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Pro Tips", item: `${SITE_URL}/pro-tips` },
+        ],
+      },
+    ],
+  };
+
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><ProTipsView activeSlug={legacyTopic} /></>;
 }

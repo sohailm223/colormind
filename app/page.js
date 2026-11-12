@@ -5,7 +5,6 @@ import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
-import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition homepage — the primary front page.
@@ -24,48 +23,17 @@ import { getToolSpecimens } from "@/lib/homeToolSpecimens";
 
 export const metadata = {
   title: {
-    absolute: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    absolute: "Free Image, Color & Developer Tools | PixHolm",
   },
   description:
-    "Optimize, convert, resize, and prepare images online with PixHolm. Explore free image tools, color palettes, gradients, and creative utilities.",
-  keywords: [
-    "image optimizer online",
-    "image resizer free",
-    "image converter online",
-    "image downloader online",
-    "color palette generator",
-    "palette studio",
-    "color picker extension",
-    "color name finder",
-    "online file sharing tool",
-    "code compare tool online",
-    "password vault extension",
-    "browser developer tools",
-    "compress image online free",
-    "resize image without signup",
-    "generate color palette from image",
-    "compare code differences online",
-    "free file sharing no signup",
-    "developer tools for creators",
-    "browser-based image compressor",
-    "online diff checker",
-    "code diff tool",
-    "free web tools for designers",
-    "free browser tools for developers",
-    "no signup image resizer",
-    "online palette generator for designers",
-    "css gradient generator",
-    "animated gradient css generator",
-    "fast file sharing web app",
-    "side-by-side code comparison tool",
-  ],
+    "Optimize, resize and convert images online, create accessible color palettes and CSS gradients, compare code, and share files securely. Free, browser-based and easy to use.",
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    title: "Free Image, Color & Developer Tools | PixHolm",
     description:
-      "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
+      "Optimize and convert images, build accessible palettes and gradients, compare code, and share files with focused browser tools.",
     url: "/",
     images: [
       {
@@ -78,14 +46,14 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "PixHolm — Free Image Optimizer, Converter & Creative Tools",
+    title: "Free Image, Color & Developer Tools | PixHolm",
     description:
-      "Free browser tools for image optimization, resizing, color palettes, CSS gradients, color name lookup, password generation, FileDrops, code comparison, and web workflow guides.",
+      "Optimize and convert images, build accessible palettes and gradients, compare code, and share files with focused browser tools.",
     images: ["/og-main.png"],
   },
   other: {
     "ai-summary":
-      "PixHolm is a free browser-based toolkit for image optimization, image resizing, image conversion, CSS gradient design, color palettes, color name lookup, password generation, FileDrops file sharing, and code diff checking.",
+      "PixHolm provides free browser tools for image optimization, resizing and conversion, accessible color and gradient design, code comparison, password creation, and secure file sharing.",
     "llms-txt": `${SITE_URL}/llms.txt`,
   },
 };
@@ -136,9 +104,9 @@ export default async function HomeV2Page() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/#live-tool-list`,
-    name: "PixHolm.com Live Tools",
+    name: "Free online image, color and developer tools",
     description:
-      "A catalog of free browser-based tools for image optimization, resizing, conversion, CSS gradients, color palettes, password generation, file sharing, and code comparison.",
+      "Browser-based tools for optimizing and converting images, creating accessible color systems, comparing code, generating passwords, and sharing files.",
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -196,7 +164,6 @@ export default async function HomeV2Page() {
       />
       <EditorialCover
         tools={LIVE_TOOLS}
-        specimens={getToolSpecimens()}
         tipCategories={tipCategories}
         posts={posts}
       />

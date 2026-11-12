@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import QRCode from "qrcode";
 import {
   AlertTriangle,
   BarChart3,
@@ -33,7 +32,7 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { consumeFileDropHandoff } from "@/lib/filedropHandoff";
-import { FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL } from "@/lib/filedropsLimits";
+import { FILEDROPS_MAX_DROP_BYTES, FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL } from "@/lib/filedropsLimits";
 import { shouldChunk, uploadInChunks, uploadSingleShot } from "@/lib/filedropsUpload";
 
 const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
@@ -107,7 +106,7 @@ function Panel({ children, className = "" }) {
 
 function PanelLabel({ icon: Icon, children }) {
   return (
-    <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-slate-500">
+    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
       {Icon ? <Icon className="h-4 w-4 text-primary" /> : null}
       {children}
     </p>
@@ -118,7 +117,7 @@ function MiniStat({ label, value }) {
   return (
     <div className="border-t border-slate-300/80 pt-4">
       <p className="text-xs font-semibold text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-black text-slate-950">{value}</p>
+      <p className="mt-2 text-2xl font-semibold text-slate-950">{value}</p>
     </div>
   );
 }
@@ -154,6 +153,7 @@ export default function FileDropsToolPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState("newest");
   const searchMountedRef = useRef(false);
+  const folderInputRef = useRef(null);
 
   const selectedBytes = useMemo(() => files.reduce((sum, item) => sum + item.size, 0), [files]);
   const hasFiles = files.length > 0;
@@ -176,6 +176,7 @@ export default function FileDropsToolPage() {
   const detailDrop = selectedDrop || dashboard.recentUploads?.[0] || null;
   const pageDragActive = dragDepth > 0 && !uploading;
   const showSupportingContent = !hasFiles && !uploading && !drop && !showHistory;
+  const currentStep = drop?.publicUrl ? 4 : uploading ? 3 : hasFiles ? 2 : 1;
   const visibleDrops = useMemo(() => {
     const list = Array.isArray(dashboard.recentUploads) ? dashboard.recentUploads : [];
     const graded = list.map((item) => ({
@@ -206,7 +207,7 @@ export default function FileDropsToolPage() {
   const codeMinutes = String(Math.floor(codeSecondsLeft / 60)).padStart(2, "0");
   const codeSeconds = String(codeSecondsLeft % 60).padStart(2, "0");
 
-  const onPickFiles = (picked) => {
+  const onPickFiles = useCallback((picked) => {
     const next = Array.from(picked || []);
     setError("");
     const normalized = next.map((file) => ({
@@ -216,11 +217,31 @@ export default function FileDropsToolPage() {
       type: file.type || "application/octet-stream",
     }));
     const tooBig = normalized.find((item) => item.size > MAX_FILE_SIZE_BYTES);
+    const empty = normalized.find((item) => item.size <= 0);
+    if (empty) {
+      setError(`"${empty.name}" is empty and cannot be shared.`);
+      return;
+    }
     if (tooBig) {
       setError(`"${tooBig.name}" is larger than ${FILEDROPS_MAX_FILE_LABEL}.`);
       return;
     }
-    setFiles((prev) => [...prev, ...normalized].slice(0, 50));
+    const signatures = new Set(
+      files.map((item) => `${item.name}:${item.size}:${item.file?.lastModified || 0}`),
+    );
+    const unique = normalized.filter((item) => {
+      const signature = `${item.name}:${item.size}:${item.file?.lastModified || 0}`;
+      if (signatures.has(signature)) return false;
+      signatures.add(signature);
+      return true;
+    });
+    const combined = [...files, ...unique].slice(0, 50);
+    const totalBytes = combined.reduce((sum, item) => sum + item.size, 0);
+    if (totalBytes > FILEDROPS_MAX_DROP_BYTES) {
+      setError("This drop is larger than the 10 GB total limit. Remove a file and try again.");
+      return;
+    }
+    setFiles(combined);
     setProgressByIndex({});
     setDrop(null);
     setCopied(false);
@@ -229,7 +250,7 @@ export default function FileDropsToolPage() {
       file_count: normalized.length,
       total_bytes: normalized.reduce((sum, item) => sum + item.size, 0),
     });
-  };
+  }, [files]);
 
   const removeAt = (index) => {
     setFiles((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
@@ -406,7 +427,7 @@ export default function FileDropsToolPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [onPickFiles]);
 
   useEffect(() => {
     if (ownerReady) refreshDashboard();
@@ -414,9 +435,12 @@ export default function FileDropsToolPage() {
   }, [ownerReady]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    const hasLiveCode = Number(drop?.codeExpiresAt || 0) > Date.now();
+    const hasRecentDrops = Boolean(dashboard.recentUploads?.length);
+    if (!hasLiveCode && !hasRecentDrops) return undefined;
+    const id = window.setInterval(() => setNow(Date.now()), hasLiveCode ? 1000 : 60_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [dashboard.recentUploads?.length, drop?.codeExpiresAt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -428,6 +452,7 @@ export default function FileDropsToolPage() {
       }
 
       try {
+        const { default: QRCode } = await import("qrcode");
         const dataUrl = await QRCode.toDataURL(receiveUrl, {
           width: 180,
           margin: 1,
@@ -507,7 +532,6 @@ export default function FileDropsToolPage() {
     setReceiveError("");
     try {
       const json = await requestReceiveKey(drop.token);
-      if (!res.ok) throw new Error(json?.error || "Could not regenerate code.");
       setDrop((prev) => ({
         ...prev,
         receiveCode: json.receiveCode,
@@ -668,7 +692,7 @@ export default function FileDropsToolPage() {
               type="button"
               aria-pressed={!showHistory}
               onClick={() => setShowHistory(false)}
-              className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-black uppercase tracking-[0.14em] transition ${
+              className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em] transition ${
                 showHistory ? "text-slate-500 hover:text-slate-950" : "bg-slate-950 text-white"
               }`}
             >
@@ -683,7 +707,7 @@ export default function FileDropsToolPage() {
                 trackEvent("filedrop_history_opened", { source: "tab" });
                 refreshDashboard();
               }}
-              className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-black uppercase tracking-[0.14em] transition ${
+              className={`inline-flex h-11 items-center gap-2 rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em] transition ${
                 showHistory ? "bg-slate-950 text-white" : "text-slate-500 hover:text-slate-950"
               }`}
             >
@@ -696,6 +720,9 @@ export default function FileDropsToolPage() {
 
       {/* ------------------------------------------------ workspace */}
       <main className="bg-[#fbfaf7] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {!showHistory ? <nav aria-label="FileDrop progress" className="mx-auto mb-5 grid w-full max-w-[1540px] grid-cols-4 gap-2 rounded-[1.25rem] bg-white p-2 ring-1 ring-slate-200">
+          {["Add files", "Set expiry", "Upload", "Share"].map((label, index) => { const step = index + 1; const active = step === currentStep; const complete = step < currentStep; return <div key={label} aria-current={active ? "step" : undefined} className={`flex min-h-12 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition ${active ? "bg-[#20241c] text-white" : complete ? "bg-primary/10 text-primary" : "text-slate-400"}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] ${active ? "bg-[#aab493] text-[#20241c]" : complete ? "bg-primary text-white" : "bg-slate-100"}`}>{complete ? "✓" : step}</span><span className="hidden sm:inline">{label}</span></div>; })}
+        </nav> : null}
         <div className="mx-auto grid w-full max-w-[1540px] gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
           {!showHistory && (
             <>
@@ -711,6 +738,7 @@ export default function FileDropsToolPage() {
                     </span>
                   </div>
 
+                  <input ref={folderInputRef} type="file" aria-label="Choose a folder to share" multiple webkitdirectory="" className="hidden" disabled={uploading} onChange={(event) => { onPickFiles(event.target.files); event.target.value = ""; }} />
                   <label
                     className={`mt-4 block cursor-pointer rounded-[1.35rem] border-2 border-dashed px-6 py-9 text-center transition ${
                       pageDragActive
@@ -720,6 +748,7 @@ export default function FileDropsToolPage() {
                   >
                     <input
                       type="file"
+                      aria-label="Choose files to share"
                       multiple
                       disabled={uploading}
                       className="hidden"
@@ -731,16 +760,19 @@ export default function FileDropsToolPage() {
                     <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
                       <Upload className="h-8 w-8 text-primary" />
                     </span>
-                    <span className="mt-5 block text-lg font-black text-slate-950">
+                    <span className="mt-5 block text-lg font-semibold text-slate-950">
                       {hasFiles ? "Add more files" : "Drop files here or click to browse"}
                     </span>
                     <span className="mt-2 block text-sm font-semibold text-slate-500">
                       Documents, images, videos and ZIPs · up to {FILEDROPS_MAX_FILE_LABEL} per file
                     </span>
-                    <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-black text-white">
+                    <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-semibold text-white">
                       <FileText className="h-4 w-4" />
                       Choose files
                     </span>
+                    <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); folderInputRef.current?.click(); }} className="ml-2 mt-5 inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700">
+                      <FileArchive className="h-4 w-4" />Choose folder
+                    </button>
                   </label>
                 </Panel>
 
@@ -756,7 +788,7 @@ export default function FileDropsToolPage() {
                           setProgressByIndex({});
                         }}
                         disabled={uploading}
-                        className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-black text-slate-500 transition hover:bg-slate-100 hover:text-slate-950 disabled:opacity-40"
+                        className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-950 disabled:opacity-40"
                       >
                         <X className="h-3.5 w-3.5" />
                         Clear queue
@@ -770,7 +802,7 @@ export default function FileDropsToolPage() {
                             <div className="flex min-w-0 items-center gap-3">
                               <FileArchive className="h-5 w-5 shrink-0 text-primary" />
                               <div className="min-w-0">
-                                <div className="truncate text-sm font-black text-slate-950">{item.name}</div>
+                                <div className="truncate text-sm font-semibold text-slate-950">{item.name}</div>
                                 <div className="mt-0.5 text-xs font-semibold text-slate-500">
                                   {formatBytes(item.size)} · {item.type || "unknown"}
                                 </div>
@@ -805,7 +837,7 @@ export default function FileDropsToolPage() {
                     <div className="flex flex-wrap items-end justify-between gap-4">
                       <div>
                         <PanelLabel icon={Send}>{drop?.publicUrl ? "Upload complete" : "Uploading"}</PanelLabel>
-                        <p className="mt-3 text-5xl font-black text-slate-950">{uploadProgress}%</p>
+                        <p className="mt-3 text-5xl font-semibold text-slate-950">{uploadProgress}%</p>
                       </div>
                       <div className="max-w-xs">
                         <p className="text-sm font-semibold leading-6 text-slate-500">
@@ -821,7 +853,7 @@ export default function FileDropsToolPage() {
                             <button
                               type="button"
                               onClick={cancelUpload}
-                              className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-[15px] font-black uppercase tracking-[0.14em] text-slate-500 transition hover:border-red-200 hover:text-red-500"
+                              className="shrink-0 rounded-full border border-slate-200 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-500 transition hover:border-red-200 hover:text-red-500"
                             >
                               Cancel
                             </button>
@@ -842,7 +874,7 @@ export default function FileDropsToolPage() {
                   <Panel>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <PanelLabel icon={LinkIcon}>Your private link</PanelLabel>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[15px] font-black uppercase tracking-[0.14em] text-emerald-600">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-emerald-600">
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Live
                       </span>
@@ -856,7 +888,7 @@ export default function FileDropsToolPage() {
                       <button
                         type="button"
                         onClick={copyLink}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-primary"
                       >
                         <Copy className="h-4 w-4" />
                         {copied ? "Copied" : "Copy link"}
@@ -865,7 +897,7 @@ export default function FileDropsToolPage() {
                         href={FILEDROPS_API_BASE ? drop.publicUrl : `/tools/filedrops/${drop.token}`}
                         target={FILEDROPS_API_BASE ? "_blank" : undefined}
                         rel={FILEDROPS_API_BASE ? "noreferrer" : undefined}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-black text-primary transition hover:border-primary hover:bg-primary hover:text-white"
+                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-white"
                       >
                         <ExternalLink className="h-4 w-4" />
                         Open link
@@ -882,7 +914,7 @@ export default function FileDropsToolPage() {
                             href={href}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-500 transition hover:border-primary/40 hover:text-primary"
+                            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-500 transition hover:border-primary/40 hover:text-primary"
                           >
                             {label}
                           </a>
@@ -905,7 +937,7 @@ export default function FileDropsToolPage() {
                               className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5"
                             >
                               <span className="min-w-0 truncate text-sm font-semibold text-slate-700">{item.name}</span>
-                              <span className="shrink-0 text-xs font-black text-slate-400">{formatBytes(item.size)}</span>
+                              <span className="shrink-0 text-xs font-semibold text-slate-400">{formatBytes(item.size)}</span>
                             </div>
                           ))}
                         </div>
@@ -920,7 +952,7 @@ export default function FileDropsToolPage() {
                           setFiles([]);
                           setProgressByIndex({});
                         }}
-                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
+                        className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700 transition hover:border-primary/40 hover:text-primary"
                       >
                         <Upload className="h-4 w-4" />
                         Create another drop
@@ -946,7 +978,7 @@ export default function FileDropsToolPage() {
                             onClick={() => setExpiryDays(day)}
                             disabled={uploading}
                             aria-pressed={expiryDays === day}
-                            className={`h-11 rounded-lg text-xs font-black transition ${
+                            className={`h-11 rounded-lg text-xs font-semibold transition ${
                               expiryDays === day
                                 ? "bg-white text-slate-950 shadow-[0_6px_18px_rgba(15,23,42,0.08)]"
                                 : "text-slate-500 hover:text-slate-950"
@@ -958,7 +990,7 @@ export default function FileDropsToolPage() {
                       </div>
 
                       <p className="mt-3 text-xs font-semibold text-slate-500">
-                        Expires <span className="font-black text-slate-950">{expiryPreview}</span> · links stop after 3 downloads
+                        Expires <span className="font-semibold text-slate-950">{expiryPreview}</span> · links stop after 3 downloads
                       </p>
 
                       <div className="mt-5 grid grid-cols-2 gap-3">
@@ -970,7 +1002,7 @@ export default function FileDropsToolPage() {
                         type="button"
                         onClick={generateUpload}
                         disabled={uploading || !hasFiles}
-                        className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[1rem] bg-slate-950 text-sm font-black text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                        className="mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-[1rem] bg-slate-950 text-sm font-semibold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                       >
                         <Send className={`h-4 w-4 ${uploading ? "animate-pulse" : ""}`} />
                         {uploading ? "Generating secure link..." : "Generate secure link"}
@@ -986,7 +1018,7 @@ export default function FileDropsToolPage() {
                         Got a six-digit key? Type it here to pull the files down without a link.
                       </p>
 
-                      <label htmlFor="filedrops-receive-key" className="mt-4 block text-xs font-black uppercase tracking-wide text-slate-500">
+                      <label htmlFor="filedrops-receive-key" className="mt-4 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Receive key
                       </label>
                       <div
@@ -999,6 +1031,7 @@ export default function FileDropsToolPage() {
                         <KeyRound className="h-4 w-4 shrink-0 text-slate-400" />
                         <input
                           id="filedrops-receive-key"
+                          aria-label="Six-digit receive key"
                           value={receiveCode}
                           onChange={(event) => {
                             const digits = event.target.value.replace(/\D+/g, "").slice(0, RECEIVE_CODE_LENGTH);
@@ -1017,13 +1050,13 @@ export default function FileDropsToolPage() {
                           maxLength={RECEIVE_CODE_LENGTH}
                           placeholder="000000"
                           aria-describedby="filedrops-receive-help"
-                          className="h-12 min-w-0 flex-1 bg-transparent text-lg font-black tracking-[0.32em] text-slate-950 placeholder:text-slate-300 focus:outline-none"
+                          className="h-12 min-w-0 flex-1 bg-transparent text-lg font-semibold tracking-[0.32em] text-slate-950 placeholder:text-slate-300 focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={submitReceiveCode}
                           disabled={receiveCode.length !== RECEIVE_CODE_LENGTH}
-                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-[15px] font-black uppercase tracking-[0.14em] text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-slate-950 px-3 text-[15px] font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
                         >
                           <Download className="h-3.5 w-3.5" />
                           Get
@@ -1044,12 +1077,12 @@ export default function FileDropsToolPage() {
                               setShowHistory(true);
                               refreshDashboard();
                             }}
-                            className="text-xs font-black text-primary transition hover:text-slate-950"
+                            className="text-xs font-semibold text-primary transition hover:text-slate-950"
                           >
                             View all
                           </button>
                         </div>
-                        <p className="mt-3 truncate text-sm font-black text-slate-950">{dashboard.recentUploads[0].displayName}</p>
+                        <p className="mt-3 truncate text-sm font-semibold text-slate-950">{dashboard.recentUploads[0].displayName}</p>
                         <p className="mt-1 text-xs font-semibold text-slate-500">
                           {formatBytes(dashboard.recentUploads[0].totalBytes)} · expires {formatDate(dashboard.recentUploads[0].expiresAt)}
                         </p>
@@ -1065,7 +1098,7 @@ export default function FileDropsToolPage() {
                     <Panel>
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <PanelLabel icon={KeyRound}>Receive key</PanelLabel>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[15px] font-black uppercase tracking-[0.14em] text-primary">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-primary">
                           <Clock3 className="h-3.5 w-3.5" />
                           10 min key
                         </span>
@@ -1075,7 +1108,7 @@ export default function FileDropsToolPage() {
                         <>
                           <p className="mt-4 text-sm font-semibold text-slate-500">
                             Enter this on the receiving device. Expires in{" "}
-                            <span className="font-black text-red-500">
+                            <span className="font-semibold text-red-500">
                               {codeMinutes}:{codeSeconds}
                             </span>
                             .
@@ -1084,7 +1117,7 @@ export default function FileDropsToolPage() {
                             {receiveCodeDigits.map((digit, index) => (
                               <div
                                 key={`${digit}-${index}`}
-                                className="grid h-16 place-items-center rounded-xl border border-slate-200 bg-[#fbfaf7] text-3xl font-black text-slate-950"
+                                className="grid h-16 place-items-center rounded-xl border border-slate-200 bg-[#fbfaf7] text-3xl font-semibold text-slate-950"
                               >
                                 {digit}
                               </div>
@@ -1111,7 +1144,7 @@ export default function FileDropsToolPage() {
                             type="button"
                             onClick={regenerateReceiveCode}
                             disabled={regeneratingCode}
-                            className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary disabled:cursor-wait disabled:opacity-70"
+                            className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 transition hover:border-primary/40 hover:text-primary disabled:cursor-wait disabled:opacity-70"
                           >
                             <Clock3 className="h-4 w-4" />
                             {regeneratingCode ? "Regenerating..." : "Regenerate key"}
@@ -1119,7 +1152,7 @@ export default function FileDropsToolPage() {
                         </>
                       ) : (
                         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                          <p className="flex items-center gap-2 text-sm font-black text-amber-800">
+                          <p className="flex items-center gap-2 text-sm font-semibold text-amber-800">
                             <AlertTriangle className="h-4 w-4" />
                             The six-digit key expired.
                           </p>
@@ -1127,7 +1160,7 @@ export default function FileDropsToolPage() {
                             type="button"
                             onClick={regenerateReceiveCode}
                             disabled={regeneratingCode}
-                            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary disabled:cursor-wait disabled:opacity-70"
+                            className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-primary disabled:cursor-wait disabled:opacity-70"
                           >
                             <Clock3 className="h-4 w-4" />
                             {regeneratingCode ? "Regenerating..." : "Generate a new key"}
@@ -1209,7 +1242,7 @@ export default function FileDropsToolPage() {
                       value={statusFilter}
                       onChange={(event) => setStatusFilter(event.target.value)}
                       aria-label="Filter by status"
-                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-black text-slate-700 outline-none transition focus:border-primary focus:bg-white"
+                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-primary focus:bg-white"
                     >
                       <option value="all">All drops</option>
                       <option value="active">Active</option>
@@ -1219,7 +1252,7 @@ export default function FileDropsToolPage() {
                       value={sortOrder}
                       onChange={(event) => setSortOrder(event.target.value)}
                       aria-label="Sort drops"
-                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-black text-slate-700 outline-none transition focus:border-primary focus:bg-white"
+                      className="h-12 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-primary focus:bg-white"
                     >
                       <option value="newest">Sort: newest</option>
                       <option value="oldest">Sort: oldest</option>
@@ -1227,7 +1260,7 @@ export default function FileDropsToolPage() {
                   </div>
 
                   <div className="mt-5 overflow-hidden rounded-xl border border-slate-200">
-                    <div className="hidden grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] bg-[#fbfaf7] px-5 py-3 text-[15px] font-black uppercase tracking-[0.16em] text-slate-400 md:grid">
+                    <div className="hidden grid-cols-[1.5fr_0.7fr_0.7fr_0.8fr_0.7fr] bg-[#fbfaf7] px-5 py-3 text-[15px] font-semibold uppercase tracking-[0.16em] text-slate-400 md:grid">
                       <span>Name</span>
                       <span>Status</span>
                       <span>Size</span>
@@ -1248,10 +1281,10 @@ export default function FileDropsToolPage() {
                           >
                             <span className="flex min-w-0 items-center gap-3">
                               <FileArchive className="h-5 w-5 shrink-0 text-primary" />
-                              <span className="truncate text-sm font-black text-slate-950">{item.displayName}</span>
+                              <span className="truncate text-sm font-semibold text-slate-950">{item.displayName}</span>
                             </span>
                             <span
-                              className={`w-fit rounded-full px-3 py-1 text-xs font-black ${
+                              className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
                                 item.isActive ? "bg-primary/10 text-primary" : "bg-slate-100 text-slate-500"
                               }`}
                             >
@@ -1259,13 +1292,13 @@ export default function FileDropsToolPage() {
                             </span>
                             <span className="text-sm font-semibold text-slate-700">{formatBytes(item.totalBytes)}</span>
                             <span className="text-sm font-semibold text-slate-700">{formatDate(item.expiresAt)}</span>
-                            <span className="text-sm font-black text-slate-950">{item.totalDownloads || 0} / 3</span>
+                            <span className="text-sm font-semibold text-slate-950">{item.totalDownloads || 0} / 3</span>
                           </button>
                         );
                       })
                     ) : (
                       <div className="border-t border-slate-200 px-5 py-12 text-center">
-                        <p className="text-sm font-black text-slate-950">
+                        <p className="text-sm font-semibold text-slate-950">
                           {dashboard.recentUploads.length ? "No drops match these filters." : "No drops yet."}
                         </p>
                         <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-6 text-slate-500">
@@ -1276,7 +1309,7 @@ export default function FileDropsToolPage() {
                         <button
                           type="button"
                           onClick={() => setShowHistory(false)}
-                          className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-black text-white transition hover:bg-primary"
+                          className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white transition hover:bg-primary"
                         >
                           <Upload className="h-4 w-4" />
                           Create a drop
@@ -1294,7 +1327,7 @@ export default function FileDropsToolPage() {
                     <PanelLabel icon={LinkIcon}>Drop details</PanelLabel>
                     {detailDrop && (
                       <span
-                        className={`rounded-full px-3 py-1 text-[15px] font-black uppercase tracking-[0.14em] ${
+                        className={`rounded-full px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] ${
                           !detailDrop.expiresAt || Date.parse(detailDrop.expiresAt) > now
                             ? "bg-primary/10 text-primary"
                             : "bg-slate-100 text-slate-500"
@@ -1319,7 +1352,7 @@ export default function FileDropsToolPage() {
                         <MiniStat label="Expires" value={formatDate(detailDrop.expiresAt)} />
                       </div>
 
-                      <p className="mt-5 text-xs font-black uppercase tracking-wide text-slate-500">Share link</p>
+                      <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Share link</p>
                       <p className="mt-2 break-all rounded-xl border border-slate-200 bg-[#fbfaf7] px-3 py-2.5 text-xs font-semibold text-slate-600">
                         {getRecentUrl(detailDrop)}
                       </p>
@@ -1327,7 +1360,7 @@ export default function FileDropsToolPage() {
                         <button
                           type="button"
                           onClick={() => copyRecentLink(detailDrop)}
-                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 text-xs font-black text-white transition hover:bg-primary"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 text-xs font-semibold text-white transition hover:bg-primary"
                         >
                           <Copy className="h-4 w-4" />
                           Copy link
@@ -1336,7 +1369,7 @@ export default function FileDropsToolPage() {
                           href={getRecentUrl(detailDrop)}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-black text-primary transition hover:border-primary hover:bg-primary hover:text-white"
+                          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-primary transition hover:border-primary hover:bg-primary hover:text-white"
                         >
                           <ExternalLink className="h-4 w-4" />
                           Open
@@ -1345,14 +1378,14 @@ export default function FileDropsToolPage() {
                       <button
                         type="button"
                         onClick={() => requestDeleteDrop(detailDrop)}
-                        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-50 text-xs font-black text-red-600 transition hover:bg-red-100"
+                        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-50 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                       >
                         <Trash2 className="h-4 w-4" />
                         Delete drop
                       </button>
 
                       <div className="mt-6 border-t border-slate-200 pt-5">
-                        <p className="text-xs font-black uppercase tracking-wide text-slate-500">Download activity</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Download activity</p>
                         <div className="mt-4 flex h-20 items-end gap-2">
                           {[18, 32, 24, 22, 58, 52, 57].map((height, index) => (
                             <span key={index} className="flex-1 rounded-t-full bg-primary/30" style={{ height: `${height}%` }} />
@@ -1414,11 +1447,11 @@ export default function FileDropsToolPage() {
                     ["Send the link", "Copy it, open the share buttons, or read the six-digit key aloud to the person receiving the files."],
                   ].map(([title, body], index) => (
                     <li key={title} className="flex gap-3">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[15px] font-black text-primary">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[15px] font-semibold text-primary">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span>
-                        <span className="block text-sm font-black text-slate-950">{title}</span>
+                        <span className="block text-sm font-semibold text-slate-950">{title}</span>
                         <span className="mt-1 block text-xs font-semibold leading-5 text-slate-500">{body}</span>
                       </span>
                     </li>
@@ -1454,7 +1487,7 @@ export default function FileDropsToolPage() {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="h-12 rounded-xl bg-slate-100 text-sm font-black text-slate-600 transition hover:bg-slate-200"
+                className="h-12 rounded-xl bg-slate-100 text-sm font-semibold text-slate-600 transition hover:bg-slate-200"
               >
                 Cancel
               </button>
@@ -1465,7 +1498,7 @@ export default function FileDropsToolPage() {
                   setConfirmDelete(null);
                   await action?.();
                 }}
-                className="h-12 rounded-xl bg-red-600 text-sm font-black text-white transition hover:bg-red-700"
+                className="h-12 rounded-xl bg-red-600 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 {confirmDelete.actionLabel}
               </button>

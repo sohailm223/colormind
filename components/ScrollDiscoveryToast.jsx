@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ArrowRight, Sparkles, X } from "lucide-react";
 
 const TOAST_ID = "scroll-tool-discovery";
 
@@ -31,18 +32,26 @@ export default function ScrollDiscoveryToast() {
         // Showing the prompt does not depend on storage being available.
       }
 
-      toast("Need a faster way to finish the job?", {
+      toast.custom((toastId) => (
+        <aside className="relative w-[min(24rem,calc(100vw-1.5rem))] overflow-hidden rounded-[1.15rem] border border-white/10 bg-[linear-gradient(125deg,#182016_0%,#2d3928_100%)] px-4 py-3.5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.28)]">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 h-28 w-28 rounded-full bg-[#b6c5a4]/20 blur-2xl" />
+          <button type="button" onClick={() => toast.dismiss(toastId)} aria-label="Dismiss recommendation" className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full text-white/50 transition hover:bg-white/10 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+          <div className="relative pr-7">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c8d7ba]"><Sparkles className="h-3 w-3" /> Free browser tools</p>
+            <h2 className="mt-1.5 max-w-[18rem] font-heading text-xl font-normal leading-[1.08]">Finish faster in your browser.</h2>
+            <p className="mt-1 text-[13px] leading-5 text-white/62">No signup, download or installation.</p>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <button type="button" onClick={() => toast.dismiss(toastId)} className="min-h-9 rounded-lg px-2.5 text-xs font-medium text-white/60 transition hover:bg-white/10 hover:text-white">Not now</button>
+              <button type="button" onClick={() => { toast.dismiss(toastId); router.push("/tools"); }} className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-[#c8d7ba] px-3.5 text-xs font-semibold text-[#121811] transition hover:bg-[#dce7d2]">Explore tools <ArrowRight className="h-3.5 w-3.5" /></button>
+            </div>
+          </div>
+        </aside>
+      ), {
         id: TOAST_ID,
-        description: "Open the free browser toolbox — no signup, no install.",
         duration: 10000,
-        action: {
-          label: "Explore tools",
-          onClick: () => router.push("/tools"),
-        },
-        cancel: {
-          label: "Dismiss",
-          onClick: () => {},
-        },
+        unstyled: true,
+        className: "!w-auto !border-0 !bg-transparent !p-0 !shadow-none",
+        style: { background: "transparent", border: 0, padding: 0, boxShadow: "none" },
       });
     };
 

@@ -159,7 +159,7 @@ export default function ToolFeatures() {
                     </p>
                     <Link
                       href={tab.href}
-                      className="mt-7 inline-flex min-h-12 shrink-0 items-center gap-4 rounded-full bg-[var(--v2-paper)] px-5 py-3 text-[12px] font-bold uppercase tracking-[0.14em] text-[var(--v2-ink)] transition-[gap,background-color,color,transform] hover:-translate-y-0.5 hover:gap-6 hover:bg-[var(--v2-accent)] hover:text-white"
+                      className="mt-7 inline-flex min-h-12 shrink-0 items-center gap-4 rounded-full bg-[var(--v2-paper)] px-5 py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--v2-ink)] transition-[gap,background-color,color,transform] hover:-translate-y-0.5 hover:gap-6 hover:bg-[var(--v2-accent)] hover:text-white"
                     >
                       Open tool <MoveUpRight className="h-4 w-4" />
                     </Link>

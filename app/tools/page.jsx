@@ -3,24 +3,14 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Free Developer Tools Online",
+  title: "Free Online Tools for Images, Color, Code & Files",
   description:
-    "Use PixHolm for image compression, resizing, conversion, colour palettes, CSS gradients, code comparison, passwords and file sharing. No signup needed.",
-  keywords: [
-    "free developer tools online",
-    "all-in-one web performance toolkit",
-    "online tools for web developers no signup",
-    "best free image compression tools 2026",
-    "website speed optimization tools",
-    "free color tools online",
-    "CSS gradient generator",
-    "free design tools online",
-  ],
+    "Choose a free browser tool to compress, resize or convert images, create color palettes and CSS gradients, compare code, generate passwords or share files.",
   alternates: {
     canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
-    title: "All Tools | PixHolm.com",
+    title: "Free Online Image, Color, Code & File Tools | PixHolm",
     description:
       "Use free browser tools to compress images, explore colour palettes, create CSS gradients, compare code, generate passwords and share files.",
     url: "/tools",
@@ -35,7 +25,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "All Tools | PixHolm.com",
+    title: "Free Online Image, Color, Code & File Tools | PixHolm",
     description:
       "Free browser tools for image, colour, design, code and file-sharing workflows.",
     images: ["/og-main.png"],
@@ -43,10 +33,11 @@ export const metadata = {
 };
 
 export default function ToolsPage() {
-  const liveToolsSchema = {
-    "@context": "https://schema.org",
+  const itemList = {
     "@type": "ItemList",
-    name: "Live PixHolm tools",
+    "@id": `${SITE_URL}/tools#tool-list`,
+    name: "Free online image, color, code and file tools",
+    numberOfItems: LIVE_TOOLS.length,
     itemListElement: LIVE_TOOLS.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -54,12 +45,36 @@ export default function ToolsPage() {
       url: `${SITE_URL}${tool.href}`,
     })),
   };
+  const toolsSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/tools#collection`,
+        url: `${SITE_URL}/tools`,
+        name: "Free online image, color, code and file tools",
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/tools#tool-list` },
+        breadcrumb: { "@id": `${SITE_URL}/tools#breadcrumb` },
+      },
+      itemList,
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${SITE_URL}/tools#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+        ],
+      },
+    ],
+  };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(liveToolsSchema) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolsSchema) }}
       />
       <ToolsDirectoryView />
     </>

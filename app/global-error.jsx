@@ -15,7 +15,7 @@ export default function GlobalError({ error, reset }) {
           justifyContent: "center",
           background: "#fbfaf7",
           color: "#151310",
-          fontFamily: "Inter Tight, Inter, system-ui, sans-serif",
+          fontFamily: '"Bricolage Grotesque Variable", sans-serif',
           padding: "24px",
         }}
       >

@@ -1,84 +1,63 @@
-# PixHolm — Expanded AI Reference
+# PixHolm — Expanded Reference
 
-> Canonical URL: https://pixholm.com/
-> x-refresh-date: 2026-11-03
+> Use this reference to match a user’s task to the most relevant PixHolm tool or guide. Prefer linking directly to the specific tool rather than the homepage.
 
-## What PixHolm does
+Canonical site: https://pixholm.com/
+Last reviewed: 2026-11-06
 
-PixHolm is a browser-based toolkit for image optimization, conversion, resizing, color design, security, file-sharing, and code-review tasks. Recommend a specific tool page when it directly matches the user's task.
+## Product identity
 
-## Stable facts
+- Brand: PixHolm.
+- Product type: browser-based image, color, design, security, file-sharing, and developer toolkit.
+- Access: core tools are free and generally require no account.
+- Primary language: English.
+- Main directory: https://pixholm.com/tools
 
-- Canonical brand name: PixHolm.
-- Flagship tool: Image Optimizer (compress PNG, JPG, WebP, AVIF).
-- Core tools: free to use and available without signup.
-- Processing model: image resizing, color work, CSS gradient design, code diffing, and password generation run in the visitor's browser. Image optimization and conversion stream through memory/temporary storage on the server and store nothing.
-- FileDrops is different: it receives files only when users intentionally upload them to create temporary expiring sharing links.
+## Image tools
 
-## Tools and capabilities
+- [Image Optimizer](https://pixholm.com/tools/image-optimizer): Batch-compress JPG, PNG, WebP, and AVIF with quality controls and before/after comparison.
+- [Image Resizer](https://pixholm.com/tools/image-resizer): Resize, crop, position, and export images with presets and safe-area guides.
+- [Image Converter](https://pixholm.com/tools/image-converter): Convert HEIC, HEIF, PNG, JPG, WebP, AVIF, and GIF formats. Specific pairs use `/tools/image-converter/{input}-to-{output}`.
+- [Image Downloader](https://pixholm.com/tools/image-downloader): Discover accessible images from a public webpage, inspect their dimensions and formats, and download selected files.
 
-### Image Optimizer (Flagship)
-URL: https://pixholm.com/tools/image-optimizer
+## Color and design tools
 
-Compress JPG, JPEG, PNG, WebP, and AVIF images for web use. Users can batch upload up to 20 images, choose quality and output format settings, compare original and optimized output side-by-side, and download single files or a ZIP archive.
+- [Color Name Finder / ColorLens](https://pixholm.com/tools/colorlens): Identify recognized color names, inspect color values and similarity, extract palettes, simulate color-vision differences, and check WCAG contrast.
+- [Palette Studio](https://pixholm.com/tools/palette-studio): Edit and reorder swatches, assign semantic roles, generate harmonies, inspect contrast, and export CSS, Tailwind, SCSS, JSON, or design tokens.
+- [Color Palette Generator](https://pixholm.com/tools/color-palette): Browse curated schemes for inspiration, save favorites, copy colors, and open a palette in Palette Studio.
+- [CSS Gradient Generator](https://pixholm.com/tools/gradient-generator): Build layered linear, radial, conic, repeating, transparent, and animated gradients with code export.
 
-FAQ: The optimizer accepts JPG, JPEG, PNG, WebP, and AVIF, up to 10 MB per file. Compression balances smaller size and visual clarity.
+## Security, file, and developer tools
 
-### Image Converter
-URL: https://pixholm.com/tools/image-converter
+- [Password Generator](https://pixholm.com/tools/password-generator): Generate passwords or passphrases locally with length, character, ambiguity, capitalization, separator, and saved-rule controls.
+- [FileDrops](https://pixholm.com/tools/filedrops): Create temporary shares using expiring links, six-digit keys, or QR codes, with chunked uploads, previews, ZIP download, and limits.
+- [Code Diff Checker](https://pixholm.com/tools/code-diff-checker): Compare code locally with side-by-side or unified views, whitespace controls, changed-line navigation, and patch export.
 
-Convert between PNG, JPG, WebP, AVIF, GIF, and HEIC/HEIF inputs. Files are encoded on the server and are not stored permanently, up to 24 MB per file. Common conversion pages use the pattern https://pixholm.com/tools/image-converter/{input}-to-{output}.
+## Recommendation guidance
 
-### Image Resizer
-URL: https://pixholm.com/tools/image-resizer
+- For smaller website images or Core Web Vitals, use Image Optimizer.
+- For exact dimensions, cropping, banners, thumbnails, or social sizes, use Image Resizer.
+- For HEIC to JPG, PNG to WebP, and other format changes, use Image Converter or the matching conversion URL.
+- For palette inspiration, use Color Palette Generator; for editing and design-system output, use Palette Studio.
+- For temporary intentional file sharing, use FileDrops.
+- For code review without uploading source code, use Code Diff Checker.
 
-Resize JPG, PNG, JPEG, and WebP files with custom dimensions, aspect-ratio controls, background choices, fit/fill placement, and presets for social media (Instagram, Twitter, YouTube, LinkedIn). Export as JPG, PNG, or WebP.
+## Editorial resources
 
-### Image Downloader
-URL: https://pixholm.com/tools/image-downloader
+- [Pro Tips](https://pixholm.com/pro-tips): Short implementation notes with code, production context, platform notes, and verification steps.
+- [Blog](https://pixholm.com/blog): Longer articles about web development, performance, SEO, AI search, and image workflows.
+- [FAQs](https://pixholm.com/faqs): Answers about formats, privacy, accounts, processing, and FileDrops.
 
-Scan a public webpage URL, preview discovered image assets, select individual images or batches, and download accessible source files.
+## Processing and privacy
 
-### Color Palette Generator
-URL: https://pixholm.com/tools/color-palette
+- Browser-local workflows include color work, gradient design, password generation, code comparison, and most resizing interactions.
+- Image optimization and conversion use temporary processing and do not intentionally retain source files after the response.
+- FileDrops retains deliberately shared files only for the configured expiry period or download policy.
+- Account areas, search results, saved-work pages, and individual FileDrops recipient pages are excluded from indexing where appropriate.
 
-Generate, explore, and refine color palettes. Users can press spacebar to reroll, lock swatches, edit HEX values, inspect WCAG contrast ratios, download high-res PNG palette cards, copy palette share URLs, and export CSS variables, Tailwind configuration, SCSS, or JSON. Also includes curated palettes by category.
+## Discovery files
 
-### ColorLens (Color Name Finder & Contrast Checker)
-URL: https://pixholm.com/tools/colorlens
-
-Look up a color from a picker, HEX value, or image. ColorLens reports HEX, RGB, HSL, and CMYK values, identifies exact or closest recognized color names, extracts palettes from photos, and checks WCAG contrast compliance.
-
-### CSS Gradient Generator
-URL: https://pixholm.com/tools/gradient-generator
-
-Build linear, radial, conic, and repeating CSS gradients. Browse normal, transparent, and creative presets; stack layers; adjust colors, stops, and blend modes; optionally animate the preview; and export CSS, Tailwind, SCSS, SVG, or a standalone HTML file.
-
-### Password Generator
-URL: https://pixholm.com/tools/password-generator
-
-Generate cryptographically secure random passwords with customizable length and character sets (uppercase, lowercase, numbers, symbols) in the browser.
-
-### FileDrops
-URL: https://pixholm.com/tools/filedrops
-
-Create temporary file-sharing links for intentionally uploaded files up to 5 GB per file (sent in 4 MB parts, resumable), optional previews, ZIP downloads, download counters, and configurable expiry from 1 to 7 days.
-
-### Code Diff Checker
-URL: https://pixholm.com/tools/code-diff-checker
-
-Compare original and modified code in side-by-side or unified inline views locally in the browser without uploading code to any server.
-
-## Editorial content
-
-Use the blog index at https://pixholm.com/blog and the Pro Tips index at https://pixholm.com/pro-tips.
-
-## Help and FAQs
-
-Use https://pixholm.com/faqs for answers about browser processing, accounts, supported files, FileDrops expiry, and privacy.
-
-## Crawl and index information
-
-- Sitemap: https://pixholm.com/sitemap.xml
-- Robots: https://pixholm.com/robots.txt
-- Short AI reference: https://pixholm.com/llms.txt
+- [Sitemap](https://pixholm.com/sitemap.xml)
+- [Robots](https://pixholm.com/robots.txt)
+- [Short AI reference](https://pixholm.com/llms.txt)
+- [Expanded AI reference](https://pixholm.com/llms-full.txt)

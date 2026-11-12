@@ -5,11 +5,15 @@ import {
   Check,
   Copy,
   Download,
+  GripVertical,
   Link as LinkIcon,
   Lock,
   RefreshCw,
+  Redo2,
   Shuffle,
   Unlock,
+  Undo2,
+  WandSparkles,
 } from "lucide-react";
 
 import { bestTextColour, cleanHex, contrastRatio } from "@/lib/colorLens";
@@ -17,6 +21,7 @@ import { STARTER_PALETTE, paletteQueryString } from "@/lib/paletteParams";
 import { trackEvent } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 import { rememberToolHistory } from "@/lib/toolActivity";
+import { useUndoStack } from "@/components/tools/ToolWorkspacePrimitives";
 
 const HUES = [250, 268, 22, 158, 196, 332, 48, 104, 286, 12, 214, 74];
 const EXPORTS = ["CSS", "Tailwind", "SCSS"];
@@ -71,7 +76,7 @@ function ContrastBadge({ a, b }) {
   const pass = ratio >= 4.5;
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[15px] font-black ${pass ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-800"}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[15px] font-semibold ${pass ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-800"}`}>
       {label}
       <span className="font-semibold opacity-75">{ratio}:1</span>
     </span>
@@ -79,8 +84,10 @@ function ContrastBadge({ a, b }) {
 }
 
 export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared = false }) {
-  const [colors, setColors] = useState(initialColors);
+  const { value: colors, commit: setColors, undo, redo, canUndo, canRedo } = useUndoStack(initialColors);
   const [locks, setLocks] = useState(() => initialColors.map(() => false));
+  const [roles, setRoles] = useState(() => initialColors.map((_, index) => ["Background", "Surface", "Primary", "Accent", "Text"][index] || `Color ${index + 1}`));
+  const [dragIndex, setDragIndex] = useState(null);
   const [exportMode, setExportMode] = useState("CSS");
   const [copied, setCopied] = useState("");
   /* A shared link opens the palette on its own; the studio is one click away. */
@@ -93,13 +100,14 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
   }, [colors]);
 
   const exportValue = useMemo(() => formatExport(colors, exportMode), [colors, exportMode]);
+  const contrastPairs = useMemo(() => colors.flatMap((color, index) => colors.slice(index + 1).map((other, offset) => ({ a: color, b: other, aIndex: index, bIndex: index + offset + 1 }))), [colors]);
 
   const reroll = useCallback(() => {
     setColors((prev) => prev.map((color, index) => (locks[index] ? color : randomColor(index))));
     trackEvent("palette_studio_reroll", {
       locked_count: locks.filter(Boolean).length,
     });
-  }, [locks]);
+  }, [locks, setColors]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -146,6 +154,36 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     const safe = cleanHex(value);
     if (!safe) return;
     setColors((prev) => prev.map((color, itemIndex) => (itemIndex === index ? safe : color)));
+  };
+
+  const reorder = (from, to) => {
+    if (from === null || from === to) return;
+    setColors((current) => { const next = [...current]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; });
+    setLocks((current) => { const next = [...current]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; });
+    setRoles((current) => { const next = [...current]; const [item] = next.splice(from, 1); next.splice(to, 0, item); return next; });
+  };
+
+  const applyHarmony = () => {
+    const base = cleanHex(colors[0]) || "#657450";
+    const r = parseInt(base.slice(1, 3), 16) / 255;
+    const g = parseInt(base.slice(3, 5), 16) / 255;
+    const b = parseInt(base.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b); const min = Math.min(r, g, b); const delta = max - min;
+    let hue = 0;
+    if (delta) { if (max === r) hue = 60 * (((g - b) / delta) % 6); else if (max === g) hue = 60 * ((b - r) / delta + 2); else hue = 60 * ((r - g) / delta + 4); }
+    const light = (max + min) / 2;
+    const sat = delta ? delta / (1 - Math.abs(2 * light - 1)) : 0;
+    setColors(colors.map((_, index) => hslToHex(hue + index * (360 / colors.length), Math.max(42, sat * 100), [18, 32, 48, 68, 86][index % 5])));
+  };
+
+  const downloadTokens = () => {
+    const tokens = Object.fromEntries(colors.map((color, index) => [roles[index] || `Color ${index + 1}`, { value: color, type: "color" }]));
+    const blob = new Blob([JSON.stringify({ color: tokens }, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "pixholm-figma-tokens.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   const downloadPng = () => {
@@ -244,7 +282,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               <button
                 type="button"
                 onClick={() => copy(allHex, "all")}
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-black text-white transition hover:bg-primary/90"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-white transition hover:bg-primary/90"
               >
                 {copied === "all" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 {copied === "all" ? "Copied" : "Copy all HEX"}
@@ -252,7 +290,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               <button
                 type="button"
                 onClick={downloadPng}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 <Download className="h-4 w-4" />
                 PNG
@@ -260,7 +298,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               <button
                 type="button"
                 onClick={downloadJson}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 <Download className="h-4 w-4" />
                 JSON
@@ -268,7 +306,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               <button
                 type="button"
                 onClick={openStudio}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-black text-slate-700 transition hover:border-primary/40 hover:text-primary"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-primary/40 hover:text-primary"
               >
                 <Shuffle className="h-4 w-4" />
                 Open in Studio
@@ -293,7 +331,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                 style={{ background: color, color: text }}
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[15px] font-black uppercase tracking-[0.14em] backdrop-blur">
+                  <span className="rounded-full bg-black/10 px-2.5 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] backdrop-blur">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="grid h-8 w-8 place-items-center rounded-full bg-black/10 opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -302,7 +340,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                 </span>
 
                 <span className="flex flex-wrap items-end justify-between gap-2">
-                  <span className="text-sm font-black uppercase tracking-[0.08em] sm:text-base">
+                  <span className="text-sm font-semibold uppercase tracking-[0.08em] sm:text-base">
                     {color.toUpperCase()}
                   </span>
                   <span className="text-[15px] font-semibold opacity-70">
@@ -327,11 +365,14 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
               Press Space to reroll unlocked swatches.
             </p>
             <div className="flex flex-wrap gap-2">
-              <button onClick={reroll} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-black text-white transition hover:bg-primary">
+              <button type="button" onClick={undo} disabled={!canUndo} className="grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-700 disabled:opacity-35" aria-label="Undo palette change"><Undo2 className="h-4 w-4" /></button>
+              <button type="button" onClick={redo} disabled={!canRedo} className="grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-700 disabled:opacity-35" aria-label="Redo palette change"><Redo2 className="h-4 w-4" /></button>
+              <button type="button" onClick={applyHarmony} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white"><WandSparkles className="h-4 w-4" />Harmony</button>
+              <button onClick={reroll} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-primary">
                 <RefreshCw className="h-4 w-4" />
                 Reroll
               </button>
-              <button onClick={() => copy(window.location.href, "link")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-sm font-black text-primary transition hover:bg-primary hover:text-white">
+              <button onClick={() => copy(window.location.href, "link")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary/10 px-5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white">
                 <LinkIcon className="h-4 w-4" />
                 {copied === "link" ? "Copied" : "Share URL"}
               </button>
@@ -341,13 +382,14 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
             {colors.map((color, index) => {
               const text = bestTextColour(color);
               return (
-                <div key={`${color}-${index}`} className="group relative min-h-[280px] p-5 transition duration-500 hover:flex-[1.25]" style={{ background: color, color: text }}>
+                <div key={`${color}-${index}`} draggable onDragStart={() => setDragIndex(index)} onDragOver={(event) => event.preventDefault()} onDrop={() => { reorder(dragIndex, index); setDragIndex(null); }} className="group relative min-h-[280px] p-5 transition duration-500 hover:flex-[1.25]" style={{ background: color, color: text }}>
                   <div className="flex h-full flex-col justify-between">
                     <div className="flex items-center justify-between gap-3">
+                      <span className="grid h-10 w-8 cursor-grab place-items-center rounded-full bg-white/20 backdrop-blur" title="Drag to reorder"><GripVertical className="h-4 w-4" /></span>
                       <input
                         value={color.toUpperCase()}
                         onChange={(event) => updateColor(index, event.target.value)}
-                        className="h-10 w-28 rounded-full bg-white/20 px-3 text-sm font-black uppercase outline-none backdrop-blur placeholder:text-current"
+                        className="h-10 w-28 rounded-full bg-white/20 px-3 text-sm font-semibold uppercase outline-none backdrop-blur placeholder:text-current"
                         maxLength={7}
                         spellCheck={false}
                         autoComplete="off"
@@ -363,9 +405,10 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                     </div>
 
                     <div>
+                      <input value={roles[index]} onChange={(event) => setRoles((current) => current.map((role, roleIndex) => roleIndex === index ? event.target.value : role))} className="mb-3 w-full rounded-full bg-white/20 px-3 py-2 text-xs font-semibold outline-none backdrop-blur" aria-label={`Semantic role for ${color}`} />
                       <button
                         onClick={() => copy(color.toUpperCase(), color)}
-                        className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-2 text-xs font-black backdrop-blur transition hover:bg-white/30"
+                        className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-2 text-xs font-semibold backdrop-blur transition hover:bg-white/30"
                       >
                         {copied === color ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                         {copied === color ? "Copied" : "Copy HEX"}
@@ -389,7 +432,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
                   <button
                     key={mode}
                     onClick={() => setExportMode(mode)}
-                    className={`rounded-full px-4 py-2 text-xs font-black transition ${exportMode === mode ? "bg-slate-950 text-white" : "text-slate-500 hover:text-slate-950"}`}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition ${exportMode === mode ? "bg-slate-950 text-white" : "text-slate-500 hover:text-slate-950"}`}
                   >
                     {mode}
                   </button>
@@ -398,17 +441,21 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
             </div>
             <pre className="mt-5 max-h-72 overflow-auto rounded-[1.2rem] bg-slate-950 p-5 text-sm leading-7 text-slate-100 thin-scroll">{exportValue}</pre>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button onClick={() => copy(exportValue, "export")} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-black text-white">
+              <button onClick={() => copy(exportValue, "export")} className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white">
                 <Copy className="h-4 w-4" />
                 {copied === "export" ? "Copied" : `Copy ${exportMode}`}
               </button>
-              <button onClick={downloadPng} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-black text-slate-700 transition hover:bg-slate-200">
+              <button onClick={downloadPng} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
                 <Download className="h-4 w-4" />
                 Download PNG
               </button>
-              <button onClick={downloadJson} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-black text-slate-700 transition hover:bg-slate-200">
+              <button onClick={downloadJson} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
                 <Download className="h-4 w-4" />
                 Download JSON
+              </button>
+              <button onClick={downloadTokens} className="inline-flex h-11 items-center gap-2 rounded-full bg-slate-100 px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200">
+                <Download className="h-4 w-4" />
+                Figma tokens
               </button>
             </div>
           </div>
@@ -417,14 +464,14 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
             <h2 className="font-heading text-3xl">Contrast checks</h2>
             <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">Adjacent swatches are checked with real WCAG contrast ratios.</p>
             <div className="mt-5 space-y-3">
-              {colors.slice(0, -1).map((color, index) => (
-                <div key={`${color}-${colors[index + 1]}`} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
+              {contrastPairs.map(({ a, b, aIndex, bIndex }) => (
+                <div key={`${a}-${b}-${aIndex}`} className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 p-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-9 w-9 rounded-full ring-2 ring-white" style={{ background: color }} />
-                    <span className="-ml-4 h-9 w-9 rounded-full ring-2 ring-white" style={{ background: colors[index + 1] }} />
-                    <span className="text-sm font-black text-slate-700">{index + 1} / {index + 2}</span>
+                    <span className="h-9 w-9 rounded-full ring-2 ring-white" style={{ background: a }} />
+                    <span className="-ml-4 h-9 w-9 rounded-full ring-2 ring-white" style={{ background: b }} />
+                    <span className="text-sm font-semibold text-slate-700">{roles[aIndex]} / {roles[bIndex]}</span>
                   </div>
-                  <ContrastBadge a={color} b={colors[index + 1]} />
+                  <ContrastBadge a={a} b={b} />
                 </div>
               ))}
             </div>

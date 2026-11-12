@@ -220,7 +220,7 @@ export default function RelatedToolsDock({ currentSlug, title }) {
     <div className="relative mt-16 overflow-hidden rounded-[1.75rem] bg-primary px-5 py-9 text-white md:px-10 md:py-11">
       <div className="relative mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.78fr_1fr] lg:items-center">
         <div>
-          <p className="text-[15px] font-bold uppercase tracking-[0.42em] text-white/80">
+          <p className="text-[15px] font-semibold uppercase tracking-[0.42em] text-white/80">
             Related tools
           </p>
           <h2 className="mt-4 max-w-lg text-3xl leading-[0.95] text-white md:text-5xl">

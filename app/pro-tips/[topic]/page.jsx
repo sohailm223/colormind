@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
-import { getProTipCategories, getProTipCategory } from "@/lib/proTips/service";
+import { getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
 
 export async function generateStaticParams() {
   const proTipCategories = await getProTipCategories();
@@ -22,10 +22,14 @@ export async function generateMetadata({ params }) {
     return {};
   }
 
+  const title = `${category.name} Pro Tips`;
+  const description = buildTopicDescription(category);
+  const canonical = `${SITE_URL}/pro-tips/${category.slug}`;
+
   return {
-    title: `${category.name} Pro Tips`,
+    title,
     // Long category summaries plus the old tail ran to 176 characters.
-    description: buildTopicDescription(category),
+    description,
     keywords: [
       `${category.name} pro tips`,
       category.summary,
@@ -39,9 +43,15 @@ export async function generateMetadata({ params }) {
       category.slug === "css" ? "CSS gradient generator" : null,
       category.slug === "css" ? "CSS gradient generator with code export" : null,
     ].filter(Boolean),
-    alternates: {
-      canonical: `${SITE_URL}/pro-tips/${category.slug}`,
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} | PixHolm`,
+      description,
+      url: canonical,
+      type: "website",
+      images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${category.name} developer pro tips` }],
     },
+    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/og-main.png"] },
   };
 }
 
@@ -53,5 +63,38 @@ export default async function ProTipTopicPage({ params }) {
     notFound();
   }
 
-  return <ProTipsView activeSlug={category.slug} />;
+  const tips = await getProTipsForCategory(category.slug);
+  const canonical = `${SITE_URL}/pro-tips/${category.slug}`;
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonical}#collection`,
+        url: canonical,
+        name: `${category.name} Pro Tips`,
+        description: buildTopicDescription(category),
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${canonical}#tip-list` },
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${canonical}#tip-list`,
+        numberOfItems: tips.length,
+        itemListElement: tips.map((tip, index) => ({ "@type": "ListItem", position: index + 1, name: tip.title, url: `${canonical}/${tip.slug}` })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonical}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Pro Tips", item: `${SITE_URL}/pro-tips` },
+          { "@type": "ListItem", position: 3, name: category.name, item: canonical },
+        ],
+      },
+    ],
+  };
+
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><ProTipsView activeSlug={category.slug} /></>;
 }

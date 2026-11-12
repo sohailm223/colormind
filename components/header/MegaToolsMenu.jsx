@@ -49,7 +49,7 @@ export default function MegaToolsMenu({ onNavigate }) {
         >
           <span aria-hidden="true" className="absolute -right-16 -top-16 -z-10 h-52 w-52 rounded-full bg-[#7e9169] opacity-55 blur-2xl transition-transform duration-700 group-hover:scale-125" />
           <span className="font-highlight text-[9px] uppercase tracking-[0.24em] text-[#a9bd95]">Featured handoff tool</span>
-          <span className="mt-auto font-heading text-[clamp(2.7rem,4.5vw,4.6rem)] italic leading-[0.82] tracking-[-0.055em]">File<br />Drops</span>
+          <span className="mt-auto font-heading text-[clamp(2.4rem,4vw,4rem)] font-normal italic leading-[0.9] tracking-[-0.045em]">File<br />Drops</span>
           <span className="mt-5 max-w-[25ch] text-[13px] leading-6 text-white/58">Share large files with a link, receive key, or QR code—without an account.</span>
           <span className="mt-6 inline-flex items-center gap-3 font-highlight text-[10px] uppercase tracking-[0.18em] text-[#cbd9bd] transition-[gap] group-hover:gap-5">Open FileDrops <span aria-hidden="true">↗</span></span>
         </Link>

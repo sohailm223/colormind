@@ -34,7 +34,8 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: { canonical: `${SITE_URL}/blog/category/${category.slug}` },
-    openGraph: { title: `${title} | PixHolm.com`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
+    openGraph: { title: `${title} | PixHolm`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
+    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/og-main.png"] },
   };
 }
 
@@ -108,7 +109,7 @@ export default async function BlogCategoryPage({ params }) {
           ) : (
             <div className="py-24 text-center">
               <h2 className="font-heading text-4xl font-normal">No articles in this category yet.</h2>
-              <Link href="/blog" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-primary">Browse all articles <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/blog" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">Browse all articles <ArrowRight className="h-4 w-4" /></Link>
             </div>
           )}
         </div>

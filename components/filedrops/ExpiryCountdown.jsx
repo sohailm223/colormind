@@ -41,11 +41,11 @@ export default function ExpiryCountdown({ expiresAt, createdAt, compact = false 
   return (
     <div className={`rounded-[1.25rem] bg-[#f7faf3] ${compact ? "p-4" : "p-5"}`}>
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-black text-primary">
+        <div className="flex items-center gap-2 text-sm font-semibold text-primary">
           <Clock3 className="h-4 w-4" />
           Link expiry countdown
         </div>
-        <span className="rounded-full bg-white/80 px-3 py-1 text-[15px] font-black uppercase tracking-[0.16em] text-slate-500">
+        <span className="rounded-full bg-white/80 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.16em] text-slate-500">
           5 day link
         </span>
       </div>
@@ -53,10 +53,10 @@ export default function ExpiryCountdown({ expiresAt, createdAt, compact = false 
       <div className={`mt-4 grid grid-cols-4 ${compact ? "gap-2" : "gap-3"}`}>
         {items.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-white/80 px-2 py-3 text-center">
-            <div className={`${compact ? "text-xl" : "text-2xl"} font-black text-slate-950`}>
+            <div className={`${compact ? "text-xl" : "text-2xl"} font-semibold text-slate-950`}>
               {String(value).padStart(2, "0")}
             </div>
-            <div className="mt-1 text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">{label}</div>
+            <div className="mt-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-400">{label}</div>
           </div>
         ))}
       </div>

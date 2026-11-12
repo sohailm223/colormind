@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_BRAND_NOTE, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS } from "@/lib/site";
@@ -61,9 +60,8 @@ const SOCIAL_ICONS = {
 const SAGE = "#b6c5a4";
 const PAPER = "#f6f3ee";
 
-export default function Footer({ recentPosts = [] }) {
+export default function Footer() {
   const year = new Date().getFullYear();
-  const posts = Array.isArray(recentPosts) ? recentPosts.slice(0, 3) : [];
 
   return (
     <footer
@@ -76,47 +74,24 @@ export default function Footer({ recentPosts = [] }) {
       />
 
       <div className="relative mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-20">
-        {/* ------------------------------------------------------ masthead */}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:items-end lg:gap-14">
-          <div className="min-w-0">
-
-            <p className="mt-5 break-words font-heading text-[clamp(2.2rem,7vw,5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-[var(--ft-paper)]">
-              Pix
-              <span className="text-[var(--ft-sage)]">Holm</span>
-            </p>
-            <p className="mt-5 max-w-xl font-heading text-lg leading-snug text-[var(--ft-paper)]/80 md:text-xl">
-              Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the
-              browser.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start gap-5 lg:items-end">
-            <p className="max-w-sm font-highlight text-[15px] uppercase leading-6 tracking-[0.16em] text-[var(--ft-paper)]/50 lg:text-right">
-              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB per file
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/tools"
-                className="group inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#151310] transition-colors hover:bg-[var(--ft-paper)]"
-              >
-                All tools
-                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-              <Link
-                href="/pro-tips"
-                className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-paper)] transition-colors hover:bg-white/20"
-              >
-                Pro tips
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* the wordmark, quietly, for the crawlers and the eye */}
-
-
         {/* ------------------------------------------------------- index */}
-        <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.62fr)_minmax(0,0.62fr)_minmax(0,0.75fr)]">
+        <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.2fr)_minmax(0,0.72fr)_minmax(0,0.72fr)]">
+          <section aria-label="About PixHolm" className="min-w-0">
+            <p className="break-words font-heading text-[clamp(2.35rem,5vw,4.25rem)] leading-[0.96] tracking-[-0.03em] text-[var(--ft-paper)]">
+              Pix<span className="text-[var(--ft-sage)]">Holm</span>
+            </p>
+            <p className="mt-5 max-w-sm font-heading text-lg leading-snug text-[var(--ft-paper)]/80">
+              Built in the browser, <em className="italic text-[var(--ft-sage)]">for</em> the browser.
+            </p>
+            <p className="mt-5 max-w-sm text-[15px] leading-6 text-[var(--ft-paper)]/50">
+              {SITE_BRAND_NOTE} No signup for core tools · FileDrops up to 5 GB per file.
+            </p>
+            <Link href="/tools" className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--ft-sage)] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#151310] transition hover:bg-[var(--ft-paper)]">
+              Explore all tools
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </section>
+
           <nav aria-label="Tools">
             <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
               Free tools
@@ -164,9 +139,9 @@ export default function Footer({ recentPosts = [] }) {
             </ul>
           </nav>
 
-          <nav aria-label="Company">
+          <nav aria-label="Quick links">
             <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
-              Company
+              Quick links
             </h3>
             <ul className="mt-6 space-y-2.5">
               {COMPANY_LINKS.map((link) => (
@@ -186,38 +161,6 @@ export default function Footer({ recentPosts = [] }) {
             </ul>
           </nav>
 
-          <nav aria-label="From the blog">
-            <h3 className="font-highlight text-[15px] uppercase tracking-[0.3em] text-[var(--ft-paper)]/35">
-              From the notebook
-            </h3>
-            {posts.length ? (
-              <ul className="mt-6 space-y-5">
-                {posts.map((post) => (
-                  <li key={post.slug} className="block">
-                    <Link href={`/blog/${post.slug}`} className="group min-w-0">
-                      <span className="block text-[15px] leading-6 text-[var(--ft-paper)]/70 transition-colors group-hover:text-[var(--ft-sage)]">
-                        {post.title}
-                      </span>
-                      <span className="mt-1 block font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-paper)]/35">
-                        {post.category || "Blog"} · {post.readingTime || 5} min
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-6 text-[15px] leading-6 text-[var(--ft-paper)]/55">
-                Guides on image weight, colour systems and shipping faster pages.
-              </p>
-            )}
-            <Link
-              href="/blog"
-              className="group mt-5 inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[var(--ft-sage)]"
-            >
-              All posts
-              <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </nav>
         </div>
 
         {/* ------------------------------------------------------ contact */}
@@ -272,19 +215,6 @@ export default function Footer({ recentPosts = [] }) {
           </div>
         </div>
 
-        <address
-          className="pointer-events-none absolute left-0 top-0 z-[-1] h-px w-px overflow-hidden text-[15px] leading-none text-transparent"
-          data-company="PixHolm.com"
-          data-email={SITE_EMAIL}
-          data-services={String(LIVE_TOOLS.length)}
-        >
-          <p>Company: PixHolm.com; Email: {SITE_EMAIL}; Services: {LIVE_TOOLS.length} tools.</p>
-          <p>Service list: {toolLinks.map((tool) => tool.label).join(", ")}.</p>
-          <p>Browser extensions for the password Vault and a colour picker are in development on the front page.</p>
-          <p>
-            Contact: <a href={`mailto:${SITE_EMAIL}`}>send email</a>.
-          </p>
-        </address>
       </div>
     </footer>
   );

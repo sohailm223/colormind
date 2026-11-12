@@ -39,7 +39,7 @@ export default function TestimonialsExperience({ testimonials }) {
                 <article key={item._id} className="flex min-h-[300px] flex-col rounded-[2rem] bg-white p-7 shadow-[0_14px_45px_rgba(15,23,42,0.06)] ring-1 ring-black/[0.05]">
                   <div className="flex items-center justify-between"><Quote className="h-6 w-6 text-primary" /><span className="flex gap-0.5 text-primary" aria-label={`${item.rating} out of 5 stars`}>{Array.from({ length: 5 }).map((_, index) => <Star key={index} className={`h-3.5 w-3.5 ${index < item.rating ? "fill-current" : "opacity-20"}`} />)}</span></div>
                   <blockquote className="mt-7 font-heading text-2xl font-normal leading-[1.25] text-slate-900">“{item.quote}”</blockquote>
-                  <footer className="mt-auto pt-8"><p className="text-sm font-bold">{item.name}</p><p className="mt-1 text-xs text-slate-500">{[item.role, item.company].filter(Boolean).join(" · ") || "PixHolm user"}</p>{item.tool && <p className="mt-3 text-xs font-semibold text-primary">Used {item.tool.replaceAll("-", " ")}</p>}</footer>
+                  <footer className="mt-auto pt-8"><p className="text-sm font-semibold">{item.name}</p><p className="mt-1 text-xs text-slate-500">{[item.role, item.company].filter(Boolean).join(" · ") || "PixHolm user"}</p>{item.tool && <p className="mt-3 text-xs font-semibold text-primary">Used {item.tool.replaceAll("-", " ")}</p>}</footer>
                 </article>
               ))}
             </div>

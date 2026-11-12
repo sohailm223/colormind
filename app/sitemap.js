@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 import { NAMED_COLOURS, makeColourSlug } from "@/lib/colorLens";
 import { conversionSlugs } from "@/lib/imageConversions";
 import { getBlogPosts } from "@/lib/blog/service";
-import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
+import { getProTipCategories, getProTipsForCategory } from "@/lib/proTips/service";
 import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
 import { getBlogTags } from "@/lib/blog/tags";
 import { isSitemapExcludedPath } from "@/lib/seoRoutes";
@@ -20,11 +20,11 @@ const COLORLENS_SUB_ROUTES = [
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const blogPosts = await getBlogPosts();
-  const entry = (url, priority, changeFrequency, lastModified) => ({
+  const [blogPosts, proTipCategories] = await Promise.all([getBlogPosts(), getProTipCategories()]);
+  // Google ignores priority and changefreq. Keep the call signature readable
+  // for existing route groups, but only emit URLs and verifiable lastmod dates.
+  const entry = (url, _priority, _changeFrequency, lastModified) => ({
     url,
-    priority,
-    changeFrequency,
     ...(lastModified ? { lastModified } : {}),
   });
 
@@ -74,7 +74,7 @@ export default async function sitemap() {
       `${SITE_URL}/blog/${post.slug}`,
       0.8,
       "weekly",
-      post.publishedAt ? new Date(post.publishedAt) : undefined,
+      post._updatedAt || post.publishedAt ? new Date(post._updatedAt || post.publishedAt) : undefined,
     ),
   );
 
@@ -93,11 +93,19 @@ export default async function sitemap() {
     entry(`${SITE_URL}/pro-tips/${category.slug}`, 0.78, "weekly"),
   );
 
-  const proTipDetailRoutes = proTipCategories.flatMap((category) =>
-    getProTipsForCategory(category.slug).map((tip) =>
-      entry(`${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`, 0.72, "monthly"),
-    ),
-  );
+  const proTipDetailRoutes = (await Promise.all(
+    proTipCategories.map(async (category) => {
+      const tips = await getProTipsForCategory(category.slug);
+      return tips.map((tip) =>
+        entry(
+          `${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`,
+          0.72,
+          "monthly",
+          tip._updatedAt || tip.publishedAt ? new Date(tip._updatedAt || tip.publishedAt) : undefined,
+        ),
+      );
+    }),
+  )).flat();
 
   const all = [
     ...staticRoutes,

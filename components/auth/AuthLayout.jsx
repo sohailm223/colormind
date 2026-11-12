@@ -15,7 +15,7 @@ export default function AuthLayout({ eyebrow, title, description, benefits, form
           <span aria-hidden="true" className="pointer-events-none absolute -left-28 -top-28 -z-10 h-80 w-80 rounded-full bg-[#71805b]/50 blur-[80px]" />
           <span aria-hidden="true" className="pointer-events-none absolute -bottom-44 right-[-6rem] -z-10 h-96 w-96 rounded-full bg-[#4b563e]/50 blur-[90px]" />
           <p className="font-highlight text-[10px] uppercase tracking-[0.25em] text-[#b9c5a8]">{eyebrow}</p>
-          <h1 className="mt-7 max-w-[10ch] font-heading text-[clamp(2.8rem,5vw,5rem)] font-normal leading-[0.88] tracking-[-0.055em]">{title}</h1>
+          <h1 className="mt-7 max-w-[12ch] font-heading text-[clamp(2.5rem,5vw,4.5rem)] font-normal leading-[0.94] tracking-[-0.045em]">{title}</h1>
           <p className="mt-7 max-w-[40ch] text-[15px] leading-7 text-white/62">{description}</p>
           <div className="mt-auto grid gap-3 pt-12 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {benefits.map(({ title: itemTitle, text }) => (

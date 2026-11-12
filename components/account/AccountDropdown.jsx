@@ -26,7 +26,7 @@ const accountLinks = [
 function InitialAvatar({ name = "Account" }) {
   const initial = name.trim().charAt(0).toUpperCase() || "U";
   return (
-    <span className="grid h-full w-full place-items-center bg-primary text-sm font-black text-white">
+    <span className="grid h-full w-full place-items-center bg-primary text-sm font-semibold text-white">
       {initial}
     </span>
   );
@@ -35,7 +35,7 @@ function InitialAvatar({ name = "Account" }) {
 const loginControlClass = (compact, size) =>
   compact
     ? `grid ${size === "sm" ? "h-10 w-10" : "h-11 w-11"} place-items-center rounded-full bg-slate-950 text-white transition hover:bg-slate-800`
-    : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-bold text-white transition hover:bg-slate-800";
+    : "inline-flex h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800";
 
 /*
  * The login control is ours, not Clerk's.
@@ -91,7 +91,7 @@ function AccountButton({ compact, size, open, user, onClick }) {
       </span>
       {!compact && (
         <>
-          <span className="max-w-[120px] truncate text-sm font-bold">{name}</span>
+          <span className="max-w-[120px] truncate text-sm font-semibold">{name}</span>
           <ChevronDown className={`h-4 w-4 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
         </>
       )}
@@ -155,7 +155,7 @@ function AccountDropdownWithClerk({ compact = false, size = "md", align = "right
               )}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-black text-slate-950">{user?.fullName || "PixHolm Account"}</span>
+              <span className="block truncate text-sm font-semibold text-slate-950">{user?.fullName || "PixHolm Account"}</span>
               <span className="block truncate text-xs font-semibold text-slate-500">{user?.primaryEmailAddress?.emailAddress || "Signed in"}</span>
             </span>
           </div>
@@ -170,7 +170,7 @@ function AccountDropdownWithClerk({ compact = false, size = "md", align = "right
                   setOpen(false);
                   onNavigate?.();
                 }}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-primary/10 hover:text-primary"
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-primary/10 hover:text-primary"
               >
                 <Icon className="h-4 w-4" />
                 {label}
@@ -182,7 +182,7 @@ function AccountDropdownWithClerk({ compact = false, size = "md", align = "right
             <SignOutButton>
               <button
                 type="button"
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-50"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
               >
                 <LogOut className="h-4 w-4" />
                 Sign out

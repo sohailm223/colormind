@@ -81,7 +81,7 @@ export default async function TestimonialsPage() {
           <div className="relative grid gap-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end">
             <div>
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--brand-primary-soft)]"><MessageSquareQuote className="h-4 w-4" /> Community notes</p>
-              <h1 className="mt-5 max-w-[12ch] font-heading text-[clamp(3.1rem,7vw,6.5rem)] font-normal leading-[0.9] tracking-[-0.04em]">Good tools earn honest words.</h1>
+              <h1 className="mt-5 max-w-[14ch] font-heading text-[clamp(2.6rem,6vw,4.75rem)] font-normal leading-[0.96] tracking-[-0.035em]">Good tools earn honest words.</h1>
             </div>
             <p className="max-w-md text-base leading-8 text-white/65">This is where permission-based feedback from PixHolm users will live. We are collecting the first published notes now—and we would rather start truthfully than fill the page with invented praise.</p>
           </div>

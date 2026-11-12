@@ -177,7 +177,7 @@ export function ToolInfoButton({ tool, className = "" }) {
         aria-controls={detailsId}
         aria-label={`About ${tool.title}`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-[15px] font-bold text-slate-600 shadow-sm transition hover:border-primary/35 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-[15px] font-semibold text-slate-600 shadow-sm transition hover:border-primary/35 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
       >
         <Info className="h-4 w-4 text-primary" />
         <span>Info</span>
@@ -191,8 +191,8 @@ export function ToolInfoButton({ tool, className = "" }) {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[15px] font-black uppercase tracking-[0.2em] text-primary">At a glance</p>
-              <h2 className="mt-2 text-lg font-bold text-slate-950">{tool.title}</h2>
+              <p className="text-[15px] font-semibold uppercase tracking-[0.2em] text-primary">At a glance</p>
+              <h2 className="mt-2 text-lg font-semibold text-slate-950">{tool.title}</h2>
             </div>
             <button
               type="button"
@@ -228,14 +228,14 @@ export default function ToolPageHeader({ pathname }) {
   const facts = tool.facts || [];
 
   return (
-    <header className="relative z-[55] border-b border-slate-900/[0.06] bg-[#f6f3ee]/95 backdrop-blur-sm">
+    <header data-tool-page-header className="relative z-[55] border-b border-slate-900/[0.06] bg-[#f6f3ee]/95 backdrop-blur-sm">
       <div className="mx-auto flex min-h-[64px] w-full max-w-[1300px] items-center justify-between gap-3 px-4 py-2 sm:px-5 md:gap-5 md:px-7">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-primary shadow-sm ring-1 ring-slate-900/5">
             <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold leading-tight text-slate-950">{tool.title}</p>
+            <p className="truncate text-[15px] font-semibold leading-tight text-slate-950">{tool.title}</p>
             <p className="mt-0.5 max-w-[65ch] truncate text-[15px] font-medium leading-tight text-slate-500">{tool.summary}</p>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function ToolPageHeader({ pathname }) {
         <div className="flex shrink-0 items-center gap-2">
           <div className="hidden items-center gap-2 lg:flex">
             {facts.slice(0, 2).map((fact) => (
-              <span key={fact} className="inline-flex h-9 items-center rounded-full border border-slate-200/90 bg-white/75 px-3 text-[15px] font-bold text-slate-600">
+              <span key={fact} className="inline-flex h-9 items-center rounded-full border border-slate-200/90 bg-white/75 px-3 text-[15px] font-semibold text-slate-600">
                 {fact}
               </span>
             ))}

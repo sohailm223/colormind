@@ -25,7 +25,7 @@ export default function FeatureWorkflow({
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {eyebrow && (
-            <p className="text-[15px] font-black uppercase tracking-[0.18em] text-primary">
+            <p className="text-[15px] font-semibold uppercase tracking-[0.18em] text-primary">
               {eyebrow}
             </p>
           )}

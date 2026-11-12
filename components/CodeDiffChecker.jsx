@@ -6,11 +6,13 @@ import {
   CheckCircle2,
   Code2,
   Copy,
+  Download,
   FileCode2,
   FileUp,
   Gauge,
   History,
   Info,
+  Link2,
   MessageSquare,
   Minus,
   Navigation,
@@ -94,16 +96,22 @@ const detectLanguage = (fileName = "", code = "") => {
   return "text";
 };
 
-const buildDiff = (originalCode, changedCode) => {
+const buildDiff = (originalCode, changedCode, options = {}) => {
   const original = tokenize(originalCode);
   const changed = tokenize(changedCode);
+  const normalize = (line) => {
+    let value = line;
+    if (options.ignoreWhitespace) value = value.replace(/\s+/g, " ").trim();
+    if (options.ignoreCase) value = value.toLowerCase();
+    return value;
+  };
   const m = original.length;
   const n = changed.length;
   const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
 
   for (let i = m - 1; i >= 0; i -= 1) {
     for (let j = n - 1; j >= 0; j -= 1) {
-      dp[i][j] = original[i] === changed[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = normalize(original[i]) === normalize(changed[j]) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
 
@@ -114,7 +122,7 @@ const buildDiff = (originalCode, changedCode) => {
   let changedLine = 1;
 
   while (i < m && j < n) {
-    if (original[i] === changed[j]) {
+    if (normalize(original[i]) === normalize(changed[j])) {
       raw.push({ type: "same", original: original[i], changed: changed[j], originalLine, changedLine });
       i += 1;
       j += 1;
@@ -187,9 +195,9 @@ const buildDiff = (originalCode, changedCode) => {
 };
 
 const buttonBase =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f3ee]";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f3ee]";
 const selectBase =
-  "h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
+  "h-11 rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 const getRowTone = (type) => {
   if (type === "added") {
@@ -230,7 +238,7 @@ function StatusBadge({ status, onDismiss }) {
         : "border-primary/20 bg-primary/10 text-primary";
 
   return (
-    <div className={`inline-flex h-10 max-w-full items-center gap-2 rounded-full border px-3 text-xs font-bold ${tone}`}>
+    <div className={`inline-flex h-10 max-w-full items-center gap-2 rounded-full border px-3 text-xs font-semibold ${tone}`}>
       <CheckCircle2 className="h-4 w-4 shrink-0" />
       <span className="truncate">{status.text}</span>
       <button type="button" onClick={onDismiss} className="rounded-full p-1 hover:bg-black/5" aria-label="Dismiss status message">
@@ -282,17 +290,17 @@ function CodePanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-4">
         <div className="min-w-0">
-          <p className="text-[15px] font-black uppercase tracking-[0.24em] text-primary">{title}</p>
+          <p className="text-[15px] font-semibold uppercase tracking-[0.24em] text-primary">{title}</p>
           <div className="mt-2 flex min-w-0 items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${isSynced ? "bg-emerald-500" : "bg-amber-500"}`} aria-hidden="true" />
             <input
               value={fileName}
               onChange={(event) => onFileNameChange(event.target.value)}
-              className="min-w-0 rounded-md bg-transparent px-1 text-sm font-black text-slate-950 outline-none transition focus:bg-[#f6f3ee] focus:ring-2 focus:ring-primary/20"
+              className="min-w-0 rounded-md bg-transparent px-1 text-sm font-semibold text-slate-950 outline-none transition focus:bg-[#f6f3ee] focus:ring-2 focus:ring-primary/20"
               aria-label={`${title} file name`}
               title={isSynced ? "File name is synced with the last comparison" : "File name has edits not yet compared"}
             />
-            <span className="rounded-full bg-slate-100 px-2 py-1 text-[15px] font-black uppercase tracking-[0.12em] text-slate-700">
+            <span className="rounded-full bg-slate-100 px-2 py-1 text-[15px] font-semibold uppercase tracking-[0.12em] text-slate-700">
               {isSynced ? "synced" : "unsaved"}
             </span>
           </div>
@@ -334,7 +342,7 @@ function CodePanel({
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-primary/90 text-white">
             <div className="text-center">
               <FileUp className="mx-auto h-10 w-10" />
-              <p className="mt-3 text-sm font-black">Drop file into {title}</p>
+              <p className="mt-3 text-sm font-semibold">Drop file into {title}</p>
             </div>
           </div>
         )}
@@ -342,7 +350,7 @@ function CodePanel({
           <div className="pointer-events-none absolute inset-y-0 left-[52px] right-0 z-10 flex items-center justify-center px-6">
             <div className="max-w-xs text-center">
               <FileCode2 className="mx-auto h-12 w-12 text-slate-400" />
-              <p className="mt-4 text-sm font-black text-slate-800">Paste code or drag a file here</p>
+              <p className="mt-4 text-sm font-semibold text-slate-800">Paste code or drag a file here</p>
               <p className="mt-2 text-xs leading-5 text-slate-500">Local files are read in your browser.</p>
             </div>
           </div>
@@ -372,7 +380,7 @@ function DiffRow({ row, index, inline = false, rowRef, onCopyLine, onCommentLine
   if (inline) {
     return (
       <div ref={rowRef} className={`group relative grid grid-cols-[96px_minmax(0,1fr)] gap-3 border-b border-slate-100 px-4 py-2 font-mono text-xs ${tone.row}`}>
-        <span className={`font-bold capitalize ${tone.label}`}>{row.type}</span>
+        <span className={`font-semibold capitalize ${tone.label}`}>{row.type}</span>
         <span className="whitespace-pre-wrap break-words pr-24">{content}</span>
         <LineActions row={row} index={index} onCopyLine={onCopyLine} onCommentLine={onCommentLine} onJumpLine={onJumpLine} />
       </div>
@@ -382,11 +390,11 @@ function DiffRow({ row, index, inline = false, rowRef, onCopyLine, onCommentLine
   return (
     <div ref={rowRef} className={`group relative grid grid-cols-1 border-b border-slate-100 font-mono text-xs md:grid-cols-2 ${tone.row}`}>
       <div className="grid grid-cols-[52px_minmax(0,1fr)] border-r border-slate-100 px-3 py-2">
-        <span className="font-bold text-slate-500">{row.originalLine || ""}</span>
+        <span className="font-semibold text-slate-500">{row.originalLine || ""}</span>
         <span className="whitespace-pre-wrap break-words pr-20">{row.original || " "}</span>
       </div>
       <div className="grid grid-cols-[52px_minmax(0,1fr)] px-3 py-2">
-        <span className="font-bold text-slate-500">{row.changedLine || ""}</span>
+        <span className="font-semibold text-slate-500">{row.changedLine || ""}</span>
         <span className="whitespace-pre-wrap break-words pr-20">{row.changed || " "}</span>
       </div>
       <LineActions row={row} index={index} onCopyLine={onCopyLine} onCommentLine={onCommentLine} onJumpLine={onJumpLine} />
@@ -424,19 +432,19 @@ function SummaryBar({ stats }) {
     <div className="rounded-[1.25rem] border border-slate-200 bg-[#fbfaf7] p-3">
       <div className="grid gap-3 lg:grid-cols-[220px_minmax(0,1fr)]">
         <div className="rounded-2xl bg-primary px-5 py-4 text-white shadow-[0_18px_40px_rgba(108,126,88,0.26)]">
-          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-white/75">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/75">
             <Gauge className="h-4 w-4" />
             Changed
           </div>
           <div className="mt-3 flex items-end gap-2">
             <span className="font-heading text-5xl leading-none">{stats.percentChanged}%</span>
-            <span className="pb-1 text-sm font-bold text-white/75">{stats.totalChanged} lines</span>
+            <span className="pb-1 text-sm font-semibold text-white/75">{stats.totalChanged} lines</span>
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
           {items.map(([label, value, Icon, color]) => (
             <div key={label} className="rounded-2xl bg-white px-4 py-4">
-              <div className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] ${color}`}>
+              <div className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] ${color}`}>
                 <Icon className="h-4 w-4" />
                 {label}
               </div>
@@ -459,6 +467,8 @@ export default function CodeDiffChecker({ children }) {
   const [status, setStatus] = useState({ text: "Private local comparison", tone: "info" });
   const [history, setHistory] = useState([]);
   const [lastCompared, setLastCompared] = useState(null);
+  const [ignoreWhitespace, setIgnoreWhitespace] = useState(false);
+  const [ignoreCase, setIgnoreCase] = useState(false);
   const rowRefs = useRef([]);
 
   const resolvedLanguage = language === "auto" ? detectLanguage(changedFileName || originalFileName, changedCode || originalCode) : language;
@@ -560,11 +570,11 @@ export default function CodeDiffChecker({ children }) {
       showStatus("Both original and changed code are required.", "error");
       return;
     }
-    const nextDiff = buildDiff(originalCode, changedCode);
+    const nextDiff = buildDiff(originalCode, changedCode, { ignoreWhitespace, ignoreCase });
     setDiff(nextDiff);
     setLastCompared({ originalCode, changedCode, originalFileName, changedFileName });
     saveHistory(nextDiff);
-  }, [changedCode, changedFileName, originalCode, originalFileName, saveHistory]);
+  }, [changedCode, changedFileName, ignoreCase, ignoreWhitespace, originalCode, originalFileName, saveHistory]);
 
   useEffect(() => {
     const handleShortcut = (event) => {
@@ -602,7 +612,7 @@ export default function CodeDiffChecker({ children }) {
     setOriginalFileName(item.originalFileName);
     setChangedFileName(item.changedFileName);
     setLanguage(item.language || "auto");
-    const restored = buildDiff(item.originalCode, item.changedCode);
+    const restored = buildDiff(item.originalCode, item.changedCode, { ignoreWhitespace, ignoreCase });
     setDiff(restored);
     setLastCompared({
       originalCode: item.originalCode,
@@ -630,13 +640,34 @@ export default function CodeDiffChecker({ children }) {
     rowRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
+  const exportPatch = () => {
+    if (!diff) return;
+    const lines = [`--- ${originalFileName}`, `+++ ${changedFileName}`];
+    diff.rows.forEach((row) => {
+      if (row.type === "same") lines.push(` ${row.original}`);
+      if (row.type === "removed") lines.push(`-${row.original}`);
+      if (row.type === "added") lines.push(`+${row.changed}`);
+      if (row.type === "modified") lines.push(`-${row.original}`, `+${row.changed}`);
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/x-diff" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${changedFileName.replace(/\.[^.]+$/, "") || "changes"}.patch`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    showStatus("Patch exported.", "saved");
+  };
+
+  const copySnapshot = () => copyText(JSON.stringify({ version: 1, originalCode, changedCode, originalFileName, changedFileName, language: resolvedLanguage, options: { ignoreWhitespace, ignoreCase } }), "Comparison snapshot");
+
   return (
     <main className="relative min-h-screen bg-[#f6f3ee] text-slate-950">
       <h1 className="sr-only">Compare code changes, line by line</h1>
       <section className="w-full px-0 pb-4">
         <div className="sticky top-14 z-30 border-b border-slate-200 bg-white/95 px-3 py-3 shadow-[0_18px_55px_rgba(15,23,42,0.08)] backdrop-blur md:top-0 md:px-5">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="mr-1 hidden h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-xs font-black uppercase tracking-[0.16em] text-white xl:inline-flex">
+            <div className="mr-1 hidden h-11 items-center gap-2 rounded-full bg-slate-950 px-4 text-xs font-semibold uppercase tracking-[0.16em] text-white xl:inline-flex">
               <span className="h-2 w-2 rounded-full bg-primary" />
               Diff Desk
             </div>
@@ -661,17 +692,18 @@ export default function CodeDiffChecker({ children }) {
             </button>
             <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2">
               <StatusBadge status={status} onDismiss={() => setStatus(null)} />
-              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-primary/10 px-4 text-xs font-black uppercase tracking-[0.12em] text-primary">
+              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-primary/10 px-4 text-xs font-semibold uppercase tracking-[0.12em] text-primary">
                 <ShieldCheck className="h-4 w-4" />
                 {resolvedLanguage}
               </span>
             </div>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-            <span className="rounded-full bg-[#fbfaf7] px-3 py-2 text-xs font-bold text-slate-600">
+            <span className="rounded-full bg-[#fbfaf7] px-3 py-2 text-xs font-semibold text-slate-600">
               Split-screen diff output
             </span>
-            <span className="text-xs font-bold text-slate-600">Shortcut: Cmd/Ctrl + Enter to compare.</span>
+            <span className="text-xs font-semibold text-slate-600">Shortcut: Cmd/Ctrl + Enter to compare.</span>
+            {[['Ignore whitespace', ignoreWhitespace, setIgnoreWhitespace], ['Ignore case', ignoreCase, setIgnoreCase]].map(([label, active, setter]) => <button key={label} type="button" aria-pressed={active} onClick={() => setter(!active)} className={`rounded-full px-3 py-2 text-xs font-semibold transition ${active ? "bg-primary text-white" : "bg-slate-100 text-slate-600 hover:text-slate-950"}`}>{label}</button>)}
           </div>
         </div>
 
@@ -712,10 +744,12 @@ export default function CodeDiffChecker({ children }) {
             <SummaryBar stats={diff.stats} />
 
             <div className="mt-5 flex flex-wrap gap-2">
-              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white">
+              <span className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white">
                 <Code2 className="h-4 w-4" />
                 Split Compare
               </span>
+              <button type="button" onClick={exportPatch} className="inline-flex h-10 items-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-200"><Download className="h-4 w-4" />Export patch</button>
+              <button type="button" onClick={copySnapshot} className="inline-flex h-10 items-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-200"><Link2 className="h-4 w-4" />Copy snapshot</button>
             </div>
 
             <div className="relative mt-5">
@@ -766,7 +800,7 @@ export default function CodeDiffChecker({ children }) {
                 <h2 className="font-heading text-3xl">Privacy-first by default.</h2>
               </div>
               <p className="mt-3 text-sm font-medium leading-7 text-slate-700">
-                File reading, code comparison, and the last two saved comparisons use browser-local storage. Future AI review features should clearly ask before sending code to an external service.
+                File reading, code comparison, and the last two saved comparisons use browser-local storage. Your code stays in this browser unless you explicitly export or share it.
               </p>
             </div>
           ) : null}
@@ -778,7 +812,7 @@ export default function CodeDiffChecker({ children }) {
                 Recent
               </h2>
               {history.length > 0 && (
-                <button type="button" onClick={clearHistory} className="text-xs font-bold text-slate-700 hover:text-primary">
+                <button type="button" onClick={clearHistory} className="text-xs font-semibold text-slate-700 hover:text-primary">
                   Clear
                 </button>
               )}
@@ -790,14 +824,14 @@ export default function CodeDiffChecker({ children }) {
                 history.map((item) => (
                   <div key={item.id} className="rounded-2xl bg-[#fbfaf7] p-3">
                     <button type="button" onClick={() => openHistory(item)} className="block w-full text-left">
-                      <span className="block text-sm font-bold text-slate-950">
+                      <span className="block text-sm font-semibold text-slate-950">
                         {item.originalFileName} {"->"} {item.changedFileName}
                       </span>
                       <span className="mt-1 block text-xs font-semibold text-slate-600">
                         {new Date(item.updatedAt).toLocaleString()} / {item.stats.totalChanged} changes
                       </span>
                     </button>
-                    <button type="button" onClick={() => deleteHistory(item.id)} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-primary" aria-label={`Delete comparison ${item.originalFileName} to ${item.changedFileName}`}>
+                    <button type="button" onClick={() => deleteHistory(item.id)} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-primary" aria-label={`Delete comparison ${item.originalFileName} to ${item.changedFileName}`}>
                       <Trash2 className="h-3 w-3" />
                       Delete
                     </button>

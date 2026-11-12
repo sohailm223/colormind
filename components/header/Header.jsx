@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -46,10 +46,10 @@ const STICKY_OFFSET = 90;
  * coming-soon entries out of the bar automatically.
  */
 const NAV_TOOLS = [
-  { slug: "image-optimizer", label: "Image Optimizer", isFlagship: true },
+  { slug: "image-optimizer", label: "Image Optimizer", isFlagship: false },
   { slug: "color-palette", label: "Color Palette" },
   { slug: "image-converter", label: "Converter" },
-  { slug: "filedrops", label: "FileDrops" },
+  { slug: "filedrops", label: "FileDrops", isFeatured: true },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
 
 const RESOURCE_LINKS = [
@@ -111,12 +111,14 @@ function Magnetic({ as: Tag = "div", strength: _strength, className = "", childr
 }
 
 /* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children, highlighted = false }) {
+function NavLink({ href, children, highlighted = false, featured = false }) {
   return (
     <Link
       href={href}
       className={`group relative whitespace-nowrap px-2.5 py-2 text-[15px] font-medium transition-colors duration-300 2xl:px-3 2xl:text-sm ${
-        highlighted
+        featured
+          ? "rounded-full bg-[#20271c] px-3.5 text-white shadow-[0_8px_22px_rgba(32,39,28,0.16)] ring-1 ring-primary/25 hover:bg-primary hover:text-white"
+          : highlighted
           ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
           : "text-zinc-600 hover:text-zinc-900"
       }`}
@@ -124,7 +126,8 @@ function NavLink({ href, children, highlighted = false }) {
       <span className="relative z-10 inline-flex items-baseline gap-1.5">
         {children}
       </span>
-      {!highlighted && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+      {featured ? <span className="relative z-10 ml-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#c8d7ba]"><span className="h-1.5 w-1.5 rounded-full bg-[#c8d7ba] shadow-[0_0_0_3px_rgba(200,215,186,0.12)]" />Share</span> : null}
+      {!highlighted && !featured && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
       }
     </Link>
@@ -291,7 +294,7 @@ export default function Header() {
                     <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
                       <p className="font-highlight text-sm uppercase tracking-normal text-[var(--brand-primary-soft)]">The toolbox</p>
                       <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
-                        {LIVE_TOOLS.length} tools,
+                        Focused tools,
                         <br />
                         no detours.
                       </h2>
@@ -344,7 +347,7 @@ export default function Header() {
                           onClick={() => setToolsOpen(false)}
                           className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a8c48a] px-4 text-[15px] font-semibold text-[#0e0d0b] transition-colors duration-300 hover:bg-[#f4f1ea]"
                         >
-                          Browse all {LIVE_TOOLS.length}
+                          Browse all tools
                           <MoveUpRight className="h-4 w-4" />
                         </Link>
                         <Link
@@ -434,7 +437,7 @@ export default function Header() {
             {/* the tool links — visible on desktop */}
             <span className="hidden items-center gap-1 xl:flex">
               {NAV_TOOLS.map((tool) => (
-                <NavLink key={tool.slug} href={tool.href} highlighted={Boolean(tool.isFlagship)}>
+                <NavLink key={tool.slug} href={tool.href} highlighted={Boolean(tool.isFlagship)} featured={Boolean(tool.isFeatured)}>
                   {tool.label}
                 </NavLink>
               ))}
@@ -523,8 +526,8 @@ export default function Header() {
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
                     <SheetClose asChild>
-                      <Link href="/tools" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-black text-primary">
-                        All {LIVE_TOOLS.length}
+                      <Link href="/tools" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                        All tools
                         <MoveUpRight className="h-4 w-4" />
                       </Link>
                     </SheetClose>
@@ -537,7 +540,7 @@ export default function Header() {
                             <CategoryIcon category={category} />
                           </span>
                           <span>
-                            <span className="block text-sm font-black text-zinc-950">{category}</span>
+                            <span className="block text-sm font-semibold text-zinc-950">{category}</span>
                             <span className="block text-[15px] text-zinc-500">{TOOL_GROUPS[category].length} tools</span>
                           </span>
                         </div>

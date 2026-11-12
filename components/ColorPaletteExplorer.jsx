@@ -239,17 +239,17 @@ function PaletteCard({ palette, onLike, liked }) {
               aria-label={`Copy ${color}`}
             >
               <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(255,255,255,0.22),transparent_36%)] opacity-0 transition duration-500 group-hover/color:opacity-100" />
-              <span className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 scale-95 text-sm font-black text-white opacity-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] transition duration-300 group-hover/color:scale-100 group-hover/color:opacity-100">
+              <span className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 scale-95 text-sm font-semibold text-white opacity-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] transition duration-300 group-hover/color:scale-100 group-hover/color:opacity-100">
                 {copied === color ? "Copied" : color.toUpperCase()}
               </span>
             </button>
           ))}
         </div>
-        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[15px] font-black uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.16em] text-slate-700 backdrop-blur">
           {palette.categories?.[0] || "palette"}
         </span>
         {copied && copied !== "css" && (
-          <span className="absolute right-4 top-4 rounded-full bg-slate-950/90 px-3 py-1 text-[15px] font-black uppercase tracking-[0.14em] text-white shadow-xl">
+          <span className="absolute right-4 top-4 rounded-full bg-slate-950/90 px-3 py-1 text-[15px] font-semibold uppercase tracking-[0.14em] text-white shadow-xl">
             Copied
           </span>
         )}
@@ -257,7 +257,7 @@ function PaletteCard({ palette, onLike, liked }) {
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-black leading-5 text-slate-950">{palette.title}</p>
+          <p className="truncate text-[15px] font-semibold leading-5 text-slate-950">{palette.title}</p>
         </div>
         <button
           type="button"
@@ -284,7 +284,7 @@ function PaletteCard({ palette, onLike, liked }) {
         <button
           type="button"
           onClick={copyCss}
-          className="inline-flex h-8 translate-y-1 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-black text-primary opacity-0 transition duration-300 hover:bg-primary hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
+          className="inline-flex h-8 translate-y-1 items-center gap-1 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary opacity-0 transition duration-300 hover:bg-primary hover:text-white group-hover:translate-y-0 group-hover:opacity-100"
         >
           <Copy className="h-3.5 w-3.5" />
           {copied === "css" ? "Copied" : "Copy CSS"}
@@ -416,7 +416,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
                   onClick={() => selectCategory(category.slug)}
                   className={`block w-full rounded-lg px-3 py-2 text-left text-sm transition ${
                     active === category.slug
-                      ? "bg-[#f3f1ec] font-black text-slate-950"
+                      ? "bg-[#f3f1ec] font-semibold text-slate-950"
                       : "text-slate-500 hover:bg-slate-50 hover:text-slate-950"
                   }`}
                 >
@@ -453,7 +453,7 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
               onClick={() => {
                 selectCategory("random");
               }}
-              className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-sm font-black text-white"
+              className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white"
             >
               <Shuffle className="h-4 w-4" />
               Random
@@ -474,11 +474,11 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
               </div>
               <div ref={loadMoreRef} className="mt-10 flex min-h-20 items-center justify-center">
                 {displayedPalettes.length < visiblePalettes.length ? (
-                  <span className="rounded-full bg-white px-5 py-3 text-sm font-black text-slate-500 shadow-sm">
+                  <span className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-500 shadow-sm">
                     Loading next 20 palettes...
                   </span>
                 ) : (
-                  <span className="rounded-full bg-white px-5 py-3 text-sm font-black text-slate-400 shadow-sm">
+                  <span className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-slate-400 shadow-sm">
                     End of this colour category
                   </span>
                 )}

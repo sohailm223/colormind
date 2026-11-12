@@ -96,7 +96,7 @@ export default function ImageConverterHubPage() {
       {/* Popular Conversions Hub */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="border-b border-slate-200 pb-5">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
             <Zap className="h-4 w-4" />
             <span>Popular Workflows</span>
           </div>
@@ -117,12 +117,12 @@ export default function ImageConverterHubPage() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700 group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                  <span className="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 group-hover:bg-emerald-50 group-hover:text-emerald-700">
                     {FORMAT_LABELS[item.from]} → {FORMAT_LABELS[item.to]}
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-emerald-600" />
                 </div>
-                <h3 className="mt-3 text-lg font-bold text-slate-900 group-hover:text-emerald-700">
+                <h3 className="mt-3 text-lg font-semibold text-slate-900 group-hover:text-emerald-700">
                   {item.label}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -137,7 +137,7 @@ export default function ImageConverterHubPage() {
       {/* Supported Formats Specification */}
       <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
             <Layers className="h-4 w-4" />
             <span>Format Matrix</span>
           </div>
@@ -149,7 +149,7 @@ export default function ImageConverterHubPage() {
             {Object.entries(FORMAT_NOTES).map(([key, info]) => (
               <div key={key} className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-heading text-xl font-bold uppercase text-slate-900">
+                  <span className="font-heading text-xl font-semibold uppercase text-slate-900">
                     {FORMAT_LABELS[key] || key}
                   </span>
                   <span className="rounded-full bg-slate-200/70 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">

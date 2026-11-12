@@ -185,7 +185,7 @@ export default function ToolSeoContent({
       <div className="overflow-hidden rounded-[1.75rem]  ">
         {intro && currentTool && (
           <article className="mb-10 max-w-4xl rounded-[1.5rem] bg-white/80 p-6 ring-1 ring-slate-200/80 md:p-8">
-            <p className="text-[15px] font-black uppercase tracking-[0.26em] text-primary">
+            <p className="text-[15px] font-semibold uppercase tracking-[0.26em] text-primary">
               Quick answer
             </p>
             <h2 className="mt-3 text-2xl text-slate-950 md:text-3xl">
@@ -198,7 +198,7 @@ export default function ToolSeoContent({
         )}
         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
           <div className="lg:sticky lg:top-8 lg:self-start">
-            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[15px] font-bold uppercase tracking-[0.34em] text-primary">
+            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[15px] font-semibold uppercase tracking-[0.34em] text-primary">
               Guide
             </p>
             <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">
@@ -234,7 +234,7 @@ export default function ToolSeoContent({
             ["Next useful steps", workflow.next],
           ].map(([heading, items]) => (
             <article key={heading} className="rounded-[1.35rem] bg-white/80 p-5 ring-1 ring-slate-200/80">
-              <p className="text-[15px] font-black uppercase tracking-[0.22em] text-primary">
+              <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-primary">
                 {currentTool?.category || "Workflow"}
               </p>
               <h3 className="mt-3 text-xl text-slate-950">{heading}</h3>

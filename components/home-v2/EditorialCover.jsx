@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import "@/app/style/editorialCover.css";
 import Link from "next/link";
@@ -11,7 +11,6 @@ import FastPrivate from "./FastPrivate";
 import Reveal from "./Reveal";
 import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
-import ToolIndex from "./ToolIndex";
 import ToolFeatures from "./ToolFeatures";
 import { homeFaqs } from "@/data/homeFaqs";
 
@@ -150,12 +149,12 @@ const HERO_PROMISES = [
 const pad = (n) => String(n).padStart(2, "0");
 
 
-function SectionHead({ title, aside, lede }) {
+function SectionHead({ title, aside, lede, compact = false }) {
   return (
-    <div className="grid gap-6 pb-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20">
+    <div className={`grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end lg:gap-20 ${compact ? "pb-8" : "pb-10"}`}>
       <div>
         <Kicker>{aside}</Kicker>
-        <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
+        <h2 className={`mt-5 font-heading leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)] ${compact ? "text-[clamp(1.75rem,3.8vw,3rem)]" : "text-[clamp(1.9rem,4.6vw,3.4rem)]"}`}>
           {title}
         </h2>
       </div>
@@ -196,7 +195,7 @@ function ToolPreview({ slug }) {
       <div className="grid gap-4 font-highlight text-[15px] text-[var(--s-muted)]">
         <div className="flex h-24 overflow-hidden rounded-[0.85rem] ring-1 ring-black/10">
           {palette.map((hex) => (
-            <div key={hex} style={{ backgroundColor: hex }} className="flex-1 flex flex-col justify-end p-2 text-[11px] font-mono text-white font-bold drop-shadow">
+            <div key={hex} style={{ backgroundColor: hex }} className="flex-1 flex flex-col justify-end p-2 text-[11px] font-mono text-white font-semibold drop-shadow">
               {hex}
             </div>
           ))}
@@ -304,9 +303,8 @@ function ToolPreview({ slug }) {
   );
 }
 
-export default function EditorialCover({ tools = [], specimens = {}, tipCategories = [], posts = [] }) {
+export default function EditorialCover({ tools = [], tipCategories = [], posts = [] }) {
   const [tipSlug, setTipSlug] = useState(tipCategories[0]?.slug || "");
-  const [activeSlug, setActiveSlug] = useState(tools[0]?.slug || "");
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const theme = PAGE_THEME;
@@ -341,7 +339,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
 
   const featuredTool = featuredTools[featuredIndex] || featuredTools[0];
 
-  const active = ordered.find((tool) => tool.slug === activeSlug) || ordered[0];
 
 
   /* One dark plate for every tool: the site's dark box carrying the active
@@ -375,21 +372,21 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             <div className="v2-hero-copy">
               <div className="v2-hero-kicker">
                 <span className="v2-hero-kicker-mark" aria-hidden="true" />
-                <span>THE CREATIVE BROWSER WORKBENCH</span>
+                <span>FREE ONLINE IMAGE, COLOR & DEVELOPER TOOLS</span>
                 {/* <span className="v2-hero-kicker-divider" aria-hidden="true">/</span> */}
                 {/* <span className="v2-hero-kicker-soft">ISSUE 01 — PIXHOLM</span> */}
               </div>
 
               <h1 id="home-hero-title" className="v2-hero-title">
-                <span>Turn rough ideas</span>
-                <span className="v2-hero-title-accent">into <em>sharp</em>, useful</span>
-                <span>digital things.</span>
+                <span>Finish image, color</span>
+                <span className="v2-hero-title-accent">and <em>developer</em> work</span>
+                <span>in your browser.</span>
               </h1>
 
               <div className="v2-hero-lower">
                 <div className="v2-hero-intro">
                   <p className="v2-hero-description">
-                    A beautifully focused collection for the messy middle of making—compress the heavy, resize the awkward, discover the right color, shape a gradient, compare code, and send the finished thing.
+                    Compress, resize and convert images, find colors, build accessible palettes and CSS gradients, compare code, generate passwords, and share finished files.
                   </p>
 
                   <p className="v2-hero-privacy">
@@ -532,18 +529,6 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
       {/* ------------------------------------------------ fast + private */}
       <FastPrivate />
 
-      {/* ------------------------------------------------ the index */}
-      <section id="index" className="v2-section relative z-[1] scroll-mt-28">
-        <div className={SHELL}>
-          <SectionHead
-            title="Browse the toolkit"
-            aside="Find a tool by discipline"
-            lede="Explore image, color, design, security, sharing, and developer tools. Each line carries the details you need, and the preview updates as you browse."
-          />
-          <ToolIndex tools={ordered} specimens={specimens} active={active} onActivate={setActiveSlug} />
-        </div>
-      </section>
-
       {/* ------------------------------------------------ every feature */}
       <ToolFeatures />
 
@@ -554,6 +539,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
             title="Free browser tools, and how they behave"
             aside="Three things that hold for every tool here"
             lede="Short desk notes rather than endorsements — each one can be checked against the tools themselves."
+            compact
           />
           <div className="v2-note-grid grid gap-4 lg:grid-cols-3">
             {NOTES.map((note, index) => (
@@ -563,7 +549,7 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 className="h-full"
               >
                 <figure
-                  className={`v2-note-card group relative isolate flex h-full min-h-[27rem] flex-col overflow-hidden p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-8 ${
+                  className={`v2-note-card group relative isolate flex h-full min-h-[23rem] flex-col overflow-hidden p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${
                     index === 0
                       ? "bg-[color-mix(in_srgb,var(--v2-ink)_88%,var(--v2-accent))] text-[var(--v2-paper)]"
                       : index === 1
@@ -573,20 +559,20 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
                 >
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-3 top-12 -z-10 font-heading text-[clamp(5rem,8vw,8rem)] leading-none tracking-[-0.08em] opacity-[0.07] transition-transform duration-700 group-hover:-translate-x-3"
+                    className="pointer-events-none absolute -right-3 top-10 -z-10 font-heading text-[clamp(3rem,5vw,4.25rem)] leading-none tracking-[-0.06em] opacity-[0.07] transition-transform duration-700 group-hover:-translate-x-3"
                   >
                     {note.word}
                   </span>
                   <figcaption className={`font-highlight text-[11px] uppercase tracking-[0.22em] ${index === 0 ? "text-[color-mix(in_srgb,var(--v2-accent)_45%,var(--v2-paper))]" : "text-[color-mix(in_srgb,var(--v2-ink)_55%,transparent)]"}`}>
                     {note.caption}
                   </figcaption>
-                  <div aria-hidden="true" className="mt-8 h-px w-12 bg-current opacity-30 transition-[width] duration-500 group-hover:w-24" />
-                  <blockquote className="mt-auto max-w-[34ch] pt-16 font-heading text-[clamp(1.4rem,1.8vw,1.75rem)] leading-[1.18] tracking-[-0.025em]">
+                  <div aria-hidden="true" className="mt-6 h-px w-12 bg-current opacity-30 transition-[width] duration-500 group-hover:w-24" />
+                  <blockquote className="mt-auto max-w-[34ch] pt-12 font-heading text-[clamp(1.2rem,1.55vw,1.5rem)] leading-[1.2] tracking-[-0.02em]">
                     {note.body}
                   </blockquote>
                   <Link
                     href={note.href}
-                    className={`mt-8 inline-flex w-fit items-center gap-3 font-highlight text-[11px] uppercase tracking-[0.16em] transition-[gap,color] duration-200 hover:gap-5 ${
+                    className={`mt-6 inline-flex w-fit items-center gap-3 font-highlight text-[11px] uppercase tracking-[0.16em] transition-[gap,color] duration-200 hover:gap-5 ${
                       index === 0 ? "text-[var(--v2-paper)]" : "text-[var(--v2-ink)]"
                     }`}
                   >
@@ -792,21 +778,22 @@ export default function EditorialCover({ tools = [], specimens = {}, tipCategori
         className="v2-section relative z-[1] scroll-mt-28 bg-[color-mix(in_srgb,var(--v2-accent)_10%,var(--v2-paper))]"
       >
         <div className={SHELL}>
-
-
-          <div className="grid gap-10 rounded-[2rem]  px-6  sm:p-8 lg:grid-cols-[minmax(0,0.34fr)_minmax(0,1.66fr)] lg:gap-20 lg:px-20">
-            <div className="lg:sticky lg:top-[110px] lg:self-start">
-              <Kicker>The short answers</Kicker>
-              <h2 className="mt-5 font-heading text-[clamp(1.9rem,4.6vw,3.4rem)] font-normal leading-[1.02] tracking-[-0.025em] text-[color:var(--v2-ink)]">
-                Frequently Asked Questions
-              </h2>
-            <p className="v2-muted max-w-[48ch] text-[15.5px] leading-[1.9] lg:pb-2 mt-5">
-              Ten things people ask before they start, answered properly rather than briefly. Still curious after these? The contact page reaches a person,
-              not a ticket queue.
-            </p>
+          <div className="px-1 sm:px-4 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+              <div>
+                <Kicker>The short answers</Kicker>
+                <h2 className="mt-4 max-w-[18ch] font-heading text-[clamp(2.15rem,4.8vw,4rem)] leading-[1.02] tracking-[-0.03em] text-[color:var(--v2-ink)]">
+                  Find the answer before you start.
+                </h2>
+                <p className="v2-muted mt-5 max-w-[42ch] text-[15.5px] leading-[1.85]">
+                  Browse the topic that matches the job. Every answer explains what happens to your files, which limits apply, and what you can do without creating an account.
+                </p>
+                <Link href="/faqs" className="mt-4 inline-flex items-center border-b border-[color-mix(in_srgb,var(--v2-ink)_30%,transparent)] pb-1 text-sm font-semibold text-[var(--v2-ink)] transition hover:border-[var(--v2-accent)] hover:text-[var(--v2-accent)]">
+                  Read every question
+                </Link>
+              </div>
+              <FaqColumn faqs={homeFaqs} />
             </div>
-
-            <FaqColumn faqs={homeFaqs} columns={2} />
           </div>
         </div>
       </section>

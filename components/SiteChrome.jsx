@@ -8,6 +8,7 @@ import ToolActivityTracker from "@/components/tools/ToolActivityTracker";
 import ToolPageHeader from "@/components/tools/ToolPageHeader";
 import CopyStatusToast from "@/components/tools/CopyStatusToast";
 import AppTabBar, { useAppTabBar } from "@/components/app/AppTabBar";
+import ToolWorkspaceHub from "@/components/tools/ToolWorkspaceHub";
 
 export default function SiteChrome({ children, footer }) {
   const pathname = usePathname();
@@ -21,8 +22,9 @@ export default function SiteChrome({ children, footer }) {
         <ToolActivityTracker />
         <CopyStatusToast />
         <ToolSidebar />
+        <ToolWorkspaceHub />
         <div className="tool-shell flex min-h-screen flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-[calc(3.5rem+env(safe-area-inset-top))] md:pb-0 md:pt-0">
-          <div className="flex-1 pl-[72px]">
+          <div className="flex-1 md:pl-[72px]">
             <ToolPageHeader pathname={pathname} />
             {children}
             {footer}

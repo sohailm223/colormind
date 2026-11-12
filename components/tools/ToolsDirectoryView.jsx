@@ -140,7 +140,7 @@ function ToolCard({ tool, featured = false }) {
       <div className="flex items-start gap-4">
         <ToolIcon tool={tool} size={featured ? "lg" : "sm"} />
         <div className="min-w-0 flex-1">
-          <p className="text-[15px] font-black uppercase tracking-[0.28em] text-primary">
+          <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">
             {meta.title}
           </p>
           <h3 className="mt-3 font-heading text-2xl leading-none text-slate-950">
@@ -173,7 +173,7 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
         <div className="relative w-full">
           <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white px-4 py-2 text-[15px] font-black uppercase tracking-[0.28em] text-primary shadow-sm">
+              <p className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white px-4 py-2 text-[15px] font-semibold uppercase tracking-[0.28em] text-primary shadow-sm">
                 <Sparkles className="h-3.5 w-3.5" />
                 {activeMeta?.eyebrow || "Your toolbox"}
               </p>
@@ -195,7 +195,7 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
               <Search className="h-6 w-6" />
             </span>
             <span className="flex-1 text-base font-semibold sm:text-lg">Search tools</span>
-            <span className="hidden rounded-full bg-[#f4f5ef] px-4 py-2 text-[15px] font-black text-primary sm:inline-flex">
+            <span className="hidden rounded-full bg-[#f4f5ef] px-4 py-2 text-[15px] font-semibold text-primary sm:inline-flex">
               {visibleTools.length} {visibleTools.length === 1 ? "tool" : "tools"}
             </span>
           </Link>
@@ -203,7 +203,7 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
           <nav className="mt-10 flex gap-3 overflow-x-auto pb-2 thin-scroll" aria-label="Tool categories">
             <Link
               href="/tools"
-              className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-bold transition ${
+              className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-semibold transition ${
                 !activeCategory
                   ? "border-primary bg-primary text-white"
                   : "border-slate-200 bg-white text-slate-700 hover:border-primary/30 hover:text-primary"
@@ -217,7 +217,7 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
                 <Link
                   key={category}
                   href={categoryHref(category)}
-                  className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-bold transition ${
+                  className={`shrink-0 rounded-full border px-5 py-3 text-[15px] font-semibold transition ${
                     activeCategory === category
                       ? "border-primary bg-primary text-white"
                       : "border-slate-200 bg-white text-slate-700 hover:border-primary/30 hover:text-primary"
@@ -236,10 +236,10 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
           <div className="mb-10">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
-                <p className="text-[15px] font-black uppercase tracking-[0.28em] text-primary">Popular</p>
+                <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Popular</p>
                 <h2 className="mt-2 font-heading text-3xl text-slate-950">Popular right now</h2>
               </div>
-              <Link href="/tools/categories/colour-design" className="hidden items-center gap-2 text-[15px] font-bold text-slate-600 transition hover:text-primary sm:inline-flex">
+              <Link href="/tools/categories/colour-design" className="hidden items-center gap-2 text-[15px] font-semibold text-slate-600 transition hover:text-primary sm:inline-flex">
                 Browse categories
                 <ArrowRight className="h-4 w-4" />
               </Link>
@@ -266,12 +266,12 @@ export default function ToolsDirectoryView({ activeCategory = null }) {
                 <section key={category}>
                   <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                      <p className="text-[15px] font-black uppercase tracking-[0.28em] text-primary">
+                      <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">
                         {meta.eyebrow}
                       </p>
                       <h2 className="mt-2 font-heading text-3xl text-slate-950">{meta.title}</h2>
                     </div>
-                    <Link href={categoryHref(category)} className="inline-flex items-center gap-2 text-[15px] font-bold text-slate-600 transition hover:text-primary">
+                    <Link href={categoryHref(category)} className="inline-flex items-center gap-2 text-[15px] font-semibold text-slate-600 transition hover:text-primary">
                       View category
                       <ArrowRight className="h-4 w-4" />
                     </Link>

@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, Search, Sparkles, Wrench } from "lucide-react";
+import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { getBlogPosts } from "@/lib/blog/service";
-import { getAllProTips } from "@/lib/proTips/service";
-import { LIVE_TOOLS } from "@/data/tools";
 import { urlForImage } from "@/lib/sanity/image";
 import { isSanityConfigured } from "@/sanity/env";
 import { getBlogTags, getPostTags, tagToSlug } from "@/lib/blog/tags";
@@ -78,13 +76,8 @@ const getKeywords = (post) =>
     .filter(Boolean)
     .slice(0, 4);
 
-/* the page's one dark surface: ink shaded with the primary, same mix the
-   pro-tip notes use */
-const DARK_BOX =
-  "bg-[color-mix(in_srgb,var(--nk-ink,#151310)_82%,var(--nk-primary,#6c7960))]";
-
 export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLabel = "" }) {
-  const [allPosts, allProTips] = await Promise.all([getBlogPosts(), getAllProTips()]);
+  const allPosts = await getBlogPosts();
   const activeTagSlug = tagToSlug(forcedTagSlug);
   const knownTag = getBlogTags(allPosts).find((tag) => tag.slug === activeTagSlug);
   const activeTag = forcedTagLabel || knownTag?.label || "";
@@ -106,17 +99,6 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
     return acc;
   }, {});
   const categories = Object.values(categoryCounts);
-  const tipSeed = [...`${activeTagSlug}-${currentPage}`].reduce((sum, character) => sum + character.charCodeAt(0), 0);
-  const randomTips = [...allProTips]
-    .sort((a, b) => {
-      const score = (tip) => [...`${tip.slug}-${tipSeed}`].reduce((sum, character) => (sum * 31 + character.charCodeAt(0)) % 100003, 7);
-      return score(a) - score(b);
-    })
-    .slice(0, 3);
-  const recommendationNeedle = `${activeTag} ${featured?.category?.title || ""}`.toLowerCase();
-  const recommendedTool = LIVE_TOOLS.find((tool) =>
-    recommendationNeedle && `${tool.name} ${tool.category} ${tool.summary}`.toLowerCase().includes(recommendationNeedle.split(" ")[0]),
-  ) || LIVE_TOOLS[0];
   const showingLabel =
     posts.length > 0
       ? `Showing ${pageStart + 1}–${Math.min(pageStart + paginatedPosts.length, posts.length)} of ${posts.length} articles.`
@@ -148,23 +130,15 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
 
-      {/* ---------------------------------------------------- readout strip */}
-      <div className="mx-auto flex w-full max-w-6xl items-center px-4 py-5 md:px-6">
-        <p className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
-          <BookOpen className="h-3.5 w-3.5 text-[var(--nk-primary-ink)]" />
-          Dispatch
-        </p>
-      </div>
-
       {/* ------------------------------------------------------- masthead */}
-      <section className="px-4 md:px-6">
-        <div className="relative mx-auto w-full max-w-6xl overflow-hidden">
-          <div className="relative max-w-3xl">
+      <section className="px-4 pb-10 md:px-6 md:pb-12">
+        <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1fr_360px] lg:items-end">
+          <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
               <Sparkles className="h-3.5 w-3.5" />
               Editorial notes
             </p>
-            <h1 className="mt-6 max-w-[18ch] font-heading text-[clamp(2.25rem,4.6vw,4rem)] font-normal leading-[0.98] tracking-[-0.03em]">
+            <h1 className="mt-5 max-w-[20ch] font-heading text-[clamp(2.15rem,4.2vw,3.7rem)] leading-[1.02] tracking-[-0.03em]">
               {activeTag ? `Articles filed under ${activeTag}.` : "Practical notes for faster builds."}
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600">
@@ -178,6 +152,13 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
               </p>
             )}
           </div>
+          <div className="rounded-[1.25rem] bg-white p-3 shadow-[0_12px_40px_rgba(21,19,16,0.06)] ring-1 ring-black/[0.04]">
+            <form action="/search" className="flex items-center gap-2 rounded-xl bg-[#f3f1eb] p-2">
+              <Search className="ml-1 h-4 w-4 shrink-0 text-primary" />
+              <input name="q" type="search" aria-label="Search articles" placeholder="Search articles" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-slate-400" />
+              <button type="submit" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-white transition hover:bg-slate-950" aria-label="Search"><ArrowRight className="h-3.5 w-3.5" /></button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -187,14 +168,10 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
           <div className="mx-auto w-full max-w-6xl">
             <Link
               href={`/blog/${featured.slug}`}
-              className={`group relative block overflow-hidden rounded-[1.75rem] ${DARK_BOX} text-[#f6f3ee]`}
+              className="group relative block overflow-hidden rounded-[1.5rem] bg-white shadow-[0_18px_55px_rgba(21,19,16,0.08)] ring-1 ring-black/[0.04]"
             >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[var(--nk-primary)] opacity-40 blur-3xl"
-              />
               <div className="relative grid gap-6 p-5 md:p-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-10">
-                <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-black/30">
+                <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-[#f1f2ec]">
                   <Image
                     src={resolveImage(featured.featuredImage)}
                     alt={featured.featuredImage?.alt || featured.title}
@@ -207,26 +184,26 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
 
                 <span className="block px-1 pb-2 lg:px-2 lg:pb-0 lg:pr-8">
                   <span className="flex flex-wrap items-center gap-3 font-highlight text-[15px] uppercase tracking-[0.2em]">
-                    <span className="text-[#b6c5a4]">Featured</span>
-                    <span aria-hidden="true" className="h-px w-6 bg-[#b6c5a4]/50" />
-                    <span className="text-[#f6f3ee]/60">{featured.category?.title || "Field Note"}</span>
+                    <span className="text-primary">Featured</span>
+                    <span aria-hidden="true" className="h-px w-6 bg-primary/35" />
+                    <span className="text-slate-500">{featured.category?.title || "Field Note"}</span>
                   </span>
 
-                  <h2 className="mt-5 max-w-[22ch] font-heading text-[clamp(1.9rem,3.4vw,2.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-[#f6f3ee]">
+                  <h2 className="mt-5 max-w-[22ch] font-heading text-[clamp(1.8rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.02em] text-slate-950">
                     {featured.title}
                   </h2>
 
-                  <span className="mt-4 block max-w-[52ch] text-sm leading-7 text-[#f6f3ee]/70 line-clamp-3">
+                  <span className="mt-4 block max-w-[52ch] text-sm leading-7 text-slate-600 line-clamp-3">
                     {featured.excerpt}
                   </span>
 
-                  <span className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-[#f6f3ee]/55">
+                  <span className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-highlight text-[15px] uppercase tracking-[0.16em] text-slate-500">
                     <span>{formatDate(featured.publishedAt)}</span>
                     <span>{featured.readingTime} min read</span>
                     <span>{featured.author?.name || "PixHolm Team"}</span>
                   </span>
 
-                  <span className="mt-7 inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-[#b6c5a4]">
+                  <span className="mt-7 inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-primary">
                     Read the article
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
@@ -239,7 +216,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
 
       {/* --------------------------------------------------------- topics */}
       {categories.length > 0 ? (
-        <section className="px-4 pt-10 md:px-6 lg:hidden">
+        <section className="px-4 pt-10 md:px-6">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2">
             <span className="mr-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
               Topics
@@ -260,66 +237,14 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
 
       {/* --------------------------------------------------------- the list */}
       <section className="px-4 py-10 md:px-6 md:py-12">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[250px_minmax(0,1fr)] lg:items-start lg:gap-12">
-          <aside className="hidden space-y-4 lg:sticky lg:top-28 lg:block">
-            <section className="rounded-[1.4rem] bg-primary/[0.07] p-5" aria-labelledby="blog-topics-heading">
-              <div className="flex items-center justify-between gap-3">
-                <h2 id="blog-topics-heading" className="font-highlight text-[15px] uppercase tracking-[0.2em] text-[var(--nk-primary-ink)]">Topics</h2>
-                <span className="text-xs tabular-nums text-slate-400">{pad(categories.length)}</span>
-              </div>
-              <nav className="mt-4 space-y-1" aria-label="Blog topics">
-                <Link href="/blog" className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-primary">
-                  All articles <span className="text-xs text-slate-400">{pad(allPosts.length)}</span>
-                </Link>
-                {categories.map((category) => (
-                  <Link key={category.slug} href={`/blog/category/${category.slug}`} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm leading-5 text-slate-600 transition hover:bg-white hover:text-primary">
-                    <span>{category.title}</span><span className="shrink-0 text-xs tabular-nums text-slate-400">{pad(category.count)}</span>
-                  </Link>
-                ))}
-              </nav>
-            </section>
-
-            <section className="rounded-[1.4rem] bg-white p-5 shadow-[0_10px_35px_rgba(15,23,42,0.05)] ring-1 ring-black/[0.04]" aria-labelledby="blog-search-heading">
-              <h2 id="blog-search-heading" className="font-heading text-xl font-normal">Search the library</h2>
-              <form action="/search" className="mt-4 flex items-center gap-2 rounded-xl bg-[#f3f1eb] p-2">
-                <Search className="ml-1 h-4 w-4 shrink-0 text-primary" />
-                <input name="q" type="search" aria-label="Search articles" placeholder="Try WebP or SEO" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-slate-400" />
-                <button type="submit" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#1c2118] text-white" aria-label="Search"><ArrowRight className="h-3.5 w-3.5" /></button>
-              </form>
-            </section>
-
-            {randomTips.length > 0 ? (
-              <section className="rounded-[1.4rem] bg-[#f2eadb] p-5" aria-labelledby="random-tips-heading">
-                <h2 id="random-tips-heading" className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-[#765f2f]"><Sparkles className="h-3.5 w-3.5" /> Random tips</h2>
-                <div className="mt-4 space-y-4">
-                  {randomTips.map((tip) => (
-                    <Link key={`${tip.category?.slug}-${tip.slug}`} href={`/pro-tips/${tip.category?.slug || "next-js"}/${tip.slug}`} className="group block">
-                      <span className="block text-xs font-semibold text-[#765f2f]/60">{tip.category?.name || "Pro tip"}</span>
-                      <span className="mt-1 block text-sm font-semibold leading-5 text-slate-800 transition group-hover:text-[#765f2f]">{tip.title}</span>
-                    </Link>
-                  ))}
-                </div>
-                <Link href="/pro-tips" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#765f2f]">Browse all tips <ArrowRight className="h-3.5 w-3.5" /></Link>
-              </section>
-            ) : null}
-
-            {recommendedTool ? (
-              <Link href={recommendedTool.href} className="group block rounded-[1.4rem] bg-[#1c2118] p-5 text-white">
-                <span className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.18em] text-[#b6c5a4]"><Wrench className="h-3.5 w-3.5" /> Recommended tool</span>
-                <span className="mt-4 block font-heading text-2xl leading-tight">{recommendedTool.name.trim()}</span>
-                <span className="mt-3 block text-sm leading-6 text-white/60">{recommendedTool.summary}</span>
-                <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#b6c5a4]">Open tool <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
-              </Link>
-            ) : null}
-          </aside>
-
+        <div className="mx-auto w-full max-w-6xl">
           <div className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-7">
             <div className="min-w-0">
               <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
                 Latest
               </p>
-              <h2 className="mt-3 font-heading text-3xl font-normal leading-tight md:text-4xl">
+              <h2 className="mt-3 font-heading text-3xl leading-tight md:text-4xl">
                 Fresh field notes.
               </h2>
             </div>
@@ -327,20 +252,13 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
           </div>
 
           {listPosts.length > 0 ? (
-            <div className="space-y-2">
+            <div className="grid gap-3">
               {listPosts.map((post, index) => (
                 <Link
                   key={post._id || post.slug}
                   href={`/blog/${post.slug}`}
-                  className="group grid gap-5 rounded-[1.25rem] p-3 transition-colors hover:bg-primary/5 sm:grid-cols-[2rem_168px_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-4"
+                  className="group grid gap-4 rounded-[1.25rem] bg-white p-3 shadow-[0_8px_28px_rgba(21,19,16,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(21,19,16,0.08)] sm:grid-cols-[168px_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-4"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="font-heading text-xl leading-none text-[var(--nk-primary-ink)] opacity-60"
-                  >
-                    {pad(index + 1)}
-                  </span>
-
                   <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[1rem] bg-[#f6f3ee] sm:aspect-[16/10] sm:w-[168px]">
                     <Image
                       src={resolveImage(post.featuredImage)}
@@ -366,7 +284,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
                       ) : null}
                     </span>
 
-                    <h3 className="mt-3 font-heading text-2xl font-normal leading-tight transition-colors group-hover:text-[var(--nk-primary-ink)] md:text-[1.7rem]">
+                    <h3 className="mt-3 font-heading text-2xl leading-tight transition-colors group-hover:text-[var(--nk-primary-ink)] md:text-[1.6rem]">
                       {post.title}
                     </h3>
 
@@ -390,7 +308,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
               <p className="font-highlight text-[15px] uppercase tracking-[0.24em] text-[var(--nk-primary-ink)]">
                 No posts yet
               </p>
-              <h3 className="mt-4 font-heading text-3xl font-normal leading-tight">
+              <h3 className="mt-4 font-heading text-3xl leading-tight">
                 Nothing published on this page.
               </h3>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-600">
@@ -399,7 +317,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
             </div>
           ) : (
             <div className="rounded-[1.5rem] bg-primary/5 px-6 py-10 text-center">
-              <p className="font-heading text-2xl font-normal">More field notes are on the way.</p>
+              <p className="font-heading text-2xl">More field notes are on the way.</p>
             </div>
           )}
 
@@ -424,7 +342,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
                   aria-current={page === currentPage ? "page" : undefined}
                   className={`inline-flex h-10 w-10 items-center justify-center rounded-full font-highlight text-xs transition ${
                     page === currentPage
-                      ? `${DARK_BOX} text-[#f6f3ee]`
+                      ? "bg-primary text-white"
                       : "text-slate-500 hover:bg-primary/5 hover:text-[var(--nk-primary-ink)]"
                   }`}
                 >

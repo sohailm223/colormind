@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 
 import {
-  DarkBox,
   Masthead,
   NumberedRows,
   PAGE_VARS,
@@ -83,19 +82,25 @@ export default function ContactPage() {
       {/* ------------------------------------------------------------ the inbox */}
       <section className="px-4 pt-14 md:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          <DarkBox eyebrow="Email" title="Straight to the inbox.">
-            <a
-              href={`mailto:${SITE_EMAIL}`}
-              className="group inline-flex items-center gap-3 rounded-full bg-[#f6f3ee] px-6 py-3.5 text-sm font-semibold text-[#151310] transition-colors hover:bg-[#b6c5a4]"
-            >
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              {SITE_EMAIL}
-            </a>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-[#f6f3ee]/75">
-              No ticket system and no chatbot. If your message needs an answer you can act on, it
-              will come from a human.
-            </p>
-          </DarkBox>
+          <div className="relative overflow-hidden rounded-[1.5rem] bg-[linear-gradient(135deg,#eef1e7_0%,#f8f7f2_68%,#e3e8da_100%)] p-5 shadow-[0_18px_55px_rgba(21,19,16,0.07)] ring-1 ring-black/[0.04] md:p-7">
+            <span aria-hidden="true" className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-primary/15 blur-3xl" />
+            <div className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+              <div className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-white shadow-[0_10px_25px_rgba(108,121,96,0.22)]">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-highlight text-[15px] uppercase tracking-[0.2em] text-primary">Direct email</p>
+                  <h2 className="mt-2 font-heading text-2xl leading-tight md:text-3xl">Straight to the people building PixHolm.</h2>
+                  <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">No ticket queue or chatbot. Include the tool, page URL, browser, and what you expected; a human will reply within two working days.</p>
+                </div>
+              </div>
+              <a href={`mailto:${SITE_EMAIL}`} className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-primary">
+                {SITE_EMAIL}
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

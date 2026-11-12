@@ -20,11 +20,13 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Redo2,
   Save,
   Search,
   Shuffle,
   Sparkles,
   Trash2,
+  Undo2,
 } from "lucide-react";
 
 import {
@@ -62,6 +64,7 @@ import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getToolPageMeta, ToolInfoButton } from "@/components/tools/ToolPageHeader";
+import { ToolModeToggle } from "@/components/tools/ToolWorkspacePrimitives";
 
 const LIVE_CLASS = "phg-live";
 const GRAIN_CLASS = "phg-grain";
@@ -557,7 +560,7 @@ function KindTabs({ value, onChange, className = "", listClassName = "" }) {
           <TabsTrigger
             key={name}
             value={name}
-            className="h-9 rounded-full px-2 text-xs font-black text-slate-500 transition data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+            className="h-9 rounded-full px-2 text-xs font-semibold text-slate-500 transition data-[state=active]:bg-white data-[state=active]:text-slate-950 data-[state=active]:shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
           >
             {name}
           </TabsTrigger>
@@ -674,7 +677,7 @@ function Chip({
       disabled={disabled}
       title={title}
       aria-pressed={active}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 text-xs font-black transition disabled:cursor-not-allowed disabled:opacity-40 ${tone} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${tone} ${className}`}
     >
       {children}
     </button>
@@ -686,10 +689,10 @@ function SliderRow({ label, value, min, max, step = 1, suffix = "", onChange, cl
   return (
     <label className={`block ${className}`}>
       <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[15px] font-black uppercase tracking-[0.14em] text-slate-500">
+        <span className="text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-500">
           {label}
         </span>
-        <span className="font-highlight text-xs font-bold text-slate-950">
+        <span className="font-highlight text-xs font-semibold text-slate-950">
           {value}
           {suffix}
         </span>
@@ -829,10 +832,10 @@ function Stepper({ value, onChange, min = 0, max = 100, suffix, ariaLabel, class
           if (Number.isNaN(next)) return;
           onChange(Math.min(max, Math.max(min, Math.round(next))));
         }}
-        className="w-full min-w-0 bg-transparent text-center font-highlight text-xs font-bold text-slate-950 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-full min-w-0 bg-transparent text-center font-highlight text-xs font-semibold text-slate-950 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       {suffix ? (
-        <span className="shrink-0 text-[15px] font-black text-slate-400">{suffix}</span>
+        <span className="shrink-0 text-[15px] font-semibold text-slate-400">{suffix}</span>
       ) : null}
     </span>
   );
@@ -851,7 +854,7 @@ function TextField({ value, onChange, ariaLabel, placeholder, className = "" }) 
         spellCheck={false}
         autoComplete="off"
         onChange={(event) => onChange(event.target.value)}
-        className="w-full min-w-0 bg-transparent font-highlight text-xs font-bold text-slate-950 outline-none placeholder:font-medium placeholder:text-slate-400"
+        className="w-full min-w-0 bg-transparent font-highlight text-xs font-semibold text-slate-950 outline-none placeholder:font-medium placeholder:text-slate-400"
       />
     </span>
   );
@@ -871,7 +874,7 @@ function Switch({ checked, onChange, label, id }) {
       {label ? (
         <Label
           htmlFor={controlId}
-          className="cursor-pointer text-[15px] font-black tracking-normal text-slate-600"
+          className="cursor-pointer text-[15px] font-semibold tracking-normal text-slate-600"
         >
           {label}
         </Label>
@@ -894,7 +897,7 @@ function Dropdown({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className={`inline-flex items-center gap-2 rounded-full px-4 text-xs font-black transition ${
+          className={`inline-flex items-center gap-2 rounded-full px-4 text-xs font-semibold transition ${
             variant === "primary"
               ? "bg-primary text-white hover:bg-primary/90"
               : "bg-white text-slate-600 ring-1 ring-slate-200 hover:text-slate-950"
@@ -988,7 +991,7 @@ function HistoryMenu({ items, onPick, onClear }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-full bg-white px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 transition hover:text-slate-950"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:text-slate-950"
         >
           <History className="h-4 w-4" />
           History
@@ -1009,7 +1012,7 @@ function HistoryMenu({ items, onPick, onClear }) {
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-black text-slate-950">
+                <span className="block truncate text-xs font-semibold text-slate-950">
                   {item.name}
                 </span>
                 <span className="block truncate text-[15px] font-semibold text-slate-400">
@@ -1085,7 +1088,7 @@ function StopBar({ stops, activeId, onSelect, onMove }) {
           <span
             key={stop.id}
             style={{ left: `${stop.pos}%` }}
-            className="absolute -translate-x-1/2 font-highlight text-[15px] font-bold text-slate-500"
+            className="absolute -translate-x-1/2 font-highlight text-[15px] font-semibold text-slate-500"
           >
             {stop.pos}%
           </span>
@@ -1237,7 +1240,7 @@ function PresetLibrary({
                     className="block h-24 rounded-xl ring-1 ring-slate-900/5"
                     style={{ backgroundImage: preset.css }}
                   />
-                  <span className="mt-2 block truncate text-xs font-black text-slate-950">
+                  <span className="mt-2 block truncate text-xs font-semibold text-slate-950">
                     {preset.name}
                   </span>
                   <span className="block truncate text-[15px] font-medium text-slate-400">
@@ -1285,6 +1288,38 @@ export default function CssGradientGenerator() {
   const [moreAnim, setMoreAnim] = useState(false);
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [canPick, setCanPick] = useState(false);
+  const [workspaceMode, setWorkspaceMode] = useState("basic");
+  const undoStackRef = useRef([]);
+  const redoStackRef = useRef([]);
+  const lastLayersRef = useRef(JSON.stringify(presetToLayers(STARTER_PRESET)));
+  const restoringRef = useRef(false);
+
+  useEffect(() => {
+    const next = JSON.stringify(layers);
+    if (next === lastLayersRef.current) return;
+    if (!restoringRef.current) {
+      undoStackRef.current = [...undoStackRef.current.slice(-29), lastLayersRef.current];
+      redoStackRef.current = [];
+    }
+    restoringRef.current = false;
+    lastLayersRef.current = next;
+  }, [layers]);
+
+  const undoLayers = () => {
+    const previous = undoStackRef.current.pop();
+    if (!previous) return;
+    redoStackRef.current.push(JSON.stringify(layers));
+    restoringRef.current = true;
+    setLayers(JSON.parse(previous));
+  };
+
+  const redoLayers = () => {
+    const next = redoStackRef.current.pop();
+    if (!next) return;
+    undoStackRef.current.push(JSON.stringify(layers));
+    restoringRef.current = true;
+    setLayers(JSON.parse(next));
+  };
 
   const current = layers[Math.min(activeLayer, layers.length - 1)] || layers[0];
 
@@ -1699,6 +1734,9 @@ export default function CssGradientGenerator() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <ToolModeToggle mode={workspaceMode} onChange={setWorkspaceMode} />
+            <button type="button" onClick={undoLayers} className="grid h-11 w-11 place-items-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200" aria-label="Undo gradient change"><Undo2 className="h-4 w-4" /></button>
+            <button type="button" onClick={redoLayers} className="grid h-11 w-11 place-items-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200" aria-label="Redo gradient change"><Redo2 className="h-4 w-4" /></button>
             <ToolInfoButton tool={GRADIENT_TOOL_INFO} />
             <HistoryMenu
               items={historyItems}
@@ -1708,7 +1746,7 @@ export default function CssGradientGenerator() {
             <Button
               variant="outline"
               onClick={surprise}
-              className="border-0 bg-white px-5 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
+              className="border-0 bg-white px-5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
             >
               <Sparkles className="h-4 w-4" />
               Surprise me
@@ -1716,7 +1754,7 @@ export default function CssGradientGenerator() {
             <Button
               variant="outline"
               onClick={reset}
-              className="border-0 bg-white px-5 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
+              className="border-0 bg-white px-5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
             >
               <RotateCcw className="h-4 w-4" />
               Reset
@@ -1724,7 +1762,7 @@ export default function CssGradientGenerator() {
             <Button
               variant="outline"
               onClick={share}
-              className="border-0 bg-white px-5 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
+              className="border-0 bg-white px-5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
             >
               <Link2 className="h-4 w-4" />
               {copied === "share" ? "Copied" : "Share"}
@@ -1805,7 +1843,7 @@ export default function CssGradientGenerator() {
                     }`}
                   />
                   <span
-                    className={`hidden text-[15px] font-black uppercase tracking-[0.24em] sm:block ${
+                    className={`hidden text-[15px] font-semibold uppercase tracking-[0.24em] sm:block ${
                       seeThrough ? "text-slate-500" : "text-white/85"
                     }`}
                   >
@@ -1830,13 +1868,17 @@ export default function CssGradientGenerator() {
             )}
 
             <span
-              className={`pointer-events-none absolute left-5 top-4 flex items-center gap-2 text-[15px] font-black uppercase tracking-[0.18em] sm:left-7 ${
+              className={`pointer-events-none absolute left-5 top-4 flex items-center gap-2 text-[15px] font-semibold uppercase tracking-[0.18em] sm:left-7 ${
                 textMode || seeThrough ? "text-slate-500" : "text-white/85"
               }`}
             >
               <span className="h-2 w-2 rounded-full bg-current" />
               Live preview
             </span>
+            <div className={`pointer-events-none absolute right-4 top-4 hidden items-center gap-2 sm:flex ${textMode || seeThrough ? "text-slate-700" : "text-white"}`}>
+              <span className="rounded-full bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur">CSS supported</span>
+              <span className="rounded-full bg-black/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur">{playing && animated ? (layers.length > 3 ? "Motion: heavy" : "Motion: efficient") : "Motion: still"}</span>
+            </div>
 
             <div className="thin-scroll absolute inset-x-3 bottom-3 flex items-center gap-2 overflow-x-auto sm:inset-x-4 sm:bottom-4">
               {SURFACES.map(({ id, label, icon: Icon }) => (
@@ -1868,7 +1910,7 @@ export default function CssGradientGenerator() {
 
         {/* ── the editors ──────────────────────────────────────────── */}
         <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_470px] xl:grid-cols-[minmax(0,1fr)_510px]">
-          <div className="min-w-0 space-y-3">
+          <div className={`min-w-0 space-y-3 ${workspaceMode === "basic" ? "[&>*:not(:first-child)]:hidden" : ""}`}>
             <Card
               title="Colour picker"
               hint={
@@ -1931,7 +1973,7 @@ export default function CssGradientGenerator() {
                       }}
                       className="flex-1"
                     />
-                    <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-bold text-slate-500">
+                    <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-semibold text-slate-500">
                       {Math.round(activeAlpha * 100)}%
                     </span>
                   </div>
@@ -1940,7 +1982,7 @@ export default function CssGradientGenerator() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-[#f6f3ee] px-3 ring-1 ring-slate-200 focus-within:ring-primary">
-                      <span className="text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">
+                      <span className="text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                         HEX
                       </span>
                       <input
@@ -1953,7 +1995,7 @@ export default function CssGradientGenerator() {
                             patchStop(activeStop.id, { color: next });
                           }
                         }}
-                        className="w-full min-w-0 bg-transparent font-highlight text-xs font-bold text-slate-950 outline-none"
+                        className="w-full min-w-0 bg-transparent font-highlight text-xs font-semibold text-slate-950 outline-none"
                       />
                     </label>
                     <button
@@ -1968,7 +2010,7 @@ export default function CssGradientGenerator() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="flex h-11 min-w-0 flex-1 items-center truncate rounded-xl bg-[#f6f3ee] px-3 font-highlight text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+                    <span className="flex h-11 min-w-0 flex-1 items-center truncate rounded-xl bg-[#f6f3ee] px-3 font-highlight text-xs font-semibold text-slate-600 ring-1 ring-slate-200">
                       {activeRgba}
                     </span>
                     <button
@@ -1985,7 +2027,7 @@ export default function CssGradientGenerator() {
                   <div className="grid grid-cols-4 gap-2">
                     {CHANNELS.map((channel) => (
                       <label key={channel} className="block">
-                        <span className="mb-1 block text-[15px] font-black uppercase tracking-[0.14em] text-slate-400">
+                        <span className="mb-1 block text-[15px] font-semibold uppercase tracking-[0.14em] text-slate-400">
                           {channel}
                         </span>
                         <Stepper
@@ -2163,7 +2205,7 @@ export default function CssGradientGenerator() {
                   type="button"
                   onClick={() => copy(exportValue, `${format} copied`, format.toLowerCase())}
                   disabled={svgUnavailable}
-                  className="bg-primary px-5 text-xs font-black text-white hover:bg-primary/90"
+                  className="bg-primary px-5 text-xs font-semibold text-white hover:bg-primary/90"
                 >
                   {copied === format.toLowerCase() ? (
                     <Check className="h-4 w-4" />
@@ -2188,7 +2230,7 @@ export default function CssGradientGenerator() {
           </div>
 
           {/* ── everything that shapes the gradient ──────────────────── */}
-          <div className="min-w-0 space-y-3">
+          <div className={`min-w-0 space-y-3 ${workspaceMode === "basic" ? "[&>*:not(:first-child)]:hidden" : ""}`}>
             <Card
               title="Presets"
               hint="Beautiful gradients to get you started."
@@ -2217,7 +2259,7 @@ export default function CssGradientGenerator() {
                     type="button"
                     variant="outline"
                     onClick={() => setLibraryOpen(true)}
-                    className="border-0 bg-[#f6f3ee] px-4 text-xs font-black text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
+                    className="border-0 bg-[#f6f3ee] px-4 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 hover:translate-y-0 hover:border-0 hover:bg-white hover:text-slate-950"
                   >
                     View all <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
@@ -2251,7 +2293,7 @@ export default function CssGradientGenerator() {
                         style={{ backgroundImage: preset.css }}
                       />
                       <span className="mt-1.5 flex items-center gap-1 px-0.5">
-                        <span className="min-w-0 flex-1 truncate text-[15px] font-black text-slate-950">
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-slate-950">
                           {preset.name}
                         </span>
                         {inUse ? <Check className="h-3 w-3 shrink-0 text-primary" /> : null}
@@ -2313,7 +2355,7 @@ export default function CssGradientGenerator() {
                           className="flex-1"
                           trackClass="h-3"
                         />
-                        <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-bold text-slate-500">
+                        <span className="w-10 shrink-0 text-right font-highlight text-[15px] font-semibold text-slate-500">
                           {entry.opacity}%
                         </span>
                       </span>

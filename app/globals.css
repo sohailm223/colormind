@@ -2,9 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+body.optimizer-workspace-active [data-tool-page-header] {
+  display: none;
+}
+
+body.resizer-workspace-active [data-tool-page-header] {
+  display: none;
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .font-mono,
+  .font-serif,
+  .font-sans {
+    font-family: var(--font-body) !important;
   }
 }
 
@@ -14,9 +28,9 @@
 }
 
 .auth-panel :where(.cl-headerTitle) {
-  font-family: var(--font-heading), Georgia, serif !important;
+  font-family: var(--font-heading) !important;
   font-style: normal !important;
-  font-weight: 400 !important;
+  font-weight: 700 !important;
   letter-spacing: 0 !important;
 }
 
@@ -163,7 +177,7 @@
   background: color-mix(in srgb, var(--brand-primary) 10%, white);
   padding: 0.45rem 0.75rem;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -202,10 +216,10 @@
 
 @layer base {
   :root {
-    --font-heading: "PP Editorial New", Georgia, serif;
-    --font-display: "PP Editorial New", Georgia, serif;
-    --font-highlight: "Courier Prime", monospace;
-    --font-body: "Inter Tight Variable", "Inter Tight", sans-serif;
+    --font-heading: "Bricolage Grotesque Variable", sans-serif;
+    --font-display: "Bricolage Grotesque Variable", sans-serif;
+    --font-highlight: "Bricolage Grotesque Variable", sans-serif;
+    --font-body: "Bricolage Grotesque Variable", sans-serif;
 
     /* Brand palette: change these once to update the site's core colors. */
     --brand-primary: #5d6a4a;
@@ -450,14 +464,14 @@
   h5,
   h6 {
     font-family: var(--font-heading);
-    font-weight: 400;
+    font-weight: 700 !important;
     font-style: normal;
     letter-spacing: 0;
   }
 
   .font-heading {
     font-style: normal !important;
-    font-weight: 400 !important;
+    font-weight: 700 !important;
   }
 
 }

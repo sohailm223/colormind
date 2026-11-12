@@ -161,11 +161,11 @@ function SavedPalettesAccount() {
               {stats.map(([label, value]) => (
                 <div key={label} className="rounded-2xl bg-white/75 p-4 ring-1 ring-slate-200">
                   <strong className="block font-heading text-3xl text-slate-950">{value}</strong>
-                  <span className="mt-1 block text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</span>
+                  <span className="mt-1 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</span>
                 </div>
               ))}
             </div>
-            <button onClick={loadSaved} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-black text-white transition hover:bg-primary">
+            <button onClick={loadSaved} className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-slate-950 px-5 text-sm font-semibold text-white transition hover:bg-primary">
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
@@ -183,11 +183,11 @@ function SavedPalettesAccount() {
                 <h2 className="font-heading text-3xl">Sign in to see account palettes</h2>
                 <p className="mt-3 text-sm leading-6 text-slate-600">The extension still saves guest palettes locally, but account sync needs login.</p>
                 <SignInButton mode="modal">
-                  <button className="mt-6 h-12 rounded-full bg-slate-950 px-6 text-sm font-black text-white">Sign in</button>
+                  <button className="mt-6 h-12 rounded-full bg-slate-950 px-6 text-sm font-semibold text-white">Sign in</button>
                 </SignInButton>
               </div>
             ) : loading ? (
-              <div className="rounded-[1.4rem] bg-white p-8 text-center font-bold text-slate-500 ring-1 ring-slate-200">Loading palettes...</div>
+              <div className="rounded-[1.4rem] bg-white p-8 text-center font-semibold text-slate-500 ring-1 ring-slate-200">Loading palettes...</div>
             ) : palettes.length ? (
               <>
                 <div className="grid gap-3 rounded-[1.4rem] bg-white/80 p-4 ring-1 ring-slate-200 md:grid-cols-[1fr_220px]">
@@ -197,13 +197,13 @@ function SavedPalettesAccount() {
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
                       placeholder="Search palettes, websites, or HEX"
-                      className="h-12 w-full rounded-full border border-slate-200 bg-white pl-11 pr-4 text-sm font-bold outline-none focus:border-primary"
+                      className="h-12 w-full rounded-full border border-slate-200 bg-white pl-11 pr-4 text-sm font-semibold outline-none focus:border-primary"
                     />
                   </label>
                   <select
                     value={websiteFilter}
                     onChange={(event) => setWebsiteFilter(event.target.value)}
-                    className="h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold outline-none focus:border-primary"
+                    className="h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-primary"
                   >
                     {websites.map((website) => (
                       <option key={website} value={website}>{website === "all" ? "All websites" : website}</option>
@@ -218,7 +218,7 @@ function SavedPalettesAccount() {
                       <p className="mt-1 text-sm font-semibold text-slate-500">{palette.websiteHost || "Manual palette"} - {palette.colors?.length || 0} colors</p>
                     </div>
                     {palette.websiteUrl ? (
-                      <a href={palette.websiteUrl} target="_blank" className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-black text-slate-700" rel="noreferrer">
+                      <a href={palette.websiteUrl} target="_blank" className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700" rel="noreferrer">
                         Website
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
@@ -229,7 +229,7 @@ function SavedPalettesAccount() {
                     {(palette.colors || []).map((color, index) => (
                       <button key={`${palette._id}-${color}-${index}`} onClick={() => copyValue(color, color)} className="group overflow-hidden rounded-2xl bg-slate-50 text-left ring-1 ring-slate-200">
                         <span className="block h-20" style={{ background: color }} />
-                        <span className="block truncate px-2 py-2 text-xs font-black text-slate-700">{color}</span>
+                        <span className="block truncate px-2 py-2 text-xs font-semibold text-slate-700">{color}</span>
                       </button>
                     ))}
                   </div>
@@ -239,26 +239,26 @@ function SavedPalettesAccount() {
                       value={renaming[palette._id] ?? ""}
                       onChange={(event) => setRenaming((prev) => ({ ...prev, [palette._id]: event.target.value }))}
                       placeholder="Rename palette"
-                      className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold outline-none focus:border-primary"
+                      className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold outline-none focus:border-primary"
                     />
-                    <button onClick={() => renamePalette(palette._id)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-black text-white">
+                    <button onClick={() => renamePalette(palette._id)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-white">
                       <Save className="h-4 w-4" />
                       Rename
                     </button>
-                    <button onClick={() => copyValue(formatCss(palette.colors || []), "CSS")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
+                    <button onClick={() => copyValue(formatCss(palette.colors || []), "CSS")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700">
                       <Copy className="h-4 w-4" />
                       CSS
                     </button>
-                    <button onClick={() => copyValue(formatTailwind(palette.colors || []), "Tailwind")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
+                    <button onClick={() => copyValue(formatTailwind(palette.colors || []), "Tailwind")} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700">
                       <Copy className="h-4 w-4" />
                       Tailwind
                     </button>
-                    <button onClick={() => downloadJson(palette)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-black text-slate-700">
+                    <button onClick={() => downloadJson(palette)} className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-700">
                       <Download className="h-4 w-4" />
                       JSON
                     </button>
                   </div>
-                  <button onClick={() => deletePalette(palette._id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-red-50 px-4 text-xs font-black text-red-600">
+                  <button onClick={() => deletePalette(palette._id)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-red-50 px-4 text-xs font-semibold text-red-600">
                     <Trash2 className="h-4 w-4" />
                     Delete palette
                   </button>
@@ -286,9 +286,9 @@ function SavedPalettesAccount() {
                     <div key={item._id} className="overflow-hidden rounded-2xl bg-slate-50 ring-1 ring-slate-200">
                       <button onClick={() => copyValue(item.hex, item.hex)} className="block w-full text-left">
                       <span className="block h-14" style={{ background: item.hex }} />
-                      <span className="block truncate px-2 py-2 text-[15px] font-black">{item.hex}</span>
+                      <span className="block truncate px-2 py-2 text-[15px] font-semibold">{item.hex}</span>
                       </button>
-                      <button onClick={() => deleteColor(item._id)} className="block w-full border-t border-slate-200 py-1.5 text-[15px] font-black text-red-600">Delete</button>
+                      <button onClick={() => deleteColor(item._id)} className="block w-full border-t border-slate-200 py-1.5 text-[15px] font-semibold text-red-600">Delete</button>
                     </div>
                   ))}
                 </div>

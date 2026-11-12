@@ -19,15 +19,18 @@ import {
 
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { ToolHeroShell, ToolMockWindow } from "@/components/tools/ToolHeroShell";
+import { ToolModeToggle, useToolPresets } from "@/components/tools/ToolWorkspacePrimitives";
 import { TOOL_SEO } from "@/data/toolSeo";
 import { trackEvent } from "@/lib/analytics";
 import { copyText } from "@/lib/clipboard";
 
 const PRESETS = {
-  standard: { label: "Standard", length: 16, uppercase: true, numbers: true, symbols: true },
-  readable: { label: "Readable", length: 14, uppercase: true, numbers: true, symbols: false },
-  strong: { label: "Strong", length: 22, uppercase: true, numbers: true, symbols: true },
+  standard: { label: "Standard", mode: "password", length: 16, lowercase: true, uppercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
+  readable: { label: "Readable", mode: "password", length: 14, lowercase: true, uppercase: true, numbers: true, symbols: false, excludeAmbiguous: true },
+  strong: { label: "Strong", mode: "password", length: 24, lowercase: true, uppercase: true, numbers: true, symbols: true, excludeAmbiguous: false },
 };
+
+const PASSPHRASE_WORDS = ["amber", "anchor", "apple", "atlas", "bamboo", "beacon", "birch", "breeze", "cedar", "cinder", "cloud", "comet", "coral", "dawn", "delta", "ember", "falcon", "fern", "forest", "harbor", "hazel", "island", "jade", "lantern", "maple", "meadow", "mist", "moon", "moss", "ocean", "olive", "orbit", "pebble", "pine", "pixel", "river", "sage", "shadow", "shore", "solar", "stone", "summit", "tide", "timber", "valley", "violet", "willow", "zephyr"];
 
 const CATEGORIES = ["Work", "Personal", "Finance", "Social", "Developer", "Client", "Other"];
 
@@ -47,27 +50,43 @@ function secureRandom(max) {
   return values[0] % max;
 }
 
-function estimateEntropy(password, uppercase, numbers, symbols) {
-  let pool = 26;
+function estimateEntropy(password, lowercase, uppercase, numbers, symbols, mode, wordCount) {
+  if (mode === "passphrase") return Math.round(wordCount * Math.log2(PASSPHRASE_WORDS.length));
+  let pool = lowercase ? 26 : 0;
   if (uppercase) pool += 26;
   if (numbers) pool += 10;
   if (symbols) pool += 22;
   return password ? Math.round(password.length * Math.log2(pool)) : 0;
 }
 
-function buildPassword({ length, uppercase, numbers, symbols }) {
-  let chars = "abcdefghijklmnopqrstuvwxyz";
+function buildPassword({ mode = "password", length, lowercase = true, uppercase, numbers, symbols, excludeAmbiguous = false, wordCount = 4, separator = "-", capitalizeWords = false }) {
+  if (mode === "passphrase") {
+    return Array.from({ length: wordCount }, () => {
+      const word = PASSPHRASE_WORDS[secureRandom(PASSPHRASE_WORDS.length)];
+      return capitalizeWords ? `${word[0].toUpperCase()}${word.slice(1)}` : word;
+    }).join(separator);
+  }
+  let chars = lowercase ? "abcdefghijklmnopqrstuvwxyz" : "";
   if (uppercase) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   if (numbers) chars += "0123456789";
   if (symbols) chars += "!@#$%^&*()_+{}[]<>?";
+  if (excludeAmbiguous) chars = chars.replace(/[Il1O0o]/g, "");
+  if (!chars) chars = "abcdefghijklmnopqrstuvwxyz";
   return Array.from({ length }, () => chars[secureRandom(chars.length)]).join("");
 }
 
 export default function PasswordGenerator() {
   const [length, setLength] = useState(16);
+  const [lowercase, setLowercase] = useState(true);
   const [uppercase, setUppercase] = useState(true);
   const [numbers, setNumbers] = useState(true);
   const [symbols, setSymbols] = useState(true);
+  const [excludeAmbiguous, setExcludeAmbiguous] = useState(false);
+  const [mode, setMode] = useState("password");
+  const [complexity, setComplexity] = useState("basic");
+  const [wordCount, setWordCount] = useState(4);
+  const [separator, setSeparator] = useState("-");
+  const [capitalizeWords, setCapitalizeWords] = useState(false);
   const [password, setPassword] = useState("");
   const [masked, setMasked] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -80,13 +99,14 @@ export default function PasswordGenerator() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [vaultStatus, setVaultStatus] = useState(null);
+  const { presets: savedRulePresets, save: saveRulePreset, remove: removeRulePreset } = useToolPresets("password-generator");
 
   const entropy = useMemo(
-    () => estimateEntropy(password, uppercase, numbers, symbols),
-    [numbers, password, symbols, uppercase],
+    () => estimateEntropy(password, lowercase, uppercase, numbers, symbols, mode, wordCount),
+    [lowercase, mode, numbers, password, symbols, uppercase, wordCount],
   );
   const strengthLabel = entropy < 45 ? "Fair" : entropy < 75 ? "Strong" : "Very strong";
-  const lengthPercent = ((length - 8) / 24) * 100;
+  const lengthPercent = ((length - 8) / 56) * 100;
   const strengthBars = Math.max(1, Math.min(4, Math.ceil(entropy / 30)));
   const vaultReady =
     vaultStatus?.clerkConfigured &&
@@ -101,7 +121,7 @@ export default function PasswordGenerator() {
   };
 
   const generate = (settings) => {
-    const nextSettings = settings || { length, uppercase, numbers, symbols };
+    const nextSettings = settings || { mode, length, lowercase, uppercase, numbers, symbols, excludeAmbiguous, wordCount, separator, capitalizeWords };
     setIsGenerating(true);
     window.setTimeout(() => {
       const next = buildPassword(nextSettings);
@@ -120,7 +140,7 @@ export default function PasswordGenerator() {
   };
 
   useEffect(() => {
-    generate({ length: 16, uppercase: true, numbers: true, symbols: true });
+    generate(PRESETS.standard);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -148,9 +168,12 @@ export default function PasswordGenerator() {
     const preset = PRESETS[key];
     setActivePreset(key);
     setLength(preset.length);
+    setMode(preset.mode || "password");
+    setLowercase(preset.lowercase !== false);
     setUppercase(preset.uppercase);
     setNumbers(preset.numbers);
     setSymbols(preset.symbols);
+    setExcludeAmbiguous(Boolean(preset.excludeAmbiguous));
     generate(preset);
   };
 
@@ -258,6 +281,14 @@ export default function PasswordGenerator() {
         <ToolMockWindow>
 
           <div className="p-6 md:p-8 lg:p-10">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-full bg-slate-100 p-1" role="group" aria-label="Generator type">
+                {[{ id: "password", label: "Password" }, { id: "passphrase", label: "Passphrase" }].map((item) => (
+                  <button key={item.id} type="button" aria-pressed={mode === item.id} onClick={() => { setMode(item.id); setActivePreset("custom"); }} className={`rounded-full px-4 py-2 text-sm font-semibold transition ${mode === item.id ? "bg-white text-slate-950 shadow-sm" : "text-slate-500"}`}>{item.label}</button>
+                ))}
+              </div>
+              <ToolModeToggle mode={complexity} onChange={setComplexity} />
+            </div>
             <p className="text-base font-semibold text-slate-950">Your password</p>
             <div className="mt-5 flex items-center gap-4">
               <div
@@ -308,20 +339,21 @@ export default function PasswordGenerator() {
 
             <div className="flex items-center justify-between gap-4">
               <label className="text-base font-semibold text-slate-950" htmlFor="password-length">
-                Length
+                {mode === "passphrase" ? "Words" : "Length"}
               </label>
               <span className="inline-flex items-center gap-3 text-base text-slate-700">
                 <strong className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-xl text-slate-950">
-                  {length}
+                  {mode === "passphrase" ? wordCount : length}
                 </strong>
-                characters
+                {mode === "passphrase" ? "words" : "characters"}
               </span>
             </div>
-            <input
+            {mode === "password" ? <input
               id="password-length"
               type="range"
+              aria-label="Password length"
               min="8"
-              max="32"
+              max="64"
               value={length}
               onChange={(event) => {
                 setLength(Number(event.target.value));
@@ -333,16 +365,17 @@ export default function PasswordGenerator() {
               style={{
                 background: `linear-gradient(to right, var(--brand-primary) 0%, var(--brand-primary) ${lengthPercent}%, rgba(15,23,42,0.12) ${lengthPercent}%, rgba(15,23,42,0.12) 100%)`,
               }}
-            />
+            /> : <input id="password-length" type="range" aria-label="Passphrase word count" min="3" max="8" value={wordCount} onChange={(event) => { setWordCount(Number(event.target.value)); setActivePreset("custom"); }} onMouseUp={() => generate()} onTouchEnd={() => generate()} className="password-range mt-7 h-3 w-full cursor-pointer appearance-none rounded-full" />}
             <div className="mt-3 flex justify-between text-sm font-semibold text-slate-500">
-              <span>8</span>
-              <span>32</span>
+              <span>{mode === "passphrase" ? 3 : 8}</span>
+              <span>{mode === "passphrase" ? 8 : 64}</span>
             </div>
 
-            <div className="mt-8">
+            {mode === "password" ? <div className="mt-8">
               <p className="mb-5 text-base font-semibold text-slate-950">Include</p>
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
+                  ["Lowercase (a-z)", lowercase, setLowercase],
                   ["Uppercase (A-Z)", uppercase, setUppercase],
                   ["Numbers (0-9)", numbers, setNumbers],
                   ["Symbols (!@#)", symbols, setSymbols],
@@ -368,7 +401,13 @@ export default function PasswordGenerator() {
                   </button>
                 ))}
               </div>
-            </div>
+            </div> : <div className="mt-8 grid gap-4 sm:grid-cols-2"><label className="text-sm font-semibold text-slate-700">Separator<select value={separator} onChange={(event) => setSeparator(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4"><option value="-">Hyphen (-)</option><option value="_">Underscore (_)</option><option value=".">Dot (.)</option><option value=" ">Space</option></select></label><button type="button" onClick={() => setCapitalizeWords((value) => !value)} aria-pressed={capitalizeWords} className={toggleClass(capitalizeWords)}><span className={`grid h-7 w-7 place-items-center rounded-md ${capitalizeWords ? "bg-primary text-white" : "border border-slate-200 bg-white text-transparent"}`}><Check className="h-4 w-4" /></span>Capitalize words</button></div>}
+
+            {complexity === "advanced" ? <div className="mt-8 rounded-[1.25rem] bg-slate-50 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-slate-950">Advanced rules</p><p className="mt-1 text-xs text-slate-500">Save reusable settings in this browser.</p></div><button type="button" onClick={() => saveRulePreset({ name: `${mode === "passphrase" ? "Passphrase" : "Password"} preset`, settings: { mode, length, lowercase, uppercase, numbers, symbols, excludeAmbiguous, wordCount, separator, capitalizeWords } })} className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-primary ring-1 ring-slate-200"><Save className="h-4 w-4" />Save preset</button></div>
+              {mode === "password" ? <button type="button" onClick={() => setExcludeAmbiguous((value) => !value)} aria-pressed={excludeAmbiguous} className={`${toggleClass(excludeAmbiguous)} mt-5`}><span className={`grid h-7 w-7 place-items-center rounded-md ${excludeAmbiguous ? "bg-primary text-white" : "border border-slate-200 bg-white text-transparent"}`}><Check className="h-4 w-4" /></span>Exclude ambiguous characters (I, l, 1, O, 0)</button> : null}
+              {savedRulePresets.length ? <div className="mt-5 flex flex-wrap gap-2">{savedRulePresets.map((preset) => <span key={preset.id} className="inline-flex items-center rounded-full bg-white text-xs font-semibold ring-1 ring-slate-200"><button type="button" onClick={() => { const settings = preset.settings || {}; setMode(settings.mode || "password"); setLength(settings.length || 16); setLowercase(settings.lowercase !== false); setUppercase(Boolean(settings.uppercase)); setNumbers(Boolean(settings.numbers)); setSymbols(Boolean(settings.symbols)); setExcludeAmbiguous(Boolean(settings.excludeAmbiguous)); setWordCount(settings.wordCount || 4); setSeparator(settings.separator || "-"); setCapitalizeWords(Boolean(settings.capitalizeWords)); generate(settings); }} className="px-3 py-2">{preset.name}</button><button type="button" onClick={() => removeRulePreset(preset.id)} className="px-2 py-2 text-rose-500" aria-label={`Delete ${preset.name}`}><X className="h-3.5 w-3.5" /></button></span>)}</div> : null}
+            </div> : null}
 
             <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_190px]">
               <button
@@ -419,7 +458,7 @@ export default function PasswordGenerator() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.26em] text-primary">PixHolm Vault</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.26em] text-primary">PixHolm Vault</p>
                 <h2 className="mt-2 text-3xl text-slate-950">Save password</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-600">
                   Store this password in your account with the website, username, category, and notes.
@@ -543,7 +582,7 @@ export default function PasswordGenerator() {
               <button
                 type="submit"
                 disabled={saving || (vaultStatus && !vaultReady)}
-                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-4 text-base font-black text-white transition hover:bg-primary disabled:opacity-60"
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-xl bg-slate-950 px-6 py-4 text-base font-semibold text-white transition hover:bg-primary disabled:opacity-60"
               >
                 <Save className="h-5 w-5" />
                 {saving ? "Saving..." : "Save password"}
@@ -551,7 +590,7 @@ export default function PasswordGenerator() {
               <button
                 type="button"
                 onClick={() => setSaveOpen(false)}
-                className="inline-flex h-[52px] items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-4 text-base font-black text-slate-700 transition hover:text-slate-950"
+                className="inline-flex h-[52px] items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-4 text-base font-semibold text-slate-700 transition hover:text-slate-950"
               >
                 Cancel
               </button>

@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import NextImage from "next/image";
 import JSZip from "jszip";
-import createWorkerPool from "@/lib/workerPool";
 import { emitEvent, trackEvent } from "@/lib/analytics";
 import {
   ReactCompareSlider,
@@ -22,11 +21,13 @@ import {
 } from "@/lib/browserImageHandoff";
 import { imageUrlToFile } from "@/lib/imageUrlToFile";
 import { rememberToolHistory } from "@/lib/toolActivity";
+import { ToolMobileActionBar } from "@/components/tools/ToolWorkspacePrimitives";
 
 const EXAMPLE_PREVIEW = "/optimizer-og.png";
 const allowed = ["image/png", "image/jpeg", "image/jpg", "image/webp", "image/avif"];
 const ADV_KEY = "pixholm_advanced_v1";
 const DEFAULT_QUALITY = 0.82;
+const fileSignature = (file) => `${String(file?.name || "").toLowerCase()}:${file?.size || 0}:${file?.lastModified || 0}`;
 const MAX_UPLOAD_SIZE = 10 * 1024 * 1024;
 const MAX_FILE_COUNT = 20;
 
@@ -163,7 +164,6 @@ export default function ImageOptimizer() {
   const [quality, setQuality] = useState(DEFAULT_QUALITY);
 
   // advanced
-  const [poolSize, setPoolSize] = useState(2);
   const [forceServer, setForceServer] = useState(false);
   const [serverThresholdMB, setServerThresholdMB] = useState(2);
   const [autoOptimizeOnUpload, setAutoOptimizeOnUpload] = useState(true);
@@ -207,18 +207,6 @@ export default function ImageOptimizer() {
     filesRef.current = files;
   }, [files]);
 
-  // worker pool
-  const poolRef = useRef(null);
-  useEffect(() => {
-    poolRef.current = createWorkerPool({ size: poolSize });
-    return () => {
-      if (poolRef.current) {
-        poolRef.current.terminate();
-        poolRef.current = null;
-      }
-    };
-  }, [poolSize]);
-
   // helper to update file by id
   const updateFile = (id, patch) =>
     setFiles((prev) => {
@@ -259,11 +247,8 @@ export default function ImageOptimizer() {
   };
 
   useEffect(() => {
-    const cores = typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2;
-    const suggested = Math.max(1, Math.min(4, Math.floor(cores / 2) || 1));
     const adv = loadAdvanced();
     if (adv) {
-      setPoolSize(adv.poolSize ?? suggested);
       setForceServer(Boolean(adv.forceServer));
       setServerThresholdMB(adv.serverThresholdMB ?? 2);
       setAutoOptimizeOnUpload(
@@ -273,7 +258,6 @@ export default function ImageOptimizer() {
         setDontAskResize(Boolean(adv.dontAskResize));
       }
     } else {
-      setPoolSize(suggested);
       setForceServer(false);
       setServerThresholdMB(2);
       setAutoOptimizeOnUpload(true);
@@ -322,6 +306,7 @@ export default function ImageOptimizer() {
     const skipResizePrompt = Boolean(options.skipResizePrompt);
     const source = options.source || "upload";
     const existingCount = filesRef.current.length;
+    const existingSignatures = new Set(filesRef.current.map((item) => fileSignature(item.file)));
     let slotsLeft = MAX_FILE_COUNT - existingCount;
 
     if (slotsLeft <= 0) {
@@ -345,6 +330,12 @@ export default function ImageOptimizer() {
         addToast(`File exceeds 10MB limit: ${f.name}`, "error");
         continue;
       }
+      const signature = fileSignature(f);
+      if (existingSignatures.has(signature)) {
+        addToast(`Duplicate skipped: ${f.name}`, "error");
+        continue;
+      }
+      existingSignatures.add(signature);
 
       const safeFile =
         mime === f.type
@@ -381,7 +372,6 @@ export default function ImageOptimizer() {
       if (meta.width > 2000 && !dontAskResize && !skipResizePrompt) {
         fileObj.status = "awaiting_resize";
         arr.push(fileObj);
-        setFiles((prev) => [...prev, fileObj]);
         setCurrentFileForResize({ id, fileObj });
         setImageMeta({
           width: meta.width,
@@ -407,8 +397,13 @@ export default function ImageOptimizer() {
         source,
       });
       setFiles((prev) => {
-        const existing = new Set(prev.map((p) => p.id));
-        const toAdd = arr.filter((a) => !existing.has(a.id));
+        const existing = new Set(prev.map((item) => fileSignature(item.file)));
+        const toAdd = arr.filter((item) => {
+          const signature = fileSignature(item.file);
+          if (existing.has(signature)) return false;
+          existing.add(signature);
+          return true;
+        });
         return [...prev, ...toAdd];
       });
       setCurrentIndex((i) => Math.max(0, i ?? 0));
@@ -665,7 +660,7 @@ export default function ImageOptimizer() {
 
   // Submit optimize
   const submitOptimize = async (item, { quality, maxDim = null }) => {
-    const preferServer = true;
+    const preferServer = forceServer || item.size >= serverThresholdMB * 1024 * 1024;
     const toSteps = (values) =>
       [...new Set(values.map((q) => Number(q.toFixed(2))).filter((q) => Number.isFinite(q)))];
 
@@ -1082,6 +1077,11 @@ export default function ImageOptimizer() {
     ? Math.round(Math.max(50, Math.min(100, 50 + ((currentFile.size - currentFile.optimizedSize) / currentFile.size) * 50)))
     : 0;
 
+  useEffect(() => {
+    document.body.classList.toggle("optimizer-workspace-active", files.length > 0);
+    return () => document.body.classList.remove("optimizer-workspace-active");
+  }, [files.length]);
+
   // Show confetti
   useEffect(() => {
     if (isOptimizationComplete && optimizedCount > 0) {
@@ -1093,7 +1093,6 @@ export default function ImageOptimizer() {
   // Save advanced settings
   const saveAdvancedSettings = () => {
     const cfg = {
-      poolSize,
       forceServer,
       serverThresholdMB,
       autoOptimizeOnUpload,
@@ -1124,20 +1123,22 @@ export default function ImageOptimizer() {
           onFilesSelected={handleFilesRef.current}
           quality={quality}
           onQualityChange={setQuality}
+          outputFormat={globalOutput}
+          onOutputFormatChange={setGlobalOutput}
           autoOptimizeOnUpload={autoOptimizeOnUpload}
           onAutoOptimizeChange={setAutoOptimizeOnUpload}
           onUrlImport={importImageUrl}
           urlImporting={isImportingUrl}
         />
       ) : (
-        <div className="grid min-h-screen gap-4 bg-[#fbfaf7] p-3 pb-28 text-slate-950 sm:gap-6 sm:p-5 sm:pb-28 lg:grid-cols-[340px_minmax(0,1fr)_320px] xl:grid-cols-[380px_minmax(0,1fr)_360px]">
+        <div className="optimizer-workspace grid min-h-screen gap-3 bg-[#eeede6] p-2 text-slate-950 sm:p-3 lg:h-screen lg:min-h-0 lg:grid-cols-[280px_minmax(0,1fr)_320px] lg:overflow-hidden xl:grid-cols-[300px_minmax(0,1fr)_350px]">
         {/* Left Panel - Controls */}
-        <div className="flex min-h-0 flex-col rounded-[1.5rem] bg-white/55 backdrop-blur">
+        <div className="flex min-h-0 flex-col rounded-[1.25rem] bg-[#fbfaf7]">
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6">
+          <div className="optimizer-panel flex-1 overflow-y-auto rounded-[1.25rem] bg-[#fbfaf7] p-4 shadow-[0_10px_35px_rgba(24,32,22,0.05)]">
             {/* Upload Area - Drag Enabled */}
             <div
-              className={`mb-4 sm:mb-6 transition-all ${isPageDragging ? "border-emerald-400 " : ""}`}
+              className={`mb-3 transition-all ${isPageDragging ? "border-emerald-400 " : ""}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 setIsPageDragging(true);
@@ -1151,7 +1152,7 @@ export default function ImageOptimizer() {
                 }
               }}
             >
-              <label className="block cursor-pointer rounded-[1.35rem] border-2 border-dashed border-emerald-200 bg-emerald-50/20 p-6 text-center transition hover:border-emerald-400 hover:bg-emerald-50">
+              <label className="block cursor-pointer rounded-xl bg-primary/[0.06] p-3 text-center transition hover:bg-primary/10">
                 <input
                   id="file-input-hero"
                   type="file"
@@ -1163,45 +1164,45 @@ export default function ImageOptimizer() {
                     e.target.value = "";
                   }}
                 />
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-                  <Upload className="h-8 w-8 text-emerald-600" />
+                <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
+                  <Upload className="h-5 w-5 text-emerald-600" />
                 </div>
-                <p className="text-base font-black text-slate-950">Drag & Drop or Click</p>
-                <p className="mt-2 text-sm text-slate-500">JPG, PNG, WebP</p>
+                <p className="text-sm font-semibold text-slate-950">Add more images</p>
+                <p className="mt-1 text-xs text-slate-500">Drop or browse · JPG, PNG, WebP</p>
               </label>
             </div>
 
             {/* Quick Stats */}
             {files.length > 0 && (
-              <div className="mb-5 grid grid-cols-2 gap-3">
-                <div className="border-t border-slate-300/80 pt-4">
-                  <p className="text-xs text-slate-500">Files</p>
-                  <p className="mt-2 text-2xl font-black text-slate-950">{files.length}</p>
-                  <p className="text-xs text-slate-400">image{files.length !== 1 ? "s" : ""}</p>
+              <div className="mb-3 grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-[#f0efe9] px-3 py-2.5">
+                  <p className="text-[11px] leading-none text-slate-500">Files</p>
+                  <p className="mt-1 font-heading text-2xl font-normal leading-none text-slate-950">{files.length}</p>
+                  <p className="mt-1 text-[10px] leading-none text-slate-400">image{files.length !== 1 ? "s" : ""}</p>
                 </div>
-                <div className="border-t border-slate-300/80 pt-4">
-                  <p className="text-xs text-slate-500">Saved</p>
-                  <p className="mt-2 text-2xl font-black text-emerald-600">{netDeltaPercent}%</p>
-                  <p className="text-xs text-slate-400">space saved</p>
+                <div className="rounded-xl bg-[#e5ebdf] px-3 py-2.5">
+                  <p className="text-[11px] leading-none text-primary">Saved</p>
+                  <p className="mt-1 font-heading text-2xl font-normal leading-none text-primary">{netDeltaPercent}%</p>
+                  <p className="mt-1 text-[10px] leading-none text-primary/65">space saved</p>
                 </div>
-                <div className="border-t border-slate-300/80 pt-4">
-                  <p className="text-xs text-slate-500">Original</p>
-                  <p className="mt-2 text-lg font-black">{readable(totalOriginal)}</p>
+                <div className="rounded-xl bg-[#f0efe9] px-3 py-2.5">
+                  <p className="text-[11px] leading-none text-slate-500">Original</p>
+                  <p className="mt-1 text-sm font-semibold leading-tight text-slate-950">{readable(totalOriginal)}</p>
                 </div>
-                <div className="border-t border-slate-300/80 pt-4">
-                  <p className="text-xs text-slate-500">Optimized</p>
-                  <p className="mt-2 text-lg font-black text-emerald-600">{readable(totalOptimized)}</p>
+                <div className="rounded-xl bg-[#f0efe9] px-3 py-2.5">
+                  <p className="text-[11px] leading-none text-slate-500">Optimized</p>
+                  <p className="mt-1 text-sm font-semibold leading-tight text-primary">{readable(totalOptimized)}</p>
                 </div>
               </div>
             )}
 
             {/* Controls */}
             {files.length > 0 && (
-              <div className="space-y-6 border-t border-slate-200 pt-5">
+              <div className="space-y-4 border-t border-slate-200 pt-3">
                 {/* Presets */}
                 <div>
-                  <label className="mb-3 block text-xs font-black uppercase tracking-wide text-slate-500">Optimization Preset</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <label className="mb-3 block text-xs font-semibold uppercase tracking-wide text-slate-500">Optimization Preset</label>
+                  <div className="grid grid-cols-3 gap-1">
                     <button
                       onClick={() => {
                         setQuality(0.75);
@@ -1219,10 +1220,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition ${
                         Math.abs(quality - 0.75) < 0.01
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       Aggressive
@@ -1244,10 +1245,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition ${
                         Math.abs(quality - 0.82) < 0.01
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       Balanced
@@ -1269,10 +1270,10 @@ export default function ImageOptimizer() {
                           }))
                         );
                       }}
-                      className={`rounded-lg px-2 py-2.5 text-xs font-bold transition ${
+                      className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition ${
                         Math.abs(quality - 0.90) < 0.01
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       High
@@ -1283,11 +1284,12 @@ export default function ImageOptimizer() {
                 {/* Compression Quality Slider */}
                 <div>
                   <div className="mb-3 flex items-center justify-between">
-                    <span className="text-base font-black">Quality</span>
-                    <span className="text-sm font-black text-emerald-600">{Math.round(quality * 100)}%</span>
+                    <span className="text-base font-semibold">Quality</span>
+                    <span className="text-sm font-semibold text-emerald-600">{Math.round(quality * 100)}%</span>
                   </div>
                   <input
                     type="range"
+                    aria-label="Optimization quality"
                     min="0.5"
                     max="0.95"
                     step="0.01"
@@ -1316,8 +1318,8 @@ export default function ImageOptimizer() {
 
                 {/* Format */}
                 <div>
-                  <label className="mb-3 block text-base font-black">Format</label>
-                  <div className="grid grid-cols-4 gap-2">
+                  <label className="mb-3 block text-base font-semibold">Format</label>
+                  <div className="grid grid-cols-5 gap-1">
                     <button
                       onClick={() => {
                         setGlobalOutput("same");
@@ -1340,7 +1342,7 @@ export default function ImageOptimizer() {
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "same"
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       Auto
@@ -1366,7 +1368,7 @@ export default function ImageOptimizer() {
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "jpg"
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       JPG
@@ -1392,7 +1394,7 @@ export default function ImageOptimizer() {
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "png"
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       PNG
@@ -1418,7 +1420,7 @@ export default function ImageOptimizer() {
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "webp"
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       WebP
@@ -1444,7 +1446,7 @@ export default function ImageOptimizer() {
                       className={`rounded-lg px-2 py-2 text-xs font-semibold transition ${
                         globalOutput === "avif"
                           ? "bg-emerald-600 text-white shadow-sm"
-                          : "border border-slate-200 bg-slate-50 text-slate-950 hover:bg-slate-100"
+                          : "bg-[#f0efe8] text-slate-950 hover:bg-primary/10"
                       }`}
                     >
                       AVIF
@@ -1453,42 +1455,46 @@ export default function ImageOptimizer() {
                 </div>
 
                 {/* Options */}
-                <div className="space-y-2 sm:space-y-3 border-t border-slate-200 pt-3 sm:pt-5">
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                <div className="grid gap-1 border-t border-slate-200 pt-2">
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs transition hover:text-primary">
                     <input
                       type="checkbox"
+                      aria-label="Keep aspect ratio"
                       checked={keepAspectRatio}
                       onChange={(e) => setKeepAspectRatio(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="peer sr-only"
                     />
-                    <span className="text-xs sm:text-sm">Aspect Ratio</span>
+                    <span>Aspect Ratio</span><span aria-hidden="true" className="relative ml-auto h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-4" />
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs transition hover:text-primary">
                     <input
                       type="checkbox"
+                      aria-label="Remove image metadata"
                       checked={removeMetadata}
                       onChange={(e) => setRemoveMetadata(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="peer sr-only"
                     />
-                    <span className="text-xs sm:text-sm">Remove Metadata</span>
+                    <span>Remove Metadata</span><span aria-hidden="true" className="relative ml-auto h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-4" />
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs transition hover:text-primary">
                     <input
                       type="checkbox"
+                      aria-label="Use next-generation format"
                       checked={convertNextGen}
                       onChange={(e) => setConvertNextGen(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="peer sr-only"
                     />
-                    <span className="text-xs sm:text-sm">Next-Gen Format</span>
+                    <span>Next-Gen Format</span><span aria-hidden="true" className="relative ml-auto h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-4" />
                   </label>
-                  <label className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                  <label className="flex min-h-9 cursor-pointer items-center gap-2 text-xs transition hover:text-primary">
                     <input
                       type="checkbox"
+                      aria-label="Optimize automatically after upload"
                       checked={autoOptimizeOnUpload}
                       onChange={(e) => setAutoOptimizeOnUpload(e.target.checked)}
-                      className="w-4 h-4 accent-emerald-600"
+                      className="peer sr-only"
                     />
-                    <span className="text-xs sm:text-sm">Auto Optimize</span>
+                    <span>Auto Optimize</span><span aria-hidden="true" className="relative ml-auto h-5 w-9 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-4" />
                   </label>
                 </div>
               </div>
@@ -1498,25 +1504,27 @@ export default function ImageOptimizer() {
         </div>
 
         {/* Center Panel - Preview & Files */}
-        <div className="min-h-0 rounded-[1.5rem] bg-white/55 p-5 backdrop-blur sm:p-6">
+        <div className="optimizer-panel optimizer-preview-panel min-h-0 overflow-y-auto rounded-[1.25rem] bg-[#fbfaf7] p-4 shadow-[0_10px_35px_rgba(24,32,22,0.05)] lg:h-full">
           {currentFile ? (
-            <div className="space-y-6">
+            <div className="space-y-3">
               {/* Preview Section */}
               <div>
-                <div className="mb-3 flex items-center justify-between gap-3 sm:mb-4">
+                <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="flex items-center gap-2 text-xl">
                     <FileImage className="h-5 w-5 text-emerald-600" />
                     Preview
                   </h2>
-                  {currentFile.meta?.width > 0 && currentFile.meta?.height > 0 && (
-                    <span className="text-xs tabular-nums text-zinc-500">
-                      {currentFile.meta.width} x {currentFile.meta.height}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {currentFile.meta?.width > 0 && currentFile.meta?.height > 0 && <span className="hidden text-xs tabular-nums text-zinc-500 sm:inline">{currentFile.meta.width} × {currentFile.meta.height}</span>}
+                    {currentFile.status !== "done" && <button type="button" onClick={optimizeAll} disabled={isOptimizing} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white transition hover:bg-primary/90 disabled:opacity-60"><Zap className="h-3.5 w-3.5" />{isOptimizing ? "Optimizing" : "Optimize"}</button>}
+                    {currentFile.status === "done" && <button type="button" onClick={() => downloadSingle(currentFile.id)} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white transition hover:bg-primary/90"><Download className="h-3.5 w-3.5" />Download</button>}
+                    {files.length > 1 && optimizedCount > 0 && <button type="button" onClick={downloadAllZip} className="hidden h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-primary/30 hover:text-primary sm:inline-flex"><Package className="h-3.5 w-3.5" />All</button>}
+                    <button type="button" onClick={() => setAdvancedOpen(true)} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:border-primary/30 hover:text-primary" aria-label="Advanced settings"><Settings className="h-3.5 w-3.5" /></button>
+                  </div>
                 </div>
-                <div className="flex justify-center rounded-2xl bg-slate-50 p-4">
+                <div className="flex justify-center rounded-2xl bg-[#efeee7] p-3">
                   <div
-                    className="w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]"
+                    className="w-full overflow-hidden rounded-2xl bg-white shadow-[0_18px_55px_rgba(15,23,42,0.08)]"
                     style={{
                       width: `min(100%, ${previewWidth}px, calc(65vh * ${previewRatio}))`,
                     }}
@@ -1548,11 +1556,12 @@ export default function ImageOptimizer() {
                         width: "100%",
                       }}
                     />
-                    <div className="flex items-center justify-between bg-white px-5 py-4 text-sm">
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center bg-white px-4 py-3 text-sm">
                       <span>
                         <span className="block text-slate-600">Original</span>
                         <strong className="text-slate-950">{readable(currentFile.size)}</strong>
                       </span>
+                      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">{currentFile.optimizedSize ? Math.max(0, Math.round((1 - currentFile.optimizedSize / currentFile.size) * 100)) : 0}% saved</span>
                       <span className="text-right">
                         <span className="block text-slate-600">Optimized</span>
                         <strong className="text-emerald-600">{readable(currentFile.optimizedSize || currentFile.size)}</strong>
@@ -1584,56 +1593,22 @@ export default function ImageOptimizer() {
                 </div>
               )}
 
-              {/* Metrics Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
-                  <p className="text-xs text-slate-500">Original</p>
-                  <p className="text-sm sm:text-base font-bold mt-1">{readable(currentFile.size)}</p>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
-                  <p className="text-xs text-slate-500">Format</p>
-                  <p className="text-sm sm:text-base font-bold mt-1 text-emerald-600">{mimeToOutput(currentFile.inputMime).toUpperCase()}</p>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
-                  <p className="text-xs text-slate-500">Optimized</p>
-                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">{readable(currentFile.optimizedSize || currentFile.size)}</p>
-                </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-2 sm:p-3">
-                  <p className="text-xs text-slate-500">Saved</p>
-                  <p className="text-sm sm:text-base font-bold text-emerald-400 mt-1">
-                    {currentFile.optimizedSize ? Math.round((1 - currentFile.optimizedSize / currentFile.size) * 100) : 0}%
-                  </p>
-                </div>
-              </div>
-
-              {/* Action Button */}
-              {currentFile.status === "done" && (
-                <button
-                  type="button"
-                  className="w-full rounded-2xl bg-emerald-600 px-4 py-5 text-sm font-black text-white hover:bg-emerald-700 transition flex items-center justify-center gap-2 shadow-[0_18px_55px_rgba(5,150,105,0.22)]"
-                  onClick={() => downloadSingle(currentFile.id)}
-                >
-                  <Download className="h-4 w-4" />
-                  Download Optimized Image
-                </button>
-              )}
-
               {/* File List */}
-              {false && files.length > 1 && (
-                <div className="border-t border-slate-200 pt-4 sm:pt-6">
-                  <p className="text-xs sm:text-sm font-semibold mb-3 uppercase tracking-wide text-slate-500">All Files ({files.length})</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {files.length > 1 && (
+                <div className="border-t border-slate-200 pt-3">
+                  <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">All images</p>
+                  <div className="flex gap-2 overflow-x-auto pb-1">
                     {files.map((f, i) => (
                       <button
                         key={f.id}
                         onClick={() => setCurrentIndex(i)}
-                        className={`text-left rounded-lg border overflow-hidden transition ${
+                        className={`shrink-0 overflow-hidden rounded-lg p-0.5 transition ${
                           i === currentIndex
-                            ? "border-emerald-400 bg-emerald-50"
-                            : "border-slate-200 bg-slate-50 hover:bg-slate-100"
+                            ? "bg-primary/15 ring-2 ring-primary shadow-[0_8px_20px_rgba(86,105,70,0.22)]"
+                            : "bg-slate-100 hover:bg-primary/10"
                         }`}
                       >
-                        <div className="flex gap-3 p-2 sm:p-3">
+                        <div>
                           {/* Thumbnail */}
                           {f.previewUrl && (
                             <div className="flex-shrink-0">
@@ -1644,12 +1619,12 @@ export default function ImageOptimizer() {
                                 height={64}
                                 sizes="(max-width: 640px) 48px, 64px"
                                 unoptimized
-                                className="h-12 w-12 sm:h-16 sm:w-16 object-cover rounded"
+                                className="h-14 w-14 rounded-md object-cover"
                               />
                             </div>
                           )}
                           {/* Info */}
-                          <div className="flex-1 min-w-0 flex flex-col justify-between">
+                          <div className="sr-only">
                             <div className="flex items-start justify-between gap-2">
                               <span className="truncate font-medium text-xs sm:text-sm flex-1">{f.name}</span>
                               {f.status === "done" && <span className="text-emerald-400 flex-shrink-0">✓</span>}
@@ -1677,17 +1652,17 @@ export default function ImageOptimizer() {
         </div>
 
         {/* Right Sidebar - File Progress & Stats */}
-        <aside className="max-h-[calc(100vh-2rem)] min-h-0 overflow-y-auto rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 lg:sticky lg:top-6 lg:flex lg:flex-col">
-          <div className="mb-7">
+        <aside className="optimizer-panel min-h-0 overflow-y-auto rounded-[1.25rem] bg-[#fbfaf7] p-4 shadow-[0_10px_35px_rgba(24,32,22,0.05)] lg:h-full lg:flex lg:flex-col">
+          <div className="mb-3">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
+              <h3 className="flex items-center gap-2 text-sm text-slate-800">
                 <FileImage className="h-4 w-4 text-primary" />
                 Files & progress
               </h3>
               <button
                 type="button"
                 onClick={clearAllFiles}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[15px] font-black text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-xs font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600"
                 aria-label="Remove all files"
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -1699,7 +1674,7 @@ export default function ImageOptimizer() {
             </p>
           </div>
 
-          <div className="mb-7 space-y-2">
+          <div className="space-y-2">
             {files.map((f, i) => {
               const savedPercent = f.optimizedSize && f.size
                 ? Math.max(0, Math.round((1 - f.optimizedSize / f.size) * 100))
@@ -1710,16 +1685,16 @@ export default function ImageOptimizer() {
                 <div
                   key={f.id}
                   onClick={() => setCurrentIndex(i)}
-                  className={`w-full rounded-2xl border p-3 text-left transition ${
+                  className={`w-full cursor-pointer rounded-xl p-2.5 text-left transition ${
                     isActive
-                      ? "border-primary/35 bg-primary/10"
-                      : "border-slate-200 bg-slate-50/70 hover:border-primary/25 hover:bg-primary/5"
+                      ? "bg-primary/15 ring-2 ring-primary shadow-[0_10px_28px_rgba(86,105,70,0.18)]"
+                      : "bg-[#f0efe8] hover:bg-primary/10"
                   }`}
                 >
-                  <div className="flex gap-3">
+                  <div className="flex gap-2">
                     {f.previewUrl ? (
-                      <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white">
-                        <NextImage src={f.previewUrl} alt={`${f.name} preview`} width={56} height={56} sizes="56px" unoptimized className="h-full w-full object-cover" />
+                      <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-white">
+                        <NextImage src={f.previewUrl} alt={`${f.name} preview`} width={48} height={48} sizes="48px" unoptimized className="h-full w-full object-cover" />
                       </div>
                     ) : (
                       <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white text-primary">
@@ -1747,7 +1722,7 @@ export default function ImageOptimizer() {
                             aria-label={`Rename ${f.name}`}
                           />
                         ) : (
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-950">
+                          <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-950">
                             {f.name}
                           </span>
                         )}
@@ -1783,8 +1758,8 @@ export default function ImageOptimizer() {
                         </span>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between gap-3 text-[15px] text-slate-500">
-                        <span>{readable(f.size)}</span>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span className="line-through opacity-70">{readable(f.size)}</span>
                         {f.status === "done" && (
                           <span className="font-semibold text-primary">
                             {readable(f.optimizedSize || f.size)} · {savedPercent}% saved
@@ -1809,7 +1784,7 @@ export default function ImageOptimizer() {
             })}
           </div>
 
-          <div className="border-t border-slate-200 pt-6">
+          <div className="hidden">
             <h3 className="mb-7 flex items-center gap-3 text-sm uppercase tracking-wider text-slate-700">
               <BarChart3 className="h-4 w-4 text-primary" />
               Performance
@@ -1834,7 +1809,7 @@ export default function ImageOptimizer() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-4xl font-black text-emerald-600">{performanceScore}</span>
+                    <span className="text-4xl font-semibold text-emerald-600">{performanceScore}</span>
                     <span className="text-xs text-slate-500 mt-1">Score</span>
                   </div>
                 </div>
@@ -1878,7 +1853,7 @@ export default function ImageOptimizer() {
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-2xl font-black text-emerald-600">95</span>
+                    <span className="text-2xl font-semibold text-emerald-600">95</span>
                   </div>
                 </div>
                 <p className="text-center text-xs text-zinc-500 mt-2">/100</p>
@@ -1886,11 +1861,11 @@ export default function ImageOptimizer() {
 
               {/* Export Options */}
               <div className="border-t border-slate-200 pt-6 space-y-2">
-                <button className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-black text-emerald-700 hover:bg-emerald-100 transition flex items-center justify-center gap-2">
+                <button className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition flex items-center justify-center gap-2">
                   <Package className="h-3.5 w-3.5" />
                   Export Settings
                 </button>
-                <button className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-black text-slate-950 hover:bg-slate-50 transition">
+                <button className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs font-semibold text-slate-950 hover:bg-slate-50 transition">
                   View Full Report
                 </button>
               </div>
@@ -1907,14 +1882,13 @@ export default function ImageOptimizer() {
         </aside>
 
         {files.length > 0 && (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/92 px-3 py-3 shadow-[0_-18px_55px_rgba(15,23,42,0.10)] backdrop-blur">
-            <div className="mx-auto grid max-w-7xl gap-2 sm:grid-cols-3">
+          <ToolMobileActionBar>
               <button
                 type="button"
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition ${
                   isOptimizing
-                    ? "cursor-not-allowed bg-emerald-600/70 text-white"
-                    : "cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
+                    ? "cursor-not-allowed bg-primary/70 text-white"
+                    : "cursor-pointer bg-primary text-white hover:bg-primary/90"
                 }`}
                 onClick={optimizeAll}
                 disabled={isOptimizing}
@@ -1925,9 +1899,9 @@ export default function ImageOptimizer() {
 
               <button
                 type="button"
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-black transition ${
+                className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition ${
                   isOptimizationComplete && optimizedCount > 0
-                    ? "cursor-pointer bg-primary text-white hover:bg-emerald-700"
+                    ? "cursor-pointer bg-slate-950 text-white hover:bg-primary"
                     : "cursor-not-allowed bg-slate-100 text-slate-400"
                 }`}
                 onClick={downloadAllZip}
@@ -1937,17 +1911,10 @@ export default function ImageOptimizer() {
                 Download All
               </button>
 
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-slate-50"
-                onClick={() => setAdvancedOpen(true)}
-                title="Advanced Settings"
-              >
+              <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#ece9e1] text-slate-700 transition hover:bg-primary/10 hover:text-primary" onClick={() => setAdvancedOpen(true)} aria-label="Open advanced settings">
                 <Settings className="h-4 w-4" />
-                Settings
               </button>
-            </div>
-          </div>
+          </ToolMobileActionBar>
         )}
         </div>
       )}
@@ -1961,81 +1928,88 @@ export default function ImageOptimizer() {
       ) : null}
 
       {advancedOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm text-slate-950">Advanced Settings</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#121711]/65 p-4 backdrop-blur-md">
+          <section role="dialog" aria-modal="true" aria-labelledby="optimizer-settings-title" className="w-full max-w-xl overflow-hidden rounded-[1.75rem] bg-[#f7f5ef] shadow-[0_32px_100px_rgba(8,12,7,0.42)]">
+            <header className="relative overflow-hidden bg-[linear-gradient(130deg,#1b2419_0%,#34422e_100%)] px-6 py-5 text-white sm:px-7">
+              <span aria-hidden="true" className="absolute -right-10 -top-16 h-40 w-40 rounded-full bg-[#b6c5a4]/20 blur-3xl" />
+              <div className="relative flex items-start justify-between gap-5">
+                <div>
+                  <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c8d7ba]"><Settings className="h-3.5 w-3.5" /> Image processing</p>
+                  <h2 id="optimizer-settings-title" className="mt-2 font-heading text-2xl font-normal leading-tight">Advanced settings</h2>
+                  <p className="mt-1.5 max-w-md text-sm leading-5 text-white/62">Choose where large files are processed and how the optimizer handles oversized images.</p>
+                </div>
               <button
-                className="text-xs text-slate-500 hover:text-slate-950"
+                type="button"
+                aria-label="Close advanced settings"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm text-white/65 transition hover:bg-white/20 hover:text-white"
                 onClick={() => setAdvancedOpen(false)}
               >
                 ✕
               </button>
-            </div>
-
-            <div className="space-y-4 text-xs text-slate-700">
-              <div className="flex items-center justify-between gap-3">
-                <span>Worker Pool Size</span>
-                <select
-                  value={poolSize}
-                  onChange={(e) => setPoolSize(Number(e.target.value))}
-                  className="bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs text-slate-950 hover:bg-slate-100"
-                >
-                  <option value={1}>1</option>
-                  <option value={2}>2</option>
-                  <option value={3}>3</option>
-                  <option value={4}>4</option>
-                </select>
               </div>
+            </header>
 
-              <label className="flex items-center justify-between gap-3 cursor-pointer hover:opacity-80">
-                <span>Force Server Fallback</span>
+            <div className="space-y-3 p-5 sm:p-6">
+              <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-white p-4 shadow-[0_8px_28px_rgba(24,32,22,0.05)]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Zap className="h-4.5 w-4.5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-slate-950">Prefer server processing</span>
+                  <span className="mt-1 block text-xs leading-5 text-slate-500">When enabled, every image is sent to PixHolm’s optimizer first. Turn it off to process smaller images locally in your browser.</span>
+                </span>
                 <input
                   type="checkbox"
                   checked={forceServer}
                   onChange={(e) => setForceServer(e.target.checked)}
-                  className="accent-blue-500 w-4 h-4"
+                  className="peer sr-only"
                 />
+                <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5" />
               </label>
 
-              <div className="flex items-center justify-between gap-3">
-                <span>Server Threshold (MB)</span>
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={serverThresholdMB}
-                  onChange={(e) => setServerThresholdMB(Number(e.target.value))}
-                  className="w-24 bg-slate-100 border border-slate-200 px-2 py-1 rounded text-xs text-slate-950 hover:bg-slate-100"
-                />
+              <div className={`flex items-start gap-4 rounded-2xl bg-white p-4 shadow-[0_8px_28px_rgba(24,32,22,0.05)] transition ${forceServer ? "opacity-45" : ""}`}>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Package className="h-4.5 w-4.5" /></span>
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="optimizer-server-threshold" className="block text-sm font-semibold text-slate-950">Large-file threshold</label>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">Files at or above this size use the server first. Smaller files stay in the browser. This setting is ignored when server processing is always preferred.</p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <input id="optimizer-server-threshold" type="number" min={1} max={10} step={1} disabled={forceServer} value={serverThresholdMB} onChange={(e) => setServerThresholdMB(Math.max(1, Math.min(10, Number(e.target.value) || 1)))} className="h-10 w-20 rounded-xl bg-[#efeee7] px-3 text-sm font-semibold text-slate-950 outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed" />
+                    <span className="text-xs font-medium text-slate-500">MB per image</span>
+                  </div>
+                </div>
               </div>
 
-              <label className="flex items-center justify-between gap-3 cursor-pointer hover:opacity-80">
-                <span>{`Don't Ask About Large Images`}</span>
+              <label className="flex cursor-pointer items-start gap-4 rounded-2xl bg-white p-4 shadow-[0_8px_28px_rgba(24,32,22,0.05)]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><FileImage className="h-4.5 w-4.5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-slate-950">Skip the large-image resize question</span>
+                  <span className="mt-1 block text-xs leading-5 text-slate-500">Images wider than 2,000px will keep their original dimensions instead of asking whether you want a smaller, faster web version.</span>
+                </span>
                 <input
                   type="checkbox"
                   checked={dontAskResize}
                   onChange={(e) => setDontAskResize(e.target.checked)}
-                  className="accent-blue-500 w-4 h-4"
+                  className="peer sr-only"
                 />
+                <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-primary after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:after:translate-x-5" />
               </label>
-            </div>
 
-            <div className="flex justify-end gap-2 pt-4 border-t border-slate-200">
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <button
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-100 rounded text-xs font-semibold text-slate-950 transition"
+                type="button"
+                className="h-11 rounded-xl px-5 text-sm font-medium text-slate-500 transition hover:bg-slate-200/60 hover:text-slate-950"
                 onClick={() => setAdvancedOpen(false)}
               >
                 Cancel
               </button>
               <button
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-xs font-semibold text-slate-950 transition"
+                type="button"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(86,105,70,0.24)] transition hover:bg-[#526348]"
                 onClick={saveAdvancedSettings}
               >
-                Save
+                <CheckCircle2 className="h-4 w-4" /> Save settings
               </button>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </>

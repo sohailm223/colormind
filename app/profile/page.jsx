@@ -77,7 +77,7 @@ export default function ProfilePage() {
                 <Link
                   key={href}
                   href={href}
-                  className="flex h-[52px] items-center gap-3 rounded-2xl bg-white px-4 text-sm font-black text-slate-800 ring-1 ring-slate-200 transition hover:bg-primary/10 hover:text-primary"
+                  className="flex h-[52px] items-center gap-3 rounded-2xl bg-white px-4 text-sm font-semibold text-slate-800 ring-1 ring-slate-200 transition hover:bg-primary/10 hover:text-primary"
                 >
                   <Icon className="h-5 w-5" />
                   My {title}
@@ -98,7 +98,7 @@ export default function ProfilePage() {
                     <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-slate-500">{label}</span>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{label}</span>
                   </div>
                   <h2 className="mt-5 font-heading text-3xl text-slate-950">{title}</h2>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
@@ -132,14 +132,14 @@ export default function ProfilePage() {
                       colorInputBackground: "#fbfaf7",
                       colorInputText: "#070b1d",
                       borderRadius: "16px",
-                      fontFamily: "var(--font-body), Lato, Arial, sans-serif",
+                      fontFamily: "var(--font-body)",
                     },
                     elements: {
                       rootBox: "w-full",
                       cardBox: "w-full shadow-none",
                       card: "w-full border-0 bg-transparent shadow-none",
                       navbar: "bg-transparent",
-                      navbarButton: "rounded-xl text-sm font-bold",
+                      navbarButton: "rounded-xl text-sm font-semibold",
                       formButtonPrimary: "rounded-full bg-slate-950 text-white hover:bg-primary",
                       formFieldInput: "rounded-xl border-slate-200 bg-white",
                     },
