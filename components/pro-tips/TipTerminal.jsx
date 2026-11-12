@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+
 /* ------------------------------------------------------------------ *
  * TipTerminal.
  *
@@ -10,21 +15,6 @@
  * anywhere: the gutter rule is a painted span so it stays pinned while the
  * code scrolls.
  * ------------------------------------------------------------------ */
-
-const CODE_PATH_RE = /^\/\/\s*([\w./[\]()-]+\.(?:jsx?|tsx?|mjs|php|css|scss|html|json))$/i;
-
-/* Uses the snippet's own leading comment as the bar label when it reads like a
-   path; otherwise the short comment itself; otherwise the caller's fallback. */
-export function terminalLabel(code, fallback = "snippet") {
-  const first = String(code || "").split("\n")[0].trim();
-  const path = first.match(CODE_PATH_RE);
-  if (path) return path[1];
-  if (first.startsWith("//")) {
-    const comment = first.replace(/^\/+\s*/, "");
-    if (comment && comment.length <= 44) return comment;
-  }
-  return fallback;
-}
 
 /* ink shaded with the primary, so the dark boxes are the same colour family
    as the accent rather than plain black */
@@ -71,10 +61,13 @@ export default function TipTerminal({
   tone = "light",
   className = "",
 }) {
+  const [expanded, setExpanded] = useState(false);
   const lines = String(code ?? "").split("\n");
   const pre = compact ? "text-[15px] leading-[1.65]" : "text-[15px] leading-[1.8]";
-  const cap = maxHeight || (compact ? "220px" : "440px");
+  const canExpand = !maxHeight && lines.length > (compact ? 10 : 18);
+  const cap = expanded ? "none" : maxHeight || (compact ? "220px" : "440px");
   const skin = TONES[tone] || TONES.light;
+  const language = String(label).split(".").pop()?.toUpperCase();
 
   return (
     <div className={`relative overflow-hidden rounded-2xl ${skin.surface} ${className}`}>
@@ -87,6 +80,7 @@ export default function TipTerminal({
         <span className={`min-w-0 truncate font-highlight text-[15px] uppercase tracking-[0.2em] ${skin.label}`}>
           {label}
         </span>
+        {language && language !== String(label).toUpperCase() ? <span className={`rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold ${skin.label}`}>{language}</span> : null}
         {action ? <span className="ml-auto flex-none">{action}</span> : null}
       </div>
 
@@ -124,6 +118,7 @@ export default function TipTerminal({
           className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] ${skin.rule}`}
         />
       </div>
+      {canExpand ? <button type="button" onClick={() => setExpanded((value) => !value)} className={`flex min-h-10 w-full items-center justify-center gap-2 text-xs font-semibold transition ${tone === "dark" ? "bg-[#171d16] text-[#dbe6cf]/75 hover:text-white" : "bg-slate-50 text-slate-500 hover:text-primary"}`} aria-expanded={expanded}>{expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}{expanded ? "Collapse code" : `Show all ${lines.length} lines`}</button> : null}
     </div>
   );
 }

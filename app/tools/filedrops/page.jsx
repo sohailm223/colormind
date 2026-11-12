@@ -20,12 +20,14 @@ import {
   ShieldCheck,
   Trash2,
   Upload,
+  WifiOff,
   X,
 } from "lucide-react";
 
 import { toast } from "sonner";
 import ExpiryCountdown from "@/components/filedrops/ExpiryCountdown";
 import GlobalFileDropOverlay from "@/components/tools/GlobalFileDropOverlay";
+import { ToolStatus } from "@/components/tools/ToolWorkspacePrimitives";
 import ToolSeoContent from "@/components/tools/ToolSeoContent";
 import { TOOL_SEO } from "@/data/toolSeo";
 import { copyText } from "@/lib/clipboard";
@@ -97,7 +99,7 @@ function getRecentUrl(item) {
 function Panel({ children, className = "" }) {
   return (
     <section
-      className={`rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.06)] sm:p-6 ${className}`}
+      className={`rounded-[1.35rem] border border-transparent bg-white p-4 shadow-[0_12px_38px_rgba(15,23,42,0.055)] sm:rounded-[1.5rem] sm:border-slate-200 sm:p-6 sm:shadow-[0_24px_70px_rgba(15,23,42,0.06)] ${className}`}
     >
       {children}
     </section>
@@ -129,6 +131,8 @@ export default function FileDropsToolPage() {
   const uploadAbortRef = useRef(null);
   const [progressByIndex, setProgressByIndex] = useState({});
   const [error, setError] = useState("");
+  const [lastFailureRetryable, setLastFailureRetryable] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
   const [drop, setDrop] = useState(null);
   const [copied, setCopied] = useState(false);
   const [selectedDrop, setSelectedDrop] = useState(null);
@@ -266,11 +270,14 @@ export default function FileDropsToolPage() {
     uploadAbortRef.current = null;
     setUploadStatus("");
     setUploading(false);
+    setLastFailureRetryable(true);
     setError("Upload cancelled. Generate the link again to resume from the last chunk.");
+    trackEvent("filedrop_upload_cancelled", { file_count: files.length, total_bytes: selectedBytes });
   };
 
   const generateUpload = async () => {
     setError("");
+    setLastFailureRetryable(false);
     setCopied(false);
     if (!files.length) {
       setError("Select at least one file to upload.");
@@ -283,6 +290,7 @@ export default function FileDropsToolPage() {
 
     const controller = new AbortController();
     uploadAbortRef.current = controller;
+    const uploadStartedAt = Date.now();
 
     const ownerToken = getStoredOwnerToken();
     const headers = ownerToken ? { "X-FileDrops-Owner": ownerToken } : {};
@@ -338,6 +346,8 @@ export default function FileDropsToolPage() {
         file_count: response.files?.length || files.length,
         total_bytes: response.files?.reduce((sum, item) => sum + (item.size || 0), 0) || selectedBytes,
         expiry_days: response.expiryDays || expiryDays,
+        duration_ms: Date.now() - uploadStartedAt,
+        resumed: Boolean(response.resumed),
       });
       rememberToolHistory("filedrops", {
         label: response.files?.[0]?.name || "New FileDrop",
@@ -370,7 +380,17 @@ export default function FileDropsToolPage() {
         }
       }
     } catch (uploadError) {
-      setError(uploadError?.message || "Upload failed.");
+      const retryable = Boolean(uploadError?.retryable) || uploadError?.name === "AbortError" || !navigator.onLine;
+      setLastFailureRetryable(retryable);
+      setError(uploadError?.name === "AbortError" ? "Upload paused. Retry to continue from the last saved part." : uploadError?.message || "Upload failed.");
+      trackEvent("filedrop_upload_failed", {
+        file_count: files.length,
+        total_bytes: selectedBytes,
+        duration_ms: Date.now() - uploadStartedAt,
+        retryable,
+        online: navigator.onLine,
+        error_name: uploadError?.name || "Error",
+      });
     } finally {
       uploadAbortRef.current = null;
       setUploadStatus("");
@@ -433,6 +453,36 @@ export default function FileDropsToolPage() {
     if (ownerReady) refreshDashboard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownerReady]);
+
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    updateConnection();
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!uploading) return undefined;
+    const warnBeforeLeaving = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const noteVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        trackEvent("filedrop_upload_backgrounded", { file_count: files.length, total_bytes: selectedBytes });
+      }
+    };
+    window.addEventListener("beforeunload", warnBeforeLeaving);
+    document.addEventListener("visibilitychange", noteVisibility);
+    return () => {
+      window.removeEventListener("beforeunload", warnBeforeLeaving);
+      document.removeEventListener("visibilitychange", noteVisibility);
+    };
+  }, [files.length, selectedBytes, uploading]);
 
   useEffect(() => {
     const hasLiveCode = Number(drop?.codeExpiresAt || 0) > Date.now();
@@ -719,10 +769,14 @@ export default function FileDropsToolPage() {
       </header>
 
       {/* ------------------------------------------------ workspace */}
-      <main className="bg-[#fbfaf7] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {!showHistory ? <nav aria-label="FileDrop progress" className="mx-auto mb-5 grid w-full max-w-[1540px] grid-cols-4 gap-2 rounded-[1.25rem] bg-white p-2 ring-1 ring-slate-200">
-          {["Add files", "Set expiry", "Upload", "Share"].map((label, index) => { const step = index + 1; const active = step === currentStep; const complete = step < currentStep; return <div key={label} aria-current={active ? "step" : undefined} className={`flex min-h-12 items-center gap-2 rounded-xl px-3 text-xs font-semibold transition ${active ? "bg-[#20241c] text-white" : complete ? "bg-primary/10 text-primary" : "text-slate-400"}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] ${active ? "bg-[#aab493] text-[#20241c]" : complete ? "bg-primary text-white" : "bg-slate-100"}`}>{complete ? "✓" : step}</span><span className="hidden sm:inline">{label}</span></div>; })}
+      <main className="bg-[#f6f5f0] px-3 py-4 sm:bg-[#fbfaf7] sm:px-6 sm:py-8 lg:px-8">
+        {!showHistory ? <nav aria-label="FileDrop progress" className="mx-auto mb-4 grid w-full max-w-[1540px] grid-cols-4 gap-1.5 rounded-[1.1rem] bg-white p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.04)] sm:mb-5 sm:gap-2 sm:rounded-[1.25rem] sm:p-2 sm:ring-1 sm:ring-slate-200">
+          {["Add files", "Set expiry", "Upload", "Share"].map((label, index) => { const step = index + 1; const active = step === currentStep; const complete = step < currentStep; return <div key={label} aria-current={active ? "step" : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-center text-[10px] font-semibold leading-none transition sm:flex-row sm:gap-2 sm:px-3 sm:text-xs ${active ? "bg-[#20241c] text-white" : complete ? "bg-primary/10 text-primary" : "text-slate-400"}`}><span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[9px] sm:h-6 sm:w-6 sm:text-[10px] ${active ? "bg-[#aab493] text-[#20241c]" : complete ? "bg-primary text-white" : "bg-slate-100"}`}>{complete ? "✓" : step}</span><span>{label}</span></div>; })}
         </nav> : null}
+        <div className="mx-auto mb-4 grid w-full max-w-[1540px] gap-3" aria-live="polite">
+          {!isOnline ? <ToolStatus tone="warning" title="You are offline"><span className="inline-flex items-center gap-2"><WifiOff className="h-4 w-4" />Your selected files are still here. Reconnect, then retry to continue from the last saved upload part.</span></ToolStatus> : null}
+          {error ? <ToolStatus tone="error" title="FileDrop was not completed" action={lastFailureRetryable && isOnline ? <button type="button" onClick={generateUpload} className="rounded-lg bg-rose-900 px-3 py-2 text-xs font-semibold text-white">Retry upload</button> : null}>{error}{lastFailureRetryable ? " Successful parts remain valid and will not be uploaded again." : " Review the message and keep any valid files already in the queue."}</ToolStatus> : null}
+        </div>
         <div className="mx-auto grid w-full max-w-[1540px] gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
           {!showHistory && (
             <>
@@ -740,7 +794,7 @@ export default function FileDropsToolPage() {
 
                   <input ref={folderInputRef} type="file" aria-label="Choose a folder to share" multiple webkitdirectory="" className="hidden" disabled={uploading} onChange={(event) => { onPickFiles(event.target.files); event.target.value = ""; }} />
                   <label
-                    className={`mt-4 block cursor-pointer rounded-[1.35rem] border-2 border-dashed px-6 py-9 text-center transition ${
+                    className={`mt-4 block cursor-pointer rounded-[1.25rem] border-2 border-dashed px-4 py-7 text-center transition sm:rounded-[1.35rem] sm:px-6 sm:py-9 ${
                       pageDragActive
                         ? "border-primary bg-primary/10"
                         : "border-primary/25 bg-primary/5 hover:border-primary/60 hover:bg-primary/10"
@@ -757,8 +811,8 @@ export default function FileDropsToolPage() {
                         event.target.value = "";
                       }}
                     />
-                    <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)]">
-                      <Upload className="h-8 w-8 text-primary" />
+                    <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-[0_10px_30px_rgba(15,23,42,0.08)] sm:h-16 sm:w-16 sm:rounded-full">
+                      <Upload className="h-7 w-7 text-primary sm:h-8 sm:w-8" />
                     </span>
                     <span className="mt-5 block text-lg font-semibold text-slate-950">
                       {hasFiles ? "Add more files" : "Drop files here or click to browse"}
@@ -766,13 +820,10 @@ export default function FileDropsToolPage() {
                     <span className="mt-2 block text-sm font-semibold text-slate-500">
                       Documents, images, videos and ZIPs · up to {FILEDROPS_MAX_FILE_LABEL} per file
                     </span>
-                    <span className="mt-5 inline-flex h-11 items-center gap-2 rounded-lg bg-slate-950 px-5 text-xs font-semibold text-white">
-                      <FileText className="h-4 w-4" />
-                      Choose files
+                    <span className="mx-auto mt-5 flex max-w-sm flex-col gap-2 sm:flex-row sm:justify-center">
+                      <span className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 text-xs font-semibold text-white"><FileText className="h-4 w-4" />Choose files</span>
+                      <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); folderInputRef.current?.click(); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-5 text-xs font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200"><FileArchive className="h-4 w-4" />Choose folder</button>
                     </span>
-                    <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); folderInputRef.current?.click(); }} className="ml-2 mt-5 inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700">
-                      <FileArchive className="h-4 w-4" />Choose folder
-                    </button>
                   </label>
                 </Panel>
 
@@ -902,23 +953,7 @@ export default function FileDropsToolPage() {
                         <ExternalLink className="h-4 w-4" />
                         Open link
                       </a>
-                      {shareUrls &&
-                        [
-                          ["WhatsApp", shareUrls.whatsapp],
-                          ["Telegram", shareUrls.telegram],
-                          ["Email", shareUrls.email],
-                          ["X", shareUrls.x],
-                        ].map(([label, href]) => (
-                          <a
-                            key={label}
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-500 transition hover:border-primary/40 hover:text-primary"
-                          >
-                            {label}
-                          </a>
-                        ))}
+                      {shareUrls ? <details className="relative"><summary className="inline-flex h-11 cursor-pointer list-none items-center rounded-xl bg-[#eef1e9] px-4 text-xs font-semibold text-slate-700 transition hover:text-primary">More ways to share</summary><div className="mt-2 grid min-w-[190px] gap-1 rounded-xl bg-white p-2 shadow-[0_14px_38px_rgba(15,23,42,0.12)] ring-1 ring-slate-200 sm:absolute sm:right-0 sm:z-10">{[["WhatsApp", shareUrls.whatsapp], ["Telegram", shareUrls.telegram], ["Email", shareUrls.email], ["X", shareUrls.x]].map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer" onClick={() => trackEvent("filedrop_share_opened", { channel: label.toLowerCase() })} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-primary/10 hover:text-primary">{label}</a>)}</div></details> : null}
                     </div>
 
                     {drop.expiresAt && (

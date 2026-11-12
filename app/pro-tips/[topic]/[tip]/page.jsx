@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import CopyCode from "@/components/pro-tips/CopyCode";
-import TipTerminal, { terminalLabel } from "@/components/pro-tips/TipTerminal";
+import TipTerminal from "@/components/pro-tips/TipTerminal";
+import { terminalLabel } from "@/lib/proTipsTerminal";
 import TechLogo from "@/components/pro-tips/TechLogo";
 import ProTipContents from "@/components/pro-tips/ProTipContents";
 import { getAllProTips, getProTip, getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
@@ -218,7 +219,7 @@ export default async function ProTipDetailPage({ params }) {
 
           <div id="code" className="scroll-mt-28 overflow-hidden rounded-[1.5rem] bg-[color-mix(in_srgb,#151a13_88%,var(--nk-primary))] p-2 shadow-[0_24px_65px_rgba(21,19,16,0.2)] md:p-3">
             <div className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c8d7ba]"><span>Start with the code</span><span className="text-white/45">{String(tip.code || "").split("\n").length} lines</span></div>
-            <TipTerminal tone="dark" code={tip.code} label={terminalLabel(tip.code, `${category.name} snippet`)} action={<CopyCode code={tip.code} variant="dark" />} className="max-h-[31rem] rounded-[1.1rem]" />
+            <TipTerminal tone="dark" code={tip.code} label={terminalLabel(tip.code, `${category.name} snippet`)} action={<CopyCode code={tip.code} variant="dark" />} className="rounded-[1.1rem]" />
           </div>
         </div>
       </section>
@@ -257,7 +258,7 @@ export default async function ProTipDetailPage({ params }) {
       </section>
 
       {/* ------------------------------------------- reasons and notes */}
-      <section className="px-4 py-10 md:px-6 md:py-12">
+      <section className="content-auto px-4 py-10 md:px-6 md:py-12">
         <div className="mx-auto grid w-full max-w-7xl gap-10 border-y border-slate-200/80 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
           <div id="reasons" className="scroll-mt-40 px-1 md:p-4">
             <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
@@ -319,7 +320,7 @@ export default async function ProTipDetailPage({ params }) {
         </div>
       </section>
 
-      <section id="verify" className="scroll-mt-32 px-4 pb-10 md:px-6">
+      <section id="verify" className="content-auto scroll-mt-32 px-4 pb-10 md:px-6">
         <div className="mx-auto w-full max-w-7xl py-6 md:py-8">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Verification checklist</p>
           <div className="mt-5 grid md:grid-cols-2 md:gap-x-10">

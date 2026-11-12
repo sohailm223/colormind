@@ -20,7 +20,7 @@ export function ToolProgress({ value = 0, label = "Processing", detail, tone = "
   </div>;
 }
 
-const STATUS = { success: [CheckCircle2, "bg-emerald-50 text-emerald-800"], warning: [AlertTriangle, "bg-amber-50 text-amber-900"], error: [XCircle, "bg-rose-50 text-rose-800"], info: [Info, "bg-slate-100 text-slate-700"] };
+const STATUS = { success: [CheckCircle2, "bg-primary/10 text-primary"], warning: [AlertTriangle, "bg-amber-50 text-amber-900"], error: [XCircle, "bg-rose-50 text-rose-800"], info: [Info, "bg-slate-100 text-slate-700"] };
 export function ToolStatus({ tone = "info", title, children, action, className }) {
   const [Icon, colors] = STATUS[tone] || STATUS.info;
   return <div className={cn("flex items-start gap-3 rounded-[1.1rem] p-4", colors, className)} role={tone === "error" ? "alert" : "status"} aria-live="polite"><Icon className="mt-0.5 h-5 w-5 shrink-0" /><div className="min-w-0 flex-1">{title ? <p className="text-sm font-semibold">{title}</p> : null}<div className="mt-1 text-sm leading-6 opacity-80">{children}</div></div>{action}</div>;

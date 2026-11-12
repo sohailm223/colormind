@@ -503,7 +503,7 @@ const ImageCanvas = memo(function ImageCanvas({
     <article id={previewId} className="scroll-mt-6 flex flex-col">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <FileImage className="h-4 w-4 flex-shrink-0 text-emerald-600" />
+          <FileImage className="h-4 w-4 flex-shrink-0 text-primary" />
           <input
             type="text"
             value={displayName}
@@ -562,7 +562,7 @@ const ImageCanvas = memo(function ImageCanvas({
                       scheduleDraw();
                     }}
                     aria-label={`Scale ${displayName} in the output canvas`}
-                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-emerald-600"
+                    className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-lg bg-slate-200 accent-primary"
                   />
                 </label>
                 <div className="grid grid-cols-4 gap-2">
@@ -1225,8 +1225,8 @@ export default function ImageResizer() {
           </section>
         ) : (
           <>
-          <div className="grid min-h-[calc(100svh-1rem)] w-full gap-4 px-4 py-4 sm:px-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-            <aside className="min-w-0 rounded-[1.6rem] bg-[#fbfaf7] p-4 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:overflow-y-auto">
+          <div className="grid min-h-[calc(100svh-1rem)] w-full gap-4 bg-[#f3f2ec] px-3 py-3 sm:px-5 sm:py-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+            <aside className="min-w-0 rounded-[1.5rem] bg-white p-4 sm:p-5 xl:sticky xl:top-4 xl:max-h-[calc(100svh-2rem)] xl:overflow-y-auto">
               <header className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-primary">Image Resizer</p>
@@ -1475,7 +1475,7 @@ export default function ImageResizer() {
               </div>
             </aside>
 
-            <main className="flex min-w-0 flex-col rounded-[1.6rem] bg-[#fbfaf7] p-4 shadow-[0_12px_40px_rgba(15,23,42,0.05)] sm:p-5 xl:max-h-[calc(100svh-2rem)]">
+            <main className="flex min-w-0 flex-col rounded-[1.5rem] bg-white p-4 sm:p-5 xl:max-h-[calc(100svh-2rem)]">
               <header className="mb-4 flex flex-wrap items-end justify-between gap-4 pb-2 xl:pr-[22rem]">
                 <div className="min-w-0">
                   <p className="flex items-center gap-2 text-[15px] font-semibold uppercase tracking-[0.2em] text-primary">
@@ -1557,7 +1557,7 @@ export default function ImageResizer() {
 
           {hasFiles ? (
             <aside
-              className={`fixed right-3 z-[70] sm:right-5 xl:right-6 ${queueMinimized ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5 xl:top-20 xl:bottom-auto" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-5 xl:top-20 xl:bottom-auto"} ${queueMinimized ? "w-[210px]" : "w-[min(20rem,calc(100vw-1.5rem))]"}`}
+              className={`relative z-20 mx-3 mt-3 sm:mx-5 xl:fixed xl:right-6 xl:top-20 xl:mx-0 xl:mt-0 ${queueMinimized ? "xl:w-[210px]" : "xl:w-80"}`}
               aria-label="Uploaded image queue"
             >
               {queueMinimized ? (
@@ -1593,7 +1593,7 @@ export default function ImageResizer() {
                   <Maximize2 className="h-4 w-4 text-slate-400" />
                 </button>
               ) : (
-                <div className="overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white/95 shadow-[0_18px_55px_rgba(15,23,42,0.18)] backdrop-blur">
+                <div className="overflow-hidden rounded-[1.35rem] bg-white shadow-[0_12px_35px_rgba(15,23,42,0.08)] xl:shadow-[0_18px_55px_rgba(15,23,42,0.18)]">
                   <header className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">

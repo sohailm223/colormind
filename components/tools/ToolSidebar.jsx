@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
@@ -53,9 +53,9 @@ const CATEGORY_STYLES = {
     title: "Image studio",
   },
   Color: {
-    dot: "bg-emerald-500",
-    tint: "border-emerald-100 bg-gradient-to-br from-emerald-50 to-white text-emerald-900 hover:border-emerald-200",
-    glow: "group-hover/category:bg-emerald-500/10",
+    dot: "bg-primary",
+    tint: "border-primary/15 bg-gradient-to-br from-primary/[0.08] to-white text-slate-900 hover:border-primary/30",
+    glow: "group-hover/category:bg-primary/10",
     title: "Colour & design",
   },
   Design: {
@@ -65,9 +65,9 @@ const CATEGORY_STYLES = {
     title: "Design tools",
   },
   Security: {
-    dot: "bg-lime-500",
-    tint: "border-lime-100 bg-gradient-to-br from-lime-50 to-white text-lime-900 hover:border-lime-200",
-    glow: "group-hover/category:bg-lime-500/10",
+    dot: "bg-primary",
+    tint: "border-primary/15 bg-gradient-to-br from-primary/[0.08] to-white text-slate-900 hover:border-primary/30",
+    glow: "group-hover/category:bg-primary/10",
     title: "Security",
   },
   Developer: {
@@ -146,8 +146,8 @@ function AccountControl({ compact = false, size = "md", align }) {
 export default function ToolSidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [recentSlugs, setRecentSlugs] = useState([]);
-  const railRef = useRef(null);
 
   const activeTool = useMemo(
     () => LIVE_TOOLS.find((tool) => isActiveTool(pathname, tool)) || null,
@@ -184,25 +184,6 @@ export default function ToolSidebar() {
       return rememberRecentTool(activeTool.slug);
     });
   }, [activeTool]);
-
-  // Land with the tool you are inside already lit and centred in the rail,
-  // rather than scrolled back to the top of the list. The rail holds all ten
-  // tools, so one edge of it is always off screen.
-  useEffect(() => {
-    const scroller = railRef.current;
-    const current = scroller?.querySelector('[aria-current="page"]');
-    if (!scroller || !current || typeof scroller.scrollTo !== "function") return;
-
-    const max = scroller.scrollWidth - scroller.clientWidth;
-    if (max <= 0) return;
-
-    const centred = current.offsetLeft - (scroller.clientWidth - current.clientWidth) / 2;
-    const left = Math.max(0, Math.min(centred, max));
-    if (Math.abs(scroller.scrollLeft - left) < 2) return;
-
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    scroller.scrollTo({ left, behavior: still ? "auto" : "smooth" });
-  }, [pathname]);
 
   const primaryNav = [
     "image-optimizer",
@@ -298,7 +279,7 @@ export default function ToolSidebar() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-semibold">All tools</span>
-                  <span className="mt-0.5 block text-[15px] font-semibold text-lime-300">Browse the toolbox</span>
+                  <span className="mt-0.5 block text-[15px] font-semibold text-[#c8d7ba]">Browse the toolbox</span>
                 </span>
                 <ArrowRight className="h-5 w-5 shrink-0" />
               </Link>
@@ -401,7 +382,7 @@ export default function ToolSidebar() {
 
         <AccountControl compact size="sm" align="right" />
 
-        <Sheet>
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <button
               type="button"
@@ -427,7 +408,7 @@ export default function ToolSidebar() {
               </span>
               <span className="flex-1">
                 <span className="block text-base font-semibold">All tools</span>
-                <span className="text-[15px] font-semibold text-lime-300">Browse the toolbox</span>
+                <span className="text-[15px] font-semibold text-[#c8d7ba]">Browse the toolbox</span>
               </span>
               <ArrowRight className="h-5 w-5" />
             </Link>
@@ -469,39 +450,19 @@ export default function ToolSidebar() {
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 backdrop-blur-xl md:hidden"
-        aria-label="Quick tools"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pb-[max(env(safe-area-inset-bottom),0.55rem)] pt-2 backdrop-blur-xl md:hidden"
+        aria-label="File sharing and tools"
       >
-        <div ref={railRef} className="relative flex gap-2 overflow-x-auto thin-scroll">
-          {[
-            { href: "/tools", name: "Tools", Icon: Grid2X2, active: pathname === "/tools" },
-            // Every live tool, so whichever one you are inside is the one lit.
-            // The rail scrolls sideways; it does not need a shortlist.
-            ...LIVE_TOOLS.map((tool) => ({
-              href: tool.href,
-              name: tool.name.replace("Image ", ""),
-              Icon: iconFor(tool),
-              active: isActiveTool(pathname, tool),
-            })),
-          ].map(({ name, href, Icon, active }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-h-[56px] min-w-[72px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 text-[15px] font-semibold transition-colors ${
-                active ? "text-primary" : "text-slate-500 active:bg-slate-900/[0.04]"
-              }`}
-            >
-              <span
-                className={`grid h-7 w-14 place-items-center rounded-full transition-colors ${
-                  active ? "bg-primary/12 text-primary" : "text-slate-500"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="max-w-[64px] truncate">{name}</span>
-            </Link>
-          ))}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <Link href="/tools/filedrops" aria-current={pathname.startsWith("/tools/filedrops") ? "page" : undefined} className={`flex min-h-[54px] items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition ${pathname.startsWith("/tools/filedrops") ? "bg-primary text-white shadow-[0_10px_28px_rgba(108,121,96,0.24)]" : "bg-[#20271c] text-white active:bg-primary"}`}>
+            <Shield className="h-5 w-5" />
+            <span>Send with FileDrops</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <button type="button" onClick={() => setMobileMenuOpen(true)} className="flex min-h-[54px] min-w-[92px] items-center justify-center gap-2 rounded-2xl bg-[#eef1e9] px-4 text-sm font-semibold text-slate-700 active:bg-primary/15" aria-label="Explore all tools">
+            <Menu className="h-4 w-4 text-primary" />
+            Tools
+          </button>
         </div>
       </nav>
     </>

@@ -163,7 +163,7 @@ export default function ToolSeoContent({
   };
 
   return (
-    <section className="mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
+    <section className="content-auto mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
       {includeStructuredData ? (
         <>
           <script
@@ -198,7 +198,7 @@ export default function ToolSeoContent({
         )}
         <div className="grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
           <div className="lg:sticky lg:top-8 lg:self-start">
-            <p className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[15px] font-semibold uppercase tracking-[0.34em] text-primary">
+            <p className="inline-flex rounded-full border border-primary/20 bg-white px-3 py-1.5 text-[15px] font-semibold uppercase tracking-[0.34em] text-primary">
               Guide
             </p>
             <h2 className="mt-5 max-w-xl text-3xl leading-tight text-slate-950 md:text-5xl">

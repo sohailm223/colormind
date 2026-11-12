@@ -20,7 +20,7 @@ export default function GlobalFileDropOverlay({
         <div className="w-full max-w-md rounded-[2rem] bg-slate-950 p-7 text-white">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-lime-300">Processing</p>
+              <p className="text-[15px] font-semibold uppercase tracking-[0.22em] text-[#c8d7ba]">Processing</p>
               <h2 className="mt-2 font-heading text-3xl">{uploadTitle}</h2>
             </div>
             <FileArchive className="h-10 w-10 text-white/50" />

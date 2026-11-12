@@ -29,8 +29,8 @@ import {
 const toolVisuals = {
   "image-optimizer": {
     Icon: Gauge,
-    tint: "bg-emerald-50 text-primary",
-    ring: "ring-emerald-200",
+    tint: "bg-primary/10 text-primary",
+    ring: "ring-primary/20",
     short: "Compress images without losing the polished finish.",
   },
   "image-resizer": {
@@ -47,8 +47,8 @@ const toolVisuals = {
   },
   "image-converter": {
     Icon: RefreshCw,
-    tint: "bg-lime-50 text-lime-800",
-    ring: "ring-lime-200",
+    tint: "bg-primary/10 text-primary",
+    ring: "ring-primary/20",
     short: "Convert HEIC/HEIF inputs to PNG, JPG, WebP, AVIF, or GIF.",
   },
   "password-generator": {
@@ -77,8 +77,8 @@ const toolVisuals = {
   },
   "palette-studio": {
     Icon: Sparkles,
-    tint: "bg-emerald-50 text-primary",
-    ring: "ring-emerald-200",
+    tint: "bg-primary/10 text-primary",
+    ring: "ring-primary/20",
     short: "Generate, lock, share, and export accessible palettes.",
   },
   "color-palette": {
