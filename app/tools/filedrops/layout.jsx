@@ -1,11 +1,13 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Free 5GB File Transfer, No Login";
+const title = "Send Large Files Free Online (Up to 5GB, No Login) | PixHolm";
 const description =
-  "Send files up to 5 GB with no login. FileDrops creates private links that expire in 1–7 days, with previews, ZIP downloads and download limits.";
+  "Share large files up to 5GB free with expiring links, QR codes, or a 6-digit receive key. Fast, private temporary file transfer with no account needed.";
 
 export const metadata = {
-  title,
+  title: {
+    absolute: title,
+  },
   description,
   alternates: {
     canonical: `${SITE_URL}/tools/filedrops`,
@@ -42,7 +44,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "PixHolm.com FileDrops Beta secure file sharing tool",
+        alt: "PixHolm FileDrops secure file sharing tool",
       },
     ],
   },

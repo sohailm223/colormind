@@ -2,10 +2,12 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title:
-    "Bulk Image Downloader from Any Webpage",
+    {
+    absolute: "Bulk Image Downloader – Extract Images from URL | PixHolm",
+  },
 
   description:
-    "Download images from webpage URLs. Use a bulk image downloader from URL to find, preview, select, and save public JPG, PNG, JPEG, and WebP images.",
+    "Paste any public webpage URL to preview, filter, and download all images in original quality as a ZIP file. Free online image extractor with no login.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/image-downloader`,
@@ -31,10 +33,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Bulk Image Downloader from Any Webpage | PixHolm.com",
+      "Bulk Image Downloader – Extract Images from URL | PixHolm",
 
     description:
-      "Paste a public webpage URL and preview, select, and download original-quality images individually or as a ZIP file.",
+      "Paste any public webpage URL to preview, filter, and download all images in original quality as a ZIP file. Free online image extractor with no login.",
 
     url: "/tools/image-downloader",
 
@@ -43,7 +45,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Image Downloader Tool by PixHolm.com",
+        alt: "Bulk Image Downloader | PixHolm",
       },
     ],
   },
@@ -52,10 +54,10 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Bulk Image Downloader from Any Webpage URL | PixHolm.com",
+      "Bulk Image Downloader – Extract Images from URL | PixHolm",
 
     description:
-      "Extract and download original-quality images from any public webpage URL. Save single images or bulk download as ZIP instantly.",
+      "Paste any public webpage URL to preview, filter, and download all images in original quality as a ZIP file. Free online image extractor with no login.",
 
     images: ["/og-main.png"],
   },

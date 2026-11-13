@@ -23,32 +23,32 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: {
-    absolute: "Free Image, Color & Developer Tools | PixHolm",
+    absolute: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
   },
   description:
-    "Optimize, resize and convert images online, create accessible color palettes and CSS gradients, compare code, and share files securely. Free, browser-based and easy to use.",
+    "Compress, resize, and convert images, generate CSS gradients, build WCAG color palettes, and send 5GB files free in your browser. No account required.",
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "Free Image, Color & Developer Tools | PixHolm",
+    title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description:
-      "Optimize and convert images, build accessible palettes and gradients, compare code, and share files with focused browser tools.",
+      "Compress, resize, and convert images, generate CSS gradients, build WCAG color palettes, and send 5GB files free in your browser. No account required.",
     url: "/",
     images: [
       {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "PixHolm.com homepage",
+        alt: "PixHolm homepage",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Image, Color & Developer Tools | PixHolm",
+    title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description:
-      "Optimize and convert images, build accessible palettes and gradients, compare code, and share files with focused browser tools.",
+      "Compress, resize, and convert images, generate CSS gradients, build WCAG color palettes, and send 5GB files free in your browser. No account required.",
     images: ["/og-main.png"],
   },
   other: {

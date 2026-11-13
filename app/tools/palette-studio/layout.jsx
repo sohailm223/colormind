@@ -1,11 +1,13 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Palette Studio: WCAG Color Palette Generator";
+const title = "Interactive Palette Generator & Contrast Checker | PixHolm";
 const description =
-  "Generate shareable color palettes with lock and reroll controls, WCAG contrast checks, CSS variables, Tailwind config, SCSS export, and URL palette sharing.";
+  "Generate, lock, and reroll accessible color palettes with live WCAG contrast scores. Export instantly to CSS variables, Tailwind config, SCSS, or JSON.";
 
 export const metadata = {
-  title,
+  title: {
+    absolute: title,
+  },
   description,
   keywords: [
     "palette studio",
@@ -30,7 +32,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "PixHolm Palette Studio color palette generator",
+        alt: "PixHolm Interactive Palette Generator and Contrast Checker",
       },
     ],
   },

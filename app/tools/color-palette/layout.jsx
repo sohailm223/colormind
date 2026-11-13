@@ -1,8 +1,8 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Color Palette Generator — Create & Explore Color Schemes";
+const title = "250+ Curated Color Palettes for Web & Branding | PixHolm";
 const description =
-  "Generate, lock, and export color palettes with instant spacebar reroll, WCAG contrast checks, CSS/Tailwind export, PNG downloads, and curated collections.";
+  "Browse 250+ ready-to-use color palettes by mood, industry, and style. Copy HEX codes or CSS variables in one click for websites, UI, and brand design.";
 
 export const metadata = {
   title,

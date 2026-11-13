@@ -137,7 +137,7 @@ const serviceJsonLd = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
-    name: "PixHolm.com Tools",
+    name: "PixHolm Tools",
     itemListElement: LIVE_TOOLS.map((tool) => ({
       "@type": "Offer",
       itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
@@ -235,7 +235,7 @@ export const metadata = {
   },
   applicationName: SITE_NAME,
   title: {
-    default: "Free Image, Color & Developer Tools | PixHolm",
+    default: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     // Short suffix: `| PixHolm.com` pushed 77 titles past 60 characters.
     template: `%s | PixHolm`,
   },
@@ -265,7 +265,7 @@ export const metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: "Free Image, Color & Developer Tools | PixHolm",
+    title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: SITE_NAME,
@@ -282,7 +282,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Image, Color & Developer Tools | PixHolm",
+    title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description: SITE_DESCRIPTION,
     images: ["/og-main.png"],
   },

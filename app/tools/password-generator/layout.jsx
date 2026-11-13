@@ -2,10 +2,12 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title:
-    "Secure Password Generator With Custom Rules",
+    {
+    absolute: "Strong Random Password Generator – Free & Secure | PixHolm",
+  },
 
   description:
-    "Generate strong random passwords with custom rules, copy them instantly, and optionally keep them in a local PIN-locked vault.",
+    "Generate cryptographically secure, random passwords up to 32 characters locally in your browser. Customize symbols, numbers, and length—no data sent.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/password-generator`,
@@ -36,10 +38,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Secure Random Password Generator With Custom Rules | PixHolm.com",
+      "Strong Random Password Generator – Free & Secure | PixHolm",
 
     description:
-      "Create secure passwords instantly with custom length, symbols, numbers, character options, instant copy, and browser-local saved password entries.",
+      "Generate cryptographically secure, random passwords up to 32 characters locally in your browser. Customize symbols, numbers, and length—no data sent.",
 
     url: "/tools/password-generator",
 
@@ -48,7 +50,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Password Generator Tool by PixHolm.com",
+        alt: "Strong Random Password Generator | PixHolm",
       },
     ],
   },
@@ -57,10 +59,10 @@ export const metadata = {
     card: "summary_large_image",
 
     title:
-      "Secure Random Password Generator | PixHolm.com",
+      "Strong Random Password Generator – Free & Secure | PixHolm",
 
     description:
-      "Generate strong passwords instantly with custom rules, instant copy, and browser-local saving by project name and username.",
+      "Generate cryptographically secure, random passwords up to 32 characters locally in your browser. Customize symbols, numbers, and length—no data sent.",
 
     images: ["/og-main.png"],
   },

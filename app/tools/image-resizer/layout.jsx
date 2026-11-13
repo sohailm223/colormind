@@ -1,10 +1,12 @@
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Resize Image Online — JPG, PNG, WebP & AVIF",
+  title: {
+    absolute: "Free Bulk Image Resizer & Cropper (JPG, PNG, WebP) | PixHolm",
+  },
 
   description:
-    "Resize JPG, PNG, WebP, or AVIF images for Instagram, websites, and product grids. Batch upload, presets, exact dimensions, and format-aware exports.",
+    "Resize and crop images in bulk using exact pixel dimensions or 25+ social media presets for Instagram, YouTube, and web banners. 100% free, no signup.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/image-resizer`,
@@ -38,10 +40,10 @@ export const metadata = {
 
   openGraph: {
     title:
-      "Resize Images Online - JPG, PNG, WebP & AVIF | PixHolm.com",
+      "Free Bulk Image Resizer & Cropper (JPG, PNG, WebP) | PixHolm",
 
     description:
-      "Resize images for Instagram, websites, ecommerce, and apps. Use presets or custom dimensions, fit or fill, export JPG, PNG, WebP, or AVIF, and optimize next.",
+      "Resize and crop images in bulk using exact pixel dimensions or 25+ social media presets for Instagram, YouTube, and web banners. 100% free, no signup.",
 
     url: "/tools/image-resizer",
 
@@ -50,7 +52,7 @@ export const metadata = {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "Free Image Resizer Tool by PixHolm.com",
+        alt: "Free Bulk Image Resizer & Cropper | PixHolm",
       },
     ],
   },
@@ -58,10 +60,10 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
 
-    title: "Resize Images Online - JPG, PNG, WebP & AVIF | PixHolm.com",
+    title: "Free Bulk Image Resizer & Cropper (JPG, PNG, WebP) | PixHolm",
 
     description:
-      "Batch resize JPG, PNG, WebP, and AVIF images with presets, custom dimensions, and optimizer handoff.",
+      "Resize and crop images in bulk using exact pixel dimensions or 25+ social media presets for Instagram, YouTube, and web banners. 100% free, no signup.",
 
     images: ["/og-main.png"],
   },

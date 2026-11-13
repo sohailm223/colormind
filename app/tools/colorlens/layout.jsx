@@ -1,11 +1,13 @@
 import { SITE_URL } from "@/lib/site";
 
-const title = "Color Name Finder & Color Picker";
+const title = "Color Name Finder & Image Picker (HEX to Name) | PixHolm";
 const description =
-  "Find a color name from HEX or image, view HEX, RGB, HSL and CMYK, extract palettes, and check contrast. Supports both US and UK colour searches.";
+  "Identify the closest real color name from any HEX code or uploaded image pixel. Extract palettes and check WCAG contrast ratios free in your browser.";
 
 export const metadata = {
-  title,
+  title: {
+    absolute: title,
+  },
   description,
   keywords: [
     "colour name finder",

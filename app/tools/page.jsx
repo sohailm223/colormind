@@ -3,31 +3,33 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Free Online Tools for Images, Color, Code & Files",
+  title: {
+    absolute: "11 Free Browser Tools for Images, Design & Code | PixHolm",
+  },
   description:
-    "Choose a free browser tool to compress, resize or convert images, create color palettes and CSS gradients, compare code, generate passwords or share files.",
+    "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
   alternates: {
     canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
-    title: "Free Online Image, Color, Code & File Tools | PixHolm",
+    title: "11 Free Browser Tools for Images, Design & Code | PixHolm",
     description:
-      "Use free browser tools to compress images, explore colour palettes, create CSS gradients, compare code, generate passwords and share files.",
+      "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
     url: "/tools",
     images: [
       {
         url: "/og-main.png",
         width: 1200,
         height: 630,
-        alt: "PixHolm.com tools directory",
+        alt: "PixHolm tools directory",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Online Image, Color, Code & File Tools | PixHolm",
+    title: "11 Free Browser Tools for Images, Design & Code | PixHolm",
     description:
-      "Free browser tools for image, colour, design, code and file-sharing workflows.",
+      "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
     images: ["/og-main.png"],
   },
 };

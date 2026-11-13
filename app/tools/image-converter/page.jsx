@@ -12,24 +12,26 @@ import {
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Online Image Converter — Convert PNG, JPG, WebP, AVIF, HEIC Free",
+  title: {
+    absolute: "Free Image Converter – HEIC, WebP, PNG, JPG & AVIF | PixHolm",
+  },
   description:
-    "Free online image converter for PNG, JPG, WebP, AVIF, GIF, and HEIC files. Convert single images or batches with high quality and no sign-up required.",
+    "Convert HEIC, WebP, AVIF, PNG, JPG, and GIF files in bulk with 30 format pairs. Fast, private browser conversion with ZIP download and zero signup.",
   alternates: {
     canonical: `${SITE_URL}/tools/image-converter`,
   },
   openGraph: {
-    title: "Online Image Converter — Convert PNG, JPG, WebP, AVIF, HEIC Free | PixHolm",
+    title: "Free Image Converter – HEIC, WebP, PNG, JPG & AVIF | PixHolm",
     description:
-      "Batch convert PNG, JPG, WebP, AVIF, GIF, and HEIC/HEIF files online. Fast, private, in-browser streaming conversion with no sign-up required.",
+      "Convert HEIC, WebP, AVIF, PNG, JPG, and GIF files in bulk with 30 format pairs. Fast, private browser conversion with ZIP download and zero signup.",
     url: `${SITE_URL}/tools/image-converter`,
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm Online Image Converter" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Online Image Converter — Convert PNG, JPG, WebP, AVIF, HEIC Free | PixHolm",
+    title: "Free Image Converter – HEIC, WebP, PNG, JPG & AVIF | PixHolm",
     description:
-      "Convert PNG, JPG, WebP, AVIF, and HEIC images online free. Batch processing with quality control.",
+      "Convert HEIC, WebP, AVIF, PNG, JPG, and GIF files in bulk with 30 format pairs. Fast, private browser conversion with ZIP download and zero signup.",
     images: ["/og-main.png"],
   },
 };
@@ -112,7 +114,7 @@ export default function ImageConverterHubPage() {
           {POPULAR_CONVERSIONS.map((item) => (
             <Link
               key={`${item.from}-${item.to}`}
-              href={`/tools/image-converter/${item.from}-to-${item.to}`}
+              href={`/tools/${item.from}-to-${item.to}`}
               className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
             >
               <div>
@@ -177,7 +179,7 @@ export default function ImageConverterHubPage() {
           {allPairs.map(({ conversion }) => (
             <Link
               key={conversion}
-              href={`/tools/image-converter/${conversion}`}
+              href={`/tools/${conversion}`}
               className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700"
             >
               {conversion.replace("-to-", " → ").toUpperCase()}

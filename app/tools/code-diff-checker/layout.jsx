@@ -1,9 +1,11 @@
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "Free Code Diff Checker & Code Reviewer",
+  title: {
+    absolute: "Code Diff Checker – Compare Code & Text Online | PixHolm",
+  },
   description:
-    "Compare original and changed code, inspect added, removed, and modified lines, and save your last two comparisons locally.",
+    "Compare two code snippets or files side by side in your browser. Highlight added, removed, and modified lines privately for JS, Python, HTML, CSS & JSON.",
   keywords: [
     "code diff checker",
     "free code diff tool",
@@ -18,9 +20,9 @@ export const metadata = {
     canonical: `${SITE_URL}/tools/code-diff-checker`,
   },
   openGraph: {
-    title: "Free Code Diff Checker & Code Reviewer | PixHolm",
+    title: "Code Diff Checker – Compare Code & Text Online | PixHolm",
     description:
-      "Compare code changes locally with side-by-side and inline diff views.",
+      "Compare two code snippets or files side by side in your browser. Highlight added, removed, and modified lines privately for JS, Python, HTML, CSS & JSON.",
     url: "/tools/code-diff-checker",
     images: [
       {
@@ -33,9 +35,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free Code Diff Checker & Code Reviewer | PixHolm",
+    title: "Code Diff Checker – Compare Code & Text Online | PixHolm",
     description:
-      "Compare code changes locally with side-by-side and inline diff views.",
+      "Compare two code snippets or files side by side in your browser. Highlight added, removed, and modified lines privately for JS, Python, HTML, CSS & JSON.",
     images: ["/og-main.png"],
   },
 };
