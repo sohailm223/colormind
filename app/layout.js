@@ -304,6 +304,11 @@ export default function RootLayout({ children }) {
       <head>
         <meta name="company" content="PixHolm" />
         <meta name="contact:email" content={SITE_EMAIL} />
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3238655217139300"
+          crossOrigin="anonymous"
+        />
         <meta
           name="service:list"
           content={LIVE_TOOLS.map((tool) => tool.name).join(", ")}
