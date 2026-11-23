@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import CopyCode from "@/components/pro-tips/CopyCode";
-import TipTerminal from "@/components/pro-tips/TipTerminal";
 import { terminalLabel } from "@/lib/proTipsTerminal";
-import TechLogo from "@/components/pro-tips/TechLogo";
 import ProTipContents from "@/components/pro-tips/ProTipContents";
+import { DEFAULT_MISTAKE } from "@/lib/proTips/defaults";
 import { getAllProTips, getProTip, getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+// Fallback used only when a tip doesn't define tip.mistake = { wrong, right }.
+
+/* ============================ static params + SEO (unchanged) ============================ */
 
 export async function generateStaticParams() {
   const proTipCategories = await getProTipCategories();
@@ -54,7 +57,6 @@ export async function generateMetadata({ params }) {
   const canonical = `${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`;
 
   return {
-    // Keep PixHolm only when the full title still fits a typical search result.
     title: { absolute: title },
     description,
     keywords: [
@@ -80,6 +82,112 @@ export async function generateMetadata({ params }) {
   };
 }
 
+/* ============================ design helpers ============================ */
+
+/*
+  Light "editor" theme. Tokens live in one place so the whole page can be re-tuned
+  from here (or moved into globals.css as CSS variables).
+*/
+const THEME = {
+  "--d-bg": "#f6f4ee",
+  "--d-panel": "#ffffff",
+  "--d-editor": "#fdfcf8",
+  "--d-line": "#dfe2d1",
+  "--d-ink": "#1d2016",
+  "--d-text": "#2a2d20",
+  "--d-muted": "#5d6350",
+  "--d-accent": "#4d6330",
+  "--d-accent-soft": "#eef3dc",
+  "--d-accent-line": "#6b8a3a",
+};
+
+const mono = "font-mono"; // map font-mono to JetBrains Mono in tailwind.config / next/font
+const label = `${mono} text-xs tracking-[0.06em] text-[var(--d-accent)]`;
+const rule = "border-t border-[var(--d-line)]"; // open layout: hairlines instead of boxes
+
+/* tiny syntax highlighter: comments, strings, keywords, function calls */
+const TOKEN = /(\/\/.*$)|("[^"]*"|'[^']*'|`[^`]*`)|\b(async|await|function|const|let|var|return|if|else|throw|new|import|from|export|default|class|extends|for|of|in|try|catch|true|false|null|undefined)\b|\b([A-Za-z_$][\w$]*)(?=\()/g;
+
+function highlight(line) {
+  const out = [];
+  let last = 0;
+  for (const m of line.matchAll(TOKEN)) {
+    if (m.index > last) out.push(line.slice(last, m.index));
+    const [text, comment, string, keyword] = m;
+    const cls = comment ? "text-[#6b7258]" : string ? "text-[#9a5b12]" : keyword ? "text-[var(--d-accent)]" : "text-[#1f7a68]";
+    out.push(<span key={m.index} className={cls}>{text}</span>);
+    last = m.index + text.length;
+  }
+  if (last < line.length) out.push(line.slice(last));
+  return out;
+}
+
+function EditorCard({ tip, category }) {
+  const lines = String(tip.code || "").split("\n");
+  // optional per-tip annotations: tip.codeNotes = [{ line: 3, text: "cache for 900s (15 min)" }]
+  const notes = new Map((tip.codeNotes || []).map((n) => [n.line, n.text]));
+
+  return (
+    <div id="code" className="scroll-mt-28 overflow-hidden rounded-2xl border border-[var(--d-line)] bg-[var(--d-editor)] ">
+      <div className="flex items-center gap-3 border-b border-[var(--d-line)] bg-[#eef0e2] pl-0 pr-2 text-xs">
+        <span className={`${mono} border-r border-[var(--d-line)] bg-[var(--d-editor)] px-4 py-3 text-[var(--d-ink)]`}>
+          {terminalLabel(tip.code, `${category.name} snippet`)}
+        </span>
+        <span className={`${mono} hidden text-[var(--d-muted)] sm:inline`}>{lines.length} lines</span>
+        <div className="ml-auto"><CopyCode code={tip.code} variant="light" /></div>
+      </div>
+
+      <pre className={`${mono} overflow-x-auto py-3.5 text-sm leading-8`} tabIndex={0}>
+        <code className="block min-w-max">
+          {lines.map((line, i) => {
+            const n = i + 1;
+            const note = notes.get(n);
+            return (
+              <span
+                key={n}
+                className={`flex px-5 hover:bg-[#f4f5ea] ${note ? "bg-[var(--d-accent-soft)] shadow-[inset_2px_0_0_var(--d-accent-line)]" : ""}`}
+              >
+                <span className="w-9 shrink-0 select-none text-[#8b917a]">{n}</span>
+                <span className="whitespace-pre text-[var(--d-text)]">{highlight(line) || " "}</span>
+                {note ? <span className="ml-5 font-sans text-xs text-[var(--d-accent)]">← {note}</span> : null}
+              </span>
+            );
+          })}
+        </code>
+      </pre>
+
+      {tip.codeExplain ? (
+        <p className="border-t border-[var(--d-line)] bg-[#f3f4e8] px-5 py-3.5 text-sm leading-6 text-[#4a4e3e]">
+          <span className={label}>// {tip.codeExplain.label || "note"}</span> {tip.codeExplain.text}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function Window({ title, children, className = "" }) {
+  return (
+    <div className={`overflow-hidden rounded-xl border border-[var(--d-line)] bg-[var(--d-editor)] ${className}`}>
+      <div className="flex items-center gap-1.5 border-b border-[var(--d-line)] bg-[#eef0e2] px-4 py-2">
+        {[0, 1, 2].map((i) => <span key={i} aria-hidden="true" className="h-2 w-2 rounded-full bg-[#cfd4bb]" />)}
+        <span className={`${mono} ml-2 text-xs text-[var(--d-muted)]`}>{title}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SectionHead({ eyebrow, title }) {
+  return (
+    <>
+      <p className={label}>// {eyebrow}</p>
+      <h2 className="mt-2.5 font-heading text-[2.1rem] leading-[1.1] tracking-[-0.02em] text-[var(--d-ink)]">{title}</h2>
+    </>
+  );
+}
+
+/* ============================ page ============================ */
+
 export default async function ProTipDetailPage({ params }) {
   const { topic, tip: tipSlug } = await params;
   const category = await getProTipCategory(topic);
@@ -91,10 +199,8 @@ export default async function ProTipDetailPage({ params }) {
 
   const siblingTips = await getProTipsForCategory(category.slug);
   const currentIndex = siblingTips.findIndex((item) => item.slug === tipSlug);
-  const previousIndex = currentIndex - 1;
-  const nextIndex = currentIndex + 1;
-  const previousTip = previousIndex >= 0 ? siblingTips[previousIndex] : null;
-  const nextTip = nextIndex < siblingTips.length ? siblingTips[nextIndex] : null;
+  const previousTip = currentIndex - 1 >= 0 ? siblingTips[currentIndex - 1] : null;
+  const nextTip = currentIndex + 1 < siblingTips.length ? siblingTips[currentIndex + 1] : null;
   const proTipCategories = await getProTipCategories();
   const allTips = await getAllProTips();
   const crossStackTips = proTipCategories
@@ -125,32 +231,19 @@ export default async function ProTipDetailPage({ params }) {
         "@id": articleId,
         headline: tip.title,
         description: tip.summary,
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": pageUrl,
-        },
+        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         url: pageUrl,
         articleSection: category.name,
         proficiencyLevel: tip.level,
         inLanguage: "en-US",
-        author: {
-          "@type": "Organization",
-          "@id": `${SITE_URL}/#organization`,
-          name: SITE_NAME,
-        },
+        author: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME },
         publisher: {
           "@type": "Organization",
           "@id": `${SITE_URL}/#organization`,
           name: SITE_NAME,
-          logo: {
-            "@type": "ImageObject",
-            url: `${SITE_URL}/logo.png`,
-          },
+          logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
         },
-        about: {
-          "@type": "Thing",
-          name: category.name,
-        },
+        about: { "@type": "Thing", name: category.name },
         teaches: tip.summary,
         hasPart: { "@id": howToId },
       },
@@ -159,17 +252,9 @@ export default async function ProTipDetailPage({ params }) {
         "@id": howToId,
         name: tip.title,
         description: tip.summary,
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": pageUrl,
-        },
+        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         step: howToSteps,
-        tool: [
-          {
-            "@type": "HowToTool",
-            name: category.name,
-          },
-        ],
+        tool: [{ "@type": "HowToTool", name: category.name }],
       },
       {
         "@type": "BreadcrumbList",
@@ -184,241 +269,172 @@ export default async function ProTipDetailPage({ params }) {
     ],
   };
 
+  // everything below comes from the tip itself; defaults only fill gaps
+  const mistake = tip.mistake?.wrong ? tip.mistake : DEFAULT_MISTAKE;
+  const tags = (tip.tags?.length ? tip.tags : tip.seo?.tags || []).slice(0, 3);
+  const wordCount = [tip.summary, ...(tip.why || []), ...(tip.platformTips || []), tip.code]
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
   return (
-    <main
-      className="bg-[#fbfaf7] pt-20 text-slate-950 md:pt-24"
-      style={{
-        "--nk-ink": "#151310",
-        "--nk-primary": "var(--brand-primary)",
-        "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
-      }}
-    >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }}
-      />
+    <main className="bg-[var(--d-bg)] pt-20 font-sans text-[var(--d-text)] md:pt-24" style={THEME}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }} />
 
-      {/* ------------------------------------------------------- masthead */}
-      <section id="overview" className="scroll-mt-28 overflow-hidden bg-[radial-gradient(circle_at_12%_20%,rgba(108,121,96,0.16),transparent_32%),linear-gradient(135deg,#eef1e7_0%,#fbfaf7_60%,#e5eadc_100%)] px-4 pb-10 pt-7 md:px-6 md:pb-12 md:pt-9">
-        <div className="mx-auto grid w-full max-w-7xl gap-8 lg:grid-cols-[minmax(0,0.78fr)_minmax(34rem,1.22fr)] lg:items-center lg:gap-12">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link href={`/pro-tips/${category.slug}`} className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 transition hover:text-primary"><ArrowLeft className="h-3.5 w-3.5" />All {category.name} tips</Link>
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500"><Clock className="h-3.5 w-3.5 text-primary" />3–5 min</span>
-            </div>
-
-            <p className="mt-8 flex flex-wrap items-center gap-3 font-highlight text-[15px] uppercase tracking-[0.22em] text-primary">
-              <TechLogo slug={category.slug} className="h-8 w-8 rounded-xl bg-white text-[15px] text-primary shadow-sm" />
-              {category.name} · {tip.level}
-            </p>
-
-            <h1 className="mt-5 max-w-[18ch] font-heading text-[clamp(2.1rem,3.7vw,3.35rem)] leading-[1.02] tracking-[-0.03em]">{tip.title}</h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-slate-600">{tip.summary}</p>
-            <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold"><span className="rounded-full bg-white px-3 py-2 text-primary shadow-sm">Production pattern</span><span className="rounded-full bg-white px-3 py-2 text-slate-600 shadow-sm">Copy-ready</span><span className="rounded-full bg-white px-3 py-2 text-slate-600 shadow-sm">Verification included</span></div>
-          </div>
-
-          <div id="code" className="scroll-mt-28 overflow-hidden rounded-[1.5rem] bg-[color-mix(in_srgb,#151a13_88%,var(--nk-primary))] p-2 shadow-[0_24px_65px_rgba(21,19,16,0.2)] md:p-3">
-            <div className="flex items-center justify-between gap-3 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c8d7ba]"><span>Start with the code</span><span className="text-white/45">{String(tip.code || "").split("\n").length} lines</span></div>
-            <TipTerminal tone="dark" code={tip.code} label={terminalLabel(tip.code, `${category.name} snippet`)} action={<CopyCode code={tip.code} variant="dark" />} className="rounded-[1.1rem]" />
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 md:px-6">
-        <div className="mx-auto grid w-full max-w-7xl gap-8 border-b border-slate-200/80 py-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1fr)_15rem] lg:items-start lg:gap-10">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">In this tip</p>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A practical guide to applying this {category.name} pattern confidently, understanding why it works, and verifying the result before release.</p>
-          </div>
-          <ul className="space-y-3 border-slate-200 lg:border-l lg:pl-8">
-            {(tip.why || []).slice(0, 3).map((point) => <li key={point} className="flex gap-3 text-sm leading-6 text-slate-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><span>{point}</span></li>)}
-            {(tip.why || []).length === 0 ? <li className="flex gap-3 text-sm leading-6 text-slate-700"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Production-ready guidance with a copyable example.</li> : null}
-          </ul>
-          <div className="border-slate-200 lg:border-l lg:pl-6">
-            <ProTipContents />
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 pt-7 md:px-6 md:pt-9">
-        <div className="mx-auto w-full max-w-7xl">
-          <div id="implementation" className="scroll-mt-32 mt-6 p-1 md:p-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">How to use it</p>
-            <h2 className="mt-3 font-heading text-3xl">From snippet to working result.</h2>
-            <ol className="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
-              {[
-                ["Add", "Copy the snippet into the relevant file and keep the surrounding project structure intact."],
-                ["Adapt", "Replace example values with the names, paths, and constraints used by your project."],
-                ["Verify", "Run the page, test the expected behavior, and check the browser console before shipping."],
-              ].map(([title, copy], index) => <li key={title} className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 md:pr-5"><span className="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary">{String(index + 1).padStart(2, "0")}</span><div><h3 className="font-heading text-xl">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{copy}</p></div>{index < 2 ? <ArrowRight className="absolute -right-2 top-2 hidden h-5 w-5 text-primary/60 md:block" /> : null}</li>)}
-            </ol>
-            <div className="mt-5 flex gap-3 rounded-2xl bg-amber-50 p-4 text-amber-900"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" /><p className="text-sm leading-6"><strong>Common mistake:</strong> copying the code without adapting project-specific paths, runtime boundaries, or browser support.</p></div>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------- reasons and notes */}
-      <section className="content-auto px-4 py-10 md:px-6 md:py-12">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 border-y border-slate-200/80 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
-          <div id="reasons" className="scroll-mt-40 px-1 md:p-4">
-            <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
-              Why this matters
-            </p>
-            <h2 className="mt-4 font-heading text-3xl leading-tight md:text-4xl">
-              The production reason.
-            </h2>
-            <ol className="mt-7 space-y-3">
-              {(tip.why || []).map((point) => (
-                <li key={point} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 py-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-[var(--nk-primary-ink)]"><CheckCircle2 className="h-4 w-4" /></span>
-                  <p className="pt-0.5 text-sm leading-7 text-slate-700">{point}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* the other thing worth darkening: what breaks in production */}
-          <div
-            id="notes"
-            className="relative scroll-mt-40 overflow-hidden rounded-[1.75rem] bg-[color-mix(in_srgb,var(--nk-ink)_82%,var(--nk-primary))] p-6 shadow-[0_18px_55px_rgba(21,19,16,0.15)] md:p-8"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-[var(--nk-primary)] opacity-35 blur-3xl"
-            />
-            <div className="relative">
-              <div className="flex items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2.5">
-                  <TechLogo slug={category.slug} className="h-7 w-7 rounded-lg text-[15px]" />
-                  <span className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[#b6c5a4]">
-                    Platform notes
-                  </span>
-                </span>
-              </div>
-
-              <h2 className="mt-5 font-heading text-3xl leading-tight text-[#f6f3ee] md:text-4xl">
-                How it holds up outside a demo.
-              </h2>
-
-              {/* every note is written "Platform: what to do", so it prints as
-                  a numbered shelf of platform keys and their advice */}
-              <div className="mt-7 space-y-2">
-                {(tip.platformTips || []).map((note, index) => {
-                  const parts = note.match(/^([^:]{2,32}):\s*(.+)$/);
-                  return (
-                    <details key={note} className="group rounded-xl bg-white/[0.07] p-1" open={index === 0}>
-                      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-3 font-highlight text-[11px] uppercase tracking-[0.16em] text-[#b6c5a4]">
-                        <span>{parts ? parts[1] : "Platform note"}</span><span className="text-lg transition group-open:rotate-45">+</span>
-                      </summary>
-                      <p className="px-3 pb-3 text-sm leading-7 text-[#f6f3ee]/75">{parts ? parts[2] : note}</p>
-                    </details>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="verify" className="content-auto scroll-mt-32 px-4 pb-10 md:px-6">
-        <div className="mx-auto w-full max-w-7xl py-6 md:py-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Verification checklist</p>
-          <div className="mt-5 grid md:grid-cols-2 md:gap-x-10">
-            {[
-              "The expected result appears without console errors.",
-              "Keyboard and touch interactions still work at narrow widths.",
-              "The implementation handles empty, loading, and failure states.",
-              "Performance and accessibility checks show no new regression.",
-            ].map((item) => <div key={item} className="flex gap-3 border-b border-slate-200 py-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><p className="text-sm leading-6 text-slate-700">{item}</p></div>)}
-          </div>
-          <p className="mt-5 text-sm leading-6 text-slate-600"><strong className="text-slate-900">Undo safely:</strong> keep the change isolated in one commit or file so you can revert it without removing unrelated work.</p>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ previous / next */}
-      <section className="px-4 pb-6 md:px-6">
-        <nav
-          className="mx-auto grid w-full max-w-6xl gap-6 md:grid-cols-2"
-          aria-label="Next and previous pro tips"
-        >
-          {previousTip ? <Link
-            href={`/pro-tips/${category.slug}/${previousTip.slug}`}
-            className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.5rem] p-6 transition-colors hover:bg-primary/5"
-          >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
-              <span className="inline-flex items-center gap-2">
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Previous note
-              </span>
+      {/* ------------------------------------------------------- hero */}
+      <section id="overview" className="scroll-mt-28 bg-gradient-to-b from-[#eceee0] to-[var(--d-bg)] px-4 pb-14 pt-8 md:px-6 md:pb-16">
+        <div className="mx-auto w-full max-w-[72rem]">
+          <nav aria-label="Breadcrumb" className={`${mono} mb-8 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--d-muted)]`}>
+            <span>
+              <Link href="/pro-tips" className="hover:text-[var(--d-ink)]">tips</Link> /{" "}
+              <Link href={`/pro-tips/${category.slug}`} className="hover:text-[var(--d-ink)]">{category.slug}</Link> /{" "}
+              <span className="text-[var(--d-ink)]">{tip.slug}</span>
             </span>
-            <p className="mt-6 font-heading text-2xl leading-tight transition-colors group-hover:text-primary">
-              {previousTip.title}
-            </p>
-          </Link> : <div />}
+            <span className="inline-flex items-center gap-2"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{readMinutes} min read</span>
+          </nav>
 
-          {nextTip ? <Link
-            href={`/pro-tips/${category.slug}/${nextTip.slug}`}
-            className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.5rem] p-6 text-right transition-colors hover:bg-primary/5"
-          >
-            <span className="flex items-center justify-between gap-4 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500">
-              <span className="inline-flex items-center gap-2">
-                Next note
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </span>
-            <p className="mt-6 font-heading text-2xl leading-tight transition-colors group-hover:text-primary">
-              {nextTip.title}
-            </p>
-          </Link> : <Link href={`/pro-tips/${category.slug}`} className="group flex min-h-[8.5rem] flex-col justify-between rounded-[1.5rem] bg-primary/5 p-6 text-right"><span className="font-highlight text-[11px] uppercase tracking-[0.2em] text-slate-500">End of this track</span><p className="mt-6 font-heading text-2xl leading-tight">Back to all {category.name} tips</p></Link>}
-        </nav>
-      </section>
-
-      {/* ---------------------------------------------------- other stacks */}
-      <section className="px-4 pb-20 pt-6 md:px-6 md:pt-8">
-        <div className="mx-auto w-full max-w-6xl">
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-7">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
             <div className="min-w-0">
-              <p className="font-highlight text-[15px] uppercase tracking-[0.22em] text-[var(--nk-primary-ink)]">
-                Explore other stacks
-              </p>
-              <h2 className="mt-3 font-heading text-3xl leading-tight md:text-4xl">
-                Jump into a different technology.
-              </h2>
+              <p className={label}>$ learn {category.slug} --level {String(tip.level || "").toLowerCase()}</p>
+              <h1 className="mt-4 max-w-[16ch] font-heading text-[clamp(2.4rem,4.4vw,3.6rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-[var(--d-ink)]">
+                {tip.title}
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-8 text-[#4a4e3e]">{tip.summary}</p>
+              {tags.length > 0 ? (
+                <p className={`${mono} mt-6 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#3d4a28]`}>
+                  {tags.map((tag) => <span key={tag}>#{String(tag).toLowerCase().replace(/\s+/g, "-")}</span>)}
+                </p>
+              ) : null}
             </div>
-            <p className="max-w-md text-sm leading-7 text-slate-600">
-              Continue with a related technology or return to the {category.name} collection.
-            </p>
-          </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <EditorCard tip={tip} category={category} />
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- body */}
+      <section className="px-4 pb-16 md:px-6">
+        <div className="mx-auto grid w-full max-w-[72rem] gap-12 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+          <aside className="hidden self-start lg:sticky lg:top-28 lg:block">
+            <p className={`${label} mb-3`}>ON THIS PAGE</p>
+            <ProTipContents />
+          </aside>
+
+          <div className="flex min-w-0 flex-col gap-16">
+            {/* why */}
+            <div id="reasons" className="scroll-mt-32">
+              <SectionHead eyebrow="why this matters" title="The production reason." />
+              <ol className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-3">
+                {(tip.why || []).slice(0, 3).map((point, i) => (
+                  <li key={point} className={`${rule} pt-4`}>
+                    <span className={`${mono} text-[var(--d-accent)]`}>{String(i + 1).padStart(2, "0")}</span>
+                    <p className="mt-2 text-[15px] leading-7">{point}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* optional: tip.flow = [{ when, does, cost }] explains behaviour request by request */}
+            {Array.isArray(tip.flow) && tip.flow.length > 0 ? (
+              <div id="how-it-works" className="scroll-mt-32">
+                <SectionHead eyebrow="how it works" title="What happens to each request." />
+                <div className={`${mono} mt-6 overflow-x-auto rounded-xl border border-[var(--d-line)] bg-[var(--d-editor)] text-[13px]`}>
+                  <div className="grid min-w-[34rem] grid-cols-[8rem_1fr_10rem]">
+                    {["REQUEST", "WHAT HAPPENS", "COST"].map((h) => (
+                      <div key={h} className="border-b border-[var(--d-line)] px-4 py-3 text-xs text-[var(--d-accent)]">{h}</div>
+                    ))}
+                    {tip.flow.map((row) => (
+                      <div key={row.when} className="contents">
+                        <div className="border-b border-[var(--d-line)] px-4 py-3 last:border-0">{row.when}</div>
+                        <div className="border-b border-[var(--d-line)] px-4 py-3 text-[var(--d-muted)]">{row.does}</div>
+                        <div className="border-b border-[var(--d-line)] px-4 py-3 text-[var(--d-accent)]">{row.cost}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {/* common mistake: a diff */}
+            <div id="implementation" className="scroll-mt-32">
+              <SectionHead eyebrow="common mistake" title="What to avoid when you copy it." />
+              <Window title="common-mistake.diff" className="mt-6">
+                <div className={`${mono} text-[13px] leading-7`}>
+                  <p className="flex gap-3 bg-[#fbe9e4] px-5 py-2 text-[#8a2f1d]">
+                    <span aria-hidden="true">-</span>
+                    <span><span className="sr-only">Common mistake: </span>{mistake.wrong}</span>
+                  </p>
+                  <p className="flex gap-3 bg-[#e9f3d8] px-5 py-2 text-[#2f5a1d]">
+                    <span aria-hidden="true">+</span>
+                    <span><span className="sr-only">Instead: </span>{mistake.right}</span>
+                  </p>
+                </div>
+              </Window>
+            </div>
+
+            {/* platform notes: a file tree you can open */}
+            <div id="notes" className="scroll-mt-32">
+              <SectionHead eyebrow="platform notes" title="How it holds up outside a demo." />
+              <Window title="platform-notes.md" className="mt-6">
+                <div className="divide-y divide-[var(--d-line)]">
+                  {(tip.platformTips || []).map((note, index) => {
+                    const parts = note.match(/^([^:]{2,32}):\s*(.+)$/);
+                    return (
+                      <details key={note} className="group" open={index === 0}>
+                        <summary className={`${mono} flex min-h-11 cursor-pointer list-none items-center gap-3 px-5 text-[13px] text-[var(--d-accent)]`}>
+                          <span className="transition group-open:rotate-90" aria-hidden="true">▸</span>
+                          {parts ? parts[1].toLowerCase() : "platform-note"}
+                        </summary>
+                        <p className="px-5 pb-4 pl-11 text-sm leading-7">{parts ? parts[2] : note}</p>
+                      </details>
+                    );
+                  })}
+                </div>
+              </Window>
+            </div>
+
+            {/* prev / next */}
+            <nav className="grid gap-x-10 gap-y-6 md:grid-cols-2" aria-label="Next and previous pro tips">
+              {previousTip ? (
+                <Link href={`/pro-tips/${category.slug}/${previousTip.slug}`} className={`${rule} group pt-4 transition-colors hover:border-[var(--d-accent-line)]`}>
+                  <span className={`${label} inline-flex items-center gap-2`}><ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />PREVIOUS NOTE</span>
+                  <p className="mt-2 font-heading text-xl leading-tight text-[var(--d-ink)]">{previousTip.title}</p>
+                </Link>
+              ) : <div />}
+              {nextTip ? (
+                <Link href={`/pro-tips/${category.slug}/${nextTip.slug}`} className={`${rule} group pt-4 text-right transition-colors hover:border-[var(--d-accent-line)]`}>
+                  <span className={`${label} inline-flex items-center gap-2`}>NEXT NOTE<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                  <p className="mt-2 font-heading text-xl leading-tight text-[var(--d-ink)]">{nextTip.title}</p>
+                </Link>
+              ) : (
+                <Link href={`/pro-tips/${category.slug}`} className={`${rule} pt-4 text-right transition-colors hover:border-[var(--d-accent-line)]`}>
+                  <span className={label}>END OF THIS TRACK</span>
+                  <p className="mt-2 font-heading text-xl leading-tight text-[var(--d-ink)]">Back to all {category.name} tips</p>
+                </Link>
+              )}
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------- other stacks */}
+      <section className="px-4 pb-20 md:px-6">
+        <div className="mx-auto w-full max-w-[72rem]">
+          <SectionHead eyebrow="keep learning" title="Jump into a different technology." />
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {crossStackTips.map(({ category: stack, tip: stackTip }) => (
               <Link
                 key={stack.slug}
                 href={`/pro-tips/${stack.slug}/${stackTip.slug}`}
-                className="group relative flex min-h-52 flex-col overflow-hidden rounded-[1.5rem] p-6 transition-colors hover:bg-primary/5"
+                className="group flex flex-col rounded-xl border border-[var(--d-line)] bg-white p-5 transition-colors hover:border-[var(--d-accent-line)] hover:bg-[var(--d-accent-soft)]"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[var(--nk-primary)] opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-30"
-                />
-
-                <div className="relative flex items-center gap-3">
-                  <TechLogo slug={stack.slug} className="h-9 w-9 rounded-xl text-[15px]" />
-                  <span className="font-highlight text-[15px] uppercase tracking-[0.18em] text-[var(--nk-primary-ink)]">
-                    {stack.name}
-                  </span>
-                </div>
-
-                <h3 className="relative mt-6 max-w-[20ch] font-heading text-2xl leading-tight transition-colors group-hover:text-[var(--nk-primary-ink)]">
-                  {stackTip.title}
-                </h3>
-                <p className="relative mt-3 line-clamp-2 text-sm leading-6 text-slate-600">
-                  {stackTip.summary}
-                </p>
-
-                <span className="relative mt-auto inline-flex items-center gap-2 pt-6 font-highlight text-[15px] uppercase tracking-[0.18em] text-slate-500 transition-colors group-hover:text-[var(--nk-primary-ink)]">
-                  Open the note
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                <span className={`${label} uppercase`}>{stack.name}</span>
+                <h3 className="mt-2 max-w-[22ch] font-heading text-xl leading-tight text-[var(--d-ink)]">{stackTip.title}</h3>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--d-muted)]">{stackTip.summary}</p>
+                <span className={`${label} mt-auto inline-flex items-center gap-2 pt-5`}>
+                  open the note
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </span>
               </Link>
             ))}
