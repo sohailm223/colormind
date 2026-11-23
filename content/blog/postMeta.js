@@ -287,6 +287,56 @@ export const CODED_POST_META = {
       tags: ["image optimization", "webp", "core web vitals"],
     },
   },
+
+  "send-large-files-online-free": {
+    title: "How to Send Large Files Online for Free Without Email Attachments",
+    slug: "send-large-files-online-free",
+    excerpt:
+      "Email rejecting a video, photo batch, or ZIP? Compare easy ways to send large files online for free and learn when a temporary FileDrops link is a good fit.",
+    publishedAt: "2026-11-23T09:00:00.000Z",
+    readingTime: 7,
+    selectedTool: "filedrops",
+    category: { title: "File Sharing", slug: "file-sharing" },
+    author: { name: "PixHolm Team" },
+    seo: {
+      focusKeyword: "send large files online for free",
+      metaDescription:
+        "Learn how to send large files online for free when email attachments are too big. Compare temporary transfer links with cloud storage, then share a FileDrops link in minutes.",
+      tags: ["send large files online for free", "large file transfer", "file sharing", "email attachment limit", "temporary download link"],
+    },
+    faqs: [
+      {
+        question: "How can I send large files online for free?",
+        answer:
+          "Use a file transfer service that creates a temporary download link. With PixHolm FileDrops, you can add files, choose an expiry, upload them, then share the link or six-digit receive key. The current limit is 5 GB per file and 10 GB per drop.",
+      },
+      {
+        question: "How do I send a 5 GB file without email?",
+        answer:
+          "Email the recipient a download link instead of attaching the file. FileDrops supports files up to 5 GB each and uploads large files in 4 MB parts. Upload time still depends on your connection and the file size.",
+      },
+      {
+        question: "Does the recipient need an account?",
+        answer:
+          "No account is required to create or download a FileDrops transfer. The recipient can open the shared link or enter its six-digit receive key.",
+      },
+      {
+        question: "How long does a FileDrops download link work?",
+        answer:
+          "You can choose an expiry of one, five, or seven days. A drop also stops working after three downloads, whichever happens first.",
+      },
+      {
+        question: "Is a temporary file transfer link safe for sensitive files?",
+        answer:
+          "Treat a link as accessible to anyone you share it with, and share it only with the intended recipient. Avoid sending passwords, private keys, or highly sensitive personal information through a temporary link. Keep a separate backup of important files.",
+      },
+      {
+        question: "Is FileDrops cloud storage?",
+        answer:
+          "No. FileDrops is for temporary file transfers, not long-term storage or backup. Use cloud storage when collaborators need ongoing access, shared editing, or version history.",
+      },
+    ],
+  },
 };
 
 export const getCodedPostMeta = (slug) => CODED_POST_META[slug] || null;

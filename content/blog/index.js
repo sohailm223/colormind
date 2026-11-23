@@ -13,6 +13,9 @@ import { tableOfContents as whyImageOptimizationToc } from "./why-image-optimiza
 import PngToWebpHowMuchSmaller, {
   tableOfContents as pngToWebpTableOfContents,
 } from "./png-to-webp-how-much-smaller";
+import SendLargeFilesForFree, {
+  tableOfContents as sendLargeFilesForFreeToc,
+} from "./send-large-files-online-free";
 
 /*
  * Articles whose body lives in this repo rather than in Sanity. The blog
@@ -47,6 +50,10 @@ const codedPosts = {
   "png-to-webp-how-much-smaller": {
     Component: PngToWebpHowMuchSmaller,
     tableOfContents: pngToWebpTableOfContents,
+  },
+  "send-large-files-online-free": {
+    Component: SendLargeFilesForFree,
+    tableOfContents: sendLargeFilesForFreeToc,
   },
 };
 
