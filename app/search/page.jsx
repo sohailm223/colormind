@@ -2,6 +2,7 @@ import { getBlogPosts } from "@/lib/blog/service";
 import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import SearchClient from "./SearchClient";
 import { SITE_URL } from "@/lib/site";
+import { THEME, mono, label } from "@/lib/designTokens";
 
 export const metadata = {
   title: { absolute: "Search Tools, Guides and Pro Tips | PixHolm" },
@@ -81,6 +82,7 @@ const QUICK_TIPS = [
 const toSearchItems = (posts) => [
   ...LIVE_TOOLS.map((tool) => ({
     type: "tool",
+    slug: tool.slug,
     title: tool.name,
     description: tool.summary,
     href: tool.href,
@@ -109,32 +111,52 @@ const toSearchItems = (posts) => [
   })),
 ];
 
+const POPULAR_TOOL_SLUGS = ["palette-studio", "colorlens", "filedrops"];
+
+const shuffle = (list) => {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+
 export default async function SearchPage({ searchParams }) {
+  const params = await searchParams; // works whether searchParams is a Promise (Next 15) or a plain object
   const posts = await getBlogPosts();
   const items = toSearchItems(posts);
 
+  /* what shows before anyone searches: 3 tools, top 3 guides, 3 random pro tips */
+  const liveTools = items.filter((item) => item.type === "tool" && item.slug);
+  const popularTools = POPULAR_TOOL_SLUGS.map((slug) => liveTools.find((item) => item.slug === slug)).filter(Boolean);
+  const discover = {
+    tools: (popularTools.length === 3 ? popularTools : liveTools).slice(0, 3),
+    blog: items.filter((item) => item.type === "blog").slice(0, 3), // assumes getBlogPosts returns newest first
+    tip: shuffle(items.filter((item) => item.type === "tip")).slice(0, 3),
+  };
+
   return (
-    <main className="min-h-screen bg-[#fbfaf7] pb-24 pt-24 text-slate-950 md:pt-28">
-      <section className="px-4 md:px-6">
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.25rem] bg-[#1c2118] px-6 py-12 text-white sm:px-10 md:py-16 lg:px-14">
-          <span aria-hidden="true" className="absolute -right-16 -top-32 h-80 w-80 rounded-full bg-[var(--brand-primary)]/25 blur-3xl" />
-          <span aria-hidden="true" className="absolute bottom-0 right-[28%] h-32 w-32 rounded-full bg-[#d8edc5]/10 blur-2xl" />
-          <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end">
-            <div>
-              <p className="text-sm font-semibold text-[var(--brand-primary-soft)]">Search PixHolm</p>
-              <h1 className="mt-4 max-w-[15ch] font-heading text-[clamp(2.5rem,5.5vw,4.75rem)] font-normal leading-[0.96] tracking-[-0.03em]">Find the right thing, faster.</h1>
-            </div>
-            <div className="lg:pb-1">
-              <p className="max-w-md text-base leading-7 text-white/65">Search tools, practical guides, and concise workflow tips from one place.</p>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
-                <span>Free browser tools</span><span>{posts.length} guides</span><span>{QUICK_TIPS.length} quick tips</span>
-              </div>
-            </div>
-          </div>
+    <main className="min-h-screen bg-[var(--d-bg)] pb-24 text-[var(--d-text)]" style={THEME}>
+      <section className="bg-gradient-to-b from-[#eceee0] to-[var(--d-bg)] px-4 pb-10 pt-28 md:px-6 md:pb-12 md:pt-32">
+        <div className="mx-auto w-full max-w-[72.5rem]">
+          <p className={label}>$ grep -r &quot;&quot; pixholm/</p>
+          <h1 className="mt-3.5 max-w-[13ch] font-heading text-[clamp(2.6rem,5.4vw,4rem)] font-extrabold leading-[1.05] tracking-[-0.03em] text-[var(--d-ink)]">
+            Find the right thing, faster.
+          </h1>
+          <p className="mt-4 max-w-[34rem] text-lg leading-8 text-[#4a4e3e]">
+            Search tools, practical guides, and concise workflow tips from one place.
+          </p>
+          <p className={`${mono} mt-5 flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-[#3d4a28]`}>
+            <span>Free browser tools</span><span>{posts.length} guides</span><span>{QUICK_TIPS.length} quick tips</span>
+          </p>
         </div>
       </section>
+
       <section className="px-4 md:px-6">
-        <div className="mx-auto -mt-1 max-w-7xl"><SearchClient items={items} initialQuery={typeof searchParams?.q === "string" ? searchParams.q : ""} /></div>
+        <div className="mx-auto w-full max-w-[72.5rem]">
+          <SearchClient items={items} discover={discover} initialQuery={typeof params?.q === "string" ? params.q : ""} />
+        </div>
       </section>
     </main>
   );

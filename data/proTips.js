@@ -546,6 +546,99 @@ after: 156KB`,
 };
 
 const proTipDetails = {
+  "lazy-load-below-fold-media": {
+    why: [
+      "Images and embeds below the first screen compete with visible content for bandwidth. Deferring them lets the browser prioritize the hero, text, and styles needed for the initial view.",
+      "Native loading=\"lazy\" works without a JavaScript observer and starts fetching media as it approaches the viewport. Set width and height or an aspect ratio so the reserved space prevents layout shifts.",
+      "Do not lazy-load the LCP image or other content visible immediately on arrival. Keep that asset eager, and use fetchPriority=\"high\" only when it is truly the page's main image.",
+    ],
+    code: `// Below-the-fold image: defer the request and reserve its space.
+<img
+  src="/images/gallery-detail.webp"
+  alt="Close-up of the product stitching"
+  width="1200"
+  height="800"
+  loading="lazy"
+  decoding="async"
+/>
+
+// Keep the visible hero image eager instead:
+<img src="/images/hero.webp" alt="Product on a desk" width="1600" height="900" fetchPriority="high" />`,
+    mistake: {
+      wrong: `<img src="/images/hero.webp" alt="Product" loading="lazy" />`,
+      right: `<img src="/images/hero.webp" alt="Product" width="1600" height="900" fetchPriority="high" />`,
+    },
+    platformTips: [
+      "Next.js: next/image is lazy-loaded by default when it is below the fold; use priority or preload only for the actual LCP image, according to your installed Next.js version.",
+      "HTML embeds: Add loading=\"lazy\" to offscreen iframes, and give the iframe a title plus explicit dimensions.",
+      "Performance checks: Confirm the hero request starts promptly and below-fold assets wait until near the viewport in the Network panel; compare LCP and layout shift in field data.",
+    ],
+  },
+  "use-promise-allsettled-for-batches": {
+    why: [
+      "Promise.all rejects as soon as one operation fails, which can hide the outcomes of the rest of a batch. Promise.allSettled waits for every operation and returns an outcome for each input.",
+      "That makes it useful for independent work such as uploading several files: show successful results while identifying the specific files that need another attempt.",
+      "All operations still start together. For large batches, add a concurrency limit, cancellation, and an explicit retry policy rather than creating an unbounded number of requests.",
+    ],
+    code: `const results = await Promise.allSettled(
+  files.map((file) => uploadFile(file)),
+);
+
+const uploaded = [];
+const failed = [];
+
+results.forEach((result, index) => {
+  if (result.status === "fulfilled") {
+    uploaded.push(result.value);
+  } else {
+    failed.push({ file: files[index], error: result.reason });
+  }
+});
+
+showUploadedFiles(uploaded);
+showRetryOptions(failed);`,
+    mistake: {
+      wrong: `const uploaded = await Promise.all(files.map(uploadFile));`,
+      right: `const outcomes = await Promise.allSettled(files.map(uploadFile));
+const uploaded = outcomes.filter((item) => item.status === "fulfilled");
+const failed = outcomes.filter((item) => item.status === "rejected");`,
+    },
+    platformTips: [
+      "Browser uploads: Keep each result associated with its original file so error and retry messages identify the right item.",
+      "Node.js jobs: Log rejected reasons with a safe job or file identifier; avoid logging sensitive payloads or credentials.",
+      "Large batches: Combine allSettled with a worker pool or queue to cap concurrency, and retry only transient failures with backoff.",
+    ],
+  },
+  "layer-z-index-with-tokens": {
+    why: [
+      "Arbitrary z-index values accumulate as components are added, making it hard to predict which header, menu, or dialog should appear on top.",
+      "A short named scale documents the intended order once and lets components share the same layering rules across the application.",
+      "A large z-index cannot escape its stacking context. Properties such as transform, opacity, filter, and isolation can create one, so place global overlays in a root-level portal when they must cover the whole page.",
+    ],
+    code: `:root {
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+}
+
+.site-header { z-index: var(--z-sticky); }
+.menu { z-index: var(--z-dropdown); }
+.backdrop { z-index: var(--z-overlay); }
+.dialog { z-index: var(--z-modal); }
+.toast-region { z-index: var(--z-toast); }`,
+    mistake: {
+      wrong: `.menu { z-index: 999999; }`,
+      right: `.menu { z-index: var(--z-dropdown); }`,
+    },
+    platformTips: [
+      "CSS: Keep the tokens in a global layer or design-system file and use the same names in every component.",
+      "React dialogs: Render app-wide modals and toast regions through a portal near document.body to avoid nested stacking contexts.",
+      "Debugging: Inspect the element and its ancestors for transform, opacity, filter, or isolation when the expected z-index order does not work.",
+    ],
+  },
   "generatestaticparams-dynamic-routes": {
     why: [
       "Dynamic routes are flexible, but if every slug waits for a server request before rendering, your first byte gets slower and crawlers see less stable output.",

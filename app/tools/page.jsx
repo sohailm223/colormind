@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: {
-    absolute: "11 Free Browser Tools for Images, Design & Code | PixHolm",
+    absolute: "Free Browser Tools for Images, Design & Code | PixHolm",
   },
   description:
     "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
@@ -12,7 +12,7 @@ export const metadata = {
     canonical: `${SITE_URL}/tools`,
   },
   openGraph: {
-    title: "11 Free Browser Tools for Images, Design & Code | PixHolm",
+    title: "Free Browser Tools for Images, Design & Code | PixHolm",
     description:
       "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
     url: "/tools",
@@ -27,7 +27,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "11 Free Browser Tools for Images, Design & Code | PixHolm",
+    title: "Free Browser Tools for Images, Design & Code | PixHolm",
     description:
       "Explore free browser-based tools with zero signup: bulk image compressor, HEIC converter, CSS gradient builder, code diff checker, and 5GB file sharing.",
     images: ["/og-main.png"],
