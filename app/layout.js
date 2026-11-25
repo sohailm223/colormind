@@ -11,6 +11,7 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 /* One self-hosted family across editorial headings, controls, body copy and code. */
 import "@fontsource-variable/bricolage-grotesque";
+import AdUnit from "@/components/AdUnit";
 
 /* The light surface every page is printed on — the same value the CSS uses for
    the body. Kept here so the browser chrome and the page agree. */
@@ -240,9 +241,7 @@ export const metadata = {
     template: `%s | PixHolm`,
   },
   description: SITE_DESCRIPTION,
-  alternates: {
-    canonical: SITE_URL,
-  },
+
   category: "technology",
   robots: {
     index: true,
@@ -336,14 +335,8 @@ gtag('config', 'G-V5RSYK4SD8');`,
       </head>
 
       <body className="font-default min-h-screen flex flex-col bg-[#faf8f5] text-slate-950 antialiased">
-        {/* The hidden 1px entity block that used to live here was removed on
-            2026-10-15. It existed to carry SITE_BRAND_NOTE — "not affiliated
-            with colormind.io" — a disambiguation the rename made unnecessary.
-            Its facts are already stated twice, correctly: in the JSON-LD
-            Organization graph above, and visibly in components/footer/Footer.jsx.
-            Keeping it meant shipping hidden text with no upside, an
-            accessibility defect (screen readers read the DOM, not the CSS),
-            and a hardcoded service count that went stale on every release. */}
+
+      <AdUnit />
         {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
           <ClerkProvider>{page}</ClerkProvider>
         ) : (

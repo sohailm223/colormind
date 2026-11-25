@@ -1,7 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 
-import ColorLensTool from "@/components/ColorLensTool";
+import ColourDetailView from "@/components/colorlens/ColourDetailView";
 import { NAMED_COLOURS, getColourBySlug, makeColourSlug } from "@/lib/colorLens";
 
 export async function generateMetadata({ params }) {
@@ -65,9 +65,27 @@ export const dynamicParams = false;
 
 export default async function ColorDetailPage({ params }) {
   const { slug } = await params;
-  if (!getColourBySlug(slug)) {
+  const colour = getColourBySlug(slug);
+  if (!colour) {
     notFound();
   }
 
-  return <ColorLensTool mode="detail" colourSlug={slug} />;
+  const pageUrl = `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`;
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+      { "@type": "ListItem", position: 3, name: "Color Name Finder", item: `${SITE_URL}/tools/colorlens` },
+      { "@type": "ListItem", position: 4, name: colour.name, item: pageUrl },
+    ],
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <ColourDetailView colour={colour} />
+    </>
+  );
 }

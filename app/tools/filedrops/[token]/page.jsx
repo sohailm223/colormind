@@ -17,12 +17,12 @@ export const metadata = {
     "expiring file link",
     "private file transfer",
   ],
-  alternates: {
-    canonical: `${SITE_URL}/tools/filedrops`,
-  },
+  // alternates: {
+  //   canonical: `${SITE_URL}/tools/filedrops`,
+  // },
   robots: {
     index: false,
-    follow: false,
+    follow: true,
   },
 };
 
