@@ -1,5 +1,15 @@
 export const TOOL_CATALOG = [
   {
+    name: "Image Compressor in KB",
+    slug: "image-compressor",
+    image: "/optimizer-og.png",
+    href: "/tools/image-compressor",
+    summary: "Compress JPG, PNG, and WebP images toward a chosen file size in KB.",
+    category: "Image",
+    short: "Compress images to a target KB size",
+    status: "live",
+  },
+  {
     name: "Image Optimizer",
     slug: "image-optimizer",
     image: "/1.webp",

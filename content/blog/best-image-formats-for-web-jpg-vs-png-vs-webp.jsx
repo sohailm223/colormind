@@ -182,6 +182,20 @@ export default function BestImageFormatsForWeb() {
         </li>
       </ul>
 
+      <section className="my-12 rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2>Convert a specific format</h2>
+        <p>
+          These focused converter pages keep the intended output selected while you upload and compare your own files.
+        </p>
+        <ul>
+          <li><Link href="/tools/image-converter/gif-to-jpg">Convert GIF to JPG</Link> for a still image.</li>
+          <li><Link href="/tools/image-converter/gif-to-webp">Convert GIF to WebP</Link> for modern web animation and transparency.</li>
+          <li><Link href="/tools/image-converter/gif-to-avif">Convert GIF to AVIF</Link> for modern browser delivery.</li>
+          <li><Link href="/tools/image-converter/avif-to-png">Convert AVIF to PNG</Link> for lossless editing workflows.</li>
+          <li><Link href="/tools/image-converter/heic-to-png">Convert HEIC to PNG</Link> for compatible iPhone-photo exports.</li>
+        </ul>
+      </section>
+
       <ArticleCta
         eyebrow="Try it on the image in front of you"
         title="Convert an image between PNG, JPG, WebP, AVIF and GIF."

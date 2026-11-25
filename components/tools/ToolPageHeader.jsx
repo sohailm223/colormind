@@ -128,6 +128,19 @@ export function getToolPageMeta(pathname = "") {
   if (!pathname.startsWith("/tools/")) return null;
   if (pathname.startsWith("/tools/filedrops/") || pathname.startsWith("/tools/categories/")) return null;
 
+  const conversionMatch = pathname.match(/^\/tools\/image-converter\/([a-z]+)-to-([a-z]+)$/);
+  if (conversionMatch) {
+    const [, input, output] = conversionMatch;
+    const label = (value) => value.toUpperCase();
+    return withIcon({
+      title: `${label(input)} to ${label(output)} Converter`,
+      summary: `Convert ${label(input)} images to ${label(output)} with this dedicated workspace.`,
+      description: `This page accepts ${label(input)} files and exports ${label(output)} files.`,
+      facts: [`${label(input)} input only`, `${label(output)} output`, "Batch conversion"],
+      icon: RefreshCw,
+    });
+  }
+
   const subpage = SUBPAGE_META.find(([href]) => pathname === href || pathname.startsWith(`${href}/`));
   if (subpage) {
     const [, title, summary, facts] = subpage;

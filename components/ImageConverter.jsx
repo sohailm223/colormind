@@ -125,7 +125,7 @@ const getOppositeFormat = (files) => {
   return opposites[mostCommon] || "jpg";
 };
 
-export default function ImageConverter({ conversion = "png-to-jpg", children }) {
+export default function ImageConverter({ conversion = "png-to-jpg", children, lockConversion = false, showPageHeading = false }) {
   const router = useRouter();
   const fileInputRef = useRef(null);
   const { inputFormat: urlInputFormat, outputFormat: urlOutputFormat } = useMemo(
@@ -166,7 +166,9 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
     () => getImageConverterSeo(inputLabel, outputLabel, conversion),
     [conversion, inputLabel, outputLabel],
   );
-  const accepts = `image/${inputFormat === "jpg" ? "jpeg" : inputFormat},.${inputFormat}${inputFormat === "jpg" ? ",.jpeg" : ""},image/png,.png,image/jpeg,.jpg,.jpeg,image/webp,.webp,image/avif,.avif,image/gif,.gif,image/heic,.heic,image/heif,.heif`;
+  const accepts = lockConversion
+    ? `image/${inputFormat === "jpg" ? "jpeg" : inputFormat},.${inputFormat}${inputFormat === "jpg" ? ",.jpeg" : ""}`
+    : "image/png,.png,image/jpeg,.jpg,.jpeg,image/webp,.webp,image/avif,.avif,image/gif,.gif,image/heic,.heic,image/heif,.heif";
   const hasStarted = files.length > 0 || convertedFiles.length > 0 || isConverting || isPreparingFiles;
   const convertedDoneCount = convertedFiles.filter((file) => file.status === "done").length;
   const failedCount = convertedFiles.filter((file) => file.status === "error").length;
@@ -214,10 +216,15 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
     });
     setConversionProgress(0);
 
-    const pickedFiles = Array.from(fileList || []).filter((file) => detectImageFormat(file));
+    const detectedFiles = Array.from(fileList || []).filter((file) => detectImageFormat(file));
+    const pickedFiles = lockConversion
+      ? detectedFiles.filter((file) => detectImageFormat(file) === inputFormat)
+      : detectedFiles;
 
     if (!pickedFiles.length) {
-      setError("Upload PNG, JPG, WebP, AVIF, GIF, HEIC, or HEIF images.");
+      setError(lockConversion
+        ? `Upload ${inputLabel} images on this ${inputLabel} to ${FORMAT_LABELS[urlOutputFormat]} page.`
+        : "Upload PNG, JPG, WebP, AVIF, GIF, HEIC, or HEIF images.");
       setIsPreparingFiles(false);
       return;
     }
@@ -248,8 +255,9 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
     setFiles(mergedFiles);
     setSelectedFileId((current) => current || newFiles[0]?.id || mergedFiles[0]?.id || null);
     
-    // Auto-detect opposite format when multiple files with mixed formats are uploaded
-    if (mergedFiles.length > 0) {
+    // The hub adapts to mixed uploads. Dedicated landing pages retain the
+    // conversion named in their URL so their tool state matches their SEO intent.
+    if (!lockConversion && mergedFiles.length > 0) {
       const suggestedFormat = getOppositeFormat(mergedFiles);
       setSelectedOutputFormat(suggestedFormat);
     }
@@ -316,7 +324,7 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
       });
       
       // Recalculate output format after removing file
-      if (updated.length > 0) {
+      if (!lockConversion && updated.length > 0) {
         const suggestedFormat = getOppositeFormat(updated);
         setSelectedOutputFormat(suggestedFormat);
       }
@@ -335,7 +343,7 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
       setFiles((prev) => {
         const updated = prev.map((f) => (f.id === fileId ? { ...f, detectedFormat: newFormat } : f));
         // Auto-update output format based on new file formats
-        if (updated.length > 0) {
+        if (!lockConversion && updated.length > 0) {
           const suggestedFormat = getOppositeFormat(updated);
           setSelectedOutputFormat(suggestedFormat);
         }
@@ -579,81 +587,102 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
             : "mx-auto max-w-[1300px] pb-8 pt-4 md:pt-6 lg:grid-cols-1"
         }`}
       >
-        <h1 className="sr-only">Convert {inputLabel} to {outputLabel}, free</h1>
-        <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : "relative overflow-visible rounded-[1.6rem] border border-primary/30 bg-white/80 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-xl"}`}>
+        {!showPageHeading && <h1 className="sr-only">Convert {inputLabel} to {outputLabel}, free</h1>}
+        {showPageHeading && (
+          <div className="order-1 mx-auto w-full max-w-[1120px] pt-4 md:pt-8 lg:col-span-full">
+            <p className="font-highlight text-xs uppercase tracking-[0.22em] text-primary">Free image conversion</p>
+            <h1 className="mt-3 font-heading text-[clamp(2.25rem,5vw,4rem)] font-normal leading-[0.98] tracking-[-0.035em] text-slate-950">
+              {inputLabel} to {FORMAT_LABELS[urlOutputFormat]} Converter
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+              Upload {inputLabel} files, convert them to {FORMAT_LABELS[urlOutputFormat]}, and download the finished images in one batch.
+            </p>
+          </div>
+        )}
+        <div className={`order-2 ${hasStarted ? "rounded-2xl border border-slate-200 bg-white/90 p-4 backdrop-blur-xl sm:p-5 lg:sticky lg:top-5 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto" : lockConversion ? "contents" : "overflow-hidden rounded-[1.65rem] border border-slate-950 bg-white p-0 shadow-[6px_7px_0_#181818]"}`}>
           {!hasStarted ? (
             <>
-              <div className="flex items-center justify-between border-b border-primary/20 px-6 py-5">
-                <div className="flex items-center gap-3">
-                  <span className="h-4 w-4 rounded-full bg-[#f56b62]" />
-                  <span className="h-4 w-4 rounded-full bg-[#f6b72f]" />
-                  <span className="h-4 w-4 rounded-full bg-[#3abf73]" />
+              {!lockConversion && <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+                <div>
+                  <p className="text-sm font-semibold text-slate-950">
+                    {lockConversion ? `${inputLabel} to ${FORMAT_LABELS[urlOutputFormat]} workspace` : "Image conversion workspace"}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {lockConversion ? `Only ${inputLabel} files are accepted on this page.` : "Choose a source image and export format."}
+                  </p>
                 </div>
-                <span className="hidden items-center gap-2 rounded-full border border-primary/20 bg-white px-4 py-2 text-[15px] font-semibold text-primary sm:inline-flex">
+                <span className="hidden items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-[15px] font-semibold text-primary sm:inline-flex">
                   <span className="h-2.5 w-2.5 rounded-full bg-primary" />
                   Ready to convert
                 </span>
-              </div>
+              </div>}
 
-              <div className="relative p-6 md:p-8">
+              <div className={lockConversion ? "mx-auto w-full max-w-[1180px]" : "p-6 md:p-8"}>
                 <div className="grid gap-5">
-                  <div className="grid gap-5 md:grid-cols-[52px_minmax(0,1fr)]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><ImagePlus className="h-5 w-5" /></span>
+                  <div className={`grid gap-5 ${lockConversion ? "converter-dedicated-grid" : "md:grid-cols-2"}`}>
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       onDragOver={handleDragOver}
                       onDragLeave={handleDragLeave}
                       onDrop={handleDrop}
-                      className={`group flex min-h-[300px] w-full flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed p-8 text-center transition ${
+                      className={`group flex min-h-[340px] w-full flex-col items-center justify-center rounded-[1.65rem] border border-dashed p-8 text-center transition ${
                         isDragging
-                          ? "border-primary/60 bg-primary/10"
-                          : "border-primary/35 bg-white/35 hover:border-primary/60 hover:bg-primary/5"
+                          ? "scale-[1.01] border-primary bg-primary/10"
+                          : "border-slate-950/65 bg-[#f8f7f2] hover:border-primary hover:bg-white"
                       }`}
                     >
-                      <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary transition group-hover:scale-105">
-                        <ImagePlus className="h-10 w-10" />
+                      <span className="flex h-16 w-16 items-center justify-center rounded-[1.15rem] border border-slate-950 bg-primary text-white shadow-[4px_5px_0_#111] transition group-hover:scale-105">
+                        <ImagePlus className="h-7 w-7" />
                       </span>
-                      <span className="mt-6 text-2xl font-semibold text-slate-950">Drop images to convert</span>
+                      <span className="mt-6 text-2xl font-semibold text-slate-950">
+                        {lockConversion ? `Drop ${inputLabel} images to convert` : "Drop images to convert"}
+                      </span>
                       <span className="mt-3 text-base leading-7 text-slate-500">or choose files from your device</span>
-                      <span className="mt-2 text-[15px] font-medium text-slate-500">PNG, JPG, WebP, AVIF, GIF, HEIC and HEIF input · up to 24 MB each</span>
-                      <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-base font-semibold text-white shadow-[0_14px_35px_rgba(86,105,72,0.25)]">
+                      <span className="mt-2 text-[15px] font-medium text-slate-500">
+                        {lockConversion
+                          ? `${inputLabel} input only · up to 24 MB each`
+                          : "PNG, JPG, WebP, AVIF, GIF, HEIC and HEIF input · up to 24 MB each"}
+                      </span>
+                      <span className="mt-7 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-base font-semibold text-white">
                         <Upload className="h-5 w-5" />
                         Choose images
                       </span>
                     </button>
                   </div>
 
-                  <div className="h-px bg-slate-200" />
-
-                  <div className="grid items-center gap-5 md:grid-cols-[52px_180px_minmax(0,1fr)]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><ArrowRightLeft className="h-5 w-5" /></span>
-                    <p className="text-lg font-semibold text-slate-950">Output format</p>
-                    <div className="grid overflow-hidden rounded-2xl border border-primary/30 bg-white sm:grid-cols-4">
-                      {["jpg", "png", "webp", "avif"].map((format) => (
-                        <button
-                          key={format}
-                          type="button"
-                          onClick={() => setSelectedOutputFormat(format)}
-                          className={`h-14 text-lg font-semibold transition ${
-                            outputFormat === format
-                              ? "bg-primary text-white"
-                              : "text-slate-950 hover:bg-primary/10"
-                          }`}
-                        >
-                          {FORMAT_LABELS[format]}
-                        </button>
-                      ))}
-                    </div>
-                    <span className="hidden md:block" />
-                    <span className="hidden md:block" />
-                    <p className="text-[15px] font-medium text-primary">Best for web</p>
-                  </div>
-
-                  <div className="grid items-center gap-5 md:grid-cols-[52px_180px_minmax(0,1fr)]">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Settings2 className="h-5 w-5" /></span>
-                    <p className="text-lg font-semibold text-slate-950">Quality</p>
-                    <div>
+                  <div className="rounded-[1.65rem] border border-slate-950 bg-white p-5 text-left shadow-[4px_5px_0_#181818]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Output format</p>
+                    {lockConversion ? (
+                      <div className="flex h-14 items-center rounded-2xl border border-primary/30 bg-primary px-6 text-lg font-semibold text-white">
+                        {FORMAT_LABELS[urlOutputFormat]} output
+                      </div>
+                    ) : (
+                      <div className="grid overflow-hidden rounded-2xl border border-primary/30 bg-white sm:grid-cols-4">
+                        {["jpg", "png", "webp", "avif"].map((format) => (
+                          <button
+                            key={format}
+                            type="button"
+                            onClick={() => setSelectedOutputFormat(format)}
+                            className={`h-14 text-lg font-semibold transition ${
+                              outputFormat === format
+                                ? "bg-primary text-white"
+                                : "text-slate-950 hover:bg-primary/10"
+                            }`}
+                          >
+                            {FORMAT_LABELS[format]}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-3 text-[15px] font-medium text-primary">
+                      {lockConversion ? `Converts ${inputLabel} to ${FORMAT_LABELS[urlOutputFormat]}` : "Best for web"}
+                    </p>
+                    <div className="mt-6 border-t border-slate-200 pt-5">
+                      <div className="flex items-end justify-between gap-4">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Quality</p>
+                        <span className="text-3xl font-semibold leading-none text-slate-950">{quality}%</span>
+                      </div>
                       <div className="flex items-center gap-5">
                         <input
                           type="range"
@@ -667,30 +696,13 @@ export default function ImageConverter({ conversion = "png-to-jpg", children }) 
                           }}
                           aria-label="Conversion quality"
                         />
-                        <span className="min-w-14 text-right text-lg font-semibold text-slate-950">{quality}%</span>
                       </div>
                       <p className="mt-3 text-[15px] text-slate-500">Keeps images clear while reducing file size.</p>
                     </div>
+                    <div className="mt-6 border-t border-slate-200 pt-5">
+                      <span className="block rounded-xl bg-[#f3f0e8] px-4 py-3 text-center text-sm font-medium text-slate-600">Add images to begin converting</span>
+                    </div>
                   </div>
-
-                  <div className="grid items-center gap-5 border-t border-slate-200 pt-6 md:grid-cols-[52px_1fr_auto]">
-                    <span className="hidden md:block" />
-                    <button
-                      type="button"
-                      onClick={convertAllImages}
-                      disabled
-                      className="inline-flex h-16 items-center justify-center rounded-2xl bg-primary/80 px-8 text-lg font-semibold text-white opacity-60"
-                    >
-                      Convert images
-                    </button>
-                    <span className="text-base font-medium text-slate-500">Add images to begin</span>
-                  </div>
-                </div>
-
-                <div className="pointer-events-none absolute -right-10 bottom-5 hidden w-48 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_55px_rgba(15,23,42,0.12)] xl:block">
-                  <Image src="/1.webp" alt="Decorative image conversion preview" width={192} height={160} sizes="192px" className="h-40 w-full rounded-xl object-cover" />
-                  <p className="mt-4 text-xl font-semibold text-slate-950">Images -&gt; {outputLabel}</p>
-                  <p className="mt-1 text-[15px] font-medium text-primary">Ready after upload</p>
                 </div>
               </div>
 

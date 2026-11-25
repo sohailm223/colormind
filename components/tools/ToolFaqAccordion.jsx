@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 
-export default function ToolFaqAccordion({ faqs = [], title = "Everything you need to know.", layout = "split" }) {
+export default function ToolFaqAccordion({ faqs = [], title = "Everything you need to know.", layout = "split", eyebrow = "Questions, answered" }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   if (!faqs.length) return null;
@@ -53,8 +53,8 @@ export default function ToolFaqAccordion({ faqs = [], title = "Everything you ne
     return (
       <section className="mt-24">
         <div>
-          <p className="inline-flex rounded-full bg-primary/10 px-4 py-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-primary">Questions, answered</p>
-          <h2 className="mt-4 max-w-2xl font-heading text-[33px] leading-[1.05] text-slate-950">{title}</h2>
+          {eyebrow && <p className="inline-flex rounded-full bg-primary/10 px-4 py-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-primary">{eyebrow}</p>}
+          <h2 className={`${eyebrow ? "mt-4" : ""} max-w-2xl font-heading text-[33px] leading-[1.05] text-slate-950`}>{title}</h2>
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
             Clear answers for choosing, converting, and publishing the right image format.
           </p>

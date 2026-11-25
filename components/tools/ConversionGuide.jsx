@@ -5,6 +5,7 @@ import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import {
   FORMAT_LABELS,
   FORMAT_NOTES,
+  PRIORITY_CONVERSION_CONTENT,
   pairFaqs,
   pairNotes,
   siblingConversions,
@@ -29,6 +30,7 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
   const notes = pairNotes(inputFormat, outputFormat);
   const faqs = pairFaqs(inputFormat, outputFormat);
   const siblings = siblingConversions(inputFormat, outputFormat);
+  const priorityContent = PRIORITY_CONVERSION_CONTENT[`${inputFormat}-to-${outputFormat}`];
 
   const rows = [
     {
@@ -104,12 +106,30 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
           ))}
         </dl>
 
+        {priorityContent && (
+          <div className="grid gap-8 border-t border-slate-200 py-12 md:grid-cols-2">
+            <div>
+              <h2 className="font-heading text-2xl font-normal">Why convert {inputLabel} to {outputLabel}?</h2>
+              <p className="mt-4 text-[15px] leading-7 text-slate-600">{priorityContent.why}</p>
+            </div>
+            <div>
+              <h2 className="font-heading text-2xl font-normal">Common uses for {outputLabel} files</h2>
+              <p className="mt-4 text-[15px] leading-7 text-slate-600">{priorityContent.useCases}</p>
+              <p className="mt-4 text-[15px] leading-7 text-slate-600">
+                Add your {inputLabel} images above, keep {outputLabel} selected, then download each completed result or the finished batch.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* ------------------------------------------------------------ faq */}
         <div className="py-8">
-          <h2 className="font-heading text-[clamp(1.5rem,2.6vw,2rem)] font-normal leading-tight">
-            {inputLabel} to {outputLabel}: common questions.
-          </h2>
-          <ToolFaqAccordion faqs={faqs} layout="article" />
+          <ToolFaqAccordion
+            faqs={faqs}
+            layout="article"
+            eyebrow={null}
+            title={`${inputLabel} to ${outputLabel} FAQs`}
+          />
         </div>
 
         {/* --------------------------------------------------------- siblings */}
@@ -134,7 +154,14 @@ export default function ConversionGuide({ inputFormat, outputFormat }) {
             })}
           </ul>
           <p className="mt-6 text-[15px] leading-7 text-slate-500">
-            Sending images to a CMS instead? The{" "}
+            Choose another format in the{" "}
+            <Link
+              href="/tools/image-converter"
+              className="underline decoration-dotted underline-offset-4 hover:text-slate-950"
+            >
+              main image converter
+            </Link>{" "}
+            or prepare this result for a CMS. The{" "}
             <Link
               href="/tools/image-optimizer"
               className="underline decoration-dotted underline-offset-4 hover:text-slate-950"

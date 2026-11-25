@@ -45,6 +45,10 @@ const POPULAR_CONVERSIONS = [
   { from: "webp", to: "png", label: "WebP to PNG", desc: "Extract lossless graphics for design and editing software" },
   { from: "webp", to: "jpg", label: "WebP to JPG", desc: "Convert WebP files for legacy software and print" },
   { from: "png", to: "avif", label: "PNG to AVIF", desc: "Next-gen compression for cutting-edge web performance" },
+  { from: "gif", to: "jpg", label: "GIF to JPG", desc: "Export a GIF still for documents, email, and image libraries" },
+  { from: "gif", to: "webp", label: "GIF to WebP", desc: "Move animated or transparent graphics to a modern web format" },
+  { from: "gif", to: "avif", label: "GIF to AVIF", desc: "Create efficient AVIF assets for modern browsers" },
+  { from: "avif", to: "png", label: "AVIF to PNG", desc: "Make AVIF files easier to use in editors and older workflows" },
 ];
 
 export default function ImageConverterHubPage() {
@@ -114,7 +118,7 @@ export default function ImageConverterHubPage() {
           {POPULAR_CONVERSIONS.map((item) => (
             <Link
               key={`${item.from}-${item.to}`}
-              href={`/tools/${item.from}-to-${item.to}`}
+              href={`/tools/image-converter/${item.from}-to-${item.to}`}
               className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
             >
               <div>
@@ -179,7 +183,7 @@ export default function ImageConverterHubPage() {
           {allPairs.map(({ conversion }) => (
             <Link
               key={conversion}
-              href={`/tools/${conversion}`}
+              href={`/tools/image-converter/${conversion}`}
               className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700"
             >
               {conversion.replace("-to-", " → ").toUpperCase()}

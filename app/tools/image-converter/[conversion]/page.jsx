@@ -4,6 +4,7 @@ import ImageConverter from "@/components/ImageConverter";
 import ConversionGuide from "@/components/tools/ConversionGuide";
 import {
   conversionSlugs,
+  PRIORITY_CONVERSION_CONTENT,
   pairFaqs,
   parseConversionSlug,
 } from "@/lib/imageConversions";
@@ -26,10 +27,13 @@ export async function generateMetadata({ params }) {
   const pageTitle = `Convert ${inputLabel} to ${outputLabel} Online — Free`;
   const description = `Convert ${inputLabel} to ${outputLabel} free and without an account. Batch conversion, quality control, transparency handled, up to 24 MB per file.`;
   const canonical = `${SITE_URL}/tools/image-converter/${conversion.conversion}`;
+  const priorityContent = PRIORITY_CONVERSION_CONTENT[conversion.conversion];
+  const seoTitle = priorityContent?.title || `${inputLabel} to ${outputLabel} Image Converter | PixHolm`;
+  const seoDescription = priorityContent?.description || description;
 
   return {
-    title: pageTitle,
-    description,
+    title: { absolute: seoTitle },
+    description: seoDescription,
     keywords: [
       `${inputLabel.toLowerCase()} to ${outputLabel.toLowerCase()}`,
       `${inputLabel.toLowerCase()} to ${outputLabel.toLowerCase()} converter`,
@@ -40,8 +44,8 @@ export async function generateMetadata({ params }) {
     ],
     alternates: { canonical },
     openGraph: {
-      title: `${pageTitle} | PixHolm`,
-      description,
+      title: seoTitle,
+      description: seoDescription,
       url: canonical,
       images: [
         {
@@ -54,8 +58,8 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${pageTitle} | PixHolm`,
-      description,
+      title: seoTitle,
+      description: seoDescription,
       images: ["/og-main.png"],
     },
   };
@@ -132,7 +136,7 @@ export default async function ImageConverterPage({ params }) {
         />
       ))}
 
-      <ImageConverter conversion={conversion.conversion}>
+      <ImageConverter conversion={conversion.conversion} lockConversion showPageHeading>
         <ConversionGuide
           inputFormat={inputFormat}
           outputFormat={outputFormat}
