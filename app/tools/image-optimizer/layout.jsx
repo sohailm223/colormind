@@ -2,11 +2,11 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   title: {
-    absolute: "Free Image Compressor – JPG, PNG, WebP & AVIF | PixHolm",
+    absolute: "Free Image Optimizer for Web – JPG, PNG, WebP & AVIF | PixHolm",
   },
 
   description:
-    "Compress up to 20 images at once without losing quality. Shrink JPG, PNG, WebP, and AVIF files for faster Core Web Vitals right in your browser.",
+    "Optimize up to 20 JPG, PNG, WebP, or AVIF images for efficient web use. Adjust quality, compare results, keep or change formats, and download files individually or as a ZIP.",
 
   alternates: {
     canonical: `${SITE_URL}/tools/image-optimizer`,
@@ -14,9 +14,9 @@ export const metadata = {
 
   openGraph: {
     type: "website",
-    title: "Free Image Compressor – JPG, PNG, WebP & AVIF | PixHolm",
+    title: "Free Image Optimizer for Web – JPG, PNG, WebP & AVIF | PixHolm",
     description:
-      "Compress up to 20 images at once without losing quality. Shrink JPG, PNG, WebP, and AVIF files for faster Core Web Vitals right in your browser.",
+      "Optimize up to 20 JPG, PNG, WebP, or AVIF images for efficient web use. Adjust quality, compare results, keep or change formats, and download files individually or as a ZIP.",
     url: "/tools/image-optimizer",
     siteName: "PixHolm",
     images: [
@@ -31,9 +31,9 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "Free Image Compressor – JPG, PNG, WebP & AVIF | PixHolm",
+    title: "Free Image Optimizer for Web – JPG, PNG, WebP & AVIF | PixHolm",
     description:
-      "Compress up to 20 images at once without losing quality. Shrink JPG, PNG, WebP, and AVIF files for faster Core Web Vitals right in your browser.",
+      "Optimize up to 20 JPG, PNG, WebP, or AVIF images for efficient web use. Adjust quality, compare results, keep or change formats, and download files individually or as a ZIP.",
     images: ["/optimizer-og.png"],
   },
 };

@@ -35,9 +35,9 @@ import { rememberToolHistory } from "@/lib/toolActivity";
 const MODES = [
   ["home", "Home", "/tools/colorlens"],
   ["picker", "Colour picker", "/tools/colorlens/picker"],
-  ["image", "Image picker", "/tools/colorlens/image-picker"],
-  ["extractor", "Palette extractor", "/tools/colorlens/palette-extractor"],
-  ["contrast", "Contrast checker", "/tools/colorlens/contrast-checker"],
+  ["image", "Image picker", "/tools/image-color-picker"],
+  ["extractor", "Palette extractor", "/tools/image-palette-extractor"],
+  ["contrast", "Contrast checker", "/tools/color-contrast-checker"],
   ["discover", "Discover", "/tools/colorlens/discover"],
   ["saved", "Saved palettes", "/tools/colorlens/saved-palettes"],
 ];
@@ -1062,13 +1062,13 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
               <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                 Contrast on this colour {contrast.toFixed(2)}:1 —{" "}
-                <Link href="/tools/colorlens/contrast-checker" className="font-semibold text-primary underline underline-offset-2">
+                <Link href="/tools/color-contrast-checker" className="font-semibold text-primary underline underline-offset-2">
                   {contrast >= 4.5 ? "passes" : "fails"} WCAG AA
                 </Link>
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/tools/colorlens/image-picker"
+                  href="/tools/image-color-picker"
                   className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-white transition hover:bg-slate-950"
                 >
                   <Upload className="h-4 w-4" />

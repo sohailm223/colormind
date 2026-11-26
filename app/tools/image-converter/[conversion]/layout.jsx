@@ -1,5 +1,3 @@
-import { SITE_URL } from "@/lib/site";
-
 export const metadata = {
   title: {
     default: "Convert Image Online Free",
@@ -42,10 +40,6 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     images: ["/og-main.png"],
-  },
-
-  alternates: {
-    canonical: `${SITE_URL}/tools/image-converter`,
   },
 };
 

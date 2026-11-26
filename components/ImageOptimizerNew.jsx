@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import NextImage from "next/image";
+import Link from "next/link";
 import JSZip from "jszip";
 import { emitEvent, trackEvent } from "@/lib/analytics";
 import {
@@ -1922,6 +1923,35 @@ export default function ImageOptimizer() {
       {files.length === 0 && !isReadingFiles && !isOptimizing && !isImportingUrl ? (
         <section className="">
           <div className="mx-auto container">
+            <div className="mx-auto grid max-w-7xl gap-3 px-4 pt-10 md:grid-cols-3 md:px-6">
+              <Link
+                href="/tools/image-compressor"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Compress to a target KB size</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Use the target-size compressor for limits such as 100KB or 200KB.
+                </p>
+              </Link>
+              <Link
+                href="/tools/image-resizer"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Resize or crop dimensions</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Set exact pixels, aspect ratios, and destination presets before optimization.
+                </p>
+              </Link>
+              <Link
+                href="/tools/image-converter"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Convert image formats</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Use the converter when changing formats is the primary goal.
+                </p>
+              </Link>
+            </div>
             <ToolSeoContent {...TOOL_SEO["image-optimizer"]} />
           </div>
         </section>

@@ -2,6 +2,7 @@
 
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import JSZip from "jszip";
@@ -1669,6 +1670,35 @@ export default function ImageResizer() {
 
         {!hasFiles && !isReadingFiles && !isImportingUrl ? (
           <section className="w-full px-5 pb-16 sm:px-6 md:px-8 xl:px-10 2xl:px-12">
+            <div className="mx-auto mb-10 grid max-w-7xl gap-3 md:grid-cols-3">
+              <Link
+                href="/tools/image-optimizer"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Optimize resized images</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Reduce file weight after setting the final pixel dimensions.
+                </p>
+              </Link>
+              <Link
+                href="/tools/image-compressor"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Compress to a target KB size</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Aim for limits such as 100KB, 200KB, or a custom file size.
+                </p>
+              </Link>
+              <Link
+                href="/tools/image-converter"
+                className="rounded-2xl border border-slate-200 bg-white/80 p-5 transition hover:border-primary/35 hover:bg-white"
+              >
+                <h2 className="text-lg text-slate-950">Convert the image format</h2>
+                <p className="mt-2 text-[15px] leading-6 text-slate-600">
+                  Use the converter when changing formats is the main task.
+                </p>
+              </Link>
+            </div>
             <ToolSeoContent {...TOOL_SEO["image-resizer"]} />
           </section>
         ) : null}

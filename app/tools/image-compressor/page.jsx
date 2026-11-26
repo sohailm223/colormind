@@ -1,17 +1,98 @@
 import Link from "next/link";
 import ImageCompressor from "@/components/ImageCompressor";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
-import { SITE_URL } from "@/lib/site";
+import { TOOL_SEO } from "@/data/toolSeo";
 
-const faqs = [
-  { question: "Can I compress an image to 100KB?", answer: "Choose 100 KB and the compressor tries several quality and dimension settings. It reports whether the target was reached or returns the smallest acceptable result it could produce." },
-  { question: "Will the compressor always reach my target size?", answer: "No. Detail, dimensions, and the chosen output format affect the result. The tool does not silently reduce quality beyond its configured limit just to claim an exact size." },
-  { question: "Which image formats can I upload?", answer: "JPG, PNG, and WebP files up to 10 MB each. You can keep the original format or choose JPG, PNG, or WebP output." },
-  { question: "Does JPG preserve transparent backgrounds?", answer: "No. JPG does not support transparency, so transparent areas become white. Choose PNG or WebP when transparency matters." },
-  { question: "Can I compress several images at once?", answer: "Yes. Add multiple files, compress them as a batch, then download individual results or a ZIP when two or more results complete." },
+const seo = TOOL_SEO["image-compressor"];
+const faqs = seo.faqs;
+const relatedTools = [
+  ["/tools/image-optimizer", "Image Optimizer"],
+  ["/tools/image-resizer", "Image Resizer"],
+  ["/tools/image-converter", "Image Converter"],
 ];
 
 export default function ImageCompressorPage() {
-  const faqSchema = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) };
-  return <main className="bg-[#f3f0e8] text-slate-950"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} /><div className="image-compressor-page-intro"><div className="mx-auto max-w-[1180px] px-4 pt-10 md:px-8"><nav aria-label="Breadcrumb" className="text-sm text-slate-500"><Link href="/tools" className="hover:text-slate-950">Tools</Link><span className="px-2">/</span>Image Compressor in KB</nav><p className="mt-8 font-highlight text-xs uppercase tracking-[0.22em] text-primary">Target-size compression</p><h1 className="mt-3 font-heading text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.96] tracking-[-0.04em]">Image Compressor in KB</h1><p className="mt-5 max-w-2xl text-base leading-7 text-slate-600">Set a practical target like 100KB, 200KB, or 500KB. PixHolm measures the actual output and tells you when an image cannot reach the requested size without excessive loss.</p></div></div><div className="mt-8 image-compressor-workspace"><ImageCompressor /></div><section className="image-compressor-page-intro mx-auto max-w-[1180px] px-4 py-20 md:px-8"><div className="grid gap-12 md:grid-cols-3"><div><h2 className="font-heading text-2xl">Compress to a useful limit</h2><p className="mt-4 leading-7 text-slate-600">Use a preset or a custom KB value when a CMS, form, marketplace, or email service has a size limit.</p></div><div><h2 className="font-heading text-2xl">Actual bytes, not promises</h2><p className="mt-4 leading-7 text-slate-600">Each result shows the real compressed size. When the target is not achievable, you receive the best result rather than a misleading success message.</p></div><div><h2 className="font-heading text-2xl">Choose the right output</h2><p className="mt-4 leading-7 text-slate-600">Keep the original format when possible, or use JPG for photos and PNG or WebP where transparent pixels matter.</p></div></div><div className="mt-20 grid gap-12 lg:grid-cols-2"><div><h2 className="font-heading text-3xl">How to compress an image to 100KB</h2><ol className="mt-6 space-y-4 leading-7 text-slate-600"><li>1. Add a JPG, PNG, or WebP image.</li><li>2. Choose the 100 KB target or enter a custom size.</li><li>3. Select the output format that suits your destination.</li><li>4. Compress and download the measured result.</li></ol></div><div><h2 className="font-heading text-3xl">Related image tools</h2><p className="mt-4 leading-7 text-slate-600">Need more control before compression? Resize dimensions first, optimize general web assets, or change the image format.</p><div className="mt-6 flex flex-wrap gap-3">{[["/tools/image-optimizer", "Image Optimizer"], ["/tools/image-resizer", "Image Resizer"], ["/tools/image-converter", "Image Converter"]].map(([href, label]) => <Link key={href} href={href} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary">{label}</Link>)}</div></div></div><ToolFaqAccordion faqs={faqs} layout="article" title="Image compressor FAQs" /></section></main>;
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+
+  return (
+    <main className="bg-[#f3f0e8] text-slate-950">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
+      <div className="image-compressor-page-intro">
+        <div className="mx-auto max-w-[1180px] px-4 pt-10 md:px-8">
+          <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
+            <Link href="/tools" className="hover:text-slate-950">Tools</Link>
+            <span className="px-2">/</span>
+            Image Compressor in KB
+          </nav>
+          <p className="mt-8 font-highlight text-xs uppercase tracking-[0.22em] text-primary">
+            Target-size compression
+          </p>
+          <h1 className="mt-3 font-heading text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.96] tracking-[-0.04em]">
+            Image Compressor in KB
+          </h1>
+          <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600">{seo.intro}</p>
+        </div>
+      </div>
+
+      <div className="image-compressor-workspace mt-8">
+        <ImageCompressor />
+      </div>
+
+      <section className="image-compressor-page-intro mx-auto max-w-[1180px] px-4 py-20 md:px-8">
+        <div className="grid gap-8 md:grid-cols-2">
+          {seo.sections.map((section) => (
+            <article key={section.heading} className="rounded-2xl border border-slate-200/80 bg-white/55 p-6">
+              <h2 className="font-heading text-2xl">{section.heading}</h2>
+              <p className="mt-4 leading-7 text-slate-600">{section.body}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-20 grid gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className="font-heading text-3xl">How to compress an image to a target KB size</h2>
+            <ol className="mt-6 space-y-4 leading-7 text-slate-600">
+              <li>1. Add one or more JPG, PNG, or WebP images.</li>
+              <li>2. Choose 50KB, 100KB, 200KB, 500KB, or enter a custom target.</li>
+              <li>3. Keep the original format or choose JPG, PNG, or WebP output.</li>
+              <li>4. Compress, check the measured result, and download the image.</li>
+            </ol>
+          </div>
+
+          <div>
+            <h2 className="font-heading text-3xl">Related image tools</h2>
+            <p className="mt-4 leading-7 text-slate-600">
+              Use Image Resizer for exact pixel dimensions, Image Optimizer for general web compression,
+              or Image Converter when you primarily need a different file format.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {relatedTools.map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold hover:border-primary hover:text-primary"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <ToolFaqAccordion faqs={faqs} layout="article" title="Image compressor FAQs" />
+      </section>
+    </main>
+  );
 }

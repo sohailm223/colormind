@@ -100,9 +100,9 @@ const TOOL_INFO = {
 };
 
 const SUBPAGE_META = [
-  ["/tools/colorlens/contrast-checker", "Color Contrast Checker", "Check foreground and background colours for readable contrast ratios.", ["WCAG contrast", "HEX values", "Accessibility"]],
-  ["/tools/colorlens/palette-extractor", "Image Palette Extractor", "Extract a useful colour palette from an image.", ["Image colours", "Palette extraction", "Copy values"]],
-  ["/tools/colorlens/image-picker", "Image Color Picker", "Pick colour values directly from an image.", ["Pick from image", "HEX · RGB", "Browser tool"]],
+  ["/tools/color-contrast-checker", "Color Contrast Checker", "Check foreground and background colours for readable contrast ratios.", ["WCAG contrast", "HEX values", "Accessibility"]],
+  ["/tools/image-palette-extractor", "Image Palette Extractor", "Extract a useful colour palette from an image.", ["Image colours", "Palette extraction", "Copy values"]],
+  ["/tools/image-color-picker", "Image Color Picker", "Pick colour values directly from an image.", ["Pick from image", "HEX · RGB", "Browser tool"]],
   ["/tools/colorlens/saved-palettes", "Saved Color Palettes", "Review the colour palettes saved in this browser.", ["Browser storage", "Copy values", "Private to this device"]],
   ["/tools/colorlens/discover", "Discover Colors", "Explore named colours and related shades.", ["Named colours", "Browse shades", "Colour values"]],
   ["/tools/colorlens/picker", "Color Picker", "Choose a colour and copy its web-ready values.", ["HEX · RGB · HSL", "Visual picker", "Copy values"]],

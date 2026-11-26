@@ -250,7 +250,7 @@ export default function ColourDetailView({ colour }) {
               </div>
 
               <div className="mt-[22px] flex flex-wrap gap-3">
-                <Link href={`/tools/palette-studio?base=${encodeURIComponent(hex)}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--d-ink)] px-[26px] text-sm font-semibold text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
+                <Link href={`/tools/color-palette-generator?base=${encodeURIComponent(hex)}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--d-ink)] px-[26px] text-sm font-semibold text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
                   Open in Palette Studio
                 </Link>
                 <Link href="/tools/colorlens" className="inline-flex min-h-12 items-center rounded-full border border-black/20 bg-white/80 px-[26px] text-sm font-semibold text-[var(--d-ink)] transition-colors hover:border-[var(--d-accent)]">

@@ -93,7 +93,7 @@ export const TOOL_CATALOG = [
     name: "Palette Studio",
     slug: "palette-studio",
     image: "/1.webp",
-    href: "/tools/palette-studio",
+    href: "/tools/color-palette-generator",
     summary: "Generate shareable palettes with lock, reroll, WCAG contrast, and CSS/Tailwind/SCSS export.",
     category: "Color",
     short: "Build palettes, export CSS or Tailwind",
@@ -110,13 +110,13 @@ export const TOOL_CATALOG = [
 
   
   {
-    name: "Color Palette Generator",
+    name: "Color Palette Library",
     slug: "color-palette",
     image: "/3.webp",
-    href: "/tools/color-palette",
-    summary: "Generate, lock, and export color palettes with instant spacebar reroll, WCAG contrast checks, CSS/Tailwind export, and PNG visual cards.",
+    href: "/tools/color-palette-library",
+    summary: "Browse curated color palettes by mood, style, and use case, then open a selection in Palette Studio.",
     category: "Color",
-    short: "Create, lock, and export palettes",
+    short: "Browse curated palette collections",
     status: "live",
   },
   {

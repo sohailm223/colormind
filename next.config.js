@@ -18,6 +18,31 @@ const createNextConfig = (phase) => ({
 
   async redirects() {
     return [
+      {
+        source: "/tools/colorlens/image-picker",
+        destination: "https://pixholm.com/tools/image-color-picker",
+        permanent: true,
+      },
+      {
+        source: "/tools/colorlens/palette-extractor",
+        destination: "https://pixholm.com/tools/image-palette-extractor",
+        permanent: true,
+      },
+      {
+        source: "/tools/colorlens/contrast-checker",
+        destination: "https://pixholm.com/tools/color-contrast-checker",
+        permanent: true,
+      },
+      {
+        source: "/tools/palette-studio",
+        destination: "https://pixholm.com/tools/color-palette-generator",
+        permanent: true,
+      },
+      {
+        source: "/tools/color-palette",
+        destination: "https://pixholm.com/tools/color-palette-library",
+        permanent: true,
+      },
       // www.pixholm.com -> pixholm.com
       {
         source: "/:path*",

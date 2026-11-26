@@ -41,49 +41,103 @@ export const TOOL_SEO = {
       },
     ],
   },
-  "image-optimizer": {
-    slug: "image-optimizer",
-    title: "Compress Image Online Free for Faster Websites",
+  "image-compressor": {
+    slug: "image-compressor",
+    title: "Compress Images to a Target File Size in KB",
     intro:
-      "Use the PixHolm Image Optimizer to compress images online for free, reduce file size while balancing visual quality, and prepare lighter JPG, PNG, WebP, and AVIF assets for websites.",
+      "Compress JPG, PNG, and WebP images toward a specific file-size limit. Choose a preset such as 50KB, 100KB, 200KB, or 500KB, or enter a custom target, then compare the measured result before downloading.",
     sections: [
       {
-        heading: "JPG, PNG, WebP, and AVIF Image Compressor",
-        body: "Upload JPG, PNG, JPEG, WebP, or AVIF files and optimize them in batches with practical quality controls for everyday web work.",
+        heading: "How Target-Size Compression Works",
+        body: "Add one or more images, choose a target in KB, and select the output format. The compressor tests practical quality levels and, when necessary, smaller dimensions to find the largest result that fits the target. If the limit cannot be reached without going beyond those safeguards, it returns the smallest result it found and labels it clearly.",
       },
       {
-        heading: "Built for Web Performance",
-        body: "Smaller image files can improve page loading, Core Web Vitals, mobile browsing, and the overall experience for visitors.",
+        heading: "Choose 50KB, 100KB, 200KB, or 500KB",
+        body: "A 50KB or 100KB target can suit strict application forms, profile images, and document portals. Targets around 200KB often work for CMS and marketplace uploads, while 500KB leaves more room for detailed website images. The right limit depends on the destination and the source image.",
       },
       {
-        heading: "Useful Before WordPress Uploads",
-        body: "Designers, developers, marketers, and store owners can prepare lighter assets before adding them to WordPress, CMS pages, product listings, or Next.js apps.",
+        heading: "Balance Dimensions, Quality, and File Size",
+        body: "Large pixel dimensions and fine detail require more bytes. The tool lowers encoding quality first and can reduce width and height in steps when quality changes alone are not enough. For exact pixel dimensions, resize the image before compressing it to a KB target.",
       },
       {
-        heading: "Private Workflow",
-        body: "The tool is designed for quick image preparation with clear download options and no complicated setup.",
+        heading: "JPG, PNG, and WebP for Forms and Websites",
+        body: "Upload JPG, PNG, or WebP files up to 10 MB each and keep the source format or export to one of those three formats. JPG is practical for photos, while PNG or WebP can retain transparency. Use the measured output for online forms, job or school applications, CMS media libraries, marketplace listings, and website uploads.",
+      },
+    ],
+    faqs: [
+      {
+        question: "Can I compress an image to 100KB?",
+        answer: "Yes. Choose the 100 KB preset, add a JPG, PNG, or WebP image, and start compression. The result panel reports the actual file size and whether the target was reached.",
+      },
+      {
+        question: "Will every image reach the exact target size?",
+        answer: "No. File format, detail, transparency, and pixel dimensions affect what is achievable. The tool returns the best result it found and clearly reports when it could not reach the target within its quality and resizing limits.",
+      },
+      {
+        question: "Which image formats are supported?",
+        answer: "You can upload JPG, PNG, and WebP images up to 10 MB each. Keep the original format or choose JPG, PNG, or WebP for the downloaded result.",
+      },
+      {
+        question: "How do dimensions and quality affect file size?",
+        answer: "More pixels and fine image detail usually require more bytes. Lowering encoding quality can reduce the file first; reducing width and height can make a larger difference when the target is strict.",
+      },
+      {
+        question: "Does JPG preserve a transparent background?",
+        answer: "No. JPG does not support transparency, so transparent areas are flattened onto white. Choose PNG or WebP output when transparency must be retained.",
+      },
+      {
+        question: "Can I compress several images at once?",
+        answer: "Yes. Add multiple supported images, compress the batch with the same target settings, then download results individually or as a ZIP when at least two files finish.",
+      },
+    ],
+  },
+  "image-optimizer": {
+    slug: "image-optimizer",
+    title: "Optimize Images for Efficient Web Delivery",
+    intro:
+      "Prepare JPG, PNG, WebP, and AVIF images for efficient web delivery. Optimize up to 20 files at once, choose a quality level and output format, compare the original with the result, and download individual files or a ZIP without targeting an arbitrary KB value.",
+    sections: [
+      {
+        heading: "Batch Optimization for JPG, PNG, WebP, and AVIF",
+        body: "Add up to 20 supported images, with a 10 MB limit per file. Keep each source format or choose JPG, PNG, WebP, or AVIF output, then download results one at a time or together as a ZIP.",
+      },
+      {
+        heading: "Quality Controls and Smaller-Result Safeguards",
+        body: "Choose aggressive, balanced, or high-quality presets, or adjust quality from 50% to 95%. When keeping the source format, the optimizer can try WebP or JPG if they produce a smaller result, and it reports when no smaller file can be found instead of replacing the original with a larger one.",
+      },
+      {
+        heading: "Local and Server-Assisted Processing",
+        body: "Files below the processing threshold normally use browser canvas optimization. Larger files use the server optimizer by default, with local fallback if that request fails. Server processing uses format-aware encoders for JPEG, PNG, WebP, and AVIF; uploads are limited to 10 MB each.",
+      },
+      {
+        heading: "Built for Website and CMS Assets",
+        body: "Use the before-and-after preview and measured byte savings to prepare product photos, article images, landing-page graphics, and CMS uploads. Oversized images can optionally be reduced before optimization, while exact dimension work remains available in the Image Resizer.",
       },
     ],
     faqs: [
       {
         question: "What image formats can I optimize?",
-        answer: "The optimizer supports common web image formats including JPG, JPEG, PNG, WebP, and AVIF.",
+        answer: "The optimizer accepts JPG, JPEG, PNG, WebP, and AVIF images up to 10 MB each. You can keep the source format or choose JPG, PNG, WebP, or AVIF output.",
       },
       {
         question: "Will optimization reduce image quality?",
-        answer: "Compression may slightly reduce file detail, but the controls help balance visual quality and smaller file size.",
+        answer: "It can. JPG, WebP, AVIF, and palette-based PNG optimization may remove image detail to reduce file size. Use the quality controls and before-and-after preview to choose an acceptable balance.",
       },
       {
         question: "Can I optimize multiple images at once?",
-        answer: "Yes. You can upload multiple images and download optimized files in a faster batch workflow.",
+        answer: "Yes. You can add up to 20 images, optimize the batch with shared settings, download files individually, or download completed results as a ZIP.",
       },
       {
-        question: "How do I reduce image file size for a website?",
-        answer: "Upload the image, choose practical compression settings, and download a smaller JPG, PNG, JPEG, WebP, or AVIF file before publishing it on your website.",
+        question: "Does image optimization happen in my browser?",
+        answer: "Smaller files normally use browser canvas processing. Files at or above the configured threshold use the server optimizer by default, and the tool can fall back to local processing if the server request fails.",
       },
       {
-        question: "Can I reduce image file size without losing quality?",
-        answer: "The optimizer uses adjustable compression so you can reduce file size while keeping the image visually clear for web use.",
+        question: "Is this the same as compressing to an exact KB size?",
+        answer: "No. Image Optimizer balances measured file-size reduction with your chosen quality and format. Use Image Compressor when a form or upload requires a target such as 100KB or 200KB.",
+      },
+      {
+        question: "Does the optimizer change image dimensions?",
+        answer: "It can offer to reduce images wider than 2000 pixels before optimization, but exact width, height, cropping, and aspect-ratio work belong in the Image Resizer.",
       },
     ],
   },
@@ -91,15 +145,15 @@ export const TOOL_SEO = {
     slug: "image-resizer",
     title: "Resize Image Online for Web, Instagram, and Apps",
     intro:
-      "Resize image online for Instagram, websites, ecommerce, ads, app screens, thumbnails, banners, and social media placements. Upload JPG, PNG, WebP, or AVIF files in batches, use presets or custom dimensions, rename files, export as JPG, PNG, WebP, or AVIF, and send resized images to the Image Optimizer when you want lighter assets.",
+      "Resize JPG, PNG, WebP, or AVIF images in batches for websites, ecommerce, ads, app screens, thumbnails, banners, and social posts. Set exact pixel dimensions or use 27 ready-made presets, control how each image fits the canvas, rename files, download a ZIP, or send resized assets to the Image Optimizer.",
     sections: [
       {
         heading: "Bulk Uploads and Batch Resize",
         body: "Drag and drop JPG, PNG, JPEG, WebP, or AVIF files, keep adding images to the same batch, remove individual files when needed, or reset the full workspace in one action.",
       },
       {
-        heading: "Custom Sizes, Presets, and Aspect Ratio",
-        body: "Set exact width and height values, use auto height, lock aspect ratio, or pick ready-made presets for common website, product, ad, and social media image sizes.",
+        heading: "Exact Pixel Sizes, Auto Height, and 27 Presets",
+        body: "Set width and height from 16 to 6000 pixels, preserve the source proportions with auto height, lock a custom aspect ratio, or choose a preset for Instagram, YouTube, websites, product listings, app assets, and link previews.",
       },
       {
         heading: "Fit, Fill, Drag, Rotate, and Backgrounds",
@@ -107,13 +161,17 @@ export const TOOL_SEO = {
       },
       {
         heading: "Export Formats and Optimizer Handoff",
-        body: "Rename output files, download one resized image, export the full batch as a ZIP, choose JPG, PNG, WebP, or AVIF, and move resized images directly into the Image Optimizer workflow.",
+        body: "Rename output files, download one resized image, export the full batch as a ZIP, or move resized images directly into the Image Optimizer. JPG, PNG, and WebP export work through the browser canvas; AVIF export is offered when the browser can encode it and otherwise falls back to WebP.",
       },
     ],
     faqs: [
       {
         question: "Can I resize images for Instagram or a website?",
-        answer: "Yes. Set custom width and height values for Instagram posts, covers, stories, website images, thumbnails, or ad creative.",
+        answer: "Yes. Use exact width and height values or choose a ready-made preset for Instagram posts and stories, website heroes, banners, link previews, YouTube thumbnails, product images, and app assets.",
+      },
+      {
+        question: "Can I resize an image to exact pixel dimensions?",
+        answer: "Yes. Enter a width and height between 16 and 6000 pixels. Turn on auto height to preserve the source proportions, lock a custom aspect ratio, or use fixed dimensions when the destination requires them.",
       },
       {
         question: "Can I add more images after uploading?",
@@ -121,7 +179,7 @@ export const TOOL_SEO = {
       },
       {
         question: "Can I choose the download format?",
-        answer: "Yes. Export resized images as JPG, PNG, WebP, or AVIF depending on whether you need smaller photos, transparent graphics, or modern web assets.",
+        answer: "Yes. Export as JPG, PNG, or WebP. AVIF is also available when the browser supports AVIF canvas encoding; when it does not, the tool clearly switches that export to WebP.",
       },
       {
         question: "Can I rename resized files before downloading?",

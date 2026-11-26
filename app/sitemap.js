@@ -12,9 +12,9 @@ import { isSitemapExcludedPath } from "@/lib/seoRoutes";
 const COLORLENS_SUB_ROUTES = [
   "/tools/colorlens/discover",
   "/tools/colorlens/picker",
-  "/tools/colorlens/contrast-checker",
-  "/tools/colorlens/image-picker",
-  "/tools/colorlens/palette-extractor",
+  "/tools/color-contrast-checker",
+  "/tools/image-color-picker",
+  "/tools/image-palette-extractor",
 ];
 
 export const revalidate = 3600;
