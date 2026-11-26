@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Script from "next/script";
 
 export default function AdUnit() {
   useEffect(() => {
@@ -14,15 +13,7 @@ export default function AdUnit() {
   }, []);
 
   return (
-    <>
-      <Script
-        id="adsense-script"
-        async
-        strategy="afterInteractive"
-        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3238655217139300"
-        crossOrigin="anonymous"
-      />
-
+    <aside aria-label="Advertisement" className="mx-auto w-full max-w-[1200px] overflow-hidden">
       <ins
         className="adsbygoogle"
         style={{ display: "block" }}
@@ -31,6 +22,6 @@ export default function AdUnit() {
         data-ad-format="auto"
         data-full-width-responsive="true"
       />
-    </>
+    </aside>
   );
 }

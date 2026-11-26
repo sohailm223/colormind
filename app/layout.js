@@ -291,7 +291,9 @@ export default function RootLayout({ children }) {
   const page = (
     <>
       <SpeedInsights />
-      <SiteChrome footer={<Footer />}>{children}</SiteChrome>
+      <SiteChrome ad={<AdUnit />} footer={<Footer />}>
+        {children}
+      </SiteChrome>
       <ScrollDiscoveryToast />
       <Toaster />
       <Analytics />
@@ -335,8 +337,6 @@ gtag('config', 'G-V5RSYK4SD8');`,
       </head>
 
       <body className="font-default min-h-screen flex flex-col bg-[#faf8f5] text-slate-950 antialiased">
-
-      <AdUnit />
         {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
           <ClerkProvider>{page}</ClerkProvider>
         ) : (
