@@ -13,6 +13,7 @@ import TechMark from "./TechMarks";
 import Terminal from "./Terminal";
 import ToolFeatures from "./ToolFeatures";
 import { homeFaqs } from "@/data/homeFaqs";
+import AdUnit from "@/components/AdUnit";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition cover — the front page, served at /.
@@ -531,6 +532,10 @@ export default function EditorialCover({ tools = [], tipCategories = [], posts =
 
       {/* ------------------------------------------------ every feature */}
       <ToolFeatures />
+
+      {/* This placement follows substantial tool-discovery content and stays
+          outside every interactive tool workflow. */}
+      <AdUnit placement="homepage-after-tool-features" />
 
       {/* ------------------------------------------------ testimonials */}
       <section className="v2-section relative z-[1]">

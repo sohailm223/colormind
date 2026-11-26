@@ -10,7 +10,7 @@ import CopyStatusToast from "@/components/tools/CopyStatusToast";
 import AppTabBar, { useAppTabBar } from "@/components/app/AppTabBar";
 import ToolWorkspaceHub from "@/components/tools/ToolWorkspaceHub";
 
-export default function SiteChrome({ children, ad, footer }) {
+export default function SiteChrome({ children, footer }) {
   const pathname = usePathname();
   const isToolsRoute = pathname === "/tools" || pathname.startsWith("/tools/");
   const showTabBar = useAppTabBar(pathname);
@@ -27,7 +27,6 @@ export default function SiteChrome({ children, ad, footer }) {
           <div className="flex-1 md:pl-[72px]">
             <ToolPageHeader pathname={pathname} />
             {children}
-            {ad}
             {footer}
           </div>
         </div>
@@ -44,7 +43,6 @@ export default function SiteChrome({ children, ad, footer }) {
           height plus any home-indicator inset rather than ending behind it. */}
       <div className={showTabBar ? "pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0" : ""}>
         {children}
-        {ad}
         {footer}
       </div>
       {showTabBar ? <AppTabBar pathname={pathname} /> : null}

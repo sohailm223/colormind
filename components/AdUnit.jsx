@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 
-export default function AdUnit() {
+export default function AdUnit({ placement = "content" }) {
   useEffect(() => {
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -13,7 +13,11 @@ export default function AdUnit() {
   }, []);
 
   return (
-    <aside aria-label="Advertisement" className="mx-auto w-full max-w-[1200px] overflow-hidden">
+    <aside
+      aria-label="Advertisement"
+      data-ad-placement={placement}
+      className="mx-auto w-full max-w-[1200px] overflow-hidden px-4 py-8 md:px-6"
+    >
       <ins
         className="adsbygoogle"
         style={{ display: "block" }}

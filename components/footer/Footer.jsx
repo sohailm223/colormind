@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_BRAND_NOTE, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS } from "@/lib/site";
+import PrivacyChoicesLink from "@/components/PrivacyChoicesLink";
 
 /* ------------------------------------------------------------------ *
  * Footer.
@@ -209,6 +210,7 @@ export default function Footer() {
             <Link href="/terms" className="transition hover:text-[var(--ft-paper)]">
               Terms
             </Link>
+            <PrivacyChoicesLink className="text-left uppercase tracking-[0.16em] transition hover:text-[var(--ft-paper)]" />
             <Link href="/login" className="transition hover:text-[var(--ft-paper)]">
               Login
             </Link>

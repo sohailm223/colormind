@@ -11,7 +11,6 @@ import { LIVE_TOOLS } from "@/data/tools";
 import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
 /* One self-hosted family across editorial headings, controls, body copy and code. */
 import "@fontsource-variable/bricolage-grotesque";
-import AdUnit from "@/components/AdUnit";
 
 /* The light surface every page is printed on — the same value the CSS uses for
    the body. Kept here so the browser chrome and the page agree. */
@@ -291,7 +290,7 @@ export default function RootLayout({ children }) {
   const page = (
     <>
       <SpeedInsights />
-      <SiteChrome ad={<AdUnit />} footer={<Footer />}>
+      <SiteChrome footer={<Footer />}>
         {children}
       </SiteChrome>
       <ScrollDiscoveryToast />
@@ -303,8 +302,28 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <script
+          id="google-consent-defaults"
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+  wait_for_update: 500
+});
+gtag('set', 'ads_data_redaction', true);
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];`,
+          }}
+        />
         <meta name="company" content="PixHolm" />
         <meta name="contact:email" content={SITE_EMAIL} />
+        {/* This publisher tag also deploys messages published in AdSense
+            Privacy & messaging. Consent defaults above run first; the account
+            still has to publish and configure the certified message. */}
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3238655217139300"
@@ -322,9 +341,7 @@ export default function RootLayout({ children }) {
           id="google-analytics"
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-window.gtag = gtag;
+            __html: `window.gtag = gtag;
 gtag('js', new Date());
 gtag('config', 'G-V5RSYK4SD8');`,
           }}

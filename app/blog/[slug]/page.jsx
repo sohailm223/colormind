@@ -11,6 +11,7 @@ import { getCodedBlogPost } from "@/content/blog";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { tagToSlug } from "@/lib/blog/tags";
 import { sanitizeCmsHtml } from "@/lib/blog/sanitizeCmsHtml.mjs";
+import AdUnit from "@/components/AdUnit";
 
 export const revalidate = 15;
 
@@ -604,6 +605,10 @@ export default async function BlogPostPage({ params }) {
             ) : null}
 
           </article>
+
+          <div className="min-w-0 lg:col-start-2">
+            <AdUnit placement="article-after-content" />
+          </div>
 
           {/* -------------------------------- tool and pro-tip discovery */}
           <section className="min-w-0 lg:col-start-2" aria-labelledby="article-next-steps">

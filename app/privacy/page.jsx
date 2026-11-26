@@ -40,7 +40,7 @@ export const metadata = {
   },
 };
 
-const UPDATED = "2 October 2026";
+const UPDATED = "26 November 2026";
 
 const SECTIONS = [
   { id: "short-version", title: "The short version" },
@@ -48,7 +48,7 @@ const SECTIONS = [
   { id: "accounts", title: "Accounts and the Vault" },
   { id: "filedrops", title: "FileDrops uploads" },
   { id: "browser-storage", title: "What stays in your browser" },
-  { id: "analytics", title: "Analytics and cookies" },
+  { id: "analytics", title: "Analytics, advertising and cookies" },
   { id: "processors", title: "Third-party processors" },
   { id: "retention", title: "How long we keep things" },
   { id: "rights", title: "Your choices and rights" },
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
       <Masthead
         eyebrow="Privacy"
         title="What we keep, and what we never see."
-        lead={`${SITE_NAME} is a toolkit, not an advertising business. Most of what you do here never leaves your browser, and the parts that do are listed on this page in the order you would encounter them.`}
+        lead={`${SITE_NAME} is a browser toolkit supported in part by advertising. Most tool work stays in your browser; server processing, analytics, advertising and storage are described below.`}
         meta={`Last updated ${UPDATED}`}
       />
 
@@ -90,22 +90,26 @@ export default function PrivacyPage() {
               <DarkBox>
                 <ul className="space-y-4 text-sm leading-7 text-[#f6f3ee]/85">
                   <li>Colour tools, the resizer, the diff checker and the password generator run entirely in your browser. Nothing is uploaded.</li>
-                  <li>The optimizer and converter stream uploads through a private temporary working directory for encoding. Their output is streamed back, then temporary files are removed when the response finishes. The downloader fetches public page URLs and does not create a long-term copy.</li>
+                  <li>The compressor, optimizer and converter send selected images to the server for processing. Their output is returned to you and temporary processing files are not kept as a long-term copy. The downloader fetches public page URLs.</li>
                   <li>FileDrops keeps the files you deliberately upload until the link expires or you delete the drop.</li>
                   <li>An account is only needed to save work. The Vault stores passwords encrypted; we never see them in plain text.</li>
                   <li>Testimonial submissions send the review and contact details to our moderation inbox and store them in Sanity as pending.</li>
-                  <li>No selling, renting or profiling of personal data, and no advertising cookies.</li>
+                  <li>We use Google Analytics to understand site use and Google AdSense to fund selected pages. Google and its advertising partners may use cookies, web beacons, IP addresses or other identifiers as described below and subject to applicable consent choices.</li>
                 </ul>
               </DarkBox>
             </DocSection>
 
             <DocSection id="what-you-upload" number={2} title="What happens to your files">
               <p>
-                Two tools send an uploaded file to the server: the{" "}
+                Three tools send an uploaded file to the server: the{" "}
+                <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-compressor">
+                  image compressor
+                </Link>
+                {", "}the{" "}
                 <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-optimizer">
                   image optimizer
                 </Link>
-                {" "}and the{" "}
+                {", and the"}{" "}
                 <Link className="underline decoration-dotted underline-offset-4" href="/tools/image-converter/png-to-webp">
                   image converter
                 </Link>
@@ -178,21 +182,30 @@ export default function PrivacyPage() {
               </ul>
             </DocSection>
 
-            <DocSection id="analytics" number={6} title="Analytics and cookies">
+            <DocSection id="analytics" number={6} title="Analytics, advertising and cookies">
               <p>
-                We measure traffic to know which tools are used and which pages are slow. Two systems do
-                that: Vercel Analytics and Speed Insights, which report aggregated, cookieless usage and
-                performance measurements, and Google Tag Manager, which loads our tag configuration and may
-                set cookies.
+                We use Vercel Analytics and Speed Insights for aggregated usage and performance measurements,
+                and Google Analytics through the Google tag to understand visits and page use. Google Analytics
+                may use cookies or similar identifiers when the applicable consent state permits it.
               </p>
               <p>
-                Cookies you may receive: an authentication session cookie if you sign in (Clerk), an owner
-                cookie that identifies your own FileDrops in this browser, and analytics cookies set through
-                Tag Manager. We do not run advertising or cross-site tracking pixels.
+                Selected homepage and long-form article placements use Google AdSense. Third-party vendors,
+                including Google, may place or read cookies, use web beacons, process IP addresses, or use other
+                identifiers to serve, limit, measure and protect advertising. Depending on your region and
+                choices, ads may be personalized, non-personalized or limited. Google may use advertising
+                cookies to serve ads based on visits to this and other sites.
               </p>
               <p>
-                You can block or delete all of these in your browser; the tools keep working. Blocking
-                cookies does mean saved items and FileDrops ownership will not persist between visits.
+                For visitors where consent is required, Google Privacy &amp; Messaging presents choices before
+                consent-dependent advertising or analytics storage is enabled. You can reject optional purposes,
+                return later through the “Privacy choices” link in the footer, or manage personalized advertising
+                in <a className="font-semibold underline decoration-dotted underline-offset-4" href="https://adssettings.google.com/" target="_blank" rel="noreferrer">Google Ads Settings</a>.
+                Google explains how it uses information from partner sites in its <a className="font-semibold underline decoration-dotted underline-offset-4" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">partner sites policy</a>.
+              </p>
+              <p>
+                Other storage includes a Clerk authentication session if you sign in, a FileDrops owner token,
+                and local tool preferences. You can also block or delete storage in your browser, although saved
+                state, sign-in and FileDrops ownership may then stop persisting between visits.
               </p>
             </DocSection>
 
@@ -200,22 +213,24 @@ export default function PrivacyPage() {
               <p>These are the only services that can touch data on our behalf, and what each one sees:</p>
               <ul className="list-disc space-y-2 pl-5">
                 <li><strong>Vercel</strong> — hosting and edge delivery; sees request metadata including IP addresses.</li>
-                <li><strong>Google Tag Manager</strong> — tag delivery and analytics cookies.</li>
+                <li><strong>Google Analytics</strong> — site usage measurement through the Google tag, subject to consent settings.</li>
+                <li><strong>Google AdSense and Google Privacy &amp; Messaging</strong> — advertising on selected pages, consent collection, ad delivery, measurement, fraud prevention and advertising preferences.</li>
                 <li><strong>Clerk</strong> — account creation, sign-in and session management.</li>
                 <li><strong>Sanity</strong> — the content API behind the blog and approved testimonials; testimonial forms create a private pending moderation record.</li>
                 <li><strong>Email provider</strong> — your review and contact details pass through our configured SMTP mailbox to deliver the moderation notification.</li>
-                <li><strong>Cloudflare R2</strong> — object storage for FileDrops once enabled on this deployment.</li>
+                <li><strong>Hostinger</strong> — hosts the dedicated FileDrops backend at filedrop.pixholm.com, where temporary transfers and their metadata are stored until expiry or deletion.</li>
               </ul>
               <p>
-                We do not sell data, do not share it with advertisers, and do not use your files to train
-                anything.
+                We do not sell your uploaded files or use them to train models. Advertising providers may
+                receive the identifiers and request information described above when advertising code runs;
+                they do not receive the files you process in PixHolm tools.
               </p>
             </DocSection>
 
             <DocSection id="retention" number={8} title="How long we keep things">
               <ul className="list-disc space-y-2 pl-5">
                 <li><strong>Uploaded files (FileDrops)</strong> — until the expiry you chose, or until you delete the drop, whichever comes first. One to seven days.</li>
-                <li><strong>Optimizer, converter and downloader files</strong> — for the duration of the request only.</li>
+                <li><strong>Compressor, optimizer, converter and downloader processing</strong> — for the duration of the request only; the downloader receives a public URL rather than an uploaded file.</li>
                 <li><strong>Account data</strong> — until you delete your account or ask us to.</li>
                 <li><strong>Saved palettes, colours and vault entries</strong> — until you delete them.</li>
                 <li><strong>Server logs</strong> — a short, rolling window for security and abuse prevention.</li>
@@ -229,6 +244,11 @@ export default function PrivacyPage() {
                 You can use every core tool without giving us anything identifiable. Beyond that, you can
                 clear local tool state from your browser, delete saved items from inside the tools, delete
                 FileDrops from the owner view, and ask us to delete your account data.
+              </p>
+              <p>
+                You can revisit advertising and analytics choices through the “Privacy choices” link in the
+                footer. Google Privacy &amp; Messaging retains the consent record needed to recognize returning
+                visitors and show the appropriate choices again when you withdraw or change consent.
               </p>
               <p>
                 If you are in the EU, UK, or another region with data-protection law, you can ask for a copy
