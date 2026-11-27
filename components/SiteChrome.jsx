@@ -12,7 +12,7 @@ import ToolWorkspaceHub from "@/components/tools/ToolWorkspaceHub";
 
 export default function SiteChrome({ children, footer }) {
   const pathname = usePathname();
-  const isToolsRoute = pathname === "/tools" || pathname.startsWith("/tools/");
+  const isToolsRoute = pathname === "/tools" || pathname.startsWith("/tools/") || pathname.startsWith("/color/");
   const showTabBar = useAppTabBar(pathname);
 
   if (isToolsRoute) {

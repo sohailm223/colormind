@@ -1,5 +1,4 @@
 import { SITE_URL } from "@/lib/site";
-import Image from "next/image";
 import Link from "next/link";
 import { UserProfile } from "@clerk/nextjs";
 import { ArrowLeft, Code2, KeyRound, Palette, Share2, ShieldCheck, Sparkles, UserRound } from "lucide-react";
@@ -29,7 +28,7 @@ const workspaceCards = [
   {
     label: "Colors",
     title: "Palettes",
-    href: "/tools/colorlens/saved-palettes",
+    href: "/color/saved-palettes",
     description: "Extension-picked colors, saved website palettes, exports, and project reuse.",
     Icon: Palette,
   },
@@ -60,8 +59,8 @@ export default function ProfilePage() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:items-start">
           <aside>
-            <Link href="/" className="inline-flex" aria-label="PixHolm home">
-              <Image src="/logo.png" alt="PixHolm" width={176} height={48} className="h-10 w-auto" priority />
+            <Link href="/" className="inline-flex items-baseline whitespace-nowrap font-heading text-[2.35rem] leading-none tracking-[-0.055em] text-slate-950" aria-label="PixHolm home">
+              Pix<span className="text-primary">Holm</span>
             </Link>
             <p className="tool-startup-eyebrow mt-10 w-fit">
               <UserRound className="h-4 w-4" />

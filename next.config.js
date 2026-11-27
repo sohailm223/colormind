@@ -19,30 +19,59 @@ const createNextConfig = (phase) => ({
   async redirects() {
     return [
       {
+        source: "/tools/colorlens",
+        destination: "https://pixholm.com/color/color-name-finder",
+        statusCode: 301,
+      },
+      {
+        source: "/tools/colorlens/picker",
+        destination: "https://pixholm.com/color/color-picker",
+        statusCode: 301,
+      },
+      {
+        source: "/tools/colorlens/discover",
+        destination: "https://pixholm.com/color/color-name-finder?view=discover",
+        statusCode: 301,
+      },
+      {
         source: "/tools/colorlens/image-picker",
-        destination: "https://pixholm.com/tools/image-color-picker",
-        permanent: true,
+        destination: "https://pixholm.com/color/image-color-picker",
+        statusCode: 301,
       },
       {
         source: "/tools/colorlens/palette-extractor",
-        destination: "https://pixholm.com/tools/image-palette-extractor",
-        permanent: true,
+        destination: "https://pixholm.com/color/image-palette-extractor",
+        statusCode: 301,
       },
       {
         source: "/tools/colorlens/contrast-checker",
-        destination: "https://pixholm.com/tools/color-contrast-checker",
-        permanent: true,
+        destination: "https://pixholm.com/color/color-contrast-checker",
+        statusCode: 301,
       },
       {
         source: "/tools/palette-studio",
-        destination: "https://pixholm.com/tools/color-palette-generator",
-        permanent: true,
+        destination: "https://pixholm.com/color/color-palette-generator",
+        statusCode: 301,
       },
       {
         source: "/tools/color-palette",
-        destination: "https://pixholm.com/tools/color-palette-library",
-        permanent: true,
+        destination: "https://pixholm.com/color/color-palette-library",
+        statusCode: 301,
       },
+      ...[
+        ["/tools/image-color-picker", "/color/image-color-picker"],
+        ["/tools/image-palette-extractor", "/color/image-palette-extractor"],
+        ["/tools/color-contrast-checker", "/color/color-contrast-checker"],
+        ["/tools/color-palette-generator", "/color/color-palette-generator"],
+        ["/tools/color-palette-library", "/color/color-palette-library"],
+        ["/tools/colorlens/colours", "/color/colors"],
+        ["/tools/colorlens/colours/:slug", "/color/colors/:slug"],
+        ["/tools/colorlens/saved-palettes", "/color/saved-palettes"],
+      ].map(([source, destination]) => ({
+        source,
+        destination: `https://pixholm.com${destination}`,
+        statusCode: 301,
+      })),
       // www.pixholm.com -> pixholm.com
       {
         source: "/:path*",

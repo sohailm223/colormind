@@ -321,6 +321,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];`,
         />
         <meta name="company" content="PixHolm" />
         <meta name="contact:email" content={SITE_EMAIL} />
+        <meta name="p:domain_verify" content="f117caff5ef30d24180bc432f07e65fe" />
         {/* This publisher tag also deploys messages published in AdSense
             Privacy & messaging. Consent defaults above run first; the account
             still has to publish and configure the certified message. */}

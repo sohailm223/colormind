@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { LIVE_TOOLS, TOOL_CATALOG } from "../data/tools.js";
+import { COLOR_STUDIO_MENU_ITEMS, COLOR_STUDIO_TOOLS } from "../data/colorStudioTools.js";
 import { getImageConverterSeo, TOOL_SEO } from "../data/toolSeo.js";
 import { isSitemapExcludedPath } from "../lib/seoRoutes.js";
 
@@ -44,7 +45,7 @@ test("the sitemap excludes retired and private routes but keeps public tool root
     "/search",
     "/tools/filedrops/share-token",
     "/tools/password-generator/saved",
-    "/tools/colorlens/saved-palettes",
+    "/color/saved-palettes",
     "/api/filedrops/limits",
   ]) {
     assert.equal(isSitemapExcludedPath(path), true, `${path} must stay out of the sitemap`);
@@ -60,4 +61,14 @@ test("the sitemap excludes retired and private routes but keeps public tool root
   ]) {
     assert.equal(isSitemapExcludedPath(path), false, `${path} is a public canonical route`);
   }
+});
+
+test("the header Color Studio menu connects every public color route", () => {
+  const hrefs = new Set(COLOR_STUDIO_MENU_ITEMS.map((item) => item.href));
+  assert.equal(COLOR_STUDIO_TOOLS.length, 8);
+  assert.ok(hrefs.has("/color"), "Color Studio hub must be linked");
+  for (const tool of COLOR_STUDIO_TOOLS) {
+    assert.ok(hrefs.has(tool.href), `${tool.href} must be linked from the header menu`);
+  }
+  assert.ok(!hrefs.has("/color/saved-palettes"), "private Saved Palettes must not be promoted as a public tool");
 });

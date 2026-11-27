@@ -221,7 +221,7 @@ export default function PaletteStudio({ initialColors = STARTER_PALETTE, shared 
     ctx.textAlign = "right";
     ctx.font = "16px sans-serif";
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-    ctx.fillText("pixholm.com/tools/color-palette", canvas.width - 30, 34);
+    ctx.fillText("pixholm.com/color/color-palette-generator", canvas.width - 30, 34);
 
     canvas.toBlob((blob) => {
       if (!blob) return;

@@ -40,12 +40,12 @@ export async function generateMetadata({ params }) {
       "colour detail page",
     ],
     alternates: {
-      canonical: `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
+      canonical: `${SITE_URL}/color/colors/${makeColourSlug(colour.name)}`,
     },
     openGraph: {
       title: `${colour.name} | PixHolm`,
       description: `${colour.name} colour codes, similar shades, contrast guidance and palette ideas.`,
-      url: `/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
+      url: `/color/colors/${makeColourSlug(colour.name)}`,
       images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${colour.name} colour detail` }],
     },
     twitter: {
@@ -70,14 +70,14 @@ export default async function ColorDetailPage({ params }) {
     notFound();
   }
 
-  const pageUrl = `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`;
+  const pageUrl = `${SITE_URL}/color/colors/${makeColourSlug(colour.name)}`;
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
-      { "@type": "ListItem", position: 3, name: "Color Name Finder", item: `${SITE_URL}/tools/colorlens` },
+      { "@type": "ListItem", position: 3, name: "Color Name Finder", item: `${SITE_URL}/color/color-name-finder` },
       { "@type": "ListItem", position: 4, name: colour.name, item: pageUrl },
     ],
   };

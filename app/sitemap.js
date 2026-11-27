@@ -8,13 +8,15 @@ import { TOOL_CATEGORY_ORDER, categoryHref } from "@/lib/toolsDirectory";
 import { getBlogTags } from "@/lib/blog/tags";
 import { isSitemapExcludedPath } from "@/lib/seoRoutes";
 
-/* ColourLens sub-pages that are indexable but had no sitemap entry. */
-const COLORLENS_SUB_ROUTES = [
-  "/tools/colorlens/discover",
-  "/tools/colorlens/picker",
-  "/tools/color-contrast-checker",
-  "/tools/image-color-picker",
-  "/tools/image-palette-extractor",
+const COLOR_STUDIO_ROUTES = [
+  "/color",
+  "/color/color-name-finder",
+  "/color/color-picker",
+  "/color/image-color-picker",
+  "/color/image-palette-extractor",
+  "/color/color-contrast-checker",
+  "/color/color-palette-generator",
+  "/color/color-palette-library",
 ];
 
 export const revalidate = 3600;
@@ -53,16 +55,16 @@ export default async function sitemap() {
     entry(`${SITE_URL}${categoryHref(category)}`, 0.78, "weekly"),
   );
 
-  const colorLensSubRoutes = COLORLENS_SUB_ROUTES.map((path) =>
+  const colorStudioRoutes = COLOR_STUDIO_ROUTES.map((path) =>
     entry(`${SITE_URL}${path}`, 0.75, "weekly"),
   );
 
-  /* The 147 colour detail pages and their index. */
+  /* The named-colour detail pages and their index. */
   const colourRoutes = [
-    entry(`${SITE_URL}/tools/colorlens/colours`, 0.8, "weekly"),
+    entry(`${SITE_URL}/color/colors`, 0.8, "weekly"),
     ...NAMED_COLOURS.map((colour) =>
       entry(
-        `${SITE_URL}/tools/colorlens/colours/${makeColourSlug(colour.name)}`,
+        `${SITE_URL}/color/colors/${makeColourSlug(colour.name)}`,
         0.65,
         "monthly",
       ),
@@ -112,7 +114,7 @@ export default async function sitemap() {
     ...liveToolRoutes,
     ...conversionRoutes,
     ...toolCategoryRoutes,
-    ...colorLensSubRoutes,
+    ...colorStudioRoutes,
     ...colourRoutes,
     ...blogRoutes,
     ...blogCategoryRoutes,

@@ -22,9 +22,9 @@ Last reviewed: 2026-11-06
 
 ## Color and design tools
 
-- [Color Name Finder / ColorLens](https://pixholm.com/tools/colorlens): Identify recognized color names, inspect color values and similarity, extract palettes, simulate color-vision differences, and check WCAG contrast.
-- [Palette Studio](https://pixholm.com/tools/palette-studio): Edit and reorder swatches, assign semantic roles, generate harmonies, inspect contrast, and export CSS, Tailwind, SCSS, JSON, or design tokens.
-- [Color Palette Generator](https://pixholm.com/tools/color-palette): Browse curated schemes for inspiration, save favorites, copy colors, and open a palette in Palette Studio.
+- [Color Name Finder / ColorLens](https://pixholm.com/color/color-name-finder): Identify recognized color names and inspect color values and similarity.
+- [Palette Studio](https://pixholm.com/color/color-palette-generator): Edit and reorder swatches, assign semantic roles, generate harmonies, inspect contrast, and export CSS, Tailwind, SCSS, JSON, or design tokens.
+- [Color Palette Library](https://pixholm.com/color/color-palette-library): Browse curated schemes for inspiration, save favorites, copy colors, and open a palette in Palette Studio.
 - [CSS Gradient Generator](https://pixholm.com/tools/gradient-generator): Build layered linear, radial, conic, repeating, transparent, and animated gradients with code export.
 
 ## Security, file, and developer tools

@@ -18,7 +18,7 @@ const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 const accountLinks = [
   { label: "My Vault", href: "/tools/password-generator/saved", Icon: KeyRound },
-  { label: "My Colors", href: "/tools/colorlens/saved-palettes", Icon: Palette },
+  { label: "My Colors", href: "/color/saved-palettes", Icon: Palette },
   { label: "My Sharing Files", href: "/tools/filedrops?history=1", Icon: Share2 },
   { label: "Edit Profile", href: "/profile", Icon: Settings },
 ];

@@ -33,13 +33,13 @@ import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 
 const MODES = [
-  ["home", "Home", "/tools/colorlens"],
-  ["picker", "Colour picker", "/tools/colorlens/picker"],
-  ["image", "Image picker", "/tools/image-color-picker"],
-  ["extractor", "Palette extractor", "/tools/image-palette-extractor"],
-  ["contrast", "Contrast checker", "/tools/color-contrast-checker"],
-  ["discover", "Discover", "/tools/colorlens/discover"],
-  ["saved", "Saved palettes", "/tools/colorlens/saved-palettes"],
+  ["home", "Home", "/color/color-name-finder"],
+  ["picker", "Colour picker", "/color/color-picker"],
+  ["image", "Image picker", "/color/image-color-picker"],
+  ["extractor", "Palette extractor", "/color/image-palette-extractor"],
+  ["contrast", "Contrast checker", "/color/color-contrast-checker"],
+  ["discover", "Discover", "/color/color-name-finder?view=discover"],
+  ["saved", "Saved palettes", "/color/saved-palettes"],
 ];
 
 /* One h1 for every color-name page used to read "See every colour by its real
@@ -285,13 +285,13 @@ function ColourResult({ hex, onSave, onFavourite }) {
       <div className="lg:col-span-2">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm uppercase tracking-[0.18em] text-slate-500 dark:text-zinc-400">Top 5 closest recognised colour names</h3>
-          <Link href="/tools/colorlens/colours" className="text-xs font-semibold uppercase tracking-[0.14em] text-primary hover:text-slate-950 dark:hover:text-white">
+          <Link href="/color/colors" className="text-xs font-semibold uppercase tracking-[0.14em] text-primary hover:text-slate-950 dark:hover:text-white">
             All colour names
           </Link>
         </div>
         <div className="grid gap-3 md:grid-cols-5">
           {result.top.map((colour) => (
-            <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-950">
+            <Link key={`${colour.source}-${colour.name}`} href={`/color/colors/${makeColourSlug(colour.name)}`} className="overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition hover:-translate-y-0.5 dark:bg-zinc-950">
               <div className="h-16 rounded-xl" style={{ background: colour.hex }} />
               <p className="mt-3 truncate text-sm font-semibold text-slate-950 dark:text-white">{colour.name}</p>
               <p className="mt-1 text-xs text-slate-500">{colour.similarity}% · {colour.source}</p>
@@ -1062,20 +1062,20 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
               <p className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
                 Contrast on this colour {contrast.toFixed(2)}:1 —{" "}
-                <Link href="/tools/color-contrast-checker" className="font-semibold text-primary underline underline-offset-2">
+                <Link href="/color/color-contrast-checker" className="font-semibold text-primary underline underline-offset-2">
                   {contrast >= 4.5 ? "passes" : "fails"} WCAG AA
                 </Link>
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
-                  href="/tools/image-color-picker"
+                  href="/color/image-color-picker"
                   className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-xs font-semibold text-white transition hover:bg-slate-950"
                 >
                   <Upload className="h-4 w-4" />
                   Upload an image
                 </Link>
                 <Link
-                  href="/tools/colorlens/picker"
+                  href="/color/color-picker"
                   className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-xs font-semibold text-slate-800 transition hover:border-primary hover:text-primary dark:border-white/10 dark:text-white"
                 >
                   Full picker
@@ -1119,7 +1119,7 @@ function HomeOverview({ hex, result, recent, favourites, setHex }) {
             ))}
           </div>
           <Link
-            href="/tools/colorlens/saved-palettes"
+            href="/color/saved-palettes"
             className="ml-auto text-xs font-semibold text-primary underline underline-offset-2"
           >
             Saved palettes
@@ -1364,7 +1364,7 @@ export default function ColorLensTool({ mode = "home", colourSlug }) {
                 <input value={search} type="search" aria-label="Search colours" onChange={(event) => setSearch(event.target.value)} placeholder="Search by colour name, HEX, or keyword: sage green, royal blue, warm beige" className="w-full bg-transparent text-sm font-semibold outline-none dark:text-white" />
               </div>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredColours.map((colour) => <Link key={`${colour.source}-${colour.name}`} href={`/tools/colorlens/colours/${makeColourSlug(colour.name)}`} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/5"><div className="h-28 rounded-xl shadow-inner" style={{ background: colour.hex }} /><p className="mt-3 font-semibold dark:text-white">{colour.name}</p><p className="text-xs text-slate-500">{colour.hex.toUpperCase()} · {colour.source}</p></Link>)}
+                {filteredColours.map((colour) => <Link key={`${colour.source}-${colour.name}`} href={`/color/colors/${makeColourSlug(colour.name)}`} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-white/5"><div className="h-28 rounded-xl shadow-inner" style={{ background: colour.hex }} /><p className="mt-3 font-semibold dark:text-white">{colour.name}</p><p className="text-xs text-slate-500">{colour.hex.toUpperCase()} · {colour.source}</p></Link>)}
               </div>
             </section>
           )}

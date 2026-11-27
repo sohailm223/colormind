@@ -18,6 +18,7 @@ import {
 import AccountDropdown from "@/components/account/AccountDropdown";
 import MegaToolsMenu from "@/components/header/MegaToolsMenu";
 import { LIVE_TOOLS } from "@/data/tools";
+import { COLOR_STUDIO_MENU_ITEMS } from "@/data/colorStudioTools";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -88,7 +89,9 @@ const TOOL_GROUPS = LIVE_TOOLS.reduce((groups, tool) => {
   return groups;
 }, {});
 
-const TOOL_CATEGORY_ORDER = ["Image", "Color", "Design", "Security", "Developer"].filter(
+TOOL_GROUPS.Color = COLOR_STUDIO_MENU_ITEMS;
+
+const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design"].filter(
   (category) => TOOL_GROUPS[category]?.length,
 );
 

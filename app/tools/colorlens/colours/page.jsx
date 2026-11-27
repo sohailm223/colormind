@@ -33,11 +33,11 @@ export const metadata = {
     "xkcd colour survey",
     "colour chart",
   ],
-  alternates: { canonical: `${SITE_URL}/tools/colorlens/colours` },
+  alternates: { canonical: `${SITE_URL}/color/colors` },
   openGraph: {
     title: "Colour Names with HEX Codes — Full List | PixHolm",
     description: `Browse all ${TOTAL} recognised colour names with hex codes, closest matches, contrast guidance and palettes.`,
-    url: "/tools/colorlens/colours",
+    url: "/color/colors",
     images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour index" }],
   },
   twitter: {
@@ -147,7 +147,7 @@ export default async function ColourIndexPage({ searchParams }) {
     if (merged.source !== "all") qs.set("source", merged.source);
     if (merged.family !== "all") qs.set("family", merged.family);
     const text = qs.toString();
-    return text ? `/tools/colorlens/colours?${text}` : "/tools/colorlens/colours";
+    return text ? `/color/colors?${text}` : "/color/colors";
   };
 
   const needle = q.toLowerCase();
@@ -173,7 +173,7 @@ export default async function ColourIndexPage({ searchParams }) {
       "@type": "ListItem",
       position: index + 1,
       name: `${colour.name} (${colour.hex})`,
-      url: `${SITE_URL}/tools/colorlens/colours/${colour.slug}`,
+      url: `${SITE_URL}/color/colors/${colour.slug}`,
     })),
   };
 
@@ -193,7 +193,7 @@ export default async function ColourIndexPage({ searchParams }) {
         <div className="mx-auto w-full max-w-[72.5rem]">
           <nav aria-label="Breadcrumb" className={`${mono} mb-8 text-[13px] text-[var(--d-muted)]`}>
             <Link href="/tools" className="hover:text-[var(--d-ink)]">tools</Link> /{" "}
-            <Link href="/tools/colorlens" className="hover:text-[var(--d-ink)]">color-name-finder</Link> /{" "}
+            <Link href="/color/color-name-finder" className="hover:text-[var(--d-ink)]">color-name-finder</Link> /{" "}
             <span className="text-[var(--d-ink)]">colours</span>
           </nav>
 
@@ -208,7 +208,7 @@ export default async function ColourIndexPage({ searchParams }) {
                 the five closest matches and ready-made palettes, or enter any HEX in the finder for its closest named match.
               </p>
 
-              <form action="/tools/colorlens/colours" method="get" role="search">
+              <form action="/color/colors" method="get" role="search">
                 {source !== "all" ? <input type="hidden" name="source" value={source} /> : null}
                 {family !== "all" ? <input type="hidden" name="family" value={family} /> : null}
                 <label className="flex min-h-16 items-center gap-2.5 rounded-xl border border-[#cfd4bb] bg-white py-1.5 pl-[18px] pr-1.5 font-mono text-[15px] text-[var(--d-muted)] shadow-[0_18px_40px_-28px_rgba(40,45,25,0.4)] focus-within:border-[var(--d-accent-line)]">
@@ -234,8 +234,8 @@ export default async function ColourIndexPage({ searchParams }) {
               <p className={`${mono} mt-3.5 text-[11px] tracking-[0.1em] text-[var(--d-accent)]`}>HAVE A HEX? FIND ITS NAME</p>
               <p className="mt-1 text-sm leading-6 text-[var(--d-muted)]">The colour picker names any hex value, and the image colour picker pulls the palette out of a screenshot or photo.</p>
               <div className="mt-1 flex flex-wrap gap-x-5">
-                <Link href="/tools/colorlens/picker" className={`${mono} inline-flex min-h-11 items-center text-xs text-[#3d4a28] hover:underline`}>colour picker →</Link>
-                <Link href="/tools/colorlens/image-picker" className={`${mono} inline-flex min-h-11 items-center text-xs text-[#3d4a28] hover:underline`}>image picker →</Link>
+                <Link href="/color/color-picker" className={`${mono} inline-flex min-h-11 items-center text-xs text-[#3d4a28] hover:underline`}>colour picker →</Link>
+                <Link href="/color/image-color-picker" className={`${mono} inline-flex min-h-11 items-center text-xs text-[#3d4a28] hover:underline`}>image picker →</Link>
               </div>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default async function ColourIndexPage({ searchParams }) {
           <p className={`${mono} mt-3.5 text-xs text-[var(--d-muted)]`} aria-live="polite">
             showing {visible.length} of {TOTAL} named colours · {CSS_COUNT} css keywords + {XKCD_COUNT} xkcd survey
             {filtering ? (
-              <> · <Link href="/tools/colorlens/colours" className="text-[var(--d-accent)] underline underline-offset-4">clear filters</Link></>
+              <> · <Link href="/color/colors" className="text-[var(--d-accent)] underline underline-offset-4">clear filters</Link></>
             ) : null}
           </p>
         </div>
@@ -265,7 +265,7 @@ export default async function ColourIndexPage({ searchParams }) {
           <div className="mx-auto w-full max-w-[72.5rem] rounded-xl border border-[var(--d-line)] bg-white px-6 py-14 text-center">
             <p className={`${mono} text-sm text-[var(--d-accent)]`}>0 matches</p>
             <h2 className="mt-3 font-heading text-3xl font-extrabold text-[var(--d-ink)]">No colour matched that search.</h2>
-            <Link href="/tools/colorlens/colours" className={`${mono} mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--d-ink)] px-5 text-xs text-[#f6f4ee] hover:bg-[var(--d-accent)]`}>show every colour</Link>
+            <Link href="/color/colors" className={`${mono} mt-6 inline-flex min-h-11 items-center rounded-lg bg-[var(--d-ink)] px-5 text-xs text-[#f6f4ee] hover:bg-[var(--d-accent)]`}>show every colour</Link>
           </div>
         </section>
       ) : (
@@ -311,7 +311,7 @@ export default async function ColourIndexPage({ searchParams }) {
                     return (
                       <Link
                         key={c.slug}
-                        href={`/tools/colorlens/colours/${c.slug}`}
+                        href={`/color/colors/${c.slug}`}
                         aria-label={`${c.name} ${c.hex}`}
                         className="group absolute h-0 w-0 hover:z-30 focus-visible:z-30"
                         style={{ left: `${c.x.toFixed(2)}%`, top: `${c.y.toFixed(2)}%` }}
@@ -369,7 +369,7 @@ export default async function ColourIndexPage({ searchParams }) {
                         {row.map((c) => (
                           <li key={c.slug} className="flex min-h-[110px] flex-[1_1_30%] md:min-h-0 md:flex-1 md:transition-[flex] md:duration-300 md:hover:flex-[3.6] md:focus-within:flex-[3.6] motion-reduce:transition-none">
                             <Link
-                              href={`/tools/colorlens/colours/${c.slug}`}
+                              href={`/color/colors/${c.slug}`}
                               style={{ background: c.hex, color: c.text }}
                               className="group relative flex w-full items-end justify-start overflow-hidden rounded-[10px] p-3.5 shadow-[inset_0_0_0_1px_rgba(29,32,22,0.1)] md:justify-center md:px-0"
                             >
@@ -393,11 +393,11 @@ export default async function ColourIndexPage({ searchParams }) {
 
               <p className="mt-14 max-w-[40rem] text-[15px] leading-7 text-[var(--d-muted)]">
                 Need a shade that is not on the list? The{" "}
-                <Link href="/tools/colorlens/picker" className="text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">colour picker</Link>{" "}
+                <Link href="/color/color-picker" className="text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">colour picker</Link>{" "}
                 names any hex value, and the{" "}
-                <Link href="/tools/colorlens/image-picker" className="text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">image colour picker</Link>{" "}
+                <Link href="/color/image-color-picker" className="text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">image colour picker</Link>{" "}
                 pulls the palette out of a screenshot or photo.{" "}
-                <Link href="/tools/colorlens/contrast-checker" className="inline-flex items-center gap-1 text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">
+                <Link href="/color/color-contrast-checker" className="inline-flex items-center gap-1 text-[#3d4a28] underline decoration-dotted underline-offset-4 hover:text-[var(--d-ink)]">
                   Check contrast <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </p>

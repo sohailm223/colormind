@@ -72,7 +72,7 @@ const TOOL_INFO = {
   colorlens: {
     title: "Color Name Finder",
     summary: "Find a recognised colour name from a HEX value or image.",
-    description: "Look up the closest recognised colour name, inspect its colour values, or pick colours from an image. The original /tools/colorlens address remains available.",
+    description: "Look up the closest recognised colour name, inspect its colour values, or pick colours from an image.",
     facts: ["HEX · RGB · HSL", "Image colour picker", "Similarity match"],
     icon: ScanEye,
   },
@@ -100,12 +100,12 @@ const TOOL_INFO = {
 };
 
 const SUBPAGE_META = [
-  ["/tools/color-contrast-checker", "Color Contrast Checker", "Check foreground and background colours for readable contrast ratios.", ["WCAG contrast", "HEX values", "Accessibility"]],
-  ["/tools/image-palette-extractor", "Image Palette Extractor", "Extract a useful colour palette from an image.", ["Image colours", "Palette extraction", "Copy values"]],
-  ["/tools/image-color-picker", "Image Color Picker", "Pick colour values directly from an image.", ["Pick from image", "HEX · RGB", "Browser tool"]],
-  ["/tools/colorlens/saved-palettes", "Saved Color Palettes", "Review the colour palettes saved in this browser.", ["Browser storage", "Copy values", "Private to this device"]],
-  ["/tools/colorlens/discover", "Discover Colors", "Explore named colours and related shades.", ["Named colours", "Browse shades", "Colour values"]],
-  ["/tools/colorlens/picker", "Color Picker", "Choose a colour and copy its web-ready values.", ["HEX · RGB · HSL", "Visual picker", "Copy values"]],
+  ["/color/color-contrast-checker", "Color Contrast Checker", "Check foreground and background colours for readable contrast ratios.", ["WCAG contrast", "HEX values", "Accessibility"]],
+  ["/color/image-palette-extractor", "Image Palette Extractor", "Extract a useful colour palette from an image.", ["Image colours", "Palette extraction", "Copy values"]],
+  ["/color/image-color-picker", "Image Color Picker", "Pick colour values directly from an image.", ["Pick from image", "HEX · RGB", "Browser tool"]],
+  ["/color/saved-palettes", "Saved Color Palettes", "Review your saved colour palettes.", ["Saved palettes", "Copy values", "Private workspace"]],
+  ["/color/color-picker", "Color Picker", "Choose a colour and copy its web-ready values.", ["HEX · RGB · HSL", "Visual picker", "Copy values"]],
+  ["/color/colors", "Named Colors", "Explore named colours and related shades.", ["Named colours", "Browse shades", "Colour values"]],
   ["/tools/password-generator/saved", "Saved Passwords", "Review passwords you chose to save in your account Vault.", ["Account Vault", "Encrypted records", "Sign-in required"]],
 ];
 
@@ -125,7 +125,7 @@ const withIcon = (tool) => ({
 });
 
 export function getToolPageMeta(pathname = "") {
-  if (!pathname.startsWith("/tools/")) return null;
+  if (!pathname.startsWith("/tools/") && !pathname.startsWith("/color/")) return null;
   if (pathname.startsWith("/tools/filedrops/") || pathname.startsWith("/tools/categories/")) return null;
 
   const conversionMatch = pathname.match(/^\/tools\/image-converter\/([a-z]+)-to-([a-z]+)$/);

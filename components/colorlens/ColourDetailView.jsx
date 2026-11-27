@@ -127,7 +127,7 @@ function Instrument({ title, copyValue, children }) {
   );
 }
 
-const colourHref = (name) => `/tools/colorlens/colours/${makeColourSlug(name)}`;
+const colourHref = (name) => `/color/colors/${makeColourSlug(name)}`;
 
 /* ============================ view ============================ */
 
@@ -171,10 +171,10 @@ export default function ColourDetailView({ colour }) {
           <nav aria-label="Breadcrumb" className={`${mono} mb-9 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[var(--d-muted)]`}>
             <span>
               <Link href="/tools" className="hover:text-[var(--d-ink)]">tools</Link> /{" "}
-              <Link href="/tools/colorlens" className="hover:text-[var(--d-ink)]">color-name-finder</Link> /{" "}
+              <Link href="/color/color-name-finder" className="hover:text-[var(--d-ink)]">color-name-finder</Link> /{" "}
               <span className="text-[var(--d-ink)]">{makeColourSlug(colour.name)}</span>
             </span>
-            <Link href="/tools/colorlens" className="inline-flex min-h-11 items-center gap-1.5 text-[#3d4a28] hover:underline">
+            <Link href="/color/color-name-finder" className="inline-flex min-h-11 items-center gap-1.5 text-[#3d4a28] hover:underline">
               find another colour <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </nav>
@@ -250,10 +250,10 @@ export default function ColourDetailView({ colour }) {
               </div>
 
               <div className="mt-[22px] flex flex-wrap gap-3">
-                <Link href={`/tools/color-palette-generator?base=${encodeURIComponent(hex)}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--d-ink)] px-[26px] text-sm font-semibold text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
+                <Link href={`/color/color-palette-generator?base=${encodeURIComponent(hex)}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--d-ink)] px-[26px] text-sm font-semibold text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
                   Open in Palette Studio
                 </Link>
-                <Link href="/tools/colorlens" className="inline-flex min-h-12 items-center rounded-full border border-black/20 bg-white/80 px-[26px] text-sm font-semibold text-[var(--d-ink)] transition-colors hover:border-[var(--d-accent)]">
+                <Link href="/color/color-name-finder" className="inline-flex min-h-12 items-center rounded-full border border-black/20 bg-white/80 px-[26px] text-sm font-semibold text-[var(--d-ink)] transition-colors hover:border-[var(--d-accent)]">
                   Find another colour
                 </Link>
               </div>
@@ -290,7 +290,7 @@ export default function ColourDetailView({ colour }) {
               <p className={`${label} mb-2`}>// closest matches</p>
               <h2 className="font-heading text-[2.2rem] leading-[1.05] tracking-[-0.02em] text-[var(--d-ink)]">Top 5 closest recognised colour names</h2>
             </div>
-            <Link href="/tools/colorlens/colours" className={`${mono} text-xs text-[var(--d-muted)] hover:text-[var(--d-ink)]`}>all colour names →</Link>
+            <Link href="/color/colors" className={`${mono} text-xs text-[var(--d-muted)] hover:text-[var(--d-ink)]`}>all colour names →</Link>
           </div>
 
           <ul className="flex flex-wrap justify-center gap-4 pb-10 pt-8 lg:flex-nowrap lg:gap-0 lg:pt-[30px]">
