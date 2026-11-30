@@ -1121,7 +1121,15 @@ export default function ImageResizer() {
       <div className="relative min-h-screen w-full bg-[#f6f3ee] text-slate-950">
         {!hasFiles ? (
           <section className="w-full px-5 py-8 sm:px-6 md:px-8 md:py-10 xl:px-10 2xl:px-12">
-            <h1 className="sr-only">Resize images for social media, websites, and shops</h1>
+            <div className="mb-7 max-w-4xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Free online image tool</p>
+              <h1 className="mt-3 font-heading text-4xl leading-tight text-slate-950 sm:text-5xl">
+                Bulk Image Resizer and Cropper
+              </h1>
+              <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">
+                Resize one image or a complete batch to exact pixel dimensions, preserve the aspect ratio, or start with a ready-made size for websites, shops, apps, and social media.
+              </p>
+            </div>
             <div className="grid w-full gap-5 2xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.55fr)]">
               <section
                 className={`rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:p-6 ${

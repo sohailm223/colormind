@@ -101,6 +101,7 @@ const TOOL_INFO = {
 
 const SUBPAGE_META = [
   ["/color/color-contrast-checker", "Color Contrast Checker", "Check foreground and background colours for readable contrast ratios.", ["WCAG contrast", "HEX values", "Accessibility"]],
+  ["/color/color-mixer", "Multi-Color Mixer", "Mix up to ten colors by percentage and compare four mixing models.", ["Up to 10 colors", "RYB · RGB · HSL · OKLab", "Shareable recipes"]],
   ["/color/image-palette-extractor", "Image Palette Extractor", "Extract a useful colour palette from an image.", ["Image colours", "Palette extraction", "Copy values"]],
   ["/color/image-color-picker", "Image Color Picker", "Pick colour values directly from an image.", ["Pick from image", "HEX · RGB", "Browser tool"]],
   ["/color/saved-palettes", "Saved Color Palettes", "Review your saved colour palettes.", ["Saved palettes", "Copy values", "Private workspace"]],
@@ -111,6 +112,7 @@ const SUBPAGE_META = [
 
 const ICONS_BY_TITLE = {
   "Color Contrast Checker": ShieldCheck,
+  "Multi-Color Mixer": Palette,
   "Image Palette Extractor": FileImage,
   "Image Color Picker": ScanEye,
   "Saved Color Palettes": Palette,

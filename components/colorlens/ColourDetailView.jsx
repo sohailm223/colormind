@@ -160,6 +160,23 @@ export default function ColourDetailView({ colour }) {
     return { name, hex: swatch, named: named?.name };
   });
 
+  const shadeLevels = [5, 14, 23, 32, 41, 50, 59, 68, 77, 86, 95];
+  const baseShadeIndex = shadeLevels.reduce(
+    (best, lightness, index) => Math.abs(lightness - hsl.l) < Math.abs(shadeLevels[best] - hsl.l) ? index : best,
+    0,
+  );
+  const shades = shadeLevels.map((lightness, index) => ({
+    lightness: index === baseShadeIndex ? hsl.l : lightness,
+    hex: index === baseShadeIndex ? hex : toHex(fromHsl(hsl.h, hsl.s, lightness)),
+    base: index === baseShadeIndex,
+  })).sort((a, b) => a.lightness - b.lightness);
+  const shadeGrid = Array.from({ length: 79 }, (_, index) => {
+    const lightness = Math.round((98 - (index * 96 / 78)) * 10) / 10;
+    return { lightness, hex: toHex(fromHsl(hsl.h, hsl.s, lightness)) };
+  });
+  const shadeGridBaseIndex = Math.max(0, Math.min(78, Math.round((98 - hsl.l) / 96 * 78)));
+  shadeGrid[shadeGridBaseIndex] = { lightness: hsl.l, hex, base: true };
+
   const tint = (pct) => `color-mix(in srgb, ${hex} ${pct}%, #f6f4ee)`;
   const gradient = `linear-gradient(180deg, ${tint(22)} 0%, ${tint(9)} 55%, #f6f4ee 100%)`;
 
@@ -253,6 +270,9 @@ export default function ColourDetailView({ colour }) {
                 <Link href={`/color/color-palette-generator?base=${encodeURIComponent(hex)}`} className="inline-flex min-h-12 items-center rounded-full bg-[var(--d-ink)] px-[26px] text-sm font-semibold text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
                   Open in Palette Studio
                 </Link>
+                <Link href={`/color/color-mixer?colors=${hex.slice(1)},ffffff&ratios=70,30&model=ryb`} className="inline-flex min-h-12 items-center rounded-full border border-black/20 bg-white/80 px-[26px] text-sm font-semibold text-[var(--d-ink)] transition-colors hover:border-[var(--d-accent)]">
+                  Mix this colour
+                </Link>
                 <Link href="/color/color-name-finder" className="inline-flex min-h-12 items-center rounded-full border border-black/20 bg-white/80 px-[26px] text-sm font-semibold text-[var(--d-ink)] transition-colors hover:border-[var(--d-accent)]">
                   Find another colour
                 </Link>
@@ -265,7 +285,7 @@ export default function ColourDetailView({ colour }) {
       {/* harmony */}
       <section className="px-5 pb-14 sm:px-6 md:px-8">
         <div className="mx-auto w-full max-w-[72.5rem]">
-          <p className={`${label} mb-2`}>// colour harmony</p>
+          <p className={`${label} mb-2`}>{"// colour harmony"}</p>
           <h2 className="mb-[18px] font-heading text-[1.9rem] leading-[1.1] tracking-[-0.02em] text-[var(--d-ink)]">What goes with {colour.name}</h2>
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
             {harmony.map((item) => (
@@ -282,12 +302,59 @@ export default function ColourDetailView({ colour }) {
         </div>
       </section>
 
+      {/* shades generated from the current colour's hue and saturation */}
+      <section className="px-5 pb-16 sm:px-6 md:px-8 md:pb-20">
+        <div className="mx-auto w-full max-w-[72.5rem] border-y border-[var(--d-line)] py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className={`${label} mb-2`}>{`// shades of ${hex}`}</p>
+              <h2 className="font-heading text-[2.2rem] leading-[1.05] tracking-[-0.02em] text-[var(--d-ink)]">Shades of {colour.name}</h2>
+              <p className="mt-2 text-sm text-[var(--d-muted)]">Darker to the left, lighter to the right; the original colour is highlighted in place.</p>
+            </div>
+            <Link href={`/color/color-mixer?colors=${hex.slice(1)},ffffff,000000&ratios=70,15,15&model=hsl`} className={`${mono} inline-flex min-h-10 items-center rounded-lg border border-[var(--d-line)] px-3 text-xs text-[#3d4a28] hover:border-[var(--d-accent-line)]`}>
+              mix {colour.name} →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-11">
+            {shades.map((shade) => (
+              <article key={`${shade.hex}-${shade.lightness}`} className={shade.base ? "lg:-mt-2" : ""}>
+                <div
+                  className={`h-20 border border-black/10 ${shade.base ? "rounded-2xl ring-2 ring-[var(--d-ink)] ring-offset-2" : "rounded-md"}`}
+                  style={{ background: shade.hex }}
+                  aria-label={`${shade.hex}, ${shade.lightness}% lightness${shade.base ? ", base color" : ""}`}
+                />
+                <div className="mt-2 flex items-start justify-between gap-1">
+                  <div>
+                    <p className={`${mono} text-[11px] font-bold text-[var(--d-ink)]`}>{shade.hex}</p>
+                    <p className={`${mono} text-[10px] text-[var(--d-muted)]`}>{shade.base ? "base · " : ""}{shade.lightness}%</p>
+                  </div>
+                  <CopyValue value={shade.hex} label={`${colour.name} shade ${shade.hex}`} compact />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-10 border-t border-[var(--d-line)] pt-7">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className={label}>all 79 shades</h3>
+              <span className={`${mono} text-[11px] text-[var(--d-muted)]`}>same hue · {hsl.s}% saturation</span>
+            </div>
+            <div className="grid grid-cols-10 gap-1 sm:grid-cols-[repeat(16,minmax(0,1fr))] lg:grid-cols-[repeat(20,minmax(0,1fr))]">
+              {shadeGrid.map((shade, index) => (
+                <CopyValueSwatch key={`${shade.hex}-${index}`} shade={shade} name={colour.name} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* closest recognised names: a fan of paint chips */}
       <section className="px-5 pb-20 sm:px-6 md:px-8">
         <div className="mx-auto w-full max-w-[72.5rem]">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className={`${label} mb-2`}>// closest matches</p>
+              <p className={`${label} mb-2`}>{"// closest matches"}</p>
               <h2 className="font-heading text-[2.2rem] leading-[1.05] tracking-[-0.02em] text-[var(--d-ink)]">Top 5 closest recognised colour names</h2>
             </div>
             <Link href="/color/colors" className={`${mono} text-xs text-[var(--d-muted)] hover:text-[var(--d-ink)]`}>all colour names →</Link>
@@ -317,5 +384,16 @@ export default function ColourDetailView({ colour }) {
         </div>
       </section>
     </main>
+  );
+}
+
+function CopyValueSwatch({ shade, name }) {
+  return (
+    <div className="group relative">
+      <span className={`block h-10 rounded-sm border border-black/10 sm:h-11 ${shade.base ? "ring-2 ring-[var(--d-ink)] ring-offset-1" : ""}`} style={{ background: shade.hex }} title={`${shade.hex} · ${shade.lightness}% lightness`} />
+      <span className="absolute inset-0 grid place-items-center opacity-0 transition group-hover:opacity-100 group-focus-within:opacity-100">
+        <CopyValue value={shade.hex} label={`${name} shade ${shade.hex}`} compact />
+      </span>
+    </div>
   );
 }

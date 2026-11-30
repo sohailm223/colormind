@@ -9,9 +9,9 @@ export const metadata = {
     absolute: title,
   },
   description,
-  // alternates: {
-  //   canonical: `${SITE_URL}/tools/filedrops`,
-  // },
+  alternates: {
+    canonical: `${SITE_URL}/tools/filedrops`,
+  },
   keywords: [
     "share files with expiring link",
     "free 5gb file transfer",

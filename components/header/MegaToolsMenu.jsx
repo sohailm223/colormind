@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { LIVE_TOOLS } from "@/data/tools";
-import { COLOR_STUDIO_MENU_ITEMS } from "@/data/colorStudioTools";
 
 const groups = LIVE_TOOLS.reduce((result, tool) => {
   const category = tool.category || "Tools";
@@ -11,9 +10,7 @@ const groups = LIVE_TOOLS.reduce((result, tool) => {
   return result;
 }, {});
 
-groups.Color = COLOR_STUDIO_MENU_ITEMS;
-
-const order = ["Image", "Color", "Security", "Developer", "Design"].filter(
+const order = ["Image", "Security", "Developer", "Design"].filter(
   (category) => groups[category]?.length,
 );
 
@@ -60,12 +57,12 @@ export default function MegaToolsMenu({ onNavigate }) {
         <div className="rounded-[1.25rem] bg-[#fbfaf6] p-5 sm:p-6">
           <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
             {order.map((category) => (
-              <section key={category} aria-label={`${category} tools`} className={category === "Color" ? "xl:col-span-2" : ""}>
+              <section key={category} aria-label={`${category} tools`}>
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h2 className="font-highlight text-[10px] font-normal uppercase tracking-[0.2em] text-[#748064]">{category}</h2>
                   <span className="text-[10px] text-black/25">{groups[category].length}</span>
                 </div>
-                <nav className={category === "Color" ? "grid grid-cols-2 gap-x-3" : "flex flex-col"} aria-label={`${category} tool links`}>
+                <nav className="flex flex-col" aria-label={`${category} tool links`}>
                   {groups[category].map((tool) => {
                     const isFeatured = tool.slug === "filedrops";
                     return (

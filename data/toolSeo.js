@@ -148,6 +148,10 @@ export const TOOL_SEO = {
       "Resize JPG, PNG, WebP, or AVIF images in batches for websites, ecommerce, ads, app screens, thumbnails, banners, and social posts. Set exact pixel dimensions or use 27 ready-made presets, control how each image fits the canvas, rename files, download a ZIP, or send resized assets to the Image Optimizer.",
     sections: [
       {
+        heading: "How to Resize an Image Online",
+        body: "Add one image or a batch, enter the width and height you need, then choose how each image should fit the output canvas. Preview the result, reposition it when necessary, and download an individual file or the complete batch as a ZIP.",
+      },
+      {
         heading: "Bulk Uploads and Batch Resize",
         body: "Drag and drop JPG, PNG, JPEG, WebP, or AVIF files, keep adding images to the same batch, remove individual files when needed, or reset the full workspace in one action.",
       },
@@ -157,7 +161,11 @@ export const TOOL_SEO = {
       },
       {
         heading: "Fit, Fill, Drag, Rotate, and Backgrounds",
-        body: "Choose fit or fill for every image, drag the image inside the canvas, rotate it, adjust scale, and control the canvas background with solid, transparent, or custom color options.",
+        body: "Choose fit to keep the whole image visible or fill to cover the canvas and crop overflow at the edges. Drag the image inside the canvas, rotate it, adjust scale, and use a solid, transparent, or custom background.",
+      },
+      {
+        heading: "Resize Without Stretching the Image",
+        body: "Use auto height to calculate the matching height from the source image, or lock an aspect ratio before changing dimensions. Enlarging an image cannot recreate missing detail, so use dimensions close to the source when visual sharpness matters.",
       },
       {
         heading: "Export Formats and Optimizer Handoff",
@@ -166,12 +174,28 @@ export const TOOL_SEO = {
     ],
     faqs: [
       {
+        question: "How do I resize an image online?",
+        answer: "Choose or drop an image, enter the required width and height in pixels or select a preset, choose fit or fill, preview the result, and download the resized file. Processing happens in your browser.",
+      },
+      {
+        question: "Can I resize multiple images at once?",
+        answer: "Yes. Add several images to one batch, apply the same canvas dimensions and output format, adjust individual crops when needed, and download all results as a ZIP.",
+      },
+      {
         question: "Can I resize images for Instagram or a website?",
         answer: "Yes. Use exact width and height values or choose a ready-made preset for Instagram posts and stories, website heroes, banners, link previews, YouTube thumbnails, product images, and app assets.",
       },
       {
         question: "Can I resize an image to exact pixel dimensions?",
         answer: "Yes. Enter a width and height between 16 and 6000 pixels. Turn on auto height to preserve the source proportions, lock a custom aspect ratio, or use fixed dimensions when the destination requires them.",
+      },
+      {
+        question: "How do I resize an image without stretching it?",
+        answer: "Turn on auto height or lock the aspect ratio before changing the width or height. Fit keeps the complete image visible, while fill covers the canvas and may crop content at the edges instead of stretching it.",
+      },
+      {
+        question: "Does resizing an image reduce its quality?",
+        answer: "Reducing dimensions usually keeps the image looking sharp at its new size, but enlarging cannot add detail that is not present in the source. JPG and WebP use lossy encoding, while PNG is useful when transparency must be preserved.",
       },
       {
         question: "Can I add more images after uploading?",

@@ -65,7 +65,7 @@ test("the sitemap excludes retired and private routes but keeps public tool root
 
 test("the header Color Studio menu connects every public color route", () => {
   const hrefs = new Set(COLOR_STUDIO_MENU_ITEMS.map((item) => item.href));
-  assert.equal(COLOR_STUDIO_TOOLS.length, 8);
+  assert.equal(COLOR_STUDIO_TOOLS.length, 9);
   assert.ok(hrefs.has("/color"), "Color Studio hub must be linked");
   for (const tool of COLOR_STUDIO_TOOLS) {
     assert.ok(hrefs.has(tool.href), `${tool.href} must be linked from the header menu`);

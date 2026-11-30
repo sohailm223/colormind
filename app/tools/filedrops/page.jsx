@@ -34,7 +34,7 @@ import { copyText } from "@/lib/clipboard";
 import { trackEvent } from "@/lib/analytics";
 import { rememberToolHistory } from "@/lib/toolActivity";
 import { consumeFileDropHandoff } from "@/lib/filedropHandoff";
-import { FILEDROPS_MAX_DROP_BYTES, FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL } from "@/lib/filedropsLimits";
+import { FILEDROPS_MAX_DROP_BYTES, FILEDROPS_MAX_FILE_BYTES, FILEDROPS_MAX_FILE_LABEL, FILEDROPS_ZIP_MAX_LABEL } from "@/lib/filedropsLimits";
 import { shouldChunk, uploadInChunks, uploadSingleShot } from "@/lib/filedropsUpload";
 
 const MAX_FILE_SIZE_BYTES = FILEDROPS_MAX_FILE_BYTES;
@@ -61,6 +61,27 @@ function formatDate(ts) {
   if (!ts) return "-";
   return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
+
+const FILEDROP_LIMIT_ROWS = [
+  ["Maximum file size", FILEDROPS_MAX_FILE_LABEL, "Per file. Larger files upload in resumable 4 MB parts."],
+  ["Maximum per drop", "10 GB", "Total across all files shared through one link or receive key."],
+  ["Link lifetime", "1, 5, or 7 days", "Choose the expiry before uploading; the exact date is shown before sharing."],
+  ["Download limit", "3 downloads", "The link stops after the third download or at expiry, whichever happens first."],
+  ["ZIP bundle", FILEDROPS_ZIP_MAX_LABEL, "Download the complete drop as one ZIP up to this size; larger drops remain available file by file."],
+  ["Account required", "No", "Neither the sender nor recipient needs a PixHolm account."],
+  ["Browser previews", "Image, video, audio, PDF", "Supported files can be checked before downloading when the browser can display them."],
+  ["Owner access", "Browser owner token", "Recent-drop management remains available in the browser that created the drop."],
+];
+
+const FILEDROP_COMPARISON_ROWS = [
+  ["Free transfer size", "5 GB per file, 10 GB per drop", "3 GB per transfer and per rolling 30-day allowance"],
+  ["Account needed to send", "No", "Yes, a free account"],
+  ["Link expiry", "Choose 1, 5, or 7 days", "Up to 3 days"],
+  ["Download limit", "3 downloads", "No recipient limit stated for link transfers"],
+  ["Receive without opening a shared link", "Six-digit key or QR code", "Share link or email delivery"],
+  ["Preview before download", "Images, video, audio, and PDF", "Images, video, audio, and PDF"],
+  ["Sender download tracking", "Count shown per drop", "Download tracking is available"],
+];
 
 function buildShareUrls(absoluteUrl) {
   const u = encodeURIComponent(absoluteUrl);
@@ -1492,6 +1513,79 @@ export default function FileDropsToolPage() {
                     </li>
                   ))}
                 </ol>
+              </div>
+            </div>
+          </section>
+
+          <section className="bg-[#f6f3ee] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+            <div className="mx-auto w-full max-w-[1280px] space-y-14">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Limits</p>
+                <h2 className="mt-3 font-heading text-3xl text-slate-950 sm:text-4xl">Every FileDrops limit, in one table</h2>
+                <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+                  These are the limits enforced by the current uploader and download workflow, so you can decide whether a drop fits before sending anything.
+                </p>
+                <div className="mt-7 overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.05)]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[720px] border-collapse text-left">
+                      <caption className="sr-only">Current FileDrops upload, expiry, download, preview, and account limits</caption>
+                      <thead className="bg-[#fbfaf7] text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        <tr>
+                          <th scope="col" className="px-5 py-4">Limit</th>
+                          <th scope="col" className="px-5 py-4">FileDrops</th>
+                          <th scope="col" className="px-5 py-4">What it means</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {FILEDROP_LIMIT_ROWS.map(([label, value, meaning]) => (
+                          <tr key={label} className="align-top">
+                            <th scope="row" className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-950">{label}</th>
+                            <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-primary">{value}</td>
+                            <td className="px-5 py-4 text-sm leading-6 text-slate-600">{meaning}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">Compare</p>
+                <h2 className="mt-3 font-heading text-3xl text-slate-950 sm:text-4xl">FileDrops compared with WeTransfer Free</h2>
+                <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-600">
+                  FileDrops is designed for temporary, no-account transfers with a receive key or QR code. WeTransfer Free offers a different workflow with an account for senders and links available for up to three days.
+                </p>
+                <div className="mt-7 overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.05)]">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[760px] border-collapse text-left">
+                      <caption className="sr-only">Feature comparison between FileDrops and the WeTransfer Free plan</caption>
+                      <thead className="bg-[#fbfaf7] text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                        <tr>
+                          <th scope="col" className="px-5 py-4">Feature</th>
+                          <th scope="col" className="bg-primary/[0.06] px-5 py-4 text-primary">FileDrops</th>
+                          <th scope="col" className="px-5 py-4">WeTransfer Free</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {FILEDROP_COMPARISON_ROWS.map(([feature, fileDrops, competitor]) => (
+                          <tr key={feature} className="align-top">
+                            <th scope="row" className="px-5 py-4 text-sm font-semibold text-slate-950">{feature}</th>
+                            <td className="bg-primary/[0.035] px-5 py-4 text-sm font-semibold leading-6 text-slate-950">{fileDrops}</td>
+                            <td className="px-5 py-4 text-sm leading-6 text-slate-600">{competitor}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="border-t border-slate-200 px-5 py-4 text-xs leading-5 text-slate-500">
+                    WeTransfer Free information was checked on November 30, 2026 against its official{" "}
+                    <a href="https://wetransfer.com/help-center/subscriptions/plan-limits" target="_blank" rel="noreferrer" className="font-semibold text-primary underline decoration-primary/30 underline-offset-4">plan limits</a>{" "}
+                    and{" "}
+                    <a href="https://wetransfer.com/help-center/how-to/transfer-availability" target="_blank" rel="noreferrer" className="font-semibold text-primary underline decoration-primary/30 underline-offset-4">transfer availability</a>, and{" "}
+                    <a href="https://wetransfer.com/resources/free-file-transfer/wetransfer-free-plan" target="_blank" rel="noreferrer" className="font-semibold text-primary underline decoration-primary/30 underline-offset-4">Free plan</a> documentation. Provider limits can change.
+                  </p>
+                </div>
               </div>
             </div>
           </section>

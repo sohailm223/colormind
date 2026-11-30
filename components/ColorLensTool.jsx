@@ -38,6 +38,7 @@ const MODES = [
   ["image", "Image picker", "/color/image-color-picker"],
   ["extractor", "Palette extractor", "/color/image-palette-extractor"],
   ["contrast", "Contrast checker", "/color/color-contrast-checker"],
+  ["mixer", "Color mixer", "/color/color-mixer"],
   ["discover", "Discover", "/color/color-name-finder?view=discover"],
   ["saved", "Saved palettes", "/color/saved-palettes"],
 ];

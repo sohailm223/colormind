@@ -12,11 +12,13 @@ import {
   MoveUpRight,
   Palette,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
 import MegaToolsMenu from "@/components/header/MegaToolsMenu";
+import ColorStudioMegaMenu from "@/components/header/ColorStudioMegaMenu";
 import { LIVE_TOOLS } from "@/data/tools";
 import { COLOR_STUDIO_MENU_ITEMS } from "@/data/colorStudioTools";
 import { Button } from "@/components/ui/button";
@@ -47,9 +49,6 @@ const STICKY_OFFSET = 90;
  * coming-soon entries out of the bar automatically.
  */
 const NAV_TOOLS = [
-  { slug: "image-optimizer", label: "Image Optimizer", isFlagship: false },
-  // { slug: "color-palette", label: "Color Palette" },
-  // { slug: "image-converter", label: "Converter" },
   { slug: "filedrops", label: "FileDrops", isFeatured: true },
 ].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
 
@@ -120,16 +119,26 @@ function NavLink({ href, children, highlighted = false, featured = false }) {
       href={href}
       className={`group relative whitespace-nowrap px-2.5 py-2 text-[15px] font-medium transition-colors duration-300 2xl:px-3 2xl:text-sm ${
         featured
-          ? "rounded-full bg-[#20271c] px-3.5 text-white shadow-[0_8px_22px_rgba(32,39,28,0.16)] ring-1 ring-primary/25 hover:bg-primary hover:text-white"
+          ? "overflow-hidden rounded-full border border-[#718264]/45 bg-[linear-gradient(110deg,#171c15_0%,#293323_100%)] px-2.5 text-white shadow-[0_9px_24px_rgba(32,39,28,0.2)] hover:border-[#9aae88]/70 hover:text-white hover:shadow-[0_11px_28px_rgba(32,39,28,0.28)]"
           : highlighted
           ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
           : "text-zinc-600 hover:text-zinc-900"
       }`}
     >
-      <span className="relative z-10 inline-flex items-baseline gap-1.5">
-        {children}
-      </span>
-      {featured ? <span className="relative z-10 ml-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#c8d7ba]"><span className="h-1.5 w-1.5 rounded-full bg-[#c8d7ba] shadow-[0_0_0_3px_rgba(200,215,186,0.12)]" />Share</span> : null}
+      {featured ? (
+        <span className="relative z-10 inline-flex items-center gap-2">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-[#d9e8cc] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <span>{children}</span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-[#d9e8cc]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#b9dc9f] shadow-[0_0_0_3px_rgba(185,220,159,0.12)]" />
+            Send files
+          </span>
+        </span>
+      ) : (
+        <span className="relative z-10 inline-flex items-baseline gap-1.5">{children}</span>
+      )}
       {!highlighted && !featured && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
 style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
       }
@@ -140,14 +149,18 @@ style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
 export default function Header() {
   const headerRef = useRef(null);
   const menuRef = useRef(null);
+  const colorMenuRef = useRef(null);
   const closeTimerRef = useRef(null);
+  const colorCloseTimerRef = useRef(null);
   /* True while the menu is open only because the pointer is inside the trigger. */
   const hoverOpenedRef = useRef(false);
+  const colorHoverOpenedRef = useRef(false);
   const router = useRouter();
 
   const [isSticky, setIsSticky] = useState(false);
   const [height, setHeight] = useState(0);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [colorsOpen, setColorsOpen] = useState(false);
   const [searchLaunching, setSearchLaunching] = useState(false);
   const [shelfCategory, setShelfCategory] = useState(FIRST_CATEGORY);
 
@@ -160,7 +173,20 @@ export default function Header() {
   const openToolsMenu = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     hoverOpenedRef.current = true;
+    setColorsOpen(false);
     setToolsOpen(true);
+  };
+
+  const openColorMenu = () => {
+    if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
+    colorHoverOpenedRef.current = true;
+    setToolsOpen(false);
+    setColorsOpen(true);
+  };
+
+  const closeColorMenu = () => {
+    if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
+    colorCloseTimerRef.current = window.setTimeout(() => setColorsOpen(false), 140);
   };
 
   const closeToolsMenu = () => {
@@ -185,9 +211,20 @@ export default function Header() {
     setToolsOpen((v) => !v);
   };
 
+  const toggleColorMenu = () => {
+    if (colorsOpen && colorHoverOpenedRef.current) {
+      colorHoverOpenedRef.current = false;
+      return;
+    }
+    colorHoverOpenedRef.current = false;
+    setToolsOpen(false);
+    setColorsOpen((value) => !value);
+  };
+
   useEffect(() => {
     return () => {
       if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
     };
   }, []);
 
@@ -221,13 +258,13 @@ export default function Header() {
 
   /* Escape closes the mega menu */
   useEffect(() => {
-    if (!toolsOpen) return undefined;
+    if (!toolsOpen && !colorsOpen) return undefined;
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setToolsOpen(false);
+      if (event.key === "Escape") { setToolsOpen(false); setColorsOpen(false); }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [toolsOpen]);
+  }, [toolsOpen, colorsOpen]);
 
   /* close tools menu on outside click */
   useEffect(() => {
@@ -238,6 +275,15 @@ export default function Header() {
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, [toolsOpen]);
+
+  useEffect(() => {
+    if (!colorsOpen) return;
+    const onClick = (event) => {
+      if (colorMenuRef.current && !colorMenuRef.current.contains(event.target)) setColorsOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [colorsOpen]);
 
   const goToSearch = () => {
     setSearchLaunching(true);
@@ -437,6 +483,32 @@ export default function Header() {
               )}
             </div>
 
+            <div
+              className="relative"
+              ref={colorMenuRef}
+              onMouseEnter={openColorMenu}
+              onMouseLeave={closeColorMenu}
+            >
+              <Magnetic
+                as="button"
+                strength={0.2}
+                type="button"
+                aria-expanded={colorsOpen}
+                aria-haspopup="menu"
+                onClick={toggleColorMenu}
+                onMouseDown={(event) => event.stopPropagation()}
+                className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-zinc-900 2xl:text-sm"
+              >
+                <span className="absolute inset-0 -z-10 rounded-full bg-primary/[0.08] transition-colors duration-300" />
+                <Palette className="h-4 w-4 text-primary" />
+                Color Studio
+                <span className={`transition-transform duration-300 ${colorsOpen ? "rotate-180" : ""}`}>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </span>
+              </Magnetic>
+              {colorsOpen && <ColorStudioMegaMenu onNavigate={() => setColorsOpen(false)} />}
+            </div>
+
             {/* the tool links — visible on desktop */}
             <span className="hidden items-center gap-1 xl:flex">
               {NAV_TOOLS.map((tool) => (
@@ -536,7 +608,7 @@ export default function Header() {
                     </SheetClose>
                   </div>
                   <div className="space-y-4">
-                    {TOOL_CATEGORY_ORDER.map((category) => (
+                    {TOOL_CATEGORY_ORDER.filter((category) => category !== "Color").map((category) => (
                       <section key={category} className="rounded-[1.35rem] border border-slate-200 bg-slate-50/80 p-3">
                         <div className="mb-2 flex items-center gap-2 px-1">
                           <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-primary">
@@ -570,6 +642,25 @@ export default function Header() {
                       </section>
                     ))}
                   </div>
+                </div>
+
+                <div className="mb-6">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Color Studio</p>
+                    <SheetClose asChild><Link href="/color" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">Color hub <MoveUpRight className="h-4 w-4" /></Link></SheetClose>
+                  </div>
+                  <section className="rounded-[1.35rem] border border-primary/15 bg-primary/[0.04] p-3">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {COLOR_STUDIO_MENU_ITEMS.slice(1).map((tool) => (
+                        <SheetClose asChild key={tool.slug}>
+                          <Link href={tool.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 text-sm text-zinc-700 shadow-sm transition-colors hover:bg-primary/10 hover:text-primary">
+                            <span className="min-w-0"><span className="block truncate font-semibold text-zinc-950">{tool.name}</span><span className="mt-0.5 block truncate text-xs text-zinc-500">{tool.summary}</span></span>
+                            <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
+                          </Link>
+                        </SheetClose>
+                      ))}
+                    </div>
+                  </section>
                 </div>
 
                 <div className="mb-6">

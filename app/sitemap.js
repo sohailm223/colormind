@@ -15,6 +15,7 @@ const COLOR_STUDIO_ROUTES = [
   "/color/image-color-picker",
   "/color/image-palette-extractor",
   "/color/color-contrast-checker",
+  "/color/color-mixer",
   "/color/color-palette-generator",
   "/color/color-palette-library",
 ];

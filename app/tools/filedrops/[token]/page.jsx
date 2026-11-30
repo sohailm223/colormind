@@ -1,4 +1,3 @@
-import { SITE_URL } from "@/lib/site";
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,9 +16,11 @@ export const metadata = {
     "expiring file link",
     "private file transfer",
   ],
-  // alternates: {
-  //   canonical: `${SITE_URL}/tools/filedrops`,
-  // },
+  // Clear the public landing-page canonical inherited from the parent layout.
+  // Share-token pages are private, temporary, and intentionally non-indexable.
+  alternates: {
+    canonical: null,
+  },
   robots: {
     index: false,
     follow: true,
