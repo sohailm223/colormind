@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-downloader", "PixHolm Image Downloader");
 
 export const metadata = {
   title:
@@ -42,9 +45,7 @@ export const metadata = {
 
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "Bulk Image Downloader | PixHolm",
       },
     ],
@@ -59,7 +60,7 @@ export const metadata = {
     description:
       "Paste any public webpage URL to preview, filter, and download all images in original quality as a ZIP file. Free online image extractor with no login.",
 
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

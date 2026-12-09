@@ -24,8 +24,8 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: { canonical },
-    openGraph: { title: `${title} | PixHolm`, description, url: canonical, type: "website", images: ["/og-main.png"] },
-    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/og-main.png"] },
+    openGraph: { title: `${title} | PixHolm`, description, url: canonical, type: "website", images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/opengraph-image"] },
   };
 }
 

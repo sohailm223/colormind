@@ -1,6 +1,9 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, serializeJsonLd } from "@/lib/site";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 import { getProTipCategories } from "@/lib/proTips/service";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("pro-tips", "PixHolm ProTips");
 
 export const metadata = {
   title: { absolute: "Developer Pro Tips | Next.js, React, CSS, Performance" },
@@ -23,13 +26,13 @@ export const metadata = {
     description:
       "Example-led Next.js, React, JavaScript, CSS, WordPress, HTML and web performance tips, with code snippets for production websites.",
     url: "/pro-tips",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm.com Pro Tips" }],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Developer Pro Tips | PixHolm.com",
     description: "Browse code-backed developer tips for Next.js, React, CSS, WordPress, accessibility and web performance.",
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 
@@ -71,5 +74,5 @@ export default async function ProTipsPage({ searchParams }) {
     ],
   };
 
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><ProTipsView activeSlug={legacyTopic} /></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} /><ProTipsView activeSlug={legacyTopic} /></>;
 }

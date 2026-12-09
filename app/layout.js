@@ -8,15 +8,17 @@ import Footer from "@/components/footer/Footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL, serializeJsonLd } from "@/lib/site";
 /* One self-hosted family across editorial headings, controls, body copy and code. */
 import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/jetbrains-mono";
 
 /* The light surface every page is printed on — the same value the CSS uses for
    the body. Kept here so the browser chrome and the page agree. */
 const PAPER = "#fbfaf7";
 
 const organizationId = `${SITE_URL}/#organization`;
+const organizationLogoId = `${SITE_URL}/#logo`;
 const websiteId = `${SITE_URL}/#website`;
 const homepageId = `${SITE_URL}/#webpage`;
 const toolCatalogId = `${SITE_URL}/tools#catalog`;
@@ -25,16 +27,55 @@ const softwareId = `${SITE_URL}/#software`;
 const faqPageId = `${SITE_URL}/faqs#faq`;
 const testimonialsPageId = `${SITE_URL}/testimonials#webpage`;
 
+const LIVE_TOOL_ENTITIES = LIVE_TOOLS.filter(
+  (tool, index, list) =>
+    tool.status === "live" &&
+    Boolean(tool.href) &&
+    list.findIndex((other) => other.href === tool.href) === index,
+);
+
+const TOOL_SERVICE_TYPES = {
+  "image-compressor": "Online image compression",
+  "image-optimizer": "Online image optimization",
+  "image-resizer": "Online image resizing and cropping",
+  "image-downloader": "Online webpage image extraction",
+  "image-converter": "Online image format conversion",
+  "password-generator": "Online password generation",
+  filedrops: "Temporary online file sharing",
+  "code-diff-checker": "Online code comparison",
+  colorlens: "Online color identification",
+  "palette-studio": "Online color palette design",
+  "color-palette": "Curated color palette directory",
+  "gradient-generator": "Online CSS gradient generation",
+};
+
+const CATEGORY_SERVICE_TYPES = {
+  Image: "Online image processing tool",
+  Security: "Online security and file utility",
+  Developer: "Online developer utility",
+  Color: "Online color design tool",
+  Design: "Online CSS and design tool",
+};
+
 const freeToolOffer = (url) => ({
   "@type": "Offer",
-  price: "0",
+  price: 0,
   priceCurrency: "USD",
   availability: "https://schema.org/InStock",
   url,
 });
 
+const organizationLogoJsonLd = {
+  "@type": "ImageObject",
+  "@id": organizationLogoId,
+  url: `${SITE_URL}/icon.png`,
+  contentUrl: `${SITE_URL}/icon.png`,
+  width: 512,
+  height: 512,
+  caption: SITE_NAME,
+};
+
 const websiteJsonLd = {
-  "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": websiteId,
   name: SITE_NAME,
@@ -43,12 +84,12 @@ const websiteJsonLd = {
   publisher: { "@id": organizationId },
   inLanguage: "en-US",
   hasPart: [
-    { "@id": homepageId },
-    { "@id": toolCatalogId },
-    { "@id": `${SITE_URL}/blog#collection` },
-    { "@id": `${SITE_URL}/pro-tips#collection` },
-    { "@id": faqPageId },
-    { "@id": testimonialsPageId },
+    { "@type": "WebPage", "@id": homepageId, url: SITE_URL },
+    { "@type": "CollectionPage", "@id": `${SITE_URL}/tools#collection`, url: `${SITE_URL}/tools` },
+    { "@type": "CollectionPage", "@id": `${SITE_URL}/blog#collection`, url: `${SITE_URL}/blog` },
+    { "@type": "CollectionPage", "@id": `${SITE_URL}/pro-tips#collection`, url: `${SITE_URL}/pro-tips` },
+    { "@type": "FAQPage", "@id": faqPageId, url: `${SITE_URL}/faqs` },
+    { "@type": "CollectionPage", "@id": testimonialsPageId, url: `${SITE_URL}/testimonials` },
   ],
   about: [
     "Browser-based creative tools",
@@ -58,27 +99,33 @@ const websiteJsonLd = {
   ].map((name) => ({ "@type": "Thing", name })),
   potentialAction: {
     "@type": "SearchAction",
-    target: `${SITE_URL}/search?q={search_term_string}`,
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+    },
     "query-input": "required name=search_term_string",
   },
 };
 
 const organizationJsonLd = {
-  "@context": "https://schema.org",
   "@type": "Organization",
   "@id": organizationId,
   name: SITE_NAME,
-  legalName: "PixHolm",
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
-  image: `${SITE_URL}/og-main.png`,
+  logo: { "@id": organizationLogoId },
+  image: {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/og-main.png`,
+    width: 512,
+    height: 512,
+  },
   email: SITE_EMAIL,
   description: SITE_DESCRIPTION,
   brand: {
     "@type": "Brand",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/logo.png`,
+    logo: { "@id": organizationLogoId },
   },
   contactPoint: {
     "@type": "ContactPoint",
@@ -94,36 +141,36 @@ const organizationJsonLd = {
     "Web accessibility contrast",
     "Browser-based developer tools",
   ],
-  makesOffer: LIVE_TOOLS.map((tool) => ({
+  hasOfferCatalog: { "@id": toolCatalogId },
+  makesOffer: {
     "@type": "Offer",
-    itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
-    price: "0",
+    itemOffered: { "@id": toolkitServiceId },
+    price: 0,
     priceCurrency: "USD",
     availability: "https://schema.org/InStock",
-    url: `${SITE_URL}${tool.href}`,
-  })),
+    url: `${SITE_URL}/tools`,
+  },
   sameAs: SITE_SOCIAL_LINKS.map((link) => link.href),
 };
 
 const softwareJsonLd = {
-  "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "@id": softwareId,
   name: SITE_NAME,
-  applicationCategory: "WebApplication",
+  applicationCategory: "UtilitiesApplication",
   operatingSystem: "Web",
   url: SITE_URL,
+  image: `${SITE_URL}/og-main.png`,
   description: SITE_DESCRIPTION,
   author: { "@id": organizationId },
   publisher: { "@id": organizationId },
   browserRequirements: "Requires a modern web browser with JavaScript enabled",
   isAccessibleForFree: true,
   offers: freeToolOffer(SITE_URL),
-  featureList: LIVE_TOOLS.map((tool) => tool.name),
+  featureList: LIVE_TOOL_ENTITIES.map((tool) => tool.name),
 };
 
 const serviceJsonLd = {
-  "@context": "https://schema.org",
   "@type": "Service",
   "@id": toolkitServiceId,
   name: "Browser-based developer and image workflow tools",
@@ -138,10 +185,10 @@ const serviceJsonLd = {
     "@type": "OfferCatalog",
     "@id": toolCatalogId,
     name: "PixHolm Tools",
-    itemListElement: LIVE_TOOLS.map((tool) => ({
+    itemListElement: LIVE_TOOL_ENTITIES.map((tool) => ({
       "@type": "Offer",
       itemOffered: { "@id": `${SITE_URL}${tool.href}#service` },
-      price: "0",
+      price: 0,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
       url: `${SITE_URL}${tool.href}`,
@@ -149,12 +196,14 @@ const serviceJsonLd = {
   },
 };
 
-const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
-  "@context": "https://schema.org",
+const serviceEntitiesJsonLd = LIVE_TOOL_ENTITIES.map((tool) => ({
   "@type": "Service",
   "@id": `${SITE_URL}${tool.href}#service`,
   name: tool.name,
-  serviceType: `${tool.category} web tool`,
+  serviceType:
+    TOOL_SERVICE_TYPES[tool.slug] ||
+    CATEGORY_SERVICE_TYPES[tool.category] ||
+    "Online web utility",
   url: `${SITE_URL}${tool.href}`,
   description: tool.summary,
   provider: { "@id": organizationId },
@@ -162,50 +211,15 @@ const serviceEntitiesJsonLd = LIVE_TOOLS.map((tool) => ({
   offers: freeToolOffer(`${SITE_URL}${tool.href}`),
 }));
 
-const homeBreadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "@id": `${SITE_URL}/#breadcrumb`,
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: SITE_NAME,
-      item: SITE_URL,
-    },
-  ],
-};
-
-const homePageJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": homepageId,
-  url: SITE_URL,
-  name: `${SITE_NAME} browser tools`,
-  description: SITE_DESCRIPTION,
-  isPartOf: { "@id": websiteId },
-  about: { "@id": organizationId },
-  breadcrumb: { "@id": `${SITE_URL}/#breadcrumb` },
-  primaryImageOfPage: {
-    "@type": "ImageObject",
-    url: `${SITE_URL}/og-main.png`,
-    width: 1200,
-    height: 630,
-  },
-  mainEntity: [{ "@id": softwareId }, { "@id": toolkitServiceId }],
-  inLanguage: "en-US",
-};
-
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
     websiteJsonLd,
     organizationJsonLd,
-    homePageJsonLd,
+    organizationLogoJsonLd,
     softwareJsonLd,
     serviceJsonLd,
     ...serviceEntitiesJsonLd,
-    homeBreadcrumbJsonLd,
   ],
 };
 
@@ -271,7 +285,7 @@ export const metadata = {
     type: "website",
     images: [
       {
-        url: "/og-main.png",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: `${SITE_NAME} platform preview`,
@@ -282,7 +296,7 @@ export const metadata = {
     card: "summary_large_image",
     title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description: SITE_DESCRIPTION,
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 
@@ -311,7 +325,19 @@ gtag('consent', 'default', {
   ad_storage: 'denied',
   ad_user_data: 'denied',
   ad_personalization: 'denied',
+  analytics_storage: 'granted'
+});
+gtag('consent', 'default', {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
   analytics_storage: 'denied',
+  region: [
+    'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+    'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU',
+    'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+    'GB', 'CH'
+  ],
   wait_for_update: 500
 });
 gtag('set', 'ads_data_redaction', true);
@@ -350,7 +376,7 @@ gtag('config', 'G-V5RSYK4SD8');`,
         <script
           id="global-entity-schema"
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLdGraph) }}
         />
         <Script
   id="microsoft-clarity"

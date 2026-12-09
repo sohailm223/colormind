@@ -1,174 +1,199 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  ChevronDown,
-  Code2,
-  Image as ImageIcon,
-  LayoutGrid,
-  Menu,
-  MoveUpRight,
-  Palette,
-  Search,
-  Send,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ChevronDown, LayoutGrid, Menu, MoveUpRight, Palette, Search, Send } from "lucide-react";
 import AccountDropdown from "@/components/account/AccountDropdown";
 import MegaToolsMenu from "@/components/header/MegaToolsMenu";
 import ColorStudioMegaMenu from "@/components/header/ColorStudioMegaMenu";
+import { badgeFor, lookForCategory, STAGES, stageOf } from "@/components/header/menuShared";
 import { LIVE_TOOLS } from "@/data/tools";
 import { COLOR_STUDIO_MENU_ITEMS } from "@/data/colorStudioTools";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { THEME, mono } from "@/lib/designTokens";
 
 const STICKY_OFFSET = 90;
 
-/*
- * The tools that earn a permanent place in the bar, in the order they matter.
- *
- * `fits` is the narrowest viewport where the row still clears the centred logo,
- * measured in the browser rather than guessed. The logo is centred, so it splits
- * the header into two equal halves and the left nav can never use more than
- * (viewport - logo width) / 2 - page padding. That ceiling, not taste, is what
- * decides how many tools are visible at each width:
- *
- *   two tool links   → 1280px
- *   three tool links → 1400px
- *   four tool links  → 1760px
- *
- * Anything narrower than its `fits` width simply is not rendered, so the row can
- * never collide with the logo. A tool with no route is dropped, which keeps the
- * coming-soon entries out of the bar automatically.
- */
-const NAV_TOOLS = [
-  { slug: "filedrops", label: "FileDrops", isFeatured: true },
-].map((entry) => ({ ...LIVE_TOOLS.find((tool) => tool.slug === entry.slug), ...entry })).filter((tool) => tool.href);
+/* The one handoff tool that keeps a permanent call to action in the bar. */
+const FEATURED_SLUG = "filedrops";
+const FEATURED_TOOL = LIVE_TOOLS.find((tool) => tool.slug === FEATURED_SLUG);
 
-const RESOURCE_LINKS = [
-  { label: "Blog", href: "/blog" },
-  { label: "Pro Tips", href: "/pro-tips" },
-  { label: "Contact", href: "/contact" },
+/* Text links next to the logo. `match` decides which one gets the "you are here" dot. */
+const NAV_LINKS = [
+  { label: "Pro Tips", href: "/pro-tips", match: ["/pro-tips"] },
+  { label: "Blog", href: "/blog", match: ["/blog"] },
+  { label: "Contact", href: "/contact", match: ["/contact"], wideOnly: true },
 ];
 
-const TOOL_CATEGORY_META = {
-  Image: {
-    icon: ImageIcon,
-    description: "Optimize, resize, convert, and collect web-ready images.",
-  },
-  Color: {
-    icon: Palette,
-    description: "Name colours, browse palettes, and build brand-ready combinations.",
-  },
-  Design: {
-    icon: Sparkles,
-    description: "Build, animate and export CSS gradients for your next design.",
-  },
-  Security: {
-    icon: ShieldCheck,
-    description: "Generate safer passwords and share temporary files.",
-  },
-  Developer: {
-    icon: Code2,
-    description: "Review code changes and practical developer workflows.",
-  },
-};
+const COLOR_PATHS = [...new Set([
+  "/tools/colorlens",
+  "/tools/color-name-finder",
+  "/tools/color-mixer",
+  "/tools/color-palette-generator",
+  "/tools/palette-studio",
+  ...COLOR_STUDIO_MENU_ITEMS.map((tool) => tool.href),
+])];
+const COLOR_TOOLS = COLOR_STUDIO_MENU_ITEMS.slice(1);
+const TOOL_CATEGORY_ORDER = ["Image", "Security", "Developer", "Design"];
+const TOOL_GROUPS = TOOL_CATEGORY_ORDER.map((category) => ({
+  category,
+  tools: LIVE_TOOLS.filter((tool) => tool.category === category),
+})).filter((group) => group.tools.length > 0);
 
-const TOOL_GROUPS = LIVE_TOOLS.reduce((groups, tool) => {
-  const category = tool.category || "Tools";
-  if (!groups[category]) groups[category] = [];
-  groups[category].push(tool);
-  return groups;
-}, {});
+/* the tools the header search can suggest (tools only; the /search page covers guides and tips) */
+const SEARCHABLE = [...LIVE_TOOLS, ...COLOR_TOOLS].filter((tool, index, list) => list.findIndex((other) => other.href === tool.href) === index);
 
-TOOL_GROUPS.Color = COLOR_STUDIO_MENU_ITEMS;
+const startsWithAny = (pathname, prefixes) => prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
-const TOOL_CATEGORY_ORDER = ["Image", "Color", "Security", "Developer", "Design"].filter(
-  (category) => TOOL_GROUPS[category]?.length,
-);
+/* ---------------------------------------------------------------- pieces */
 
-const FIRST_CATEGORY = TOOL_CATEGORY_ORDER[0] || "Tools";
-function CategoryIcon({ category, className = "h-4 w-4" }) {
-  const Icon = TOOL_CATEGORY_META[category]?.icon || LayoutGrid;
-  return <Icon className={className} />;
-}
+const navCls = (active, open) =>
+  `relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 font-mono text-[13px] transition-colors duration-200 ${
+    active || open ? "font-bold text-[var(--d-ink)]" : "text-[#4a4e3e] hover:bg-[#eef0e2] hover:text-[var(--d-ink)]"
+  } ${open ? "bg-[#eef0e2]" : ""} ${
+    active ? "after:absolute after:bottom-1 after:left-1/2 after:h-[5px] after:w-[5px] after:-translate-x-1/2 after:rounded-full after:bg-[var(--d-accent)]" : ""
+  }`;
 
-/* Lightweight CSS motion keeps the global header out of the GSAP bundle. */
-function Magnetic({ as: Tag = "div", strength: _strength, className = "", children, ...props }) {
-  return (
-    <Tag
-      className={`transition-transform duration-300 ease-out hover:-translate-y-0.5 ${className}`}
-      {...props}
-    >
-      {children}
-    </Tag>
-  );
-}
-
-/* ---------------- Nav link with reveal underline ---------------- */
-function NavLink({ href, children, highlighted = false, featured = false }) {
+function HeaderCta({ compact }) {
+  if (!FEATURED_TOOL) return null;
   return (
     <Link
-      href={href}
-      className={`group relative whitespace-nowrap px-2.5 py-2 text-[15px] font-medium transition-colors duration-300 2xl:px-3 2xl:text-sm ${
-        featured
-          ? "overflow-hidden rounded-full border border-[#718264]/45 bg-[linear-gradient(110deg,#171c15_0%,#293323_100%)] px-2.5 text-white shadow-[0_9px_24px_rgba(32,39,28,0.2)] hover:border-[#9aae88]/70 hover:text-white hover:shadow-[0_11px_28px_rgba(32,39,28,0.28)]"
-          : highlighted
-          ? "rounded-full bg-primary text-white shadow-sm hover:bg-[var(--brand-primary-hover)] hover:text-white"
-          : "text-zinc-600 hover:text-zinc-900"
+      href={FEATURED_TOOL.href}
+      aria-label={compact ? `${FEATURED_TOOL.name}, send files` : undefined}
+      className={`inline-flex min-h-11 items-center gap-2.5 rounded-full bg-[var(--d-ink)] text-sm font-semibold text-[#f6f4ee] transition-colors duration-200 hover:bg-[var(--d-accent)] ${
+        compact ? "w-11 justify-center" : "py-0 pl-1.5 pr-3.5"
       }`}
     >
-      {featured ? (
-        <span className="relative z-10 inline-flex items-center gap-2">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-[#d9e8cc] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-            <Send className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <span>{children}</span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/10 px-2 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-[#d9e8cc]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#b9dc9f] shadow-[0_0_0_3px_rgba(185,220,159,0.12)]" />
-            Send files
-          </span>
-        </span>
-      ) : (
-        <span className="relative z-10 inline-flex items-baseline gap-1.5">{children}</span>
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15">
+        <Send className="h-4 w-4" aria-hidden="true" />
+      </span>
+      {compact ? null : (
+        <>
+          {FEATURED_TOOL.name}
+          <span className={`${mono} hidden rounded-full bg-white/15 px-2 py-px text-[10px] tracking-[0.04em] xl:inline`}>send files</span>
+        </>
       )}
-      {!highlighted && !featured && <span className="absolute inset-x-2 bottom-1 h-[1.5px] origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
-style={{ transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)" }} />
-      }
     </Link>
   );
 }
 
+/* Search pill with a live list of matching tools. Enter goes to /search?q=… */
+function HeaderSearch({ router }) {
+  const wrapRef = useRef(null);
+  const inputRef = useRef(null);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const results = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return [];
+    return SEARCHABLE.filter((tool) => `${tool.name} ${tool.summary || ""}`.toLowerCase().includes(needle)).slice(0, 5);
+  }, [query]);
+
+  /* "/" focuses the search from anywhere that is not a text field */
+  useEffect(() => {
+    const onKey = (event) => {
+      const el = event.target;
+      const typing = el && (/^(input|textarea|select)$/i.test(el.tagName) || el.isContentEditable);
+      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (event) => { if (wrapRef.current && !wrapRef.current.contains(event.target)) setOpen(false); };
+    const onKey = (event) => { if (event.key === "Escape") { setOpen(false); inputRef.current?.blur(); } };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+
+  const submit = (event) => {
+    event.preventDefault();
+    setOpen(false);
+    const q = query.trim();
+    router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  };
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <form onSubmit={submit} role="search" className="flex min-h-11 w-[15.5rem] items-center gap-2.5 rounded-full border border-[#cfd4bb] bg-white pl-3.5 pr-3 font-mono text-[12.5px] text-[var(--d-muted)] transition-colors focus-within:border-[var(--d-accent-line)] focus-within:shadow-[0_0_0_4px_rgba(107,138,58,0.18)]">
+        <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="sr-only">Search tools, guides and tips</span>
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(event) => { setQuery(event.target.value); setOpen(true); }}
+          onFocus={() => setOpen(true)}
+          placeholder="search tools, guides, tips"
+          autoComplete="off"
+          className="min-h-10 min-w-0 flex-1 bg-transparent text-[var(--d-text)] outline-none placeholder:text-[var(--d-muted)]"
+        />
+        <kbd className="rounded-md border border-b-2 border-[#cfd4bb] bg-[var(--d-editor)] px-1.5 text-[11px] text-[var(--d-muted)]">/</kbd>
+      </form>
+
+      {open && query.trim() ? (
+        <div className="absolute right-0 top-[calc(100%+8px)] z-[999] w-[min(27rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[var(--d-line)] bg-[var(--d-editor)] shadow-[0_40px_80px_-28px_rgba(29,32,22,0.55)]">
+          <p className={`${mono} flex justify-between px-[18px] pb-1 pt-3 text-[11px] uppercase tracking-[0.1em] text-[var(--d-muted)]`}>
+            tools <span>{results.length}</span>
+          </p>
+          {results.length === 0 ? <p className={`${mono} px-[18px] py-3 text-[13px] text-[var(--d-muted)]`}>no tool matches — press enter to search everything.</p> : null}
+          {results.map((tool) => {
+            const look = lookForCategory(tool.category || "Color");
+            return (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                onClick={() => setOpen(false)}
+                className="grid min-h-12 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-l-[3px] border-l-transparent px-[15px] py-1 text-[var(--d-ink)] hover:border-l-[var(--d-accent)] hover:bg-[#f1f4e6]"
+              >
+                <span aria-hidden="true" className={`${mono} grid h-[30px] w-9 place-items-center rounded-[7px] text-[10.5px] font-bold`} style={{ background: look.tint, color: look.color }}>{badgeFor(tool)}</span>
+                <span className="truncate text-sm font-medium">{tool.name}</span>
+                <span className={`${mono} text-[10.5px] text-[#8b917a]`}>tool</span>
+              </Link>
+            );
+          })}
+          <div className={`${mono} mt-1.5 flex items-center justify-between border-t border-[#e6e8d9] bg-[#f1f2e8] px-[18px] text-[11px] text-[var(--d-muted)]`}>
+            <span>↵ all results · esc close</span>
+            <Link href={`/search?q=${encodeURIComponent(query.trim())}`} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center text-[#3d4a28]">
+              see all results →
+            </Link>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- header */
+
 export default function Header() {
-  const headerRef = useRef(null);
   const menuRef = useRef(null);
   const colorMenuRef = useRef(null);
   const closeTimerRef = useRef(null);
   const colorCloseTimerRef = useRef(null);
-  /* True while the menu is open only because the pointer is inside the trigger. */
+  /* True while a menu is open only because the pointer is inside its trigger. */
   const hoverOpenedRef = useRef(false);
   const colorHoverOpenedRef = useRef(false);
   const router = useRouter();
+  const pathname = usePathname() || "/";
 
-  const [isSticky, setIsSticky] = useState(false);
-  const [height, setHeight] = useState(0);
+  const [scrollY, setScrollY] = useState(0);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [colorsOpen, setColorsOpen] = useState(false);
-  const [searchLaunching, setSearchLaunching] = useState(false);
-  const [shelfCategory, setShelfCategory] = useState(FIRST_CATEGORY);
 
-  const openShelf = (category) => {
-    setShelfCategory(category);
-  };
-
-  const shelfTools = TOOL_GROUPS[shelfCategory] || [];
+  const isSticky = scrollY > STICKY_OFFSET;
+  const isPinned = scrollY > 0;
+  const onColor = startsWithAny(pathname, COLOR_PATHS);
+  const onTools = !onColor && startsWithAny(pathname, ["/tools"]);
 
   const openToolsMenu = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -176,78 +201,56 @@ export default function Header() {
     setColorsOpen(false);
     setToolsOpen(true);
   };
-
+  const closeToolsMenu = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => setToolsOpen(false), 140);
+  };
   const openColorMenu = () => {
     if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
     colorHoverOpenedRef.current = true;
     setToolsOpen(false);
     setColorsOpen(true);
   };
-
   const closeColorMenu = () => {
     if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
     colorCloseTimerRef.current = window.setTimeout(() => setColorsOpen(false), 140);
   };
 
-  const closeToolsMenu = () => {
-    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = window.setTimeout(() => setToolsOpen(false), 140);
-  };
-
   /*
-   * The trigger cannot be a plain toggle. The pointer entering it has already
-   * opened the menu — and a tap on a touch device fires a synthesised
-   * mouseenter first — so `setToolsOpen((v) => !v)` would always close the very
-   * menu the user is trying to open. The first click adopts the hover-opened
-   * menu; a second click closes it, and Escape, an outside click, or following
-   * a link all still close it.
+   * The triggers cannot be plain toggles: the pointer entering has already opened the
+   * menu (and a tap fires a synthesised mouseenter first), so a plain toggle would close
+   * the very menu the user is trying to open. The first click adopts the hover-opened
+   * menu; a second click closes it.
    */
   const toggleToolsMenu = () => {
-    if (toolsOpen && hoverOpenedRef.current) {
-      hoverOpenedRef.current = false;
-      return;
-    }
+    if (toolsOpen && hoverOpenedRef.current) { hoverOpenedRef.current = false; return; }
     hoverOpenedRef.current = false;
-    setToolsOpen((v) => !v);
+    setColorsOpen(false);
+    setToolsOpen((value) => !value);
   };
-
   const toggleColorMenu = () => {
-    if (colorsOpen && colorHoverOpenedRef.current) {
-      colorHoverOpenedRef.current = false;
-      return;
-    }
+    if (colorsOpen && colorHoverOpenedRef.current) { colorHoverOpenedRef.current = false; return; }
     colorHoverOpenedRef.current = false;
     setToolsOpen(false);
     setColorsOpen((value) => !value);
   };
 
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-      if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
-    };
+  useEffect(() => () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    if (colorCloseTimerRef.current) window.clearTimeout(colorCloseTimerRef.current);
   }, []);
 
-  /* header height for spacer */
-  useEffect(() => {
-    if (!headerRef.current) return;
-    const updateHeight = () => {
-      if (headerRef.current) setHeight(Math.ceil(headerRef.current.getBoundingClientRect().height));
-    };
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(headerRef.current);
-    return () => observer.disconnect();
-  }, []);
+  /* a route change closes any open menu */
+  useEffect(() => { setToolsOpen(false); setColorsOpen(false); }, [pathname]);
 
-  /* sticky state */
+  /* Keep the header pinned during the return-to-top animation. */
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
-        setIsSticky((window.scrollY || window.pageYOffset) > STICKY_OFFSET);
+        setScrollY(window.scrollY || window.pageYOffset || 0);
         ticking = false;
       });
     };
@@ -256,425 +259,229 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  /* Escape closes the mega menu */
+  /* Escape closes the mega menus */
   useEffect(() => {
     if (!toolsOpen && !colorsOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") { setToolsOpen(false); setColorsOpen(false); }
-    };
+    const onKeyDown = (event) => { if (event.key === "Escape") { setToolsOpen(false); setColorsOpen(false); } };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [toolsOpen, colorsOpen]);
 
-  /* close tools menu on outside click */
+  /* outside click closes them */
   useEffect(() => {
-    if (!toolsOpen) return;
-    const onClick = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setToolsOpen(false);
-    };
+    if (!toolsOpen) return undefined;
+    const onClick = (event) => { if (menuRef.current && !menuRef.current.contains(event.target)) setToolsOpen(false); };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, [toolsOpen]);
-
   useEffect(() => {
-    if (!colorsOpen) return;
-    const onClick = (event) => {
-      if (colorMenuRef.current && !colorMenuRef.current.contains(event.target)) setColorsOpen(false);
-    };
+    if (!colorsOpen) return undefined;
+    const onClick = (event) => { if (colorMenuRef.current && !colorMenuRef.current.contains(event.target)) setColorsOpen(false); };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, [colorsOpen]);
 
-  const goToSearch = () => {
-    setSearchLaunching(true);
-    setTimeout(() => router.push("/search"), 280);
-  };
+  const goToSearch = () => router.push("/search");
 
   return (
     <>
-      <div style={{ height: isSticky ? height : 0 }} aria-hidden="true" />
       <header
-        ref={headerRef}
-        className={`left-0 z-[70] w-full border-b transition-all duration-500 ${
+        style={THEME}
+        className={`z-[70] transition-all duration-300 ease-out ${
           isSticky
-            ? "fixed top-0 border-zinc-200 bg-white/75 shadow-[0_1px_0_0_rgba(0,0,0,0.03),0_12px_30px_-14px_rgba(0,0,0,0.12)] backdrop-blur-xl"
-            : "absolute top-0 border-transparent bg-transparent"
+            ? "fixed left-0 top-0 w-full bg-[rgba(251,250,246,0.78)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.12)] backdrop-blur-xl lg:left-1/2 lg:top-3 lg:w-[min(60rem,calc(100%-1.5rem))] lg:-translate-x-1/2 lg:rounded-full lg:shadow-[0_24px_50px_-24px_rgba(29,32,22,0.3)]"
+            : isPinned
+              ? "fixed left-0 top-0 w-full bg-transparent shadow-none"
+              : "absolute left-0 top-0 w-full bg-transparent shadow-none"
         }`}
       >
-        <div className="grid h-[calc(3.5rem+env(safe-area-inset-top))] w-full grid-cols-[1fr_auto] items-center gap-3 px-3 pt-[env(safe-area-inset-top)] sm:h-[76px] sm:gap-4 sm:px-6 sm:pt-0 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8 2xl:px-12">
-          {/* LEFT: Tools nav */}
-          <nav className="hidden min-w-0 items-center gap-0.5 lg:flex 2xl:gap-1" aria-label="Tools navigation">
-            <div
-              className="relative"
-              ref={menuRef}
-              onMouseEnter={openToolsMenu}
-              onMouseLeave={closeToolsMenu}
+        <div
+          className={`flex h-[calc(3.5rem+env(safe-area-inset-top))] w-full items-center gap-3 px-3 pt-[env(safe-area-inset-top)] sm:px-6 lg:gap-5 lg:pt-0 ${
+            isSticky ? "lg:h-[60px] lg:pl-6 lg:pr-3" : "lg:h-[72px] lg:px-8 2xl:px-12"
+          }`}
+        >
+          {/* LOGO */}
+          <Link href="/" aria-label="PixHolm home" className="shrink-0">
+            <span
+              className={`inline-flex items-baseline whitespace-nowrap font-heading font-extrabold leading-none tracking-[-0.03em] text-[var(--d-ink)] transition-[font-size] duration-300 ${
+                isSticky ? "text-[1.6rem] lg:text-[1.35rem]" : "text-[1.75rem]"
+              }`}
             >
-              <Magnetic
-                as="button"
-                strength={0.2}
+              Pix<span className="text-[var(--d-accent)]">Holm</span>
+            </span>
+          </Link>
+
+          {/* NAV */}
+          <nav className="hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Main navigation">
+            <div className="relative" ref={menuRef} onMouseEnter={openToolsMenu} onMouseLeave={closeToolsMenu}>
+              <button
                 type="button"
                 aria-expanded={toolsOpen}
                 aria-haspopup="menu"
                 onClick={toggleToolsMenu}
-                onMouseDown={(e) => e.stopPropagation()}
-                className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-zinc-900 2xl:text-sm"
+                onMouseDown={(event) => event.stopPropagation()}
+                className={navCls(onTools, toolsOpen)}
               >
-                <span className="absolute inset-0 -z-10 rounded-full bg-zinc-900/[0.04] transition-colors duration-300" />
-                <LayoutGrid className="h-4 w-4 text-primary" />
-                All Tools
-                <span className={`transition-transform duration-300 ${toolsOpen ? "rotate-180" : ""}`}>
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </span>
-              </Magnetic>
-
-              {toolsOpen && <MegaToolsMenu onNavigate={() => setToolsOpen(false)} />}
-
-              {false && toolsOpen && (
-                <div
-                  className="absolute left-0 top-[calc(100%+12px)] z-[999] w-[min(940px,calc(100vw-4rem))] origin-top overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0e0d0b] text-[#f4f1ea] shadow-[0_50px_110px_-40px_rgba(0,0,0,0.75)] animate-in fade-in slide-in-from-top-2 duration-200"
-                  role="menu"
-                  onMouseDown={(e) => e.stopPropagation()}
-                >
-                  <span className="absolute -top-3 left-0 h-3 w-full" aria-hidden="true" />
-
-                  <div className="grid grid-cols-[248px_minmax(0,1fr)]">
-                    {/* -------- rail: disciplines -------- */}
-                    <div className="flex flex-col border-r border-white/10 bg-white/[0.03] p-6">
-                      <p className="font-highlight text-sm uppercase tracking-normal text-[var(--brand-primary-soft)]">The toolbox</p>
-                      <h2 className="mt-4 font-heading text-[2.15rem] leading-[0.95] text-[#f7f4ee]">
-                        Focused tools,
-                        <br />
-                        no detours.
-                      </h2>
-                      <p className="mt-4 text-[15px] leading-6 text-white/50">
-                        Pick a discipline — the shelf on the right changes to match.
-                      </p>
-
-                      <div aria-label="Tool disciplines" className="mt-7 space-y-1">
-                        {TOOL_CATEGORY_ORDER.map((category) => {
-                          const isActive = category === shelfCategory;
-                          return (
-                            <button
-                              key={category}
-                              type="button"
-                              aria-pressed={isActive}
-                              onClick={() => openShelf(category)}
-                              onMouseEnter={() => openShelf(category)}
-                              onFocus={() => openShelf(category)}
-                              className={`flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors duration-200 ${
-                                isActive ? "bg-[#a8c48a] text-[#0e0d0b]" : "text-white/70 hover:bg-white/10 hover:text-[#f4f1ea]"
-                              }`}
-                            >
-                              <span className="flex items-center gap-2.5">
-                                <span
-                                  className={`grid h-8 w-8 place-items-center rounded-xl transition-colors duration-200 ${
-                                    isActive ? "bg-[#0e0d0b]/15 text-[#0e0d0b]" : "bg-white/10 text-[#a8c48a]"
-                                  }`}
-                                >
-                                  <CategoryIcon category={category} />
-                                </span>
-                                <span className="text-[15px] font-semibold">{category}</span>
-                              </span>
-                              <span
-                                className={`font-highlight text-[15px] tabular-nums ${
-                                  isActive ? "text-[#0e0d0b]/70" : "text-white/35"
-                                }`}
-                              >
-                                {TOOL_GROUPS[category].length}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="mt-auto space-y-3 pt-8">
-                        <Link
-                          href="/tools"
-                          data-menu-item
-                          role="menuitem"
-                          onClick={() => setToolsOpen(false)}
-                          className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#a8c48a] px-4 text-[15px] font-semibold text-[#0e0d0b] transition-colors duration-300 hover:bg-[#f4f1ea]"
-                        >
-                          Browse all tools
-                          <MoveUpRight className="h-4 w-4" />
-                        </Link>
-                        <Link
-                          href="/search"
-                          role="menuitem"
-                          onClick={() => setToolsOpen(false)}
-                          className="inline-flex items-center gap-2 px-1 font-highlight text-[15px] uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-[#a8c48a]"
-                        >
-                          <Search className="h-3.5 w-3.5" />
-                          Search tools
-                        </Link>
-                      </div>
-                    </div>
-
-                    {/* -------- shelf: tools of the chosen discipline -------- */}
-                    <div className="flex flex-col p-6" aria-label={shelfCategory}>
-                      <div className="flex items-start justify-between gap-6 pb-5">
-                        <div className="flex items-center gap-3">
-                          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-[#a8c48a]">
-                            <CategoryIcon category={shelfCategory} className="h-5 w-5" />
-                          </span>
-                          <span>
-                            <span className="block font-heading text-[1.7rem] leading-none text-[#f7f4ee]">
-                              {shelfCategory}
-                            </span>
-                            <span className="mt-1.5 block text-[15px] leading-5 text-white/50">
-                              {TOOL_CATEGORY_META[shelfCategory]?.description}
-                            </span>
-                          </span>
-                        </div>
-                        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-white/35">
-                          {shelfTools.length} {shelfTools.length === 1 ? "tool" : "tools"}
-                        </span>
-                      </div>
-
-                      <div key={shelfCategory} className="relative flex-1 overflow-hidden rounded-[1.35rem] bg-white/[0.035] p-2 animate-in fade-in slide-in-from-bottom-1 duration-300">
-                        <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-9 font-heading text-[8rem] leading-none text-white/[0.025]">
-                          {String(TOOL_CATEGORY_ORDER.indexOf(shelfCategory) + 1).padStart(2, "0")}
-                        </span>
-                        <div className="relative grid content-start gap-1 sm:grid-cols-2">
-                          {shelfTools.map((tool, index) => (
-                            <Link
-                              key={tool.slug}
-                              href={tool.href}
-                              role="menuitem"
-                              onClick={() => setToolsOpen(false)}
-                              className="group flex min-h-[88px] items-start gap-3 rounded-[1rem] px-3 py-3 transition-colors duration-200 hover:bg-white/[0.08]"
-                            >
-                              <span className="font-highlight text-sm tabular-nums text-[var(--brand-primary-soft)]/60 transition-colors group-hover:text-[var(--brand-primary-soft)]">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-semibold text-[#f4f1ea]">{tool.name}</span>
-                                <span className="mt-1 block line-clamp-2 text-[15px] leading-5 text-white/45">{tool.summary}</span>
-                              </span>
-                              <MoveUpRight className="h-4 w-4 shrink-0 text-white/25 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#a8c48a]" />
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* -------- footer strip -------- */}
-                      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-                        <div className="flex items-center gap-5">
-                          {RESOURCE_LINKS.map((item) => (
-                            <Link
-                              key={item.label}
-                              href={item.href}
-                              role="menuitem"
-                              onClick={() => setToolsOpen(false)}
-                              className="text-[15px] font-semibold text-white/45 transition-colors hover:text-[#a8c48a]"
-                            >
-                              {item.label}
-                            </Link>
-                          ))}
-                        </div>
-                        <span className="font-highlight text-[15px] uppercase tracking-[0.2em] text-white/35">
-                          Free · no account · nothing to install
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+                <LayoutGrid className="h-4 w-4 text-[var(--d-accent)]" aria-hidden="true" />
+                All tools
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${toolsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+              </button>
+              {toolsOpen ? <MegaToolsMenu onNavigate={() => setToolsOpen(false)} /> : null}
             </div>
 
-            <div
-              className="relative"
-              ref={colorMenuRef}
-              onMouseEnter={openColorMenu}
-              onMouseLeave={closeColorMenu}
-            >
-              <Magnetic
-                as="button"
-                strength={0.2}
+            <div className="relative" ref={colorMenuRef} onMouseEnter={openColorMenu} onMouseLeave={closeColorMenu}>
+              <button
                 type="button"
                 aria-expanded={colorsOpen}
                 aria-haspopup="menu"
                 onClick={toggleColorMenu}
                 onMouseDown={(event) => event.stopPropagation()}
-                className="relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-3.5 py-2 text-[15px] font-semibold text-zinc-900 2xl:text-sm"
+                className={navCls(onColor, colorsOpen)}
               >
-                <span className="absolute inset-0 -z-10 rounded-full bg-primary/[0.08] transition-colors duration-300" />
-                <Palette className="h-4 w-4 text-primary" />
+                <Palette className="h-4 w-4 text-[var(--d-accent)]" aria-hidden="true" />
                 Color Studio
-                <span className={`transition-transform duration-300 ${colorsOpen ? "rotate-180" : ""}`}>
-                  <ChevronDown className="h-3.5 w-3.5" />
-                </span>
-              </Magnetic>
-              {colorsOpen && <ColorStudioMegaMenu onNavigate={() => setColorsOpen(false)} />}
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-300 ${colorsOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+              </button>
+              {colorsOpen ? <ColorStudioMegaMenu onNavigate={() => setColorsOpen(false)} /> : null}
             </div>
 
-            {/* the tool links — visible on desktop */}
-            <span className="hidden items-center gap-1 xl:flex">
-              {NAV_TOOLS.map((tool) => (
-                <NavLink key={tool.slug} href={tool.href} highlighted={Boolean(tool.isFlagship)} featured={Boolean(tool.isFeatured)}>
-                  {tool.label}
-                </NavLink>
-              ))}
-            </span>
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={startsWithAny(pathname, item.match) ? "page" : undefined}
+                className={`${navCls(startsWithAny(pathname, item.match), false)} ${item.wideOnly ? "hidden xl:inline-flex" : ""}`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* CENTER: Logo */}
-          <Magnetic
-            as={Link}
-            strength={0.15}
-            href="/"
-            className="justify-self-start lg:col-start-2 lg:justify-self-center"
-            aria-label="PixHolm home"
-          >
-            <span className="inline-flex items-baseline whitespace-nowrap font-heading text-[2rem] font-normal leading-none tracking-[-0.045em] text-[#151310] transition-transform duration-300 hover:scale-105 sm:text-[2.35rem]">
-              Pix<span className="text-[#6c7960]">Holm</span>
-            </span>
-          </Magnetic>
-
-          {/* RIGHT: Resources + Search + Login */}
-          <div className="hidden items-center justify-end gap-1 lg:flex">
-            <nav className="flex items-center gap-1" aria-label="Resources navigation">
-              {RESOURCE_LINKS.map((item) => (
-                <NavLink key={item.label} href={item.href}>
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-
-            <div className="mx-2 h-5 w-px bg-zinc-200" aria-hidden="true" />
-
-            {/* Search — routes to /search */}
-            <Magnetic
-              as="button"
-              strength={0.3}
-              onClick={goToSearch}
-              aria-label="Go to search"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-600 transition-colors duration-300 hover:text-primary"
-            >
-              <span className="absolute inset-0 -z-10 scale-0 rounded-full bg-primary/10 transition-transform duration-300 ease-out group-hover:scale-100" />
-              <span className={`transition duration-300 ${searchLaunching ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"}`}>
-                <Search className="h-4 w-4" />
-              </span>
-            </Magnetic>
-
-            <div className="ml-1">
-              <AccountDropdown />
-            </div>
+          {/* RIGHT (desktop): search, FileDrops, account */}
+          <div className="ml-auto hidden items-center gap-2.5 lg:flex">
+            {isSticky ? (
+              <button type="button" onClick={goToSearch} aria-label="Go to search" className="grid h-11 w-11 place-items-center rounded-full text-[var(--d-text)] transition-colors hover:bg-[#eef0e2]">
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <span className="hidden xl:block"><HeaderSearch router={router} /></span>
+            )}
+            {isSticky ? null : (
+              <button type="button" onClick={goToSearch} aria-label="Go to search" className="grid h-11 w-11 place-items-center rounded-full text-[var(--d-text)] transition-colors hover:bg-[#eef0e2] xl:hidden">
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+            <HeaderCta compact={isSticky} />
+            <AccountDropdown />
           </div>
 
-          {/* MOBILE: search + account + menu */}
-          <div className="flex items-center gap-0.5 justify-self-end lg:hidden">
-            <button
-              type="button"
-              onClick={goToSearch}
-              aria-label="Go to search"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-600 transition-colors hover:bg-zinc-900/[0.05] hover:text-primary"
-            >
-              <Search className="h-4.5 w-4.5" />
+          {/* MOBILE: FileDrops, search, account, menu */}
+          <div className="ml-auto flex items-center gap-0.5 lg:hidden">
+            <HeaderCta compact />
+            <button type="button" onClick={goToSearch} aria-label="Go to search" className="grid h-11 w-11 place-items-center rounded-full text-[var(--d-text)] transition-colors hover:bg-[#eef0e2]">
+              <Search className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
-
             {/* Login when signed out, the profile picture when signed in. */}
             <AccountDropdown compact size="sm" />
 
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" className="h-10 w-10 rounded-full p-0 text-zinc-700 hover:bg-zinc-900/[0.05]" aria-label="Open navigation">
+                <Button variant="ghost" className="h-11 w-11 rounded-full p-0 text-[var(--d-text)] hover:bg-[#eef0e2]" aria-label="Open navigation">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[min(420px,92vw)] overflow-y-auto border-zinc-200 bg-white p-5 [&_[data-radix-collection-item]]:focus-visible:ring-2 [&_button[data-state]]:focus-visible:outline-none [&_button[data-state]]:focus-visible:ring-2 [&_button[data-state]]:focus-visible:ring-[var(--brand-primary)]">
-                <div className="mb-7 pr-8">
-                  <Link
-                    href="/"
-                    aria-label="PixHolm home"
-                    className="inline-flex items-baseline whitespace-nowrap font-heading text-[2.2rem] font-normal leading-none tracking-[-0.045em] text-[#151310]"
-                  >
-                    Pix<span className="text-[#6c7960]">Holm</span>
+              <SheetContent side="right" style={THEME} className="w-[min(420px,92vw)] overflow-y-auto border-[var(--d-line)] bg-[var(--d-editor)] p-5">
+                <div className="mb-6 pr-8">
+                  <Link href="/" aria-label="PixHolm home" className="inline-flex items-baseline whitespace-nowrap font-heading text-[2rem] font-extrabold leading-none tracking-[-0.03em] text-[var(--d-ink)]">
+                    Pix<span className="text-[var(--d-accent)]">Holm</span>
                   </Link>
-                  <p className="mt-4 text-sm leading-6 text-zinc-500">
-                    Tools, guides, and practical web workflow tips in one clean menu.
-                  </p>
+                  <p className="mt-3 text-sm leading-6 text-[var(--d-muted)]">Tools, guides, and practical web workflow tips in one clean menu.</p>
                 </div>
 
-                <div className="mb-6">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Tools</p>
-                    <SheetClose asChild>
-                      <Link href="/tools" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
-                        All tools
-                        <MoveUpRight className="h-4 w-4" />
-                      </Link>
-                    </SheetClose>
-                  </div>
-                  <div className="space-y-4">
-                    {TOOL_CATEGORY_ORDER.filter((category) => category !== "Color").map((category) => (
-                      <section key={category} className="rounded-[1.35rem] border border-slate-200 bg-slate-50/80 p-3">
-                        <div className="mb-2 flex items-center gap-2 px-1">
-                          <span className="grid h-8 w-8 place-items-center rounded-xl bg-white text-primary">
-                            <CategoryIcon category={category} />
-                          </span>
-                          <span>
-                            <span className="block text-sm font-semibold text-zinc-950">{category}</span>
-                            <span className="block text-[15px] text-zinc-500">{TOOL_GROUPS[category].length} tools</span>
-                          </span>
-                        </div>
-                        <div className="grid gap-2">
-                          {TOOL_GROUPS[category].map((tool) => (
+                {/* accordion: All tools */}
+                <details className="group mb-1.5 rounded-xl open:bg-[#f1f2e8]">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-2.5 font-heading text-xl font-extrabold text-[var(--d-ink)]">
+                    All tools
+                    <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="px-1.5 pb-2.5">
+                    {TOOL_GROUPS.map(({ category, tools }) => {
+                      const look = lookForCategory(category);
+                      return (
+                        <div key={category} className="mb-1">
+                          <p className={`${mono} flex items-center gap-2 px-2.5 pb-1 pt-2 text-[11px] uppercase tracking-[0.1em] text-[var(--d-muted)]`}>
+                            <i className="block h-[9px] w-[9px] rounded-full" style={{ background: look.color }} aria-hidden="true" />
+                            {category}
+                          </p>
+                          {tools.map((tool) => (
                             <SheetClose asChild key={tool.slug}>
-                              <Link
-                                href={tool.href}
-                                className={`flex items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm shadow-sm transition-colors ${
-                                  tool.slug === "filedrops"
-                                    ? "bg-primary text-white hover:bg-[var(--brand-primary-hover)]"
-                                    : "bg-white text-zinc-700 hover:bg-primary/10 hover:text-primary"
-                                }`}
-                              >
-                                <span className="min-w-0">
-                                  <span className={`block truncate font-semibold ${tool.slug === "filedrops" ? "text-white" : "text-zinc-950"}`}>{tool.name}</span>
-                                  <span className={`mt-0.5 block truncate text-xs ${tool.slug === "filedrops" ? "text-white/75" : "text-zinc-500"}`}>{tool.summary}</span>
-                                </span>
-                                <MoveUpRight className={`h-4 w-4 shrink-0 ${tool.slug === "filedrops" ? "text-white" : "text-primary"}`} />
+                              <Link href={tool.href} className="flex min-h-12 items-center gap-3 rounded-lg border-l-2 border-[#e0dbf3] px-3 text-[15px] text-[var(--d-text)] hover:bg-white">
+                                <span aria-hidden="true" className={`${mono} grid h-[30px] w-9 shrink-0 place-items-center rounded-[7px] text-[10.5px] font-bold`} style={{ background: look.tint, color: look.color }}>{badgeFor(tool)}</span>
+                                {tool.name}
                               </Link>
                             </SheetClose>
                           ))}
                         </div>
-                      </section>
-                    ))}
+                      );
+                    })}
+                    <SheetClose asChild>
+                      <Link href="/tools" className={`${mono} flex min-h-11 items-center gap-1.5 px-3 text-[13px] text-[#3d4a28]`}>view all tools <MoveUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                    </SheetClose>
                   </div>
-                </div>
+                </details>
 
-                <div className="mb-6">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Color Studio</p>
-                    <SheetClose asChild><Link href="/color" className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">Color hub <MoveUpRight className="h-4 w-4" /></Link></SheetClose>
+                {/* accordion: Color Studio (open by default on colour pages) */}
+                <details className="group mb-3 rounded-xl open:bg-[#ece8fa]" open={onColor}>
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-2.5 font-heading text-xl font-extrabold text-[var(--d-ink)]">
+                    Color Studio
+                    <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="px-1.5 pb-2.5">
+                    {STAGES.map((stage) => {
+                      const tools = COLOR_TOOLS.filter((tool) => stageOf(tool) === stage.key);
+                      if (!tools.length) return null;
+                      return (
+                        <div key={stage.key} className="mb-1">
+                          <p className={`${mono} flex items-center gap-2 px-2.5 pb-1 pt-2 text-[11px] uppercase tracking-[0.1em] text-[var(--d-muted)]`}>
+                            <b style={{ color: stage.color }}>{stage.num}</b> {stage.key}
+                          </p>
+                          {tools.map((tool) => (
+                            <SheetClose asChild key={tool.slug}>
+                              <Link href={tool.href} className="flex min-h-12 items-center gap-3 rounded-lg border-l-2 border-[#d6cdf0] px-3 text-[15px] text-[var(--d-text)] hover:bg-white">
+                                <span aria-hidden="true" className={`${mono} grid h-[30px] w-9 shrink-0 place-items-center rounded-[7px] text-[10.5px] font-bold`} style={{ background: stage.tint, color: stage.color }}>{badgeFor(tool)}</span>
+                                {tool.name}
+                              </Link>
+                            </SheetClose>
+                          ))}
+                        </div>
+                      );
+                    })}
+                    <SheetClose asChild>
+                      <Link href="/color" className={`${mono} flex min-h-11 items-center gap-1.5 px-3 text-[13px] font-bold text-[#5b3fb0]`}>open the colour hub <MoveUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
+                    </SheetClose>
                   </div>
-                  <section className="rounded-[1.35rem] border border-primary/15 bg-primary/[0.04] p-3">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {COLOR_STUDIO_MENU_ITEMS.slice(1).map((tool) => (
-                        <SheetClose asChild key={tool.slug}>
-                          <Link href={tool.href} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 text-sm text-zinc-700 shadow-sm transition-colors hover:bg-primary/10 hover:text-primary">
-                            <span className="min-w-0"><span className="block truncate font-semibold text-zinc-950">{tool.name}</span><span className="mt-0.5 block truncate text-xs text-zinc-500">{tool.summary}</span></span>
-                            <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
-                          </Link>
-                        </SheetClose>
-                      ))}
-                    </div>
-                  </section>
-                </div>
+                </details>
 
-                <div className="mb-6">
-                  <p className="mb-3 text-[15px] font-semibold uppercase tracking-[0.28em] text-primary">Resources</p>
-                  <div className="grid gap-2">
-                    {RESOURCE_LINKS.map((item) => (
-                      <SheetClose asChild key={item.label}>
-                    <Link href={item.href} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-primary/10 hover:text-primary">
-                          {item.label}
-                          <MoveUpRight className="h-4 w-4 shrink-0 text-primary" />
-                        </Link>
-                      </SheetClose>
-                    ))}
-                  </div>
+                {FEATURED_TOOL ? (
+                  <SheetClose asChild>
+                    <Link href={FEATURED_TOOL.href} className="mb-4 flex min-h-14 items-center justify-between rounded-2xl bg-[var(--d-ink)] px-4 text-[#f6f4ee] transition-colors hover:bg-[var(--d-accent)]">
+                      <span className="flex items-center gap-2.5 font-semibold">
+                        <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15"><Send className="h-4 w-4" aria-hidden="true" /></span>
+                        {FEATURED_TOOL.name}
+                      </span>
+                      <span className={`${mono} rounded-full bg-white/15 px-2.5 py-px text-[10px] tracking-[0.04em]`}>send files</span>
+                    </Link>
+                  </SheetClose>
+                ) : null}
+
+                <div className="mb-5 flex flex-wrap gap-1.5">
+                  {NAV_LINKS.map((item) => (
+                    <SheetClose asChild key={item.href}>
+                      <Link href={item.href} className={`${mono} inline-flex min-h-11 items-center rounded-full border border-[var(--d-line)] px-4 text-[13px] text-[var(--d-text)] hover:border-[var(--d-accent-line)]`}>
+                        {item.label}
+                      </Link>
+                    </SheetClose>
+                  ))}
                 </div>
 
                 <AccountDropdown onNavigate={() => {}} />

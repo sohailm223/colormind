@@ -6,7 +6,7 @@ import { getBlogPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
 import { isSanityConfigured } from "@/sanity/env";
 import { getBlogTags, getPostTags, tagToSlug } from "@/lib/blog/tags";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const revalidate = 15;
 
@@ -35,7 +35,7 @@ export const metadata = {
     url: "/blog",
     images: [
       {
-        url: "/og-main.png",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: "PixHolm dispatch",
@@ -104,16 +104,50 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
       ? `Showing ${pageStart + 1}–${Math.min(pageStart + paginatedPosts.length, posts.length)} of ${posts.length} articles.`
       : "No live posts yet.";
 
+  const pageUrl = activeTagSlug ? `${SITE_URL}/blog/tag/${activeTagSlug}` : `${SITE_URL}/blog`;
+  const collectionTitle = activeTag ? `${activeTag} Articles` : "Guides & Articles for Web Developers";
+  const collectionDescription = activeTag
+    ? `Articles tagged ${activeTag} on ${SITE_NAME}.`
+    : metadata.description;
+
   const itemListSchema = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "PixHolm Dispatch Articles",
-    itemListElement: posts.map((post, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: post.title,
-      url: `${SITE_URL}/blog/${post.slug}`,
-    })),
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#collection`,
+        url: pageUrl,
+        name: collectionTitle,
+        description: collectionDescription,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${pageUrl}#article-list` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#article-list`,
+        name: activeTag ? `${activeTag} Articles` : "PixHolm Dispatch Articles",
+        numberOfItems: posts.length,
+        itemListElement: posts.map((post, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: post.title,
+          url: `${SITE_URL}/blog/${post.slug}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+          ...(activeTag
+            ? [{ "@type": "ListItem", position: 3, name: activeTag, item: pageUrl }]
+            : []),
+        ],
+      },
+    ],
   };
 
   return (
@@ -127,7 +161,7 @@ export async function BlogIndex({ searchParams, forcedTagSlug = "", forcedTagLab
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
       />
 
       {/* ------------------------------------------------------- masthead */}

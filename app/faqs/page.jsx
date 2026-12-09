@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, HelpCircle, MessageCircle } from "lucide-react";
 import { homeFaqs } from "@/data/homeFaqs";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 const extraFaqs = [
   {
@@ -72,7 +72,7 @@ export default function FaqsPage() {
         "@type": "BreadcrumbList",
         "@id": breadcrumbId,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "FAQs", item: canonicalUrl },
         ],
       },
@@ -81,7 +81,7 @@ export default function FaqsPage() {
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] pb-20 pt-28 text-slate-950 md:pt-36">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
 
       <section className="px-4 md:px-6">
         <div className="mx-auto max-w-6xl">

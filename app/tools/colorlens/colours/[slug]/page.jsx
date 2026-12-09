@@ -1,8 +1,9 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, serializeJsonLd } from "@/lib/site";
 import { notFound } from "next/navigation";
 
 import ColourDetailView from "@/components/colorlens/ColourDetailView";
 import { NAMED_COLOURS, getColourBySlug, makeColourSlug } from "@/lib/colorLens";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -46,13 +47,13 @@ export async function generateMetadata({ params }) {
       title: `${colour.name} | PixHolm`,
       description: `${colour.name} colour codes, similar shades, contrast guidance and palette ideas.`,
       url: `/color/colors/${makeColourSlug(colour.name)}`,
-      images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${colour.name} colour detail` }],
+      images: [getToolOgImage("colorlens", `${colour.name} colour detail`)],
     },
     twitter: {
       card: "summary_large_image",
       title: `${colour.name} | PixHolm`,
       description: `${colour.hex} colour codes, similar shades and palettes.`,
-      images: ["/og-main.png"],
+      images: [getToolOgImage("colorlens", `${colour.name} colour detail`).url],
     },
   };
 }
@@ -74,6 +75,7 @@ export default async function ColorDetailPage({ params }) {
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${pageUrl}#breadcrumb`,
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "PixHolm", item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
@@ -84,7 +86,7 @@ export default async function ColorDetailPage({ params }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumb) }} />
       <ColourDetailView colour={colour} />
     </>
   );

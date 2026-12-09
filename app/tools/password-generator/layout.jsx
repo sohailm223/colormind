@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("password-generator", "PixHolm Password Generator");
 
 export const metadata = {
   title:
@@ -47,9 +50,7 @@ export const metadata = {
 
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "Strong Random Password Generator | PixHolm",
       },
     ],
@@ -64,7 +65,7 @@ export const metadata = {
     description:
       "Generate cryptographically secure, random passwords up to 32 characters locally in your browser. Customize symbols, numbers, and length—no data sent.",
 
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

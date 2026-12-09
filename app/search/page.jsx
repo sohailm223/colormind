@@ -1,7 +1,6 @@
 import { getBlogPosts } from "@/lib/blog/service";
 import { COMING_SOON_TOOLS, LIVE_TOOLS } from "@/data/tools";
 import SearchClient from "./SearchClient";
-import { SITE_URL } from "@/lib/site";
 import { THEME, mono, label } from "@/lib/designTokens";
 
 export const metadata = {
@@ -15,9 +14,6 @@ export const metadata = {
     "web performance tips search",
     "PixHolm blog search",
   ],
-  alternates: {
-    canonical: `${SITE_URL}/search`,
-  },
   robots: {
     index: false,
     follow: false,
@@ -26,13 +22,13 @@ export const metadata = {
     title: "Search PixHolm tools and Guides",
     description: "Search PixHolm.com tools, blog guides, quick tips, and workflow helpers.",
     url: "/search",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm.com search" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "PixHolm.com search" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Search PixHolm tools and Guides",
     description: "Find image tools, password utilities, FileDrops, blogs, and pro tips.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 

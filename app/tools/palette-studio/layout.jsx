@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("palette-studio", "PixHolm Colour Palette Studio");
 
 const title = "Interactive Palette Generator & Contrast Checker | PixHolm";
 const description =
@@ -29,9 +32,7 @@ export const metadata = {
     url: `${SITE_URL}/tools/palette-studio`,
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "PixHolm Interactive Palette Generator and Contrast Checker",
       },
     ],
@@ -40,7 +41,7 @@ export const metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

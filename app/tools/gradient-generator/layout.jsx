@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("gradient-generator", "PixHolm Gradient Generator");
 
 const title = "CSS Gradient Generator with Presets & Code Export";
 const description =
@@ -28,9 +31,7 @@ export const metadata = {
     url: `${SITE_URL}/tools/gradient-generator`,
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "PixHolm CSS gradient generator",
       },
     ],
@@ -39,7 +40,7 @@ export const metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

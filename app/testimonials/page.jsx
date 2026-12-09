@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, MessageSquareQuote, ShieldCheck } from "lucide-react";
-import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_EMAIL, SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 import { getApprovedTestimonials } from "@/lib/testimonials";
 import TestimonialsExperience from "./TestimonialsExperience";
 
@@ -15,7 +15,7 @@ export const metadata = {
     description: "Honest, permission-based feedback from people using PixHolm tools.",
     url: "/testimonials",
     type: "website",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} testimonials` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} testimonials` }],
   },
 };
 
@@ -47,7 +47,7 @@ export default async function TestimonialsPage() {
         "@type": "BreadcrumbList",
         "@id": `${PAGE_URL}#breadcrumb`,
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
           { "@type": "ListItem", position: 2, name: "Testimonials", item: PAGE_URL },
         ],
       },
@@ -63,7 +63,16 @@ export default async function TestimonialsPage() {
             "@type": "Review",
             author: { "@type": "Person", name: item.name },
             reviewBody: item.quote,
-            reviewRating: { "@type": "Rating", ratingValue: item.rating, bestRating: 5, worstRating: 1 },
+            ...(Number.isFinite(Number(item.rating))
+              ? {
+                  reviewRating: {
+                    "@type": "Rating",
+                    ratingValue: Number(item.rating),
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                }
+              : {}),
             itemReviewed: { "@id": `${SITE_URL}/#developer-toolkit-service` },
           },
         })),
@@ -73,7 +82,7 @@ export default async function TestimonialsPage() {
 
   return (
     <main className="min-h-screen bg-[#fbfaf7] pb-24 pt-24 text-slate-950 md:pt-28">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />
 
       <section className="px-4 md:px-6">
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.4rem] bg-[#1c2118] px-6 py-14 text-white sm:px-10 md:py-20 lg:px-14">

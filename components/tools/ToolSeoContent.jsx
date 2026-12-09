@@ -1,7 +1,15 @@
 import RelatedToolsDock from "@/components/tools/RelatedToolsDock";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { LIVE_TOOLS } from "@/data/tools";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
+
+const APP_CATEGORIES = {
+  Image: "MultimediaApplication",
+  Color: "DesignApplication",
+  Design: "DesignApplication",
+  Developer: "DeveloperApplication",
+  Security: "UtilitiesApplication",
+};
 
 const WORKFLOW_DETAILS = {
   "image-optimizer": {
@@ -61,9 +69,9 @@ const WORKFLOW_DETAILS = {
   },
 };
 
-function getToolUrl(slug) {
+function getToolUrl(slug, currentTool) {
+  if (currentTool?.href) return `${SITE_URL}${currentTool.href}`;
   if (!slug) return `${SITE_URL}/tools`;
-  if (slug === "image-converter") return `${SITE_URL}/tools/image-converter/png-to-jpg`;
   return `${SITE_URL}/tools/${slug}`;
 }
 
@@ -77,10 +85,11 @@ export default function ToolSeoContent({
   includeStructuredData = true,
 }) {
   if (!title || (!intro && !sections.length && !faqs.length)) return null;
+  const currentTool = LIVE_TOOLS.find((tool) => tool.slug === slug);
   const toolUrl = canonicalPath
     ? new URL(canonicalPath, SITE_URL).toString()
-    : getToolUrl(slug);
-  const currentTool = LIVE_TOOLS.find((tool) => tool.slug === slug);
+    : getToolUrl(slug, currentTool);
+  const displayName = canonicalPath ? title : currentTool?.name || title;
   const workflow = WORKFLOW_DETAILS[slug] || {
     useCases: ["Fast browser workflow", "Repeat production tasks", "Client work", "Daily utility"],
     trust: ["Free to use", "Focused interface", "Related tool handoff"],
@@ -90,8 +99,8 @@ export default function ToolSeoContent({
   const faqSchema =
     faqs.length > 0
       ? {
-          "@context": "https://schema.org",
           "@type": "FAQPage",
+          "@id": `${toolUrl}#faq`,
           mainEntity: faqs.map((faq) => ({
             "@type": "Question",
             name: faq.question,
@@ -103,31 +112,25 @@ export default function ToolSeoContent({
         }
       : null;
   const softwareApplicationSchema = {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": `${toolUrl}#software-application`,
-    name: title,
-    applicationCategory: "WebApplication",
+    name: displayName,
+    applicationCategory: APP_CATEGORIES[currentTool?.category] || "UtilitiesApplication",
     operatingSystem: "Web",
     browserRequirements: "Requires a modern browser with JavaScript enabled",
     isAccessibleForFree: true,
     url: toolUrl,
-    description: intro || `${title} by ${SITE_NAME}`,
+    description: intro || `${displayName} by ${SITE_NAME}`,
     image: `${SITE_URL}/og-main.png`,
-    mainEntityOfPage: toolUrl,
-    author: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": toolUrl,
     },
-    publisher: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-    },
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     offers: {
       "@type": "Offer",
-      price: "0",
+      price: 0,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
       url: toolUrl,
@@ -138,8 +141,8 @@ export default function ToolSeoContent({
     ],
   };
   const breadcrumbSchema = {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
+    "@id": `${toolUrl}#breadcrumb`,
     itemListElement: [
       {
         "@type": "ListItem",
@@ -156,31 +159,27 @@ export default function ToolSeoContent({
       {
         "@type": "ListItem",
         position: 3,
-        name: title,
+        name: displayName,
         item: toolUrl,
       },
+    ],
+  };
+  const structuredDataGraph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      softwareApplicationSchema,
+      breadcrumbSchema,
+      ...(faqSchema ? [faqSchema] : []),
     ],
   };
 
   return (
     <section className="content-auto mx-auto mt-10 max-w-7xl px-4 pb-16 md:px-6">
       {includeStructuredData ? (
-        <>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareApplicationSchema) }}
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-          />
-          {faqSchema && (
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-            />
-          )}
-        </>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredDataGraph) }}
+        />
       ) : null}
       <div className="overflow-hidden rounded-[1.75rem]  ">
         {intro && currentTool && (

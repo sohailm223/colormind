@@ -206,13 +206,13 @@ export default function ColourDetailView({ colour }) {
               </div>
               <p className={`${mono} mt-3.5 text-[11px] tracking-[0.1em] text-[var(--d-accent)]`}>COLOUR · HEX</p>
               <p className={`${mono} mt-1 border-b-2 border-[var(--d-ink)] pb-2 text-[22px] font-bold tracking-[0.02em] text-[var(--d-ink)]`}>{hex}</p>
-              <p className={`${mono} mt-2 text-[11px] text-[var(--d-muted)]`}>{colour.name} · CSS named colour</p>
+              <p className={`${mono} mt-2 text-[11px] text-[var(--d-muted)]`}>{colour.name} · {colour.source}</p>
             </div>
 
             <div className="min-w-0">
               <span className={`${mono} inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/70 px-3.5 py-1 text-xs text-[var(--d-ink)]`}>
                 <b className="block h-2 w-2 rounded-full bg-[var(--d-accent)]" />
-                exact named match · css named colours · similarity 100%
+                exact named match · {colour.source.toLowerCase()} · similarity 100%
               </span>
               <h1 className="mt-[18px] font-heading text-[clamp(3.5rem,9vw,8rem)] font-extrabold leading-[1.02] tracking-[-0.045em] text-[var(--d-ink)]">
                 {colour.name}
@@ -227,7 +227,7 @@ export default function ColourDetailView({ colour }) {
                 </p>
               ) : null}
               <p className={`${mono} mt-3.5 text-xl font-bold text-[var(--d-ink)]`}>
-                {hex} <span className="text-[15px] font-normal text-[var(--d-muted)]">— CSS named colour</span>
+                {hex} <span className="text-[15px] font-normal text-[var(--d-muted)]">— {colour.source}</span>
               </p>
 
               <div className="mt-[18px] flex flex-wrap gap-2.5">
@@ -373,7 +373,7 @@ export default function ColourDetailView({ colour }) {
                     <span className="block h-[190px] rounded-md border border-black/10" style={{ background: c.hex }} aria-hidden="true" />
                     <span className="block px-1 pt-3">
                       <span className="block font-heading text-[22px] font-extrabold leading-[1.1] text-[var(--d-ink)]">{c.name}</span>
-                      <span className={`${mono} mt-1 block text-[11px] text-[var(--d-muted)]`}>{similarity(c.d)}% · CSS named colours</span>
+                      <span className={`${mono} mt-1 block text-[11px] text-[var(--d-muted)]`}>{similarity(c.d)}% · {c.source}</span>
                       <span className={`${mono} block text-xs text-[#3d4a28]`}>{String(c.hex).toUpperCase()}</span>
                     </span>
                   </Link>

@@ -41,7 +41,6 @@ body.resizer-workspace-active [data-tool-page-header] {
     text-wrap: balance;
   }
 
-  .font-mono,
   .font-serif,
   .font-sans {
     font-family: var(--font-body) !important;

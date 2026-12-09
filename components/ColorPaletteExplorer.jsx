@@ -380,7 +380,6 @@ export default function ColorPaletteExplorer({ categories, palettes }) {
 
   return (
     <main className="relative min-h-screen bg-[#f6f3ee] text-slate-950">
-      <h1 className="sr-only">Palette rooms for every project mood</h1>
       <section className="mx-auto grid max-w-[1540px] gap-8 px-4 py-6 md:px-8 lg:grid-cols-[190px_minmax(0,1fr)] xl:pl-14">
         <aside className="lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
           <div className="rounded-[1.35rem] bg-white/88 p-2.5 lg:max-h-full lg:overflow-y-auto lg:overscroll-contain">

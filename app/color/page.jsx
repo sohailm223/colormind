@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { ArrowUpRight, Lock } from "lucide-react";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 import { COLOR_STUDIO_TOOLS } from "@/data/colorStudioTools";
 import DevWindow from "@/components/ui/DevWindow";
 import { THEME, mono, label } from "@/lib/designTokens";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 const canonicalUrl = `${SITE_URL}/color`;
 const title = "PixHolm Color Studio — Color Tools and Palettes";
 const description = "Explore PixHolm Color Studio tools for colour names, picking, image palettes, contrast checks, palette generation and curated inspiration.";
+const ogImage = getToolOgImage("colorlens", "PixHolm Color Studio");
 
 export const metadata = {
   title,
   description,
   alternates: { canonical: canonicalUrl },
-  openGraph: { title, description, url: canonicalUrl, images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm Color Studio" }] },
-  twitter: { card: "summary_large_image", title, description, images: ["/og-main.png"] },
+  openGraph: { title, description, url: canonicalUrl, images: [ogImage] },
+  twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
 };
 
 /* ============================ design data ============================ */
@@ -85,16 +87,41 @@ const readable = (hex) => (ratio(hex, "#111111") >= ratio(hex, "#FFFFFF") ? "#11
 /* ============================ page ============================ */
 
 export default function ColorStudioPage() {
-  const itemList = {
+  const studioSchema = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "PixHolm Color Studio tools",
-    itemListElement: COLOR_STUDIO_TOOLS.map(({ name, href }, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name,
-      url: `${SITE_URL}${href}`,
-    })),
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        url: canonicalUrl,
+        name: title,
+        description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${canonicalUrl}#tool-list` },
+        breadcrumb: { "@id": `${canonicalUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#tool-list`,
+        name: "PixHolm Color Studio tools",
+        numberOfItems: COLOR_STUDIO_TOOLS.length,
+        itemListElement: COLOR_STUDIO_TOOLS.map(({ name, href }, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name,
+          url: `${SITE_URL}${href}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Color Studio", item: canonicalUrl },
+        ],
+      },
+    ],
   };
 
   const stages = STAGES.map((stage) => ({
@@ -104,7 +131,7 @@ export default function ColorStudioPage() {
 
   return (
     <main className="font-sans text-[var(--d-text)]" style={{ ...THEME, background: "var(--d-bg)" }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(studioSchema) }} />
 
       {/* gentle float for the hero badges (off for reduced motion) */}
       <style>{`@keyframes pxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@media (prefers-reduced-motion:no-preference){.px-float{animation:pxFloat 5s ease-in-out infinite}}`}</style>

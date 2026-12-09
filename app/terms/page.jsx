@@ -9,7 +9,7 @@ import {
   PillLinks,
   Readout,
 } from "@/components/pages/DocShell";
-import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_EMAIL, SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Terms of Use | ${SITE_NAME}` },
@@ -30,13 +30,13 @@ export const metadata = {
     description:
       "Acceptable use, file handling, beta limits and liability for PixHolm.com tools and guides.",
     url: "/terms",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} terms of use` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} terms of use` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Terms of Use | ${SITE_NAME}`,
     description: "Acceptable use terms for PixHolm.com browser tools and guides.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 
@@ -56,22 +56,38 @@ const SECTIONS = [
 ];
 
 export default function TermsPage() {
+  const pageUrl = `${SITE_URL}/terms`;
   const pageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${SITE_URL}/terms#webpage`,
-    url: `${SITE_URL}/terms`,
-    name: "Terms of Use",
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    dateModified: "2026-09-23",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: "Terms of Use",
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        dateModified: "2026-09-23",
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Terms", item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }}
       />
 
       <Readout backHref="/" backLabel="Home" label="Terms" />

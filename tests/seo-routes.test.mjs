@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { LIVE_TOOLS, TOOL_CATALOG } from "../data/tools.js";
 import { COLOR_STUDIO_MENU_ITEMS, COLOR_STUDIO_TOOLS } from "../data/colorStudioTools.js";
 import { getImageConverterSeo, TOOL_SEO } from "../data/toolSeo.js";
 import { isSitemapExcludedPath } from "../lib/seoRoutes.js";
+import { TOOL_OG_IMAGES, getToolOgImage } from "../lib/toolOgImages.js";
 
 const seoForTool = (slug) =>
   slug === "image-converter"
@@ -20,6 +23,43 @@ test("every live tool has complete SEO content for its public page", () => {
     assert.ok(seo.intro, `${tool.name} is missing an SEO introduction`);
     assert.ok(seo.sections?.length, `${tool.name} is missing guide sections`);
     assert.ok(seo.faqs?.length, `${tool.name} is missing FAQ content`);
+  }
+});
+
+test("every live tool has a wide Open Graph image mapping", () => {
+  for (const tool of LIVE_TOOLS) {
+    const mappedImage = TOOL_OG_IMAGES[tool.slug];
+    assert.ok(mappedImage, `${tool.name} is missing an Open Graph image mapping`);
+
+    const image = getToolOgImage(tool.slug, tool.name);
+    assert.ok(!image.url.includes(" "), `${tool.name} Open Graph URL must be encoded`);
+    assert.ok(
+      image.width / image.height >= 1.9 && image.width / image.height <= 1.92,
+      `${tool.name} Open Graph image must have a wide aspect ratio`,
+    );
+    const assetPath = image.url.startsWith("/tools/")
+      ? new URL(`../app${image.url}.jsx`, import.meta.url)
+      : new URL(`../public/${decodeURIComponent(image.url.slice(1))}`, import.meta.url);
+    assert.ok(existsSync(assetPath), `${tool.name} Open Graph image asset does not exist`);
+    assert.equal(image.alt, tool.name);
+  }
+});
+
+test("palette library routes keep one page-level H1", async () => {
+  const [explorer, paletteRoute, paletteLibraryRoute, colorPaletteLibraryRoute] = await Promise.all([
+    readFile(new URL("../components/ColorPaletteExplorer.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/tools/color-palette/page.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/tools/color-palette-library/page.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/color/color-palette-library/page.jsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.doesNotMatch(explorer, /<h1\b/);
+  for (const [route, source] of [
+    ["/tools/color-palette", paletteRoute],
+    ["/tools/color-palette-library", paletteLibraryRoute],
+    ["/color/color-palette-library", colorPaletteLibraryRoute],
+  ]) {
+    assert.equal((source.match(/<h1\b/g) || []).length, 1, `${route} should define exactly one H1`);
   }
 });
 

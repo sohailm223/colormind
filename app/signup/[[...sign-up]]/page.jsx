@@ -1,14 +1,12 @@
 import { SignUp } from "@clerk/nextjs";
 import AuthLayout from "@/components/auth/AuthLayout";
 import { CLERK_LIGHT_APPEARANCE } from "@/lib/clerkAppearance";
-import { SITE_URL } from "@/lib/site";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata = {
   title: "Create Account - Save Passwords, Code and Colours",
   description: "Create a PixHolm account only for saving encrypted passwords, code snippets, and up to 5 free colour palettes.",
-  alternates: { canonical: `${SITE_URL}/signup` },
   robots: { index: false, follow: true },
 };
 

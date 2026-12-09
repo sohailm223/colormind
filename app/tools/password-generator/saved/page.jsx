@@ -1,4 +1,3 @@
-import { SITE_URL } from "@/lib/site";
 import SavedPasswordsClient from "./SavedPasswordsClient";
 
 export const metadata = {
@@ -7,9 +6,6 @@ export const metadata = {
   },
   description:
     "Use PixHolm Vault to save encrypted website passwords to your account, copy usernames, reveal passwords securely, edit records, and manage favourites.",
-  alternates: {
-    canonical: `${SITE_URL}/tools/password-generator/saved`,
-  },
   robots: {
     index: false,
     follow: true,

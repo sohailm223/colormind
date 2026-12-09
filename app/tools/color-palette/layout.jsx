@@ -1,8 +1,10 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 const title = "250+ Curated Color Palettes for Web & Branding | PixHolm";
 const description =
   "Browse 250+ ready-to-use color palettes by mood, industry, and style. Copy HEX codes or CSS variables in one click for websites, UI, and brand design.";
+const ogImage = getToolOgImage("color-palette", "PixHolm Color Palette Library");
 
 export const metadata = {
   title,
@@ -25,13 +27,13 @@ export const metadata = {
     title: `${title} | PixHolm`,
     description,
     url: `${SITE_URL}/tools/color-palette`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm Color Palette Generator" }],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: `${title} | PixHolm`,
     description,
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

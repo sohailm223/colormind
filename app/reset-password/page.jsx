@@ -1,4 +1,3 @@
-import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 
@@ -7,9 +6,6 @@ export const metadata = {
   description:
     "Reset your PixHolm Account password for saved passwords, saved code, and saved colour palettes.",
   keywords: ["PixHolm reset password", "forgot PixHolm password", "PixHolm Account recovery"],
-  alternates: {
-    canonical: `${SITE_URL}/reset-password`,
-  },
   robots: {
     index: false,
     follow: true,

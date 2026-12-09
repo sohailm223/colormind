@@ -2,9 +2,12 @@ import Link from "next/link";
 import ImageCompressor from "@/components/ImageCompressor";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { TOOL_SEO } from "@/data/toolSeo";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 const seo = TOOL_SEO["image-compressor"];
 const faqs = seo.faqs;
+const canonicalUrl = `${SITE_URL}/tools/image-compressor`;
 const relatedTools = [
   ["/tools/image-optimizer", "Image Optimizer"],
   ["/tools/image-resizer", "Image Resizer"],
@@ -12,9 +15,49 @@ const relatedTools = [
 ];
 
 export default function ImageCompressorPage() {
+  const softwareApplicationSchema = {
+    "@type": "SoftwareApplication",
+    "@id": `${canonicalUrl}#software-application`,
+    name: "Image Compressor in KB",
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Web",
+    browserRequirements: "Requires a modern browser with JavaScript enabled",
+    isAccessibleForFree: true,
+    url: canonicalUrl,
+    description: seo.intro,
+    image: `${SITE_URL}${getToolOgImage("image-compressor", "PixHolm Image Compressor").url}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": canonicalUrl,
+    },
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    offers: {
+      "@type": "Offer",
+      price: 0,
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: canonicalUrl,
+    },
+    featureList: [
+      ...seo.sections.map((section) => section.heading),
+      ...faqs.slice(0, 3).map((faq) => faq.question),
+    ],
+  };
+
+  const breadcrumbSchema = {
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+      { "@type": "ListItem", position: 3, name: "Image Compressor in KB", item: canonicalUrl },
+    ],
+  };
+
   const faqSchema = {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${canonicalUrl}#faq`,
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -22,11 +65,16 @@ export default function ImageCompressorPage() {
     })),
   };
 
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@graph": [softwareApplicationSchema, breadcrumbSchema, faqSchema],
+  };
+
   return (
     <main className="bg-[#f3f0e8] text-slate-950">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageSchema) }}
       />
 
       <div className="image-compressor-page-intro">

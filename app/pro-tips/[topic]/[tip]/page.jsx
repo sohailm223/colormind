@@ -6,7 +6,10 @@ import { terminalLabel } from "@/lib/proTipsTerminal";
 import ProTipContents from "@/components/pro-tips/ProTipContents";
 import { DEFAULT_MISTAKE } from "@/lib/proTips/defaults";
 import { getAllProTips, getProTip, getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("pro-tips", "PixHolm ProTips");
 
 // Fallback used only when a tip doesn't define tip.mistake = { wrong, right }.
 
@@ -76,9 +79,9 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       type: "article",
-      images: [{ url: "/og-main.png", width: 1200, height: 630, alt: tip.title }],
+      images: [{ ...ogImage, alt: tip.title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og-main.png"] },
+    twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
   };
 }
 
@@ -213,16 +216,6 @@ export default async function ProTipDetailPage({ params }) {
 
   const pageUrl = `${SITE_URL}/pro-tips/${category.slug}/${tip.slug}`;
   const articleId = `${pageUrl}#tech-article`;
-  const howToId = `${pageUrl}#how-to`;
-  const howToSteps = [
-    ...(tip.why || []).slice(0, 3),
-    ...(tip.platformTips || []).slice(0, 3),
-  ].map((step, index) => ({
-    "@type": "HowToStep",
-    position: index + 1,
-    name: index < (tip.why || []).slice(0, 3).length ? `Reason ${index + 1}` : `Application ${index + 1}`,
-    text: step,
-  }));
   const proTipSchema = {
     "@context": "https://schema.org",
     "@graph": [
@@ -234,27 +227,18 @@ export default async function ProTipDetailPage({ params }) {
         mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
         url: pageUrl,
         articleSection: category.name,
-        proficiencyLevel: tip.level,
+        ...(tip.level ? { proficiencyLevel: tip.level } : {}),
         inLanguage: "en-US",
-        author: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        author: { "@id": `${SITE_URL}/#organization` },
         publisher: {
           "@type": "Organization",
           "@id": `${SITE_URL}/#organization`,
           name: SITE_NAME,
-          logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+          logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.png`, width: 512, height: 512 },
         },
         about: { "@type": "Thing", name: category.name },
         teaches: tip.summary,
-        hasPart: { "@id": howToId },
-      },
-      {
-        "@type": "HowTo",
-        "@id": howToId,
-        name: tip.title,
-        description: tip.summary,
-        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
-        step: howToSteps,
-        tool: [{ "@type": "HowToTool", name: category.name }],
       },
       {
         "@type": "BreadcrumbList",
@@ -280,7 +264,7 @@ export default async function ProTipDetailPage({ params }) {
 
   return (
     <main className="bg-[var(--d-bg)] pt-20 font-sans text-[var(--d-text)] md:pt-24" style={THEME}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(proTipSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(proTipSchema) }} />
 
       {/* ------------------------------------------------------- hero */}
       <section id="overview" className="scroll-mt-28 bg-gradient-to-b from-[#eceee0] to-[var(--d-bg)] px-4 pb-14 pt-8 md:px-6 md:pb-16">

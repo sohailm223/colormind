@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-resizer", "PixHolm Image Resizer");
 
 export const metadata = {
   title: {
@@ -49,9 +52,7 @@ export const metadata = {
 
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "Free Bulk Image Resizer & Cropper | PixHolm",
       },
     ],
@@ -65,7 +66,7 @@ export const metadata = {
     description:
       "Resize and crop images in bulk using exact pixel dimensions or 25+ social media presets for Instagram, YouTube, and web banners. 100% free, no signup.",
 
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

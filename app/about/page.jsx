@@ -10,7 +10,7 @@ import {
 } from "@/components/pages/DocShell";
 import { proTipCategories, getProTipsForCategory } from "@/data/proTips";
 import { NAMED_COLOURS } from "@/lib/colorLens";
-import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_BRAND_NOTE, SITE_DESCRIPTION, SITE_EMAIL, SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `About ${SITE_NAME} — Browser Tools for Web Workflows` },
@@ -31,13 +31,13 @@ export const metadata = {
     description:
       "Learn about PixHolm.com tools for image workflows, developer utilities, performance, and practical web guides.",
     url: "/about",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} about page` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} about page` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `About ${SITE_NAME}`,
     description: "Browser-based image, security, and developer workflow tools from PixHolm.com.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 
@@ -49,7 +49,7 @@ const TIP_COUNT = proTipCategories.reduce(
 const FACTS = [
   ["Browser tools", "Free", "Image, colour, design, security and developer utilities"],
   ["Pro tips", String(TIP_COUNT), `Across ${proTipCategories.length} disciplines`],
-  ["Colour names", String(NAMED_COLOURS.length), "CSS named colours plus the XKCD survey"],
+  ["Colour names", String(NAMED_COLOURS.length), "CSS, XKCD and curated colour collections"],
   ["Accounts", "Optional", "Core tools stay open without one"],
 ];
 
@@ -69,23 +69,38 @@ const SECTIONS = [
 ];
 
 export default function AboutPage() {
+  const pageUrl = `${SITE_URL}/about`;
   const aboutJsonLd = {
     "@context": "https://schema.org",
-    "@type": "AboutPage",
-    "@id": `${SITE_URL}/about#webpage`,
-    url: `${SITE_URL}/about`,
-    name: `About ${SITE_NAME}`,
-    description: SITE_DESCRIPTION,
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    author: { "@id": `${SITE_URL}/#organization` },
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `About ${SITE_NAME}`,
+        description: SITE_DESCRIPTION,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        author: { "@id": `${SITE_URL}/#organization` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "About", item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(aboutJsonLd) }}
       />
 
       <Readout backHref="/" backLabel="Home" label="About" />

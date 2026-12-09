@@ -10,6 +10,9 @@ import {
   conversionSlugs,
 } from "@/lib/imageConversions";
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-converter", "PixHolm Image Converter");
 
 export const metadata = {
   title: {
@@ -25,14 +28,14 @@ export const metadata = {
     description:
       "Convert HEIC, WebP, AVIF, PNG, JPG, and GIF files in bulk with 30 format pairs. Fast, private browser conversion with ZIP download and zero signup.",
     url: `${SITE_URL}/tools/image-converter`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm Online Image Converter" }],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Free Image Converter – HEIC, WebP, PNG, JPG & AVIF | PixHolm",
     description:
       "Convert HEIC, WebP, AVIF, PNG, JPG, and GIF files in bulk with 30 format pairs. Fast, private browser conversion with ZIP download and zero signup.",
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 
@@ -55,6 +58,8 @@ export default function ImageConverterHubPage() {
   const allPairs = conversionSlugs();
 
   const seoData = {
+    slug: "image-converter",
+    canonicalPath: "/tools/image-converter",
     title: "Free Online Image Converter for Web and Design",
     intro:
       "Convert images between JPG, PNG, WebP, AVIF, GIF, and HEIC formats directly in your browser. Batch processing, streaming memory encoding, zero account required.",

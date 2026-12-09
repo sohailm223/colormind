@@ -79,6 +79,7 @@ module.exports = {
 			body: ["var(--font-body)", "sans-serif"],
 			heading: ["var(--font-heading)", "sans-serif"],
 			highlight: ["var(--font-highlight)", "monospace"],
+			mono: ["JetBrains Mono Variable", "monospace"],
 		},
 		keyframes: {
 			'scan': {

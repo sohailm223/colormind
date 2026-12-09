@@ -15,11 +15,15 @@ test("consent defaults run before Google advertising and analytics tags", async 
   const consent = layout.indexOf('id="google-consent-defaults"');
   const ads = layout.indexOf("pagead2.googlesyndication.com");
   const analytics = layout.indexOf('id="google-analytics"');
+  const consentDefaults = layout.slice(consent, ads);
 
   assert.ok(consent >= 0 && consent < ads && consent < analytics);
-  for (const purpose of ["ad_storage", "ad_user_data", "ad_personalization", "analytics_storage"]) {
-    assert.match(layout, new RegExp(`${purpose}: 'denied'`));
+  for (const purpose of ["ad_storage", "ad_user_data", "ad_personalization"]) {
+    assert.match(consentDefaults, new RegExp(`${purpose}: 'denied'`));
   }
+  assert.match(consentDefaults, /analytics_storage: 'granted'/);
+  assert.match(consentDefaults, /analytics_storage: 'denied'/);
+  assert.match(consentDefaults, /region:\s*\[[\s\S]*'GB'[\s\S]*'CH'/);
 });
 
 test("ad units are limited to the approved content templates", async () => {

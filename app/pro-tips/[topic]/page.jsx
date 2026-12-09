@@ -1,7 +1,10 @@
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, serializeJsonLd } from "@/lib/site";
 import { notFound } from "next/navigation";
 import ProTipsView from "@/components/pro-tips/ProTipsView";
 import { getProTipCategories, getProTipCategory, getProTipsForCategory } from "@/lib/proTips/service";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("pro-tips", "PixHolm ProTips");
 
 export async function generateStaticParams() {
   const proTipCategories = await getProTipCategories();
@@ -49,9 +52,9 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       type: "website",
-      images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${category.name} developer pro tips` }],
+      images: [{ ...ogImage, alt: `${category.name} developer pro tips` }],
     },
-    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/og-main.png"] },
+    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: [ogImage.url] },
   };
 }
 
@@ -96,5 +99,5 @@ export default async function ProTipTopicPage({ params }) {
     ],
   };
 
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /><ProTipsView activeSlug={category.slug} /></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} /><ProTipsView activeSlug={category.slug} /></>;
 }

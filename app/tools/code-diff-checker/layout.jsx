@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("code-diff-checker", "PixHolm Code Compare");
 
 export const metadata = {
   title: {
@@ -26,9 +29,7 @@ export const metadata = {
     url: "/tools/code-diff-checker",
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "PixHolm Code Diff Checker",
       },
     ],
@@ -38,7 +39,7 @@ export const metadata = {
     title: "Code Diff Checker – Compare Code & Text Online | PixHolm",
     description:
       "Compare two code snippets or files side by side in your browser. Highlight added, removed, and modified lines privately for JS, Python, HTML, CSS & JSON.",
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

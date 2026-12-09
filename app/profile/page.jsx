@@ -1,4 +1,3 @@
-import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { UserProfile } from "@clerk/nextjs";
 import { ArrowLeft, Code2, KeyRound, Palette, Share2, ShieldCheck, Sparkles, UserRound } from "lucide-react";
@@ -8,9 +7,6 @@ const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 export const metadata = {
   title: "Account Workspace - PixHolm",
   description: "Manage your PixHolm Account profile, saved palettes, password vault, and workspace shortcuts.",
-  alternates: {
-    canonical: `${SITE_URL}/profile`,
-  },
   robots: {
     index: false,
     follow: false,

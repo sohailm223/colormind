@@ -2,8 +2,9 @@ import Link from "next/link";
 import { ArrowUpRight, Search } from "lucide-react";
 
 import { NAMED_COLOURS, bestTextColour, hexToRgb, makeColourSlug, rgbToHsl } from "@/lib/colorLens";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 import { THEME, mono, label } from "@/lib/designTokens";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 /* ------------------------------------------------------------------ *
  * The colour index — every recognised colour name on one page.
@@ -21,10 +22,12 @@ const TOTAL = NAMED_COLOURS.length;
 const SOURCE_COUNTS = NAMED_COLOURS.reduce((acc, c) => ({ ...acc, [c.source]: (acc[c.source] || 0) + 1 }), {});
 const CSS_COUNT = SOURCE_COUNTS["CSS named colours"] || 0;
 const XKCD_COUNT = SOURCE_COUNTS["XKCD colour survey"] || 0;
+const CURATED_COUNT = SOURCE_COUNTS["Curated colour collection"] || 0;
+const ogImage = getToolOgImage("colorlens", "PixHolm colour index");
 
 export const metadata = {
   title: "Colour Names with HEX Codes — Full List",
-  description: `Every colour name PixHolm recognises: ${CSS_COUNT} CSS named colours and ${XKCD_COUNT} XKCD survey colours with HEX, RGB, HSL and CMYK codes, closest matches and palettes for each.`,
+  description: `Explore ${TOTAL} colour names: ${CSS_COUNT} CSS named colours, ${XKCD_COUNT} XKCD survey colours and ${CURATED_COUNT} curated colours, with HEX, RGB, HSL and CMYK codes.`,
   keywords: [
     "colour names list",
     "css named colours",
@@ -38,13 +41,13 @@ export const metadata = {
     title: "Colour Names with HEX Codes — Full List | PixHolm",
     description: `Browse all ${TOTAL} recognised colour names with hex codes, closest matches, contrast guidance and palettes.`,
     url: "/color/colors",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour index" }],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Colour Names with HEX Codes — Full List | PixHolm",
     description: `All ${TOTAL} recognised colour names with hex codes and palettes.`,
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 
@@ -53,6 +56,7 @@ export const metadata = {
 const SOURCES = [
   ["css", "CSS keyword", "CSS named colours"],
   ["xkcd", "XKCD survey", "XKCD colour survey"],
+  ["curated", "Curated", "Curated colour collection"],
 ];
 
 const FAMILIES = [
@@ -164,17 +168,44 @@ export default async function ColourIndexPage({ searchParams }) {
 
   const groups = FAMILIES.map(([key, name, color]) => ({ key, name, color, colours: visible.filter((c) => c.family === key) })).filter((g) => g.colours.length);
 
+  const pageUrl = `${SITE_URL}/color/colors`;
   const itemListSchema = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Colour names with HEX codes",
-    numberOfItems: TOTAL,
-    itemListElement: ALL.slice(0, 50).map((colour, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: `${colour.name} (${colour.hex})`,
-      url: `${SITE_URL}/color/colors/${colour.slug}`,
-    })),
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#collection`,
+        url: pageUrl,
+        name: "Colour names with HEX codes",
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${pageUrl}#colour-list` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#colour-list`,
+        name: "Colour names with HEX codes",
+        numberOfItems: TOTAL,
+        itemListElement: ALL.slice(0, 50).map((colour, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: `${colour.name} (${colour.hex})`,
+          url: `${SITE_URL}/color/colors/${colour.slug}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+          { "@type": "ListItem", position: 3, name: "Color Name Finder", item: `${SITE_URL}/color/color-name-finder` },
+          { "@type": "ListItem", position: 4, name: "Named Colors", item: pageUrl },
+        ],
+      },
+    ],
   };
 
   const chip = (active) =>
@@ -186,7 +217,7 @@ export default async function ColourIndexPage({ searchParams }) {
 
   return (
     <main className="font-sans text-[var(--d-text)]" style={{ ...THEME, background: "var(--d-bg)" }}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }} />
 
       {/* -------------------------------------------------------- hero */}
       <section className="bg-gradient-to-b from-[#eceee0] to-[var(--d-bg)] px-5 pb-10 pt-10 sm:px-6 md:px-8">
@@ -204,7 +235,7 @@ export default async function ColourIndexPage({ searchParams }) {
                 Browse named colours — with the source included.
               </h1>
               <p className="mb-6 mt-5 max-w-[35rem] text-lg leading-8 text-[#4a4e3e]">
-                Explore {CSS_COUNT} CSS keywords and {XKCD_COUNT} survey names on one map. Open any name for HEX, RGB, HSL, CMYK,
+                Explore {CSS_COUNT} CSS keywords, {XKCD_COUNT} survey names and {CURATED_COUNT} curated colours on one map. Open any name for HEX, RGB, HSL, CMYK,
                 the five closest matches and ready-made palettes, or enter any HEX in the finder for its closest named match.
               </p>
 
@@ -252,7 +283,7 @@ export default async function ColourIndexPage({ searchParams }) {
             ))}
           </div>
           <p className={`${mono} mt-3.5 text-xs text-[var(--d-muted)]`} aria-live="polite">
-            showing {visible.length} of {TOTAL} named colours · {CSS_COUNT} css keywords + {XKCD_COUNT} xkcd survey
+            showing {visible.length} of {TOTAL} named colours · {CSS_COUNT} css keywords + {XKCD_COUNT} xkcd survey + {CURATED_COUNT} curated
             {filtering ? (
               <> · <Link href="/color/colors" className="text-[var(--d-accent)] underline underline-offset-4">clear filters</Link></>
             ) : null}
@@ -281,6 +312,7 @@ export default async function ColourIndexPage({ searchParams }) {
                 <p className={`${mono} flex flex-wrap gap-x-[18px] gap-y-1 text-xs text-[var(--d-muted)]`}>
                   <span><i className="mr-1.5 inline-block h-[11px] w-[11px] rounded-full bg-[#4a6fe0] align-[-1px]" />css keyword</span>
                   <span><i className="mr-1.5 inline-block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[#4a6fe0]" />xkcd survey</span>
+                  <span><i className="mr-1.5 inline-block h-[11px] w-[11px] rounded-[2px] bg-[#4a6fe0] align-[-1px]" />curated</span>
                   <span>x = hue · y = lightness</span>
                 </p>
               </div>
@@ -308,6 +340,7 @@ export default async function ColourIndexPage({ searchParams }) {
                   {points.map((c, index) => {
                     const side = labels.get(index);
                     const diamond = c.src === "xkcd";
+                    const square = c.src === "curated";
                     return (
                       <Link
                         key={c.slug}
@@ -318,7 +351,11 @@ export default async function ColourIndexPage({ searchParams }) {
                       >
                         <i
                           className={`absolute border-2 border-white shadow-[0_2px_6px_rgba(29,32,22,0.35)] transition-transform motion-reduce:transition-none group-hover:scale-[1.7] group-focus-visible:scale-[1.7] ${
-                            diamond ? "-left-2 -top-2 h-4 w-4 rotate-45 rounded-[3px]" : "-left-[9px] -top-[9px] h-[18px] w-[18px] rounded-full"
+                            diamond
+                              ? "-left-2 -top-2 h-4 w-4 rotate-45 rounded-[3px]"
+                              : square
+                                ? "-left-[9px] -top-[9px] h-[18px] w-[18px] rounded-[3px]"
+                                : "-left-[9px] -top-[9px] h-[18px] w-[18px] rounded-full"
                           }`}
                           style={{ background: c.hex }}
                         />

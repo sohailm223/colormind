@@ -1,3 +1,7 @@
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-converter", "PixHolm Image Converter");
+
 export const metadata = {
   title: {
     default: "Convert Image Online Free",
@@ -29,9 +33,7 @@ export const metadata = {
   openGraph: {
     images: [
       {
-        url: "/og-main.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "PixHolm Image Converter",
       },
     ],
@@ -39,7 +41,7 @@ export const metadata = {
 
   twitter: {
     card: "summary_large_image",
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 

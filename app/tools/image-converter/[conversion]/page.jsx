@@ -8,7 +8,10 @@ import {
   pairFaqs,
   parseConversionSlug,
 } from "@/lib/imageConversions";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-converter", "PixHolm Image Converter");
 
 /* Prerender every supported input/output pair; anything else is a 404 rather
    than a redirect, so invalid URLs cannot duplicate the default page. */
@@ -49,9 +52,7 @@ export async function generateMetadata({ params }) {
       url: canonical,
       images: [
         {
-          url: "/og-main.png",
-          width: 1200,
-          height: 630,
+          ...ogImage,
           alt: `${inputLabel} to ${outputLabel} converter`,
         },
       ],
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }) {
       card: "summary_large_image",
       title: seoTitle,
       description: seoDescription,
-      images: ["/og-main.png"],
+      images: [ogImage.url],
     },
   };
 }
@@ -74,7 +75,6 @@ export default async function ImageConverterPage({ params }) {
   const url = `${SITE_URL}/tools/image-converter/${conversion.conversion}`;
 
   const toolSchema = {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "@id": `${url}#software-application`,
     name: `${inputLabel} to ${outputLabel} Image Converter`,
@@ -84,10 +84,14 @@ export default async function ImageConverterPage({ params }) {
     browserRequirements: "Requires a modern browser with JavaScript enabled",
     isAccessibleForFree: true,
     url,
-    mainEntityOfPage: url,
+    image: `${SITE_URL}${ogImage.url}`,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url,
+    },
     offers: {
       "@type": "Offer",
-      price: "0",
+      price: 0,
       priceCurrency: "USD",
       availability: "https://schema.org/InStock",
       url,
@@ -104,9 +108,20 @@ export default async function ImageConverterPage({ params }) {
     ],
   };
 
+  const breadcrumbSchema = {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Tools", item: `${SITE_URL}/tools` },
+      { "@type": "ListItem", position: 3, name: "Image Converter", item: `${SITE_URL}/tools/image-converter` },
+      { "@type": "ListItem", position: 4, name: `${inputLabel} to ${outputLabel}`, item: url },
+    ],
+  };
+
   const faqSchema = {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
+    "@id": `${url}#faq`,
     mainEntity: pairFaqs(inputFormat, outputFormat).map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -114,27 +129,17 @@ export default async function ImageConverterPage({ params }) {
     })),
   };
 
-  const howToSchema = {
+  const converterSchema = {
     "@context": "https://schema.org",
-    "@type": "HowTo",
-    name: `How to convert ${inputLabel} to ${outputLabel}`,
-    totalTime: "PT1M",
-    step: [
-      { "@type": "HowToStep", name: `Add your ${inputLabel} images` },
-      { "@type": "HowToStep", name: `Confirm ${outputLabel} as the output format` },
-      { "@type": "HowToStep", name: "Download the converted files" },
-    ],
+    "@graph": [toolSchema, breadcrumbSchema, faqSchema],
   };
 
   return (
     <>
-      {[toolSchema, faqSchema, howToSchema].map((schema, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(converterSchema) }}
+      />
 
       <ImageConverter conversion={conversion.conversion} lockConversion showPageHeading>
         <ConversionGuide

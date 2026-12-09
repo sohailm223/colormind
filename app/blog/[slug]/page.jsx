@@ -6,7 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, Clock3, Facebook, Linke
 import { getBlogPostBySlug, getBlogSlugs, getRelatedPosts } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 import { getCodedBlogPost } from "@/content/blog";
 import ToolFaqAccordion from "@/components/tools/ToolFaqAccordion";
 import { tagToSlug } from "@/lib/blog/tags";
@@ -37,11 +37,21 @@ const resolveMetaImage = (image, width = 1200, height = 630) =>
   urlForImage(image)?.width(width).height(height).quality(82).url() ||
   image?.asset?.url ||
   image?.url ||
-  "/og-main.png";
+  "/opengraph-image";
 
 const toAbsoluteUrl = (url) => {
   if (!url) return SITE_URL;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname === "www.pixholm.com" || parsed.hostname === "pixholm.com") {
+        return `${SITE_URL}${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+    } catch {
+      return url;
+    }
+    return url;
+  }
   return `${SITE_URL}${url.startsWith("/") ? url : `/${url}`}`;
 };
 
@@ -377,37 +387,66 @@ export default async function BlogPostPage({ params }) {
     description: metaDescription,
   });
   const articleSchema = {
-    "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": `${canonicalUrl}#blog-posting`,
     headline: post.title,
-    datePublished: post.publishedAt,
-    dateModified: post._updatedAt || post.publishedAt,
-    author: {
-      "@type": "Person",
-      name: post.author?.name || "PixHolm Team",
-    },
-    image: [resolveMetaImage(post.featuredImage, 1200, 630)],
+    ...(post.publishedAt ? { datePublished: post.publishedAt } : {}),
+    ...(post._updatedAt || post.publishedAt
+      ? { dateModified: post._updatedAt || post.publishedAt }
+      : {}),
+    author:
+      post.author?.name && post.author.name !== "PixHolm Team"
+        ? {
+            "@type": "Person",
+            name: post.author.name,
+            url: `${SITE_URL}/about`,
+          }
+        : {
+            "@id": `${SITE_URL}/#organization`,
+          },
+    image: [toAbsoluteUrl(resolveMetaImage(post.featuredImage, 1200, 630))],
     description: metaDescription,
     keywords,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": canonicalUrl,
     },
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/logo.png`,
+        url: `${SITE_URL}/icon.png`,
+        width: 512,
+        height: 512,
       },
     },
+    inLanguage: "en-US",
+  };
+  const breadcrumbSchema = {
+    "@type": "BreadcrumbList",
+    "@id": `${canonicalUrl}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+      ...(post.category?.slug && post.category?.title
+        ? [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: post.category.title,
+              item: `${SITE_URL}/blog/category/${post.category.slug}`,
+            },
+            { "@type": "ListItem", position: 4, name: post.title, item: canonicalUrl },
+          ]
+        : [{ "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl }]),
+    ],
   };
   const faqSchema =
     faqs.length > 0
       ? {
-          "@context": "https://schema.org",
           "@type": "FAQPage",
           "@id": `${canonicalUrl}#faq`,
           mainEntity: faqs.map((faq) => ({
@@ -420,6 +459,14 @@ export default async function BlogPostPage({ params }) {
           })),
         }
       : null;
+  const pageSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      articleSchema,
+      breadcrumbSchema,
+      ...(faqSchema ? [faqSchema] : []),
+    ],
+  };
 
   return (
     <main
@@ -432,14 +479,8 @@ export default async function BlogPostPage({ params }) {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageSchema) }}
       />
-      {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
-      )}
 
       {/* ---------------------------------------------------- readout strip */}
       <div className="mx-auto flex w-full max-w-[1300px] items-center px-4 py-5 md:px-6">

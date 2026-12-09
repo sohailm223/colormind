@@ -307,11 +307,17 @@ export const TOOL_SEO = {
     slug: "filedrops",
     title: "Free 5GB File Transfer With No Login and Expiring Links",
     intro:
-      "Use FileDrops Beta to send files up to 5 GB each for free with no login needed. Create private temporary download links, choose an expiry of one, five or seven days, preview supported uploads, download batches as ZIP files, monitor download counts, reopen recent links, and delete drops from your owner dashboard.",
+      "Use FileDrops to send files up to 5 GB each, and up to 10 GB in a single drop, for free and without an account on either side. Create a private link that stops working after three downloads or when it expires in one, five or seven days, whichever comes first. Preview images, video, audio and PDFs before downloading, pull a whole drop down as a ZIP, watch download counts in the owner dashboard, and delete a drop together with its files when you are done.",
+      introHtml:
+    'Use <a href="/tools/filedrops">FileDrops</a>, built by <a href="/about">the PixHolm team</a>, to send files up to 5 GB each, and up to 10 GB in a single drop, for free and without an account on either side. Create a private link that stops working after three downloads or when it expires in one, five or seven days, whichever comes first. Preview images, video, audio and PDFs before downloading, pull a whole drop down as a ZIP, watch download counts in the owner dashboard, and delete a drop together with its files when you are done.',
+     guideIntro:
+    "FileDrops is a free way to hand someone a large file without either of you creating an account. Pick the files, choose how long the link should live, then share it by URL, by QR code, or by reading out a six-digit key. Uploads run in 4 MB parts, so a dropped connection costs you a few megabytes instead of the whole transfer.",
+
+
     sections: [
       {
         heading: "Free 5GB File Transfer",
-        body: "FileDrops takes transfers up to 5 GB per file, sent in resumable parts, making it useful for client assets, design exports, website files, videos, PDFs, ZIP archives, screenshots, and project handoffs without paid transfer friction.",
+        body: "FileDrops takes transfers up to 5 GB per file and up to 10 GB across a single drop, sent in resumable parts. That covers client assets, design exports, website files, videos, PDFs, ZIP archives, screenshots, and project handoffs without paid transfer friction.",
       },
       {
         heading: "No Login File Sharing",
@@ -342,44 +348,53 @@ export const TOOL_SEO = {
         body: "The FileDrops workspace keeps upload progress, selected files, generated links, recent uploads, and owner cleanup in one place, giving users a faster alternative to email attachments and messy file transfer threads.",
       },
     ],
-    faqs: [
-      {
-        question: "Can I send large files for free?",
-        answer: "Yes. FileDrops Beta accepts uploads up to 5 GB per file, sent in 4 MB parts so a dropped connection resumes instead of starting over.",
-      },
-      {
-        question: "Do I need to create an account or log in?",
-        answer: "No. FileDrops is designed for no-login temporary file sharing. Upload files, generate a private expiring link, and share it with your recipient.",
-      },
-      {
-        question: "How long do FileDrops links last?",
-        answer: "FileDrops Beta download links expire one, five or seven days after upload, and expired drops are removed when accessed.",
-      },
-      {
-        question: "Can I share multiple files at once?",
-        answer: "Yes. Upload multiple files in a single drop and recipients can download them together as a ZIP archive, or one by one when a drop is too large to bundle.",
-      },
-      {
-        question: "Can I delete a shared file link?",
-        answer: "Yes. The uploader dashboard can delete drops created from the same browser owner token.",
-      },
-      {
-        question: "Can I see if someone downloaded my files?",
-        answer: "Yes. The owner dashboard shows download counts for recent FileDrops so you can monitor whether a shared link has been used.",
-      },
-      {
-        question: "Is FileDrops good for client file sharing?",
-        answer: "Yes. It is built for temporary client handoffs, design reviews, support attachments, reports, screenshots, and private share links that do not need permanent hosting.",
-      },
-      {
-        question: "Can I reopen or copy an old FileDrops link?",
-        answer: "Yes. Click a recent upload in the owner dashboard to view its details, copy the share link, open the download page, or delete the drop.",
-      },
-      {
-        question: "Which files can be previewed?",
-        answer: "Images, video, audio, and PDF files can be previewed when the browser supports the format.",
-      },
-    ],
+   faqs: [
+    {
+      question: "Can I send large files for free?",
+      answer:
+        "Yes. FileDrops accepts uploads up to 5 GB per file, and up to 10 GB in a single drop, sent in 4 MB parts so a dropped connection resumes instead of starting over.",
+    },
+    {
+      question: "Do I need to create an account or log in?",
+      answer:
+        "No. FileDrops is designed for no-login temporary file sharing. Upload files, generate a private expiring link, and share it with your recipient. Recipients do not need an account either.",
+    },
+    {
+      question: "How long do FileDrops links last?",
+      answer:
+        "A FileDrops link expires one, five or seven days after upload, depending on what you picked, and it also stops after three downloads. Expired drops are removed when accessed.",
+    },
+    {
+      question: "Can I share multiple files at once?",
+      answer:
+        "Yes. Upload multiple files in a single drop, up to 10 GB in total, and recipients can download them together as a ZIP archive up to 512 MB, or one by one when a drop is too large to bundle.",
+    },
+    {
+      question: "Can I delete a shared file link?",
+      answer:
+        "Yes. The owner dashboard can delete any drop created from the same browser owner token, and deleting a drop removes its shared link and its files together.",
+    },
+    {
+      question: "Can I see if someone downloaded my files?",
+      answer:
+        "Yes. The owner dashboard shows download counts for recent FileDrops so you can monitor whether a shared link has been used.",
+    },
+    {
+      question: "Is FileDrops good for client file sharing?",
+      answer:
+        "Yes. It is built for temporary client handoffs, design reviews, support attachments, reports, screenshots, and private share links that do not need permanent hosting.",
+    },
+    {
+      question: "Can I reopen or copy an old FileDrops link?",
+      answer:
+        "Yes. Click a recent upload in the owner dashboard to view its details, copy the share link, open the download page, or delete the drop.",
+    },
+    {
+      question: "Which files can be previewed?",
+      answer:
+        "Images, video, audio, and PDF files can be previewed when the browser supports the format.",
+    },
+  ],
   },
   "code-diff-checker": {
     slug: "code-diff-checker",

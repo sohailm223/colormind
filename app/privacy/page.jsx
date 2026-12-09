@@ -9,7 +9,7 @@ import {
   PillLinks,
   Readout,
 } from "@/components/pages/DocShell";
-import { SITE_EMAIL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_EMAIL, SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Privacy Policy | ${SITE_NAME}` },
@@ -30,13 +30,13 @@ export const metadata = {
     description:
       "What PixHolm.com collects, what stays in your browser, and how to have your data deleted.",
     url: "/privacy",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} privacy policy` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} privacy policy` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Privacy Policy | ${SITE_NAME}`,
     description: "How PixHolm.com handles browser tools, analytics, uploads, and contact messages.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 
@@ -56,22 +56,38 @@ const SECTIONS = [
 ];
 
 export default function PrivacyPage() {
+  const pageUrl = `${SITE_URL}/privacy`;
   const pageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${SITE_URL}/privacy#webpage`,
-    url: `${SITE_URL}/privacy`,
-    name: "Privacy Policy",
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    dateModified: "2026-10-02",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: "Privacy Policy",
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        dateModified: "2026-11-26",
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Privacy", item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(pageJsonLd) }}
       />
 
       <Readout backHref="/" backLabel="Home" label="Privacy" />

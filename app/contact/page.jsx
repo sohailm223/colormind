@@ -8,7 +8,7 @@ import {
   PillLinks,
   Readout,
 } from "@/components/pages/DocShell";
-import { SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL } from "@/lib/site";
+import { SITE_EMAIL, SITE_NAME, SITE_SOCIAL_LINKS, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const metadata = {
   title: { absolute: `Contact ${SITE_NAME} — Support and Partnerships` },
@@ -27,13 +27,13 @@ export const metadata = {
     title: `Contact ${SITE_NAME}`,
     description: "Contact PixHolm for tool support, feedback, partnerships, accessibility questions and corrections to our practical guides.",
     url: "/contact",
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: `${SITE_NAME} contact page` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} contact page` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `Contact ${SITE_NAME}`,
     description: "Get in touch about PixHolm browser tools, account support, product feedback, partnerships and practical web guides.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
 };
 
@@ -53,22 +53,38 @@ const ROUTES = [
 ];
 
 export default function ContactPage() {
+  const pageUrl = `${SITE_URL}/contact`;
   const contactJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "@id": `${SITE_URL}/contact#webpage`,
-    url: `${SITE_URL}/contact`,
-    name: `Contact ${SITE_NAME}`,
-    isPartOf: { "@id": `${SITE_URL}/#website` },
-    publisher: { "@id": `${SITE_URL}/#organization` },
-    about: { "@id": `${SITE_URL}/#organization` },
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: `Contact ${SITE_NAME}`,
+        description: metadata.description,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        about: { "@id": `${SITE_URL}/#organization` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Contact", item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
     <main className="bg-[#fbfaf7] pt-28 text-slate-950 md:pt-32" style={PAGE_VARS}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(contactJsonLd) }}
       />
 
       <Readout backHref="/" backLabel="Home" label="Contact" />

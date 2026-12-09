@@ -4,7 +4,7 @@ import { getTipCategoryHref, proTipsByCategory } from "@/data/homeProTips";
 import { getProTipsForCategory, proTipCategories } from "@/data/proTips";
 import { getBlogPosts } from "@/lib/blog/service";
 import EditorialCover from "@/components/home-v2/EditorialCover";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 /* ------------------------------------------------------------------ *
  * The Second Edition homepage — the primary front page.
@@ -37,7 +37,7 @@ export const metadata = {
     url: "/",
     images: [
       {
-        url: "/og-main.png",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: "PixHolm homepage",
@@ -49,7 +49,7 @@ export const metadata = {
     title: "Free Online Image & Creative Web Tools – No Signup | PixHolm",
     description:
       "Compress, resize, and convert images, generate CSS gradients, build WCAG color palettes, and send 5GB files free in your browser. No account required.",
-    images: ["/og-main.png"],
+    images: ["/opengraph-image"],
   },
   other: {
     "ai-summary":
@@ -100,35 +100,57 @@ async function latestPosts(limit = 4) {
 
 export default async function HomeV2Page() {
   const posts = await latestPosts();
+  const liveTools = LIVE_TOOLS.filter((tool) => tool.status === "live" && tool.href);
+
+  const homePageJsonLd = {
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/#webpage`,
+    url: SITE_URL,
+    name: `${SITE_NAME} browser tools`,
+    description: SITE_DESCRIPTION,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    about: { "@id": `${SITE_URL}/#organization` },
+    breadcrumb: { "@id": `${SITE_URL}/#breadcrumb` },
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/og-main.png`,
+      width: 512,
+      height: 512,
+    },
+    mainEntity: [
+      { "@id": `${SITE_URL}/#software` },
+      { "@id": `${SITE_URL}/#developer-toolkit-service` },
+      { "@id": `${SITE_URL}/#live-tool-list` },
+    ],
+    inLanguage: "en-US",
+  };
+
+  const homeBreadcrumbJsonLd = {
+    "@type": "BreadcrumbList",
+    "@id": `${SITE_URL}/#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: SITE_NAME,
+        item: SITE_URL,
+      },
+    ],
+  };
+
   const itemListSchema = {
-    "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/#live-tool-list`,
     name: "Free online image, color and developer tools",
     description:
       "Browser-based tools for optimizing and converting images, creating accessible color systems, comparing code, generating passwords, and sharing files.",
-    itemListElement: LIVE_TOOLS.map((tool, index) => ({
+    numberOfItems: liveTools.length,
+    itemListElement: liveTools.map((tool, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "SoftwareApplication",
-        "@id": `${SITE_URL}${tool.href}#software`,
-        name: tool.name,
-        description: tool.summary,
-        url: `${SITE_URL}${tool.href}`,
-        image: `${SITE_URL}/og-main.png`,
-        applicationCategory: `${tool.category} web tool`,
-        operatingSystem: "Web browser",
-        browserRequirements: "Requires a modern browser",
-        publisher: { "@id": `${SITE_URL}/#organization` },
-        offers: {
-          "@type": "Offer",
-          price: "0",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}${tool.href}`,
-        },
-      },
+      name: tool.name,
+      url: `${SITE_URL}${tool.href}`,
+      item: { "@id": `${SITE_URL}${tool.href}#service` },
     })),
   };
 
@@ -139,9 +161,9 @@ export default async function HomeV2Page() {
    * emit FAQPage; the homepage was the one page showing questions without it.
    */
   const faqSchema = {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
     "@id": `${SITE_URL}/#faq`,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: homeFaqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -152,15 +174,21 @@ export default async function HomeV2Page() {
     })),
   };
 
+  const homeSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      homePageJsonLd,
+      homeBreadcrumbJsonLd,
+      itemListSchema,
+      faqSchema,
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeSchema) }}
       />
       <EditorialCover
         tools={LIVE_TOOLS}

@@ -1,4 +1,7 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
+
+const ogImage = getToolOgImage("image-optimizer", "PixHolm Image Optimizer");
 
 export const metadata = {
   title: {
@@ -21,9 +24,7 @@ export const metadata = {
     siteName: "PixHolm",
     images: [
       {
-        url: "/optimizer-og.png",
-        width: 1200,
-        height: 630,
+        ...ogImage,
         alt: "Free image compressor online | PixHolm",
       },
     ],
@@ -34,7 +35,7 @@ export const metadata = {
     title: "Free Image Optimizer for Web – JPG, PNG, WebP & AVIF | PixHolm",
     description:
       "Optimize up to 20 JPG, PNG, WebP, or AVIF images for efficient web use. Adjust quality, compare results, keep or change formats, and download files individually or as a ZIP.",
-    images: ["/optimizer-og.png"],
+    images: [ogImage.url],
   },
 };
 

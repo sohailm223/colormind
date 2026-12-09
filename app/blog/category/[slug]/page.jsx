@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Layers3 } from "lucide-react";
 import { getBlogCategory, getBlogCategorySlugs, getBlogPostsByCategory } from "@/lib/blog/service";
 import { urlForImage } from "@/lib/sanity/image";
-import { SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_URL, serializeJsonLd } from "@/lib/site";
 
 export const revalidate = 15;
 
@@ -34,8 +34,8 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: { canonical: `${SITE_URL}/blog/category/${category.slug}` },
-    openGraph: { title: `${title} | PixHolm`, description, url: `/blog/category/${category.slug}`, images: ["/og-main.png"] },
-    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/og-main.png"] },
+    openGraph: { title: `${title} | PixHolm`, description, url: `/blog/category/${category.slug}`, images: ["/opengraph-image"] },
+    twitter: { card: "summary_large_image", title: `${title} | PixHolm`, description, images: ["/opengraph-image"] },
   };
 }
 
@@ -47,15 +47,40 @@ export default async function BlogCategoryPage({ params }) {
   const pageUrl = `${SITE_URL}/blog/category/${category.slug}`;
   const itemListSchema = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: `${category.title} Articles`,
-    description: category.description,
-    url: pageUrl,
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: posts.length,
-      itemListElement: posts.map((post, index) => ({ "@type": "ListItem", position: index + 1, name: post.title, url: `${SITE_URL}/blog/${post.slug}` })),
-    },
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#collection`,
+        name: `${category.title} Articles`,
+        description: buildCategoryDescription(category, posts.length),
+        url: pageUrl,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${pageUrl}#article-list` },
+        breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+        inLanguage: "en-US",
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${pageUrl}#article-list`,
+        name: `${category.title} Articles`,
+        numberOfItems: posts.length,
+        itemListElement: posts.map((post, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: post.title,
+          url: `${SITE_URL}/blog/${post.slug}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${SITE_URL}/blog` },
+          { "@type": "ListItem", position: 3, name: category.title, item: pageUrl },
+        ],
+      },
+    ],
   };
 
   return (
@@ -67,7 +92,7 @@ export default async function BlogCategoryPage({ params }) {
         "--nk-primary-ink": "color-mix(in_srgb,var(--nk-primary)_80%,var(--nk-ink))",
       }}
     >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }} />
       <section className="px-4 pb-14 pt-8 md:px-6 md:pb-20 md:pt-14">
         <div className="mx-auto max-w-7xl">
           <Link href="/blog" className="inline-flex items-center gap-2 font-highlight text-[15px] uppercase tracking-[0.2em] text-slate-500 transition hover:text-[var(--nk-primary-ink)]"><ArrowLeft className="h-3.5 w-3.5" />All articles</Link>

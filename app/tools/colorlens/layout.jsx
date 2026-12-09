@@ -1,8 +1,10 @@
 import { SITE_URL } from "@/lib/site";
+import { getToolOgImage } from "@/lib/toolOgImages";
 
 const title = "Color Name Finder & Image Picker (HEX to Name) | PixHolm";
 const description =
   "Identify the closest real color name from any HEX code or uploaded image pixel. Extract palettes and check WCAG contrast ratios free in your browser.";
+const ogImage = getToolOgImage("colorlens", "PixHolm Color Name Finder");
 
 export const metadata = {
   title: {
@@ -27,13 +29,13 @@ export const metadata = {
     title,
     description,
     url: `${SITE_URL}/tools/colorlens`,
-    images: [{ url: "/og-main.png", width: 1200, height: 630, alt: "PixHolm colour name finder" }],
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og-main.png"],
+    images: [ogImage.url],
   },
 };
 
